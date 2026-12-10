@@ -1,0 +1,184 @@
+"""Tests for hermes_cli.config_store (Step 5 of #151791)."""
+
+from __future__ import annotations
+
+import os
+
+import pytest
+
+from hermes_cli import config as cfg
+from hermes_cli import config_effective, config_strict_read
+from hermes_cli.config_backend import versioned_cache_entry
+from hermes_cli.config_env_refs import env_snapshot_current
+from hermes_cli.config_read_errors import FailedConfigRead
+from hermes_cli.config_store import ConfigLayer, ConfigStore, OnReadError
+
+
+@pytest.fixture(autouse=True)
+def _clean_caches(monkeypatch):
+    ConfigStore.clear_all_caches()
+    monkeypatch.delenv("HERMES_IGNORE_USER_CONFIG", raising=False)
+    monkeypatch.delenv("HERMES_MANAGED_DIR", raising=False)
+    yield
+    ConfigStore.clear_all_caches()
+
+
+def test_versioned_cache_entry_and_env_snapshot_current(monkeypatch):
+    cache = {"/p/config.yaml": (10, 20, "payload", {"A": "1"})}
+    assert versioned_cache_entry(cache, "/p/config.yaml", (10, 20)) == ("payload", {"A": "1"})
+    assert versioned_cache_entry(cache, "/p/config.yaml", (10, 21)) is None
+    assert versioned_cache_entry(cache, "/p/config.yaml", None) is None
+    assert versioned_cache_entry(cache, "/missing", (10, 20)) is None
+
+    monkeypatch.setenv("CS_SNAP_TEST", "hello")
+    assert env_snapshot_current({"CS_SNAP_TEST": "hello"}) is True
+    assert env_snapshot_current({"CS_SNAP_TEST": "world"}) is False
+
+
+def test_config_store_for_home_reads_all_three_layers_without_mutating_hermes_home(tmp_path, monkeypatch):
+    active_home = tmp_path / "active"
+    other_home = tmp_path / "other"
+    active_home.mkdir()
+    other_home.mkdir()
+    monkeypatch.setenv("HERMES_HOME", str(active_home))
+    monkeypatch.setenv("CS_EXPAND_VAL", "expanded-from-env")
+
+    (active_home / "config.yaml").write_text("model:\n  default: active-model\n", encoding="utf-8")
+    (other_home / "config.yaml").write_text(
+        "model:\n  default: other-model\nterminal:\n  cwd: ${CS_EXPAND_VAL}\n",
+        encoding="utf-8",
+    )
+
+    store = ConfigStore.for_home(other_home)
+    assert store.home == other_home
+    assert store.config_path == other_home / "config.yaml"
+    assert store.exists() is True
+    assert store.version_or_none() is not None
+
+    raw = store.read(ConfigLayer.RAW, on_error=OnReadError.EMPTY)
+    assert raw["model"]["default"] == "other-model"
+    assert raw["terminal"]["cwd"] == "${CS_EXPAND_VAL}"  # unexpanded
+    assert "display" not in raw  # no DEFAULT_CONFIG
+
+    effective = store.read(ConfigLayer.EFFECTIVE)
+    assert effective["model"]["default"] == "other-model"
+    assert effective["terminal"]["cwd"] == "expanded-from-env"
+    assert "display" not in effective  # no DEFAULT_CONFIG
+
+    merged = store.read(ConfigLayer.MERGED)
+    assert merged["model"]["default"] == "other-model"
+    assert merged["terminal"]["cwd"] == "expanded-from-env"
+    assert "display" in merged  # DEFAULT_CONFIG merged
+
+    # Reading another profile's store must not create backups/ inside that profile.
+    assert not (other_home / "backups").exists()
+    # Active store remains untouched.
+    assert ConfigStore.active().read(ConfigLayer.MERGED)["model"]["default"] == "active-model"
+
+
+def test_config_store_active_matches_legacy_facades_and_readonly_identity(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    (home / "config.yaml").write_text("model:\n  default: facade-model\n", encoding="utf-8")
+
+    store = ConfigStore.active()
+    assert store.read(ConfigLayer.MERGED) == cfg.load_config()
+    assert store.read(ConfigLayer.RAW, on_error=OnReadError.EMPTY) == cfg.read_raw_config()
+    assert store.read(ConfigLayer.RAW, on_error=OnReadError.RAISE) == cfg.require_readable_config_before_write()
+    assert store.read(ConfigLayer.EFFECTIVE) == config_effective.load_user_config_effective()
+    assert store.read(ConfigLayer.RAW, on_error=OnReadError.RECOVER) == config_effective.load_user_config_raw_last_good()
+    assert store.read_unbuffered() == cfg.read_user_config_raw()
+
+    # Readonly merged returns the same cached dict object across repeated calls; mutable returns a fresh copy.
+    ro1 = store.read(ConfigLayer.MERGED, readonly=True)
+    ro2 = cfg.load_config_readonly()
+    mut = store.read(ConfigLayer.MERGED, readonly=False)
+    assert ro1 is ro2
+    assert mut is not ro1
+
+
+def test_config_store_error_policies_on_corrupt_yaml(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    config_file = home / "config.yaml"
+    config_file.write_text("model:\n  default: last-good-model\n", encoding="utf-8")
+
+    store = ConfigStore.active()
+    # Seed last-good caches before corrupting the file.
+    assert store.read(ConfigLayer.MERGED)["model"]["default"] == "last-good-model"
+    assert store.read(ConfigLayer.EFFECTIVE)["model"]["default"] == "last-good-model"
+
+    config_file.write_text(":::not valid yaml::: [\n", encoding="utf-8")
+    # Bump mtime so the signature changes even within the same tick.
+    st = config_file.stat()
+    os.utime(config_file, ns=(st.st_atime_ns, st.st_mtime_ns + 5_000_000_000))
+
+    # RAW + RAISE fails closed with RuntimeError (_refuse_overwrite).
+    with pytest.raises(RuntimeError, match="formatting error"):
+        store.read(ConfigLayer.RAW, on_error=OnReadError.RAISE)
+
+    # MERGED + RAISE also fails closed before falling back.
+    with pytest.raises(RuntimeError, match="formatting error"):
+        store.read(ConfigLayer.MERGED, on_error=OnReadError.RAISE)
+
+    # EFFECTIVE + RAISE fails closed.
+    with pytest.raises(Exception):
+        store.read(ConfigLayer.EFFECTIVE, on_error=OnReadError.RAISE)
+
+    # RAW + EMPTY returns FailedConfigRead (empty dict subclass).
+    raw_empty = store.read(ConfigLayer.RAW, on_error=OnReadError.EMPTY)
+    assert isinstance(raw_empty, FailedConfigRead)
+    assert raw_empty == {}
+
+    # RAW + RECOVER / EFFECTIVE + RECOVER / MERGED + RECOVER serve last-known-good.
+    assert store.read(ConfigLayer.RAW, on_error=OnReadError.RECOVER)["model"]["default"] == "last-good-model"
+    assert store.read(ConfigLayer.EFFECTIVE, on_error=OnReadError.RECOVER)["model"]["default"] == "last-good-model"
+    assert store.read(ConfigLayer.MERGED, on_error=OnReadError.RECOVER)["model"]["default"] == "last-good-model"
+
+
+def test_config_store_invalidate_and_clear_all_caches(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    config_file = home / "config.yaml"
+    config_file.write_text("model:\n  default: cached-model\n", encoding="utf-8")
+
+    store = ConfigStore.active()
+    store.read(ConfigLayer.MERGED)
+    store.read(ConfigLayer.EFFECTIVE)
+    store.read(ConfigLayer.RAW, on_error=OnReadError.EMPTY)
+    store.read(ConfigLayer.RAW, on_error=OnReadError.RAISE)
+
+    path_key = str(config_file)
+    assert path_key in cfg._LOAD_CONFIG_CACHE
+    assert path_key in cfg._RAW_CONFIG_CACHE
+    assert path_key in config_effective._EFFECTIVE_CACHE
+    assert path_key in config_strict_read._STRICT_READ_CACHE
+
+    store.invalidate()
+    assert path_key not in cfg._LOAD_CONFIG_CACHE
+    assert path_key not in cfg._RAW_CONFIG_CACHE
+    assert path_key not in config_effective._EFFECTIVE_CACHE
+    assert path_key not in config_strict_read._STRICT_READ_CACHE
+
+
+def test_config_store_root_matches_load_root_config(tmp_path, monkeypatch):
+    root = tmp_path / "root"
+    root.mkdir()
+    monkeypatch.setenv("HERMES_HOME", str(root))
+    (root / "config.yaml").write_text("model:\n  default: root-model\n", encoding="utf-8")
+
+    assert ConfigStore.root().read(ConfigLayer.MERGED)["model"]["default"] == "root-model"
+    assert config_effective.load_root_config()["model"]["default"] == "root-model"
+
+
+def test_config_store_rejects_invalid_combinations():
+    store = ConfigStore.active()
+    with pytest.raises(ValueError, match="home or config_path"):
+        ConfigStore(home="/tmp/a", config_path="/tmp/a/config.yaml")
+    with pytest.raises(ValueError, match="MERGED"):
+        store.read(ConfigLayer.MERGED, on_error=OnReadError.EMPTY)
+    with pytest.raises(ValueError, match="EFFECTIVE"):
+        store.read(ConfigLayer.EFFECTIVE, on_error=OnReadError.EMPTY)

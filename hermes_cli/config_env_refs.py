@@ -11,7 +11,7 @@ import functools
 import os
 import sys
 from contextlib import nullcontext
-from typing import Any, Callable, Optional, TypeVar, cast
+from typing import Any, Callable, Mapping, Optional, TypeVar, cast
 from hermes_cli.profile_env import is_global_env
 
 _F = TypeVar("_F", bound=Callable[..., Any])
@@ -33,6 +33,11 @@ def _env_ref_lookup(name: str) -> Optional[str]:
             return ss.override_home_secret(name)
         return os.environ.get(name)
     return ss.get_secret(name)
+
+
+def env_snapshot_current(snapshot: Mapping[str, Any]) -> bool:
+    """Whether every ``${VAR}`` recorded in *snapshot* still resolves to the same value."""
+    return all(_env_ref_lookup(k) == v for k, v in snapshot.items())
 
 
 def one_override_scope_per_read(read: _F) -> _F:
