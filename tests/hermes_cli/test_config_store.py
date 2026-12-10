@@ -195,11 +195,14 @@ def test_config_store_consistent_under_ignore_user_config_and_worker_snapshot(tm
     monkeypatch.delenv("HERMES_IGNORE_USER_CONFIG", raising=False)
 
     # Inside a managed worker serving root: root().read_unbuffered() returns snapshot, not live disk;
-    # for_home(other) refuses cross-profile reads across all layers and read_unbuffered().
+    # behavioral for_home(other) refuses cross-profile reads, while explicit-path strict write guard
+    # (RAW + RAISE) still reads the live file on disk for 3-way save rebasing and staged files.
     snap = {"model": {"default": "worker-frozen"}}
     monkeypatch.setattr(safe_worker_policy, "worker_config_snapshot", lambda: snap)
     assert ConfigStore.root().read_unbuffered() == snap
     assert ConfigStore.for_home(root).read("merged")["model"]["default"] == "worker-frozen"
+    assert cfg.require_readable_config_before_write(root / "config.yaml") == {"model": {"default": "root-live"}}
+    assert cfg.require_readable_config_before_write(other / "config.yaml") == {"model": {"default": "other-live"}}
     with pytest.raises(PermissionError):
         ConfigStore.for_home(other).read(ConfigLayer.MERGED)
     with pytest.raises(PermissionError):

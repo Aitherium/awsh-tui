@@ -2018,11 +2018,6 @@ def _load_config_impl(
         user_sig, cache_sig = _load_config_cache_sig(target_path, ignore_user=ignored)
         if (hit := _usable_load_hit(path_key, cache_sig, fail_closed)) is not None:
             return copy.deepcopy(hit) if want_deepcopy else hit
-        if fail_closed and not ignored and user_sig is None:
-            try:
-                config_cache_version(target_path)
-            except FileNotFoundError:
-                pass
         config, user_config = copy.deepcopy(DEFAULT_CONFIG), {}
         if user_sig is not None:
             try:
