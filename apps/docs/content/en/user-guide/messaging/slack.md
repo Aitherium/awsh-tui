@@ -346,7 +346,8 @@ memory until it is ready. A `/steer` that runs as its own queued turn answers
 privately to its sender; text steered into a turn that is already running is
 answered in that turn's lane, or in the channel when it runs after that turn as
 a turn of its own. A channel slash command interrupted by a gateway restart is
-not resumed; run it again. Not covered, and they may post in the channel: text
+not resumed; run it again. A message sent while a channel slash command runs is
+not recovered after an unclean restart either; resend it. Not covered, and they may post in the channel: text
 of a command that waits in the session queue behind other turns, a reply the
 session queue replays after a restart, and files, streamed replies and
 interactive prompts the command sends. In a DM, which is already private, only
