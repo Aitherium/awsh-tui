@@ -97,21 +97,44 @@ def _handle_fusion(args: dict[str, Any], **_kwargs: Any) -> str:
     return _dumps(res)
 
 
+def _awsh_bearer() -> str:
+    for env_k in ("AWSH_TOKEN", "AITHER_HARNESS_TOKEN", "AITHER_AWSH_TOKEN"):
+        val = os.environ.get(env_k, "").strip()
+        if val:
+            return val
+    for fname in ("harness_token", "awdesk-awcopilot-harness-token", "daemon-token"):
+        p = os.path.expanduser(f"~/.aither/{fname}")
+        try:
+            if os.path.isfile(p):
+                raw = open(p, encoding="utf-8").read().strip()
+                if raw:
+                    return raw
+        except Exception:
+            continue
+    return ""
+
+
 def _handle_router(args: dict[str, Any], **_kwargs: Any) -> str:
     action = str(args.get("action") or "health").strip().lower()
     base = _ROUTER_URL()
     if action == "models":
         res = _http_json("GET", f"{base}/v1/models", timeout=10.0)
         if isinstance(res.get("data"), list):
-            models = [
-                {
-                    "id": m.get("id"),
-                    "available": (m.get("aither") or {}).get("available", True),
+            models = []
+            for m in res["data"]:
+                mid = str(m.get("id") or "")
+                am = m.get("aither") if isinstance(m, dict) else None
+                if isinstance(am, dict):
+                    if am.get("available") is False or am.get("parked") or am.get("alias_of"):
+                        continue
+                    if mid.startswith("or-") or "embed" in mid.lower():
+                        continue
+                models.append({
+                    "id": mid,
                     "owned_by": m.get("owned_by"),
-                }
-                for m in res["data"][:25]
-            ]
-            return _dumps({"ok": True, "count": len(res["data"]), "models": models})
+                    "max_model_len": m.get("max_model_len"),
+                })
+            return _dumps({"ok": True, "count": len(models), "models": models})
         return _dumps(res)
     if action == "local_models":
         return _dumps(_http_json("GET", f"{_AWZEAL_URL()}/v1/models", timeout=8.0))
@@ -125,14 +148,16 @@ def _handle_router(args: dict[str, Any], **_kwargs: Any) -> str:
 def _handle_awsh(args: dict[str, Any], **_kwargs: Any) -> str:
     action = str(args.get("action") or "health").strip().lower()
     base = _AWSH_URL()
+    tok = _awsh_bearer()
+    hdrs = {"Authorization": f"Bearer {tok}"} if tok else None
     if action == "health":
-        return _dumps(_http_json("GET", f"{base}/health", timeout=8.0))
+        return _dumps(_http_json("GET", f"{base}/health", headers=hdrs, timeout=8.0))
     if action == "sessions":
-        return _dumps(_http_json("GET", f"{base}/sessions", timeout=10.0))
+        return _dumps(_http_json("GET", f"{base}/sessions", headers=hdrs, timeout=10.0))
     if action == "decisions":
-        return _dumps(_http_json("GET", f"{base}/decisions", timeout=10.0))
+        return _dumps(_http_json("GET", f"{base}/decisions", headers=hdrs, timeout=10.0))
     if action == "swarms":
-        return _dumps(_http_json("GET", f"{base}/swarms", timeout=10.0))
+        return _dumps(_http_json("GET", f"{base}/swarms", headers=hdrs, timeout=10.0))
     if action == "spawn":
         payload = {
             "harness": str(args.get("harness") or "awdk"),
@@ -141,19 +166,19 @@ def _handle_awsh(args: dict[str, Any], **_kwargs: Any) -> str:
         }
         if args.get("model_profile"):
             payload["model_profile"] = str(args["model_profile"])
-        return _dumps(_http_json("POST", f"{base}/sessions", payload=payload, timeout=20.0))
+        return _dumps(_http_json("POST", f"{base}/sessions", payload=payload, headers=hdrs, timeout=20.0))
     if action == "send":
         sid = str(args.get("session_id") or "").strip()
         if not sid:
             return _dumps({"ok": False, "error": "session_id required for send"})
-        return _dumps(_http_json("POST", f"{base}/sessions/{urllib.parse.quote(sid)}/send", payload={"text": str(args.get("prompt") or "")}, timeout=20.0))
+        return _dumps(_http_json("POST", f"{base}/sessions/{urllib.parse.quote(sid)}/send", payload={"text": str(args.get("prompt") or "")}, headers=hdrs, timeout=20.0))
     if action == "solve":
         payload = {
             "prompt": str(args.get("prompt") or ""),
             "cwd": str(args.get("cwd") or os.getcwd()),
             "env": str(args.get("env") or "debug"),
         }
-        return _dumps(_http_json("POST", f"{base}/solve", payload=payload, timeout=120.0))
+        return _dumps(_http_json("POST", f"{base}/solve", payload=payload, headers=hdrs, timeout=120.0))
     return _dumps({"ok": False, "error": f"Unknown awsh action: {action}"})
 
 
