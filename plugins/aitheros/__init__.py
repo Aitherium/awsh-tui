@@ -15,8 +15,23 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
+def _resolve_awzeal_url() -> str:
+    env_u = os.environ.get("AITHER_AWZEAL_URL", "").strip()
+    if env_u:
+        return env_u.rstrip("/")
+    for cand in ("http://127.0.0.1:8126", "http://127.0.0.1:10000", "http://127.0.0.1:10004"):
+        try:
+            req = urllib.request.Request(f"{cand}/health", headers={"Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=0.5) as resp:
+                if resp.status == 200:
+                    return cand
+        except Exception:
+            continue
+    return "http://127.0.0.1:8126"
+
+
 _ROUTER_URL = lambda: os.environ.get("AITHER_ROUTER_URL", "https://127.0.0.1:8150").rstrip("/")
-_AWZEAL_URL = lambda: os.environ.get("AITHER_AWZEAL_URL", "http://127.0.0.1:8126").rstrip("/")
+_AWZEAL_URL = _resolve_awzeal_url
 _AWSH_URL = lambda: os.environ.get("AITHER_AWSH_URL", "http://127.0.0.1:8362").rstrip("/")
 _GATEWAY_URL = lambda: os.environ.get("AITHER_GATEWAY_URL", "http://127.0.0.1:8182/mcp").rstrip("/")
 

@@ -115,6 +115,66 @@ _BUILTIN_SKINS: dict[str, dict[str, Any]] = {
 [#00E5FF]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
 [#64748B]⠀⠀⠀⠀⠀⠀⠀⠀⠀aither prime spirit⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]""",
     },
+    "garg": {
+        "name": "garg",
+        "description": "GargBot Slate & Gold — tenant-scoped Aither TUI with Wesyn Security, Company Brain & AitherZeal LoRA tools",
+        "colors": {
+            "banner_border": "#334155", "banner_title": "#F4B740", "banner_accent": "#FBBF24",
+            "banner_dim": "#64748B", "banner_text": "#E2E8F0", "ui_accent": "#F4B740",
+            "ui_label": "#F59E0B", "ui_ok": "#34D399", "ui_error": "#F87171", "ui_warn": "#FBBF24",
+            "prompt": "#F4B740", "input_rule": "#334155", "response_border": "#F4B740",
+            "status_bar_bg": "#0D1117", "status_bar_text": "#CBD5E1",
+            "status_bar_strong": "#F4B740", "status_bar_dim": "#64748B",
+            "status_bar_good": "#34D399", "status_bar_warn": "#FBBF24", "status_bar_bad": "#FB923C",
+            "status_bar_critical": "#F87171", "session_label": "#F59E0B",
+            "session_border": "#334155", "completion_menu_bg": "#111827",
+            "completion_menu_current_bg": "#1E293B", "completion_menu_meta_bg": "#0D1117",
+            "completion_menu_meta_current_bg": "#334155", "selection_bg": "#1E293B",
+            "shell_dollar": "#FBBF24", "voice_status_bg": "#0D1117"},
+        "spinner": {
+            "waiting_faces": ["(◈)", "(❖)", "(⟐)", "(✦)", "(◎)"],
+            "thinking_faces": ["(◈)", "(✦)", "(❖)", "(⟐)", "(⟁)"],
+            "thinking_verbs": [
+                "querying Company Brain", "checking Wesyn threat intel", "routing local AitherZeal",
+                "dispatching awdk", "verifying live proof", "running Fusion",
+                "inspecting LoRA adapters", "analyzing workspace"],
+            "wings": _wings("◈", "✦", "❖", "⟐")},
+        "branding": {
+            "agent_name": "awsh · GargBot (Wesyn)",
+            "welcome": "GargBot Aither online — Wesyn Security · Company Brain · Local AitherZeal. Type a task or /help for commands.",
+            "goodbye": "GargBot Aither standing by. ◈",
+            "response_label": " ◈ Aither · Wesyn ",
+            "prompt_symbol": "◈",
+            "help_header": "◈ GargBot · Wesyn Commands"},
+        "tool_prefix": "│",
+        "tool_emojis": {
+            "aither_fusion": "⚡", "aither_router": "◈", "aither_awsh": "❖",
+            "aither_gateway": "⟐", "aither_ask": "✦",
+            "wesyn_whoami": "🛡", "wesyn_threat_status": "🛡", "wesyn_threat_advisories": "🛡",
+            "wesyn_threat_advisory_detail": "🛡", "wesyn_threat_feed": "🛡", "wesyn_threat_rulepacks": "🛡",
+            "wesyn_brain_query": "◈", "wesyn_public_feed": "⟐", "wesyn_aitherzeal_setup": "⚡",
+            "wesyn_lora_targets": "⚡", "wesyn_lora_train": "⚡", "wesyn_lora_convert": "⚡",
+            "wesyn_lora_list": "⚡", "wesyn_lora_apply": "⚡", "wesyn_lora_prove": "⚡",
+            "wesyn_bench_run": "⚡"},
+        "banner_logo": """[bold #F4B740] ██████╗  █████╗ ██████╗  ██████╗ ██████╗  ██████╗ ████████╗[/]
+[bold #FBBF24]██╔════╝ ██╔══██╗██╔══██╗██╔════╝ ██╔══██╗██╔═══██╗╚══██╔══╝[/]
+[#F59E0B]██║  ███╗███████║██████╔╝██║  ███╗██████╔╝██║   ██║   ██║   [/]
+[#D97706]██║   ██║██╔══██║██╔══██╗██║   ██║██╔══██╗██║   ██║   ██║   [/]
+[#94A3B8]╚██████╔╝██║  ██║██║  ██║╚██████╔╝██████╔╝╚██████╔╝   ██║   [/]
+[#64748B] ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═════╝  ╚═════╝    ╚═╝   [/]""",
+        "banner_hero": """[#F4B740]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#F4B740]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⣿⣿⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#FBBF24]⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⡿⠋⠀⠀⠙⢿⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#F59E0B]⠀⠀⠀⠀⠀⠀⠀⢀⣴⡿⠋⠀⠀⣠⣄⠀⠀⠙⢿⣦⡀⠀⠀⠀⠀⠀⠀⠀[/]
+[#94A3B8]⠀⠀⠀⠀⠀⢀⣴⡿⠋⠀⠀⢀⣾⣿⣿⣷⡀⠀⠀⠙⢿⣦⡀⠀⠀⠀⠀⠀[/]
+[#F4B740]⠀⠀⠀⢀⣴⡿⠋⠀⠀⢀⣴⡿⠋◈⠙⢿⣦⡀⠀⠀⠙⢿⣦⡀⠀⠀⠀[/]
+[#94A3B8]⠀⠀⠀⠀⠙⢿⣦⡀⠀⠀⠙⢿⣦⡀⢀⣴⡿⠋⠀⠀⢀⣴⡿⠋⠀⠀⠀⠀[/]
+[#F59E0B]⠀⠀⠀⠀⠀⠀⠙⢿⣦⡀⠀⠀⠙⠿⠿⠋⠀⠀⢀⣴⡿⠋⠀⠀⠀⠀⠀⠀[/]
+[#FBBF24]⠀⠀⠀⠀⠀⠀⠀⠀⠙⢿⣦⡀⠀⠀⠀⠀⢀⣴⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#F4B740]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢿⣦⡀⢀⣴⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#F4B740]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#94A3B8]⠀⠀⠀⠀⠀⠀⠀gargbot · wesyn security⠀⠀⠀⠀⠀⠀⠀[/]""",
+    },
     "default": {
         "name": "default", "description": "Classic Hermes — gold and kawaii",
         # Dark-authored; values match the TUI's DARK_THEME so both render the same gold.

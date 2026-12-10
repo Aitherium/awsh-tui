@@ -1,0 +1,25 @@
+name: wesyn
+label: Wesyn Security, AitherZeal LoRA & Company Brain
+kind: standalone
+version: "0.2.1"
+manifest_version: 2
+requires_hermes: ">=0.23.6"
+provides_tools:
+  - wesyn_whoami
+  - wesyn_threat_status
+  - wesyn_threat_advisories
+  - wesyn_threat_advisory_detail
+  - wesyn_threat_feed
+  - wesyn_threat_rulepacks
+  - wesyn_brain_query
+  - wesyn_public_feed
+  - wesyn_aitherzeal_setup
+  - wesyn_lora_targets
+  - wesyn_lora_train
+  - wesyn_lora_convert
+  - wesyn_lora_list
+  - wesyn_lora_apply
+  - wesyn_lora_prove
+  - wesyn_bench_run
+description: Wesyn Security & AitherZeal pack — live AitherThreatFeed STIX/TAXII 2.1 advisories and rulepacks, tenant-isolated Company Brain search, AitherIdentity verification, and AitherZeal-35B per-request LoRA training, conversion, hot-apply, A/B proof, and batch=1 benchmarking.
+author: Aitherium
