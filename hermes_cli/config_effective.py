@@ -44,7 +44,8 @@ _RAW_RECOVERED: dict[str, tuple[tuple[Any, ...], dict[str, Any]]] = {}
 
 
 def _record_parsed_user_raw(config_path: Path, path_key: str, user_sig: tuple[Any, ...],
-                            raw: dict[str, Any], backup: bool) -> None:
+                            raw: dict[str, Any], backup: bool,
+                            allow_backup: Optional[bool] = None) -> None:
     if not backup:
         return
     _config._raw_config_cache_store(path_key, user_sig, copy.deepcopy(raw))
@@ -52,7 +53,8 @@ def _record_parsed_user_raw(config_path: Path, path_key: str, user_sig: tuple[An
     # Same copy load_config keeps: a fresh process recovers from it (see _recover_user_raw).
     # Only for the ACTIVE home — a read of another profile's file (doctor, TUI cwd lookup)
     # must not create backups/ inside that profile.
-    if config_path == _config.get_config_path():
+    write_backup = (config_path == _config.get_config_path()) if allow_backup is None else allow_backup
+    if write_backup:
         from hermes_cli.config_backups import backup_config
         backup_config(config_path, "good")
 
@@ -132,7 +134,7 @@ def _recover_user_raw(
 
 @one_override_scope_per_read
 def load_user_config_effective(config_path: Optional[Path] = None, *, fail_closed: bool = False,
-                               backup: bool = True) -> dict[str, Any]:
+                               backup: bool = True, allow_backup: Optional[bool] = None) -> dict[str, Any]:
     """User ``config.yaml`` → ``${VAR}`` expansion → managed overlay → model-key canonicalization.
     NO ``DEFAULT_CONFIG`` merge: a key absent from the file (and from the managed layer) is absent
     here, so ``{}`` sentinels and presence-sensitive bridges keep working. An absent file is an
@@ -194,7 +196,7 @@ def load_user_config_effective(config_path: Optional[Path] = None, *, fail_close
                 if fail_closed and not root_is_mapping:
                     raise TypeError("config.yaml root is not a mapping")
                 raw = loaded if isinstance(loaded, dict) else {}
-                _record_parsed_user_raw(config_path, path_key, user_sig, raw, backup)
+                _record_parsed_user_raw(config_path, path_key, user_sig, raw, backup, allow_backup=allow_backup)
 
         if fail_closed and root_is_mapping is None:
             # Raw-config cache hits contain only normalized dicts, not the root shape.

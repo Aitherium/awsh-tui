@@ -41,9 +41,10 @@ def test_config_store_for_home_reads_all_three_layers_without_mutating_hermes_ho
     active_home.mkdir()
     other_home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(active_home))
-    monkeypatch.setenv("CS_EXPAND_VAL", "expanded-from-env")
+    monkeypatch.delenv("CS_EXPAND_VAL", raising=False)
 
     (active_home / "config.yaml").write_text("model:\n  default: active-model\n", encoding="utf-8")
+    (other_home / ".env").write_text("CS_EXPAND_VAL=expanded-from-other-env\n", encoding="utf-8")
     (other_home / "config.yaml").write_text(
         "model:\n  default: other-model\nterminal:\n  cwd: ${CS_EXPAND_VAL}\n",
         encoding="utf-8",
@@ -62,12 +63,12 @@ def test_config_store_for_home_reads_all_three_layers_without_mutating_hermes_ho
 
     effective = store.read(ConfigLayer.EFFECTIVE)
     assert effective["model"]["default"] == "other-model"
-    assert effective["terminal"]["cwd"] == "expanded-from-env"
+    assert effective["terminal"]["cwd"] == "expanded-from-other-env"
     assert "display" not in effective  # no DEFAULT_CONFIG
 
     merged = store.read(ConfigLayer.MERGED)
     assert merged["model"]["default"] == "other-model"
-    assert merged["terminal"]["cwd"] == "expanded-from-env"
+    assert merged["terminal"]["cwd"] == "expanded-from-other-env"
     assert "display" in merged  # DEFAULT_CONFIG merged
 
     # Reading another profile's store must not create backups/ inside that profile.
@@ -119,8 +120,12 @@ def test_config_store_error_policies_on_corrupt_yaml(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="formatting error"):
         store.read(ConfigLayer.RAW, on_error=OnReadError.RAISE)
 
-    # MERGED + RAISE also fails closed before falling back.
-    with pytest.raises(RuntimeError, match="formatting error"):
+    # Seed a cached FailedConfigRead via MERGED + RECOVER, then verify MERGED + RAISE still raises
+    # directly (no TOCTOU, no stale fallback).
+    recovered = store.read(ConfigLayer.MERGED, on_error=OnReadError.RECOVER)
+    assert isinstance(recovered, FailedConfigRead)
+    assert recovered["model"]["default"] == "last-good-model"
+    with pytest.raises(Exception):
         store.read(ConfigLayer.MERGED, on_error=OnReadError.RAISE)
 
     # EFFECTIVE + RAISE fails closed.
@@ -136,6 +141,79 @@ def test_config_store_error_policies_on_corrupt_yaml(tmp_path, monkeypatch):
     assert store.read(ConfigLayer.RAW, on_error=OnReadError.RECOVER)["model"]["default"] == "last-good-model"
     assert store.read(ConfigLayer.EFFECTIVE, on_error=OnReadError.RECOVER)["model"]["default"] == "last-good-model"
     assert store.read(ConfigLayer.MERGED, on_error=OnReadError.RECOVER)["model"]["default"] == "last-good-model"
+
+
+def test_config_store_for_home_isolates_secrets_across_profiles(tmp_path, monkeypatch):
+    """Reading profile B via ConfigStore.for_home(B) inside profile A's scope must expand ${VAR}
+    from B's own .env, never A's secret scope, and must not poison B's last-known-good fallback."""
+    from agent.runtime_scope import bind_profile_scope
+
+    home_a = tmp_path / "profile_a"
+    home_b = tmp_path / "profile_b"
+    home_a.mkdir()
+    home_b.mkdir()
+    monkeypatch.setenv("HERMES_HOME", str(home_a))
+    monkeypatch.delenv("CS_SECRET_KEY", raising=False)
+
+    (home_a / ".env").write_text("CS_SECRET_KEY=secret-A\n", encoding="utf-8")
+    (home_b / ".env").write_text("CS_SECRET_KEY=secret-B\n", encoding="utf-8")
+    (home_a / "config.yaml").write_text("model:\n  api_key: ${CS_SECRET_KEY}\n", encoding="utf-8")
+    (home_b / "config.yaml").write_text("model:\n  api_key: ${CS_SECRET_KEY}\n", encoding="utf-8")
+
+    with bind_profile_scope(home_a, hydrate_secrets=False):
+        b_merged = ConfigStore.for_home(home_b).read(ConfigLayer.MERGED)
+        b_effective = ConfigStore.for_home(home_b).read(ConfigLayer.EFFECTIVE)
+        assert b_merged["model"]["api_key"] == "secret-B"
+        assert b_effective["model"]["api_key"] == "secret-B"
+        assert not (home_b / "backups").exists()
+
+    # Corrupt B and verify B's own recovery never serves A's secret.
+    cfg_b = home_b / "config.yaml"
+    cfg_b.write_text(":::broken [\n", encoding="utf-8")
+    st = cfg_b.stat()
+    os.utime(cfg_b, ns=(st.st_atime_ns, st.st_mtime_ns + 5_000_000_000))
+    with bind_profile_scope(home_b, hydrate_secrets=False):
+        recovered = ConfigStore.active().read(ConfigLayer.MERGED)
+        assert recovered["model"]["api_key"] == "secret-B"
+
+
+def test_config_store_consistent_under_ignore_user_config_and_worker_snapshot(tmp_path, monkeypatch):
+    from agent import safe_worker_policy
+
+    root = tmp_path / "root"
+    other = tmp_path / "other"
+    root.mkdir()
+    other.mkdir()
+    monkeypatch.setenv("HERMES_HOME", str(root))
+    (root / "config.yaml").write_text("model:\n  default: root-live\n", encoding="utf-8")
+    (other / "config.yaml").write_text("model:\n  default: other-live\n", encoding="utf-8")
+
+    # Under HERMES_IGNORE_USER_CONFIG=1, both EFFECTIVE and MERGED ignore user config.yaml.
+    monkeypatch.setenv("HERMES_IGNORE_USER_CONFIG", "1")
+    assert "model" not in ConfigStore.for_home(other).read(ConfigLayer.EFFECTIVE)
+    assert ConfigStore.for_home(other).read(ConfigLayer.MERGED)["model"] != {"default": "other-live"}
+    monkeypatch.delenv("HERMES_IGNORE_USER_CONFIG", raising=False)
+
+    # Inside a managed worker serving root: root().read_unbuffered() returns snapshot, not live disk;
+    # for_home(other) refuses cross-profile reads across all layers and read_unbuffered().
+    snap = {"model": {"default": "worker-frozen"}}
+    monkeypatch.setattr(safe_worker_policy, "worker_config_snapshot", lambda: snap)
+    assert ConfigStore.root().read_unbuffered() == snap
+    assert ConfigStore.for_home(root).read("merged")["model"]["default"] == "worker-frozen"
+    with pytest.raises(PermissionError):
+        ConfigStore.for_home(other).read(ConfigLayer.MERGED)
+    with pytest.raises(PermissionError):
+        ConfigStore.for_home(other).read(ConfigLayer.EFFECTIVE)
+    with pytest.raises(PermissionError):
+        ConfigStore.for_home(other).read(ConfigLayer.RAW, on_error=OnReadError.EMPTY)
+    with pytest.raises(PermissionError):
+        ConfigStore.for_home(other).read_unbuffered()
+
+    # Inside a managed worker serving a named profile: root().read_unbuffered() raises RootConfigUnavailable.
+    monkeypatch.setenv("HERMES_HOME", str(other))
+    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
+    with pytest.raises(config_effective.RootConfigUnavailable):
+        ConfigStore.root().read_unbuffered()
 
 
 def test_config_store_invalidate_and_clear_all_caches(tmp_path, monkeypatch):

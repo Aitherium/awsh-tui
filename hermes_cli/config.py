@@ -53,12 +53,13 @@ from hermes_cli.config_credential_values import (
 from hermes_cli.config_backend import (
     ConfigWriteError, config_cache_version, config_destination, config_exists,
     get_config_backend, probe_config_readable, read_config_doc, refuse_ignored_write,
-    supports_file_tooling, user_config_ignored, versioned_cache_entry, write_config_document)
+    supports_file_tooling, user_config_ignored, versioned_cache_entry, versioned_cache_value,
+    write_config_document)
 from hermes_cli.config_read_errors import (
     _CONFIG_PARSE_FAILURES, EmptyConfigRead, FailedConfigRead,
     _mark_empty_read_saved, _refuse_empty_read_overwrite, _refuse_failed_read, _refuse_overwrite,
     _warn_config_parse_failure, _yaml_error_details, _yaml_error_location, section_mapping)
-from hermes_cli.config_store import ConfigLayer, ConfigStore, OnReadError
+from hermes_cli.config_store import ConfigLayer, ConfigStore, OnReadError, _merge_user_config_into
 from hermes_cli.profile_env import invalidate_env_file_cache, load_env_file
 
 logger = logging.getLogger(__name__)
@@ -1619,8 +1620,7 @@ def cfg_get(cfg: Optional[dict[str, Any]], *keys: str, default: Any = None) -> A
 
 def _raw_config_cache_hit(path_key: str, cache_key: tuple[Any, ...]) -> Optional[dict[str, Any]]:
     """Cached raw config for ``path_key`` when its signature equals ``cache_key``, else ``None``."""
-    payload = versioned_cache_entry(_RAW_CONFIG_CACHE, path_key, cache_key)
-    return payload[0] if payload is not None else None
+    return versioned_cache_value(_RAW_CONFIG_CACHE, path_key, cache_key)
 
 
 def _raw_config_cache_store(path_key: str, cache_key: tuple[Any, ...], data: dict[str, Any]) -> None:
@@ -1716,7 +1716,8 @@ def read_user_config_raw(config_path: Optional[Path] = None) -> dict[str, Any]:
 
 
 def read_raw_config_readonly() -> dict[str, Any]:
-    """``read_raw_config()`` without the per-call deepcopy, for callers that ONLY READ."""
+    """``read_raw_config()`` without the per-call deepcopy, for callers that ONLY READ.
+    **Mutating the result corrupts the in-process cache for every subsequent caller.**"""
     return ConfigStore.active().read(ConfigLayer.RAW, on_error=OnReadError.EMPTY, readonly=True)
 
 
@@ -1810,7 +1811,8 @@ def load_config() -> dict[str, Any]:
 
 
 def load_config_readonly() -> dict[str, Any]:
-    """``load_config()`` without the defensive deepcopy; never mutate the returned mapping."""
+    """``load_config()`` without the defensive deepcopy. **Mutating the returned dict (or any
+    nested structure) corrupts the in-process cache for every subsequent caller.**"""
     return ConfigStore.active().read(ConfigLayer.MERGED, readonly=True)
 
 
@@ -1977,26 +1979,33 @@ def _load_config_cache_hit(path_key: str, cache_sig: Any) -> Optional[dict[str, 
     return hit if env_snapshot_current(env_snapshot) else None
 
 
+def _usable_load_hit(path_key: str, cache_sig: Any, fail_closed: bool) -> Optional[dict[str, Any]]:
+    hit = _load_config_cache_hit(path_key, cache_sig)
+    return None if (hit is None or (fail_closed and isinstance(hit, FailedConfigRead))) else hit
+
+
 @one_override_scope_per_read
 def _load_config_impl(
-    *, want_deepcopy: bool, config_path: Optional[Path] = None, backup: bool = True,
+    *,
+    want_deepcopy: bool,
+    config_path: Optional[Path] = None,
+    backup: bool = True,
+    allow_backup: Optional[bool] = None,
+    fail_closed: bool = False,
 ) -> dict[str, Any]:
     explicit = config_path is not None
-    if not explicit:
-        snapshot = _worker_config_snapshot()
-        if snapshot is not None:
-            return _deep_merge(copy.deepcopy(DEFAULT_CONFIG), snapshot)
-    ignored = False if explicit else user_config_ignored()
+    write_backup = backup if allow_backup is None else allow_backup
+    if not explicit and (snapshot := _worker_config_snapshot()) is not None:
+        return _deep_merge(copy.deepcopy(DEFAULT_CONFIG), snapshot)
+    ignored = user_config_ignored()
 
-    # Lock-free fast path for cache hits — same publication contract as `_read_raw_config_impl`
-    # above (whole-tuple replace, `_CONFIG_LOCK` only serializes rebuilds and writers).
+    # Lock-free fast path (~0.024ms vs 10010ms stalled behind a save_config() lock).
     try:
-        target_path = config_path if config_path is not None else get_config_path()
-        path_key = f"{target_path}\0ignored" if ignored else str(target_path)
-        if path_key in _LOAD_CONFIG_CACHE:
-            _, fast_sig = _load_config_cache_sig(target_path, ignore_user=ignored)
-            hit = _load_config_cache_hit(path_key, fast_sig)
-            if hit is not None:
+        fast_path = config_path if explicit else get_config_path()
+        fast_key = f"{fast_path}\0ignored" if ignored else str(fast_path)
+        if fast_key in _LOAD_CONFIG_CACHE:
+            _, fast_sig = _load_config_cache_sig(fast_path, ignore_user=ignored)
+            if (hit := _usable_load_hit(fast_key, fast_sig, fail_closed)) is not None:
                 return copy.deepcopy(hit) if want_deepcopy else hit
     except Exception:
         pass
@@ -2004,68 +2013,48 @@ def _load_config_impl(
     with _CONFIG_LOCK:
         if not explicit:
             ensure_hermes_home()
-        target_path = config_path if config_path is not None else get_config_path()
+        target_path = config_path if explicit else get_config_path()
         path_key = f"{target_path}\0ignored" if ignored else str(target_path)
-
         user_sig, cache_sig = _load_config_cache_sig(target_path, ignore_user=ignored)
-
-        hit = _load_config_cache_hit(path_key, cache_sig)
-        if hit is not None:
+        if (hit := _usable_load_hit(path_key, cache_sig, fail_closed)) is not None:
             return copy.deepcopy(hit) if want_deepcopy else hit
-
-        config = copy.deepcopy(DEFAULT_CONFIG)
-
+        if fail_closed and not ignored and user_sig is None:
+            try:
+                config_cache_version(target_path)
+            except FileNotFoundError:
+                pass
+        config, user_config = copy.deepcopy(DEFAULT_CONFIG), {}
         if user_sig is not None:
             try:
-                user_config = read_config_doc(target_path) or {}
-                _CONFIG_PARSE_FAILURES.pop(path_key, None)  # the file reads now (a transient error left the record)
-
-                if "agent" in user_config or "max_turns" in user_config:  # non-mapping `agent:` -> defaults (#144067)
-                    agent_user_config = user_config["agent"] = section_mapping(user_config, "agent")
-                    if "max_turns" in user_config and agent_user_config.get("max_turns") is None:
-                        agent_user_config["max_turns"] = user_config["max_turns"]
-                    user_config.pop("max_turns", None)
-
-                config = _deep_merge(config, user_config)
-                from hermes_cli.moa_config import apply_user_moa_presets
-                apply_user_moa_presets(config, user_config)
-                # Only back up the active home's file when backup=True (never create backups/ in another profile).
-                if backup and (not explicit or target_path == get_config_path()):
-                    from hermes_cli.config_backups import backup_config
-                    backup_config(target_path, "good")
+                config, user_config = _merge_user_config_into(target_path, path_key, config, write_backup)
             except Exception as e:
-                lkg_copy = _last_known_good_fallback(target_path, path_key, cache_sig, e)
-                if lkg_copy is not None:
-                    return copy.deepcopy(lkg_copy) if want_deepcopy else lkg_copy
-                # Defaults stand in for the unreadable file: never the next last-known-good, never saveable, cached like LKG.
-                fallback = FailedConfigRead(
+                if fail_closed:
+                    raise
+                lkg = _last_known_good_fallback(target_path, path_key, cache_sig if backup else None, e)
+                if lkg is not None:
+                    return copy.deepcopy(lkg) if want_deepcopy else lkg
+                fb = FailedConfigRead(
                     _merge_managed_overlay(_expand_env_vars(_canonicalize_config(config)))[0], error=e, fallback="defaults")
-                if cache_sig is not None:
-                    _LOAD_CONFIG_CACHE[path_key] = (*cache_sig, fallback, {})
-                return copy.deepcopy(fallback) if want_deepcopy else fallback
-
+                if cache_sig is not None and backup:
+                    _LOAD_CONFIG_CACHE[path_key] = (*cache_sig, fb, {})
+                return copy.deepcopy(fb) if want_deepcopy else fb
         normalized = _canonicalize_config(config)
         expanded, managed_config = _merge_managed_overlay(_expand_env_vars(normalized))
-        has_user = bool(user_sig is not None and user_config)  # absent/blank -> tombstone (#165098) & EmptyConfigRead (#166276)
-        _LAST_EXPANDED_CONFIG_BY_PATH[path_key] = copy.deepcopy(expanded) if has_user else None
+        has_user = bool(user_sig is not None and user_config)
+        if backup:
+            _LAST_EXPANDED_CONFIG_BY_PATH[path_key] = copy.deepcopy(expanded) if has_user else None
         expanded = expanded if (has_user or ignored) else EmptyConfigRead(expanded)
         if not explicit:
             _note_policy("note_config_policy", (expanded.get("security") or {}).get("redact_secrets"))
         if cache_sig is not None and backup:
-            # The cache stores its own deepcopy so load_config() callers can mutate freely while
-            # load_config_readonly() callers all see the same stable object. The env snapshot
-            # records the values this expansion was made against so later loads detect drift.
             cached_copy = copy.deepcopy(expanded)
             env_snapshot = _env_ref_snapshot(normalized)
             if managed_config:
                 _env_ref_snapshot(managed_config, env_snapshot)
             _LOAD_CONFIG_CACHE[path_key] = (*cache_sig, cached_copy, env_snapshot)
-            # Readonly path returns the same object later calls will see (identity invariant).
-            if not want_deepcopy:
-                return cached_copy
-        elif cache_sig is None:
+            return expanded if want_deepcopy else cached_copy
+        if cache_sig is None and backup:
             _LOAD_CONFIG_CACHE.pop(path_key, None)
-        # First-load result is a fresh dict (not aliased to the cache); safe to return directly.
         return expanded
 
 
