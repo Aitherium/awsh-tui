@@ -345,9 +345,10 @@ overlap, and a command that arrives while the gateway starts up and waits in
 memory until it is ready. A `/steer` that runs as its own queued turn answers
 privately to its sender; text steered into a turn that is already running is
 answered in that turn's lane, or in the channel when it runs after that turn as
-a turn of its own. Not covered, and they may post in the channel: a command
-resumed or replayed after a gateway restart, text of a command that waits in
-the session queue behind other turns, and files, streamed replies and
+a turn of its own. A channel slash command interrupted by a gateway restart is
+not resumed; run it again. Not covered, and they may post in the channel: text
+of a command that waits in the session queue behind other turns, a reply the
+session queue replays after a restart, and files, streamed replies and
 interactive prompts the command sends. In a DM, which is already private, only
 a first reply within two minutes replaces the placeholder. (Commands typed as
 regular messages — `!cmd` in threads, `@Hermes /cmd` — reply as normal visible
