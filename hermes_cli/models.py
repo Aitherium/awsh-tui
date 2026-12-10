@@ -2363,13 +2363,16 @@ def probe_api_models(
         for item in data.get("data", []):
             if isinstance(item, dict) and note_catalog_item(item):
                 continue
+            mid = str(item.get("id", "") if isinstance(item, dict) else "")
             aither_meta = item.get("aither") if isinstance(item, dict) else None
             if isinstance(aither_meta, dict):
                 if aither_meta.get("available") is False or aither_meta.get("parked"):
                     continue
                 if aither_meta.get("alias_of"):
                     continue
-            probed.append(item.get("id", ""))
+                if mid.startswith("or-") or "embed" in mid.lower():
+                    continue
+            probed.append(mid)
         return _probe_result(
             probed, url, candidate_base.rstrip("/"),
             alternate_base if alternate_base != candidate_base else normalized, is_fallback)
