@@ -61,6 +61,60 @@ _HERMES_BRANDING: dict[str, str] = _branding(
     "Hermes", "☤", "Goodbye! ☤", prompt="❯", help_header="(^_^)? Available Commands")
 
 _BUILTIN_SKINS: dict[str, dict[str, Any]] = {
+    "aither": {
+        "name": "aither",
+        "description": "Aitherium Obsidian — awsh v2 Prime Spirit TUI over AitherOS, awdk, and Fusion",
+        "colors": {
+            "banner_border": "#1E293B", "banner_title": "#00E5FF", "banner_accent": "#38BDF8",
+            "banner_dim": "#64748B", "banner_text": "#E2E8F0", "ui_accent": "#00E5FF",
+            "ui_label": "#7C5CFF", "ui_ok": "#34D399", "ui_error": "#F87171", "ui_warn": "#F59E0B",
+            "prompt": "#00E5FF", "input_rule": "#1E3A5F", "response_border": "#00E5FF",
+            "status_bar_bg": "#0C0E13", "status_bar_text": "#CBD5E1",
+            "status_bar_strong": "#00E5FF", "status_bar_dim": "#64748B",
+            "status_bar_good": "#34D399", "status_bar_warn": "#F59E0B", "status_bar_bad": "#FB923C",
+            "status_bar_critical": "#F87171", "session_label": "#7C5CFF",
+            "session_border": "#1E293B", "completion_menu_bg": "#0C0E13",
+            "completion_menu_current_bg": "#172033", "completion_menu_meta_bg": "#07080B",
+            "completion_menu_meta_current_bg": "#1E293B", "selection_bg": "#1E3A5F",
+            "shell_dollar": "#38BDF8", "voice_status_bg": "#0C0E13"},
+        "spinner": {
+            "waiting_faces": ["(◈)", "(❖)", "(⟐)", "(⟁)", "(◎)"],
+            "thinking_faces": ["(◈)", "(⟁)", "(❖)", "(⟐)", "(✦)"],
+            "thinking_verbs": [
+                "routing silicon", "dispatching awdk", "running Fusion",
+                "probing MCTS branches", "verifying with Ignis", "querying AitherOS",
+                "checking live proof", "orchestrating fleet"],
+            "wings": _wings("◈", "❖", "⟐", "✦")},
+        "branding": {
+            "agent_name": "awsh · AitherOS",
+            "welcome": "Aither online — awsh v2 · AitherOS · awdk · Fusion. Type a task or /help for commands.",
+            "goodbye": "Aither standing by. ◈",
+            "response_label": " ◈ Aither ",
+            "prompt_symbol": "◈",
+            "help_header": "◈ Aither Commands"},
+        "tool_prefix": "│",
+        "tool_emojis": {
+            "aither_fusion": "⚡", "aither_router": "◈", "aither_awsh": "❖",
+            "aither_gateway": "⟐", "aither_ask": "✦"},
+        "banner_logo": """[bold #00E5FF] █████╗ ██╗████████╗██╗  ██╗███████╗██████╗        ██████╗ ███████╗[/]
+[bold #1AD1FF]██╔══██╗██║╚══██╔══╝██║  ██║██╔════╝██╔══██╗      ██╔═══██╗██╔════╝[/]
+[#38BDF8]███████║██║   ██║   ███████║█████╗  ██████╔╝█████╗██║   ██║███████╗[/]
+[#5B9DF9]██╔══██║██║   ██║   ██╔══██║██╔══╝  ██╔══██╗╚════╝██║   ██║╚════██║[/]
+[#7C5CFF]██║  ██║██║   ██║   ██║  ██║███████╗██║  ██║      ╚██████╔╝███████║[/]
+[#6D28D9]╚═╝  ╚═╝╚═╝   ╚═╝   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝       ╚═════╝ ╚══════╝[/]""",
+        "banner_hero": """[#00E5FF]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#00E5FF]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⣿⣿⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#38BDF8]⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⡿⠋⠀⠀⠙⢿⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#38BDF8]⠀⠀⠀⠀⠀⠀⠀⢀⣴⡿⠋⠀⠀⣠⣄⠀⠀⠙⢿⣦⡀⠀⠀⠀⠀⠀⠀⠀[/]
+[#5B9DF9]⠀⠀⠀⠀⠀⢀⣴⡿⠋⠀⠀⢀⣾⣿⣿⣷⡀⠀⠀⠙⢿⣦⡀⠀⠀⠀⠀⠀[/]
+[#7C5CFF]⠀⠀⠀⢀⣴⡿⠋⠀⠀⢀⣴⡿⠋◈⠙⢿⣦⡀⠀⠀⠙⢿⣦⡀⠀⠀⠀[/]
+[#7C5CFF]⠀⠀⠀⠀⠙⢿⣦⡀⠀⠀⠙⢿⣦⡀⢀⣴⡿⠋⠀⠀⢀⣴⡿⠋⠀⠀⠀⠀[/]
+[#5B9DF9]⠀⠀⠀⠀⠀⠀⠙⢿⣦⡀⠀⠀⠙⠿⠿⠋⠀⠀⢀⣴⡿⠋⠀⠀⠀⠀⠀⠀[/]
+[#38BDF8]⠀⠀⠀⠀⠀⠀⠀⠀⠙⢿⣦⡀⠀⠀⠀⠀⢀⣴⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#00E5FF]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢿⣦⡀⢀⣴⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#00E5FF]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#64748B]⠀⠀⠀⠀⠀⠀⠀⠀⠀aither prime spirit⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]""",
+    },
     "default": {
         "name": "default", "description": "Classic Hermes — gold and kawaii",
         # Dark-authored; values match the TUI's DARK_THEME so both render the same gold.
