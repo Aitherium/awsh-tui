@@ -308,6 +308,8 @@ _BINARY_SNIFF_BYTES = 4096
 
 # The worker's only nonzero status deemed safe; Python uses 1 for uncaught exceptions.
 _WORKER_SKIP_EXIT_CODE = 3
+# How long the isolated reader may take before the guard refuses the command (fails closed).
+_WORKER_TIMEOUT_S = 5.0
 
 _ReadRemoteScriptFn = Callable[[str], Optional[str]]
 
@@ -1324,7 +1326,7 @@ def _read_referenced_script_isolated(
             [sys.executable, "-I", "-S", "-B", str(Path(__file__).absolute()),
              str(path), str(_capped_read_limit(max_bytes))],
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=5.0, check=False,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=_WORKER_TIMEOUT_S, check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
         return None, True

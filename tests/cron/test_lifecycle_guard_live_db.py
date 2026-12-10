@@ -106,6 +106,24 @@ with sqlite3.connect(sys.argv[1], timeout=0) as conn:
                 conn.close()
 
 
+@pytest.mark.platforms("macos", "linux")
+def test_a_child_read_that_never_returns_fails_closed_within_its_limit(tmp_path, monkeypatch):
+    """The isolated reader is bounded: a child stuck on its read is killed and the scan is refused."""
+    import time
+
+    script = tmp_path / "stalled.sh"
+    script.write_text("echo hi\n", encoding="utf-8")
+    stuck_child = tmp_path / "stuck-python"
+    stuck_child.write_text("#!/bin/sh\nexec sleep 30\n", encoding="utf-8")
+    stuck_child.chmod(0o755)
+    monkeypatch.setattr(lifecycle_guard.sys, "executable", str(stuck_child))
+    monkeypatch.setattr(lifecycle_guard, "_WORKER_TIMEOUT_S", 0.5)
+
+    started = time.monotonic()
+    assert lifecycle_guard._read_referenced_script(script) == (None, True)
+    assert time.monotonic() - started < 10
+
+
 def test_referenced_script_worker_crash_blocks_scan(tmp_path, monkeypatch):
     script = tmp_path / "script.sh"
     script.write_text("echo ok\n", encoding="utf-8")
