@@ -8,7 +8,7 @@ description: >
   groups, attachments, reactions and home-channel cron delivery. Phone
   numbers are treated as PII in logs.
 author: NousResearch
-# ``requires_env`` / ``optional_env`` entries are surfaced in the ``hermes config`` UI via the
+# ``requires_env`` / ``optional_env`` entries are surfaced in the ``aither config`` UI via the
 # platform-plugin env var injector in ``aither_cli/config.py``.
 requires_env:
   - name: SIGNAL_HTTP_URL

@@ -440,7 +440,7 @@ def rollback(backup_id: Optional[str] = None) -> tuple[bool, str, Optional[Path]
     target = _resolve_backup(backup_id)
     if target is None:
         return (False, "no matching backup found" + (f" for id '{backup_id}'" if backup_id else "")
-                + " (use `hermes curator rollback --list` to see available snapshots)", None)
+                + " (use `aither curator rollback --list` to see available snapshots)", None)
     archive = target / _ARCHIVE_NAME
     if not archive.exists():
         return (False, f"snapshot {target.name} has no skills.tar.gz — corrupted?", None)

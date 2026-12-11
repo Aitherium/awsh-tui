@@ -583,13 +583,13 @@ def browser_vault_save_login(label: str = "", task_id: Optional[str] = None) -> 
     if prompt is None or not can_prompt_here():
         return json.dumps({"success": False, "error_type": "prompt_unavailable",
                            "error": (f"This session cannot ask the user for a login (headless/cron/API). Tell them to run "
-                                     f"`hermes vault add` or use Desktop → Settings → Passwords & Logins for {origin}.")})
+                                     f"`aither vault add` or use Desktop → Settings → Passwords & Logins for {origin}.")})
     host = origin.split("://", 1)[-1]
     site = label.strip() or host
     try:
         answer = prompt(origin, host)  # the prompt names the site by host: the user recognises URLs, not agent labels
     except VaultPromptUnavailable:
-        return _prompt_unavailable("save-login", "run `hermes vault add` or use Desktop → Settings → "
+        return _prompt_unavailable("save-login", "run `aither vault add` or use Desktop → Settings → "
                                                  f"Passwords & Logins for {origin}")
     if not answer or not answer.get("password") or not answer.get("identifier"):
         return json.dumps({"success": False, "error_type": "save_declined",
@@ -762,7 +762,7 @@ def browser_vault_fill(handle: str, task_id: Optional[str] = None, *, with_ident
                 "success": False,
                 "error": (
                     f"No vault item with handle {handle!r}. Use browser_vault action=list. "
-                    "To save a credential: run `hermes vault add` in a terminal, or "
+                    "To save a credential: run `aither vault add` in a terminal, or "
                     "in the desktop app open Settings → Credential Vault."
                 ),
             }

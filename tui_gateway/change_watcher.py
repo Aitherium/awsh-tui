@@ -862,7 +862,7 @@ def _platforms_sig():
 def _skills_sig():
     """The skill roots' stat signature for every scope a session resolved commands in (each profile
     home and session repo, not only the launch one: ``agent.skill_commands.published_scopes_signature``):
-    a skill installed or removed from another terminal (``hermes skills install``, a dropped SKILL.md,
+    a skill installed or removed from another terminal (``aither skills install``, a dropped SKILL.md,
     nested under a category) moves it, and attached clients refetch ``commands.catalog`` from this
     gateway instead of rescanning disk."""
     from agent.skill_commands import published_scopes_signature
@@ -1034,7 +1034,7 @@ def _broadcast_watched_changes(now: float | None = None) -> None:
 
 
 def _push_approval_mode_changes() -> None:
-    """A served profile's ``approvals.mode`` moved (a settings save, ``hermes config set``, a hand edit:
+    """A served profile's ``approvals.mode`` moved (a settings save, ``aither config set``, a hand edit:
     any writer): the gateway owner in this process re-publishes ``session.info`` to that profile's open
     chats. One config signature read per served profile; nothing in a process that runs no owner."""
     import sys

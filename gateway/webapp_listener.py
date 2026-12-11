@@ -4,12 +4,12 @@
 listener to ``webapp.host``/``webapp.port`` (a stable port, so the browser's URL survives restarts) and
 its dashboard mount serves the Webapp bundle. ``webapp.host`` is ``127.0.0.1``, ``::1`` or ``localhost``
 (the binds the sign-in gate leaves local-only), a wildcard (``0.0.0.0``/``::``) or one literal IP address
-of this machine (a LAN or Tailscale address, as ``hermes dashboard --host`` took it). A wildcard or a
+of this machine (a LAN or Tailscale address, as ``aither dashboard --host`` took it). A wildcard or a
 specific address is gated by dashboard sign-in like any non-loopback listener. A specific address also
 gets a loopback socket on the same port, behind the same sign-in, so native clients keep a loopback
 origin (:func:`loopback_companion`).
 ``webapp.public_url`` is the address a reverse proxy or tunnel serves the Webapp at: it engages the same
-sign-in on a loopback bind, and ``dashboard.public_url`` (``hermes dashboard``'s) never applies here.
+sign-in on a loopback bind, and ``dashboard.public_url`` (``aither dashboard``'s) never applies here.
 Native clients (Desktop, the CLI, Ink) dial the loopback address this module derives from the bind.
 
 The browser's credential is the dashboard session token. With the Webapp on, the gateway keeps that
@@ -77,7 +77,7 @@ def _config_document(home: Path) -> dict:
     """*home*'s config: the merged one (managed overlay, ``${ENV}`` expansion) for this process's own
     home, which is always the case in the gateway; otherwise that home's file as written under the
     administrator's managed overlay (machine-wide, so that home's gateway applies it too), which
-    ``hermes webapp`` reads about the gateway it targets, before asking that gateway itself."""
+    ``aither webapp`` reads about the gateway it targets, before asking that gateway itself."""
     from aither_cli.config import load_config_readonly, read_user_config_raw
     from aither_cli.managed_scope import apply_managed_overlay
     from hermes_constants import get_hermes_home
@@ -413,11 +413,11 @@ def _one_use_links_work(platform: str = sys.platform) -> bool:
     return platform == "win32" or (platform == "linux" and not is_wsl())
 
 
-#: How every missing-bundle reason starts; ``hermes webapp --status`` asks for no restart after it.
+#: How every missing-bundle reason starts; ``aither webapp --status`` asks for no restart after it.
 NOT_BUILT = "The Webapp is not built"
-#: Why a bundle ``hermes update`` could not rebuild is not served (``aither_cli.webapp.mark_webapp_stale``).
-NOT_REBUILT = (f"{NOT_BUILT} for this version of Hermes: hermes update could not rebuild it. "
-               "Run hermes webapp to rebuild it.")
+#: Why a bundle ``aither update`` could not rebuild is not served (``aither_cli.webapp.mark_webapp_stale``).
+NOT_REBUILT = (f"{NOT_BUILT} for this version of Hermes: aither update could not rebuild it. "
+               "Run aither webapp to rebuild it.")
 
 
 def bundle_stale_reason(dist) -> str | None:
@@ -427,12 +427,12 @@ def bundle_stale_reason(dist) -> str | None:
 
 
 def bundle_missing_reason(dist) -> str | None:
-    """Why the Webapp cannot be served from *dist* (no bundle, or one ``hermes update`` could not
+    """Why the Webapp cannot be served from *dist* (no bundle, or one ``aither update`` could not
     rebuild), or None once it is built. The listener serves a bundle the moment it appears or is
     rebuilt, so building it needs no gateway restart."""
     if (Path(dist) / "index.html").is_file():
         return bundle_stale_reason(dist)
-    return f"{NOT_BUILT} ({Path(dist) / 'index.html'} is missing). Run hermes webapp to build it."
+    return f"{NOT_BUILT} ({Path(dist) / 'index.html'} is missing). Run aither webapp to build it."
 
 
 def _bundle_missing(web) -> str | None:
@@ -448,7 +448,7 @@ _STILL_STARTING = "The Webapp is still starting; try again in a moment."
 
 
 def register_control_verbs(runner, home, server=None, *, links_checked: bool | None = None) -> None:
-    """The private control-socket verbs ``hermes webapp`` uses on *server* (the runner's control
+    """The private control-socket verbs ``aither webapp`` uses on *server* (the runner's control
     server by default); only an authenticated same-user peer reaches them. The gateway registers them
     before its control socket answers, so they answer from its first moment: :data:`STARTING` until
     the listener sets ``runner.webapp_status``. ``webapp-launch`` returns a one-use launch link, so
@@ -494,7 +494,7 @@ def register_control_verbs(runner, home, server=None, *, links_checked: bool | N
         bound = getattr(getattr(getattr(web, "app", None), "state", None), "bound_host", None)
         if status["state"] == "serving" and isinstance(bound, str):
             # The host this listener bound, loopback and wildcard included (``address`` names only a
-            # specific one), so hermes webapp can tell 127.0.0.1 from 0.0.0.0 and restart onto its config.
+            # specific one), so aither webapp can tell 127.0.0.1 from 0.0.0.0 and restart onto its config.
             status["bind_host"] = bound
         return status
 

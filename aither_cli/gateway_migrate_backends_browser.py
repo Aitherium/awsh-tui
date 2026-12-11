@@ -1,11 +1,11 @@
 """What a backend move changes for a browser, said before the user confirms it.
 
-Words only: the plan text of ``hermes gateway migrate --backends --apply`` (``format_plan``) prints these
+Words only: the plan text of ``aither gateway migrate --backends --apply`` (``format_plan``) prints these
 lines from fields the plan already has. Nothing here decides what a move does.
 
 After a move the old backend's address is served by the gateway's Webapp (the browser version of Hermes
 Desktop), so the Web Dashboard's own pages are not served there. On a loopback address that asks for no
-sign-in the Webapp opens only through the one-use link ``hermes webapp`` hands the browser. Each line says
+sign-in the Webapp opens only through the one-use link ``aither webapp`` hands the browser. Each line says
 only what the plan's fields make certain for this plan.
 """
 
@@ -17,7 +17,7 @@ DASHBOARD_PAGES = ("Sessions", "Analytics", "Logs", "Cron", "Skills", "Plugins",
 
 
 def launch_link_only(plan) -> bool:
-    """Whether the address the Webapp takes will open only through ``hermes webapp``: that bind (with the
+    """Whether the address the Webapp takes will open only through ``aither webapp``: that bind (with the
     public URL the move copies, if any) leaves the gateway's sign-in gate off. Decided from the address
     the Webapp will serve, never from the old backend's sign-in state. False without an address."""
     from aither_cli.web_server_boundary import public_hosts_engage_gate, public_url_hosts, should_require_auth

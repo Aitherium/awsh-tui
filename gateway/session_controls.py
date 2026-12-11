@@ -806,7 +806,7 @@ class AuthorityConnection:
         live_reconnect = reconnect and replay_from is not None
         # Only a local route has a stored creation policy to refresh; a platform lane's turns read the profile.
         if 'session:control' in self.actor.capabilities and getattr(mounted, 'platform', None) == Platform.LOCAL:
-            # A client attaching (main's `hermes -c` was a new process) re-reads the config-derived settings
+            # A client attaching (main's `aither -c` was a new process) re-reads the config-derived settings
             # (CFG-2); a snapshot poll on this attachment or a live same-epoch reconnect does not. Any open
             # still adopts a frozen Bot Chat whose earlier open found it busy (Desktop's warm
             # `session.activate` resumes on one connection).

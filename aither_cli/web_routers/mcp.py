@@ -438,5 +438,5 @@ async def install_removed_catalog_entry():
     raise HTTPException(
         status_code=410,
         detail="The MCP catalog was removed. Add the server with "
-        "`hermes mcp add <name> --url <url> [--auth oauth]` or POST /api/mcp/servers.",
+        "`aither mcp add <name> --url <url> [--auth oauth]` or POST /api/mcp/servers.",
     )

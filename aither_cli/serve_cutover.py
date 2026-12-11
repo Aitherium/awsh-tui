@@ -1,17 +1,17 @@
-"""Read-only facts behind the web-surface rows of ``hermes doctor`` and ``hermes status``: who owns this
-home's chat sessions (the gateway, or a standalone ``hermes serve`` / ``hermes dashboard`` in
+"""Read-only facts behind the web-surface rows of ``aither doctor`` and ``aither status``: who owns this
+home's chat sessions (the gateway, or a standalone ``aither serve`` / ``aither dashboard`` in
 ``dashboard.sessions: legacy`` mode) and the next step to the gateway's Webapp.
 
 Every probe here only reads: config through ``sessions_mode`` and ``webapp_settings`` (of the home whose
 gateway serves this one), the gateway snapshot, and the ``gateway migrate --backends`` report scan (``ps``,
 ``/proc``, ``systemctl show``, ``launchctl print``, ``schtasks /Query``), judged per home by the
-``hermes update`` old-backend notice's own check (``backends_serving_home``). Nothing stops, starts or writes a
-service, unit or config file; doctor's gateway snapshot, like ``hermes status``'s, may remove this home's stale
+``aither update`` old-backend notice's own check (``backends_serving_home``). Nothing stops, starts or writes a
+service, unit or config file; doctor's gateway snapshot, like ``aither status``'s, may remove this home's stale
 ``gateway.pid`` (its process verified gone).
 Each probe that fails reads as unknown, so a host without systemd, launchd or schtasks reports what it can.
 An agent Hermes Cloud runs (``HERMES_HOSTING=nous_cloud``) is managed by the platform and gets no note.
 
-``hermes doctor`` runs the full scan. ``hermes status`` (``thorough=False``) starts no process on a host
+``aither doctor`` runs the full scan. ``aither status`` (``thorough=False``) starts no process on a host
 with no serve/dashboard unit file in the usual systemd/launchd folders (and no launchd plist that runs one):
 it reads config and those files only, and scans only when such a file exists, so a backend started by hand shows in doctor, not in status.
 """
@@ -48,7 +48,7 @@ class CutoverFacts:
     webapp_enabled: Optional[bool] = None
     gateway_installed: Optional[bool] = None
     gateway_running: Optional[bool] = None
-    #: How to type ``hermes`` for this home in a fresh shell (``hermes -p NAME``): every printed step uses it.
+    #: How to type ``hermes`` for this home in a fresh shell (``aither -p NAME``): every printed step uses it.
     command: str = "hermes"
     #: The same for the home whose gateway serves this one (the default home's for a named profile it serves):
     #: ``gateway install`` is run there, since a named profile is refused a gateway of its own.
@@ -82,7 +82,7 @@ def _home() -> Path:
 
 def _gateway_home() -> Path:
     """The home whose gateway serves this one: the default home's for a named profile it multiplexes (the
-    way ``hermes webapp`` picks it), else this home."""
+    way ``aither webapp`` picks it), else this home."""
     from aither_cli.gateway_runtime_multiplex import implied_host_root
     home = _home()
     return implied_host_root(home) or home
@@ -135,7 +135,7 @@ def _unit_files_present() -> bool:
 
 def _backend_plist_present() -> bool:
     """A launchd plist under any name (``ai.hermes.dashboard.plist``) whose ``ProgramArguments`` run
-    ``hermes dashboard`` / ``hermes serve``: the way ``collect_backends`` recognises one."""
+    ``aither dashboard`` / ``aither serve``: the way ``collect_backends`` recognises one."""
     from aither_cli.gateway_migrate_backends import _launchd_plists
     from aither_cli.main_dashboard import _parse_dashboard_runtime
     return any(argv and _parse_dashboard_runtime(argv) is not None for _path, _home, argv in _launchd_plists().values())
@@ -205,7 +205,7 @@ def next_step(facts: CutoverFacts) -> Optional[str]:
 
 
 def status_line(facts: CutoverFacts) -> Optional[str]:
-    """``hermes status``'s Web row, or None where there is nothing to say (Cloud, a plain gateway host)."""
+    """``aither status``'s Web row, or None where there is nothing to say (Cloud, a plain gateway host)."""
     if facts.verdict == CLOUD or (facts.verdict == CLEAN and not facts.webapp_enabled):
         return None
     hint = {LEGACY: f" (next: remove dashboard.sessions: legacy, or `{facts.command} webapp`)",

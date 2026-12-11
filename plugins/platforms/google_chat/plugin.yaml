@@ -9,7 +9,7 @@ description: >
   outbound messages. Native file attachments are delivered via per-user OAuth
   (each user runs /setup-files once in their own DM).
 author: Ramón Fernández
-# ``requires_env`` entries are surfaced in ``hermes config`` UI via the
+# ``requires_env`` entries are surfaced in ``aither config`` UI via the
 # platform-plugin env var injector in ``aither_cli/config.py``.  Using the
 # rich-dict form lets us contribute description/url/prompt metadata so users
 # see helpful guidance instead of the auto-generated fallback text.

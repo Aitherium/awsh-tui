@@ -48,7 +48,7 @@ def is_connected(config) -> bool:
 
 
 def interactive_setup() -> None:
-    """`hermes gateway setup` flow for A2A."""
+    """`aither gateway setup` flow for A2A."""
     from aither_cli.setup import prompt, prompt_yes_no, save_env_value, get_env_value, print_header, print_info, print_warning
     from .security import _parse_peer_tokens
     print_header("A2A (Agent-to-Agent)")

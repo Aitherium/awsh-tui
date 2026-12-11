@@ -90,7 +90,7 @@ def open_worker_log(log_path: Path):
 def open_task_worker_log(task, board: Optional[str]):
     """Append-mode per-task log (a re-run on unblock appends, never overwrites),
     rotated first. Anchored at the board root (not the shared kanban root) so
-    `hermes kanban log` reads its own file and boards sharing task ids don't
+    `aither kanban log` reads its own file and boards sharing task ids don't
     collide. Reached as ``kanban_db_dispatch._open_worker_log``."""
     from aither_cli import kanban_db as _kb
     log_path = _kb.worker_log_path(task.id, board=board)

@@ -1,4 +1,4 @@
-"""Who holds the address a ``hermes dashboard`` / ``hermes serve`` was asked to bind, when it is this
+"""Who holds the address a ``aither dashboard`` / ``aither serve`` was asked to bind, when it is this
 home's own gateway.
 
 A host moved to the gateway serves the Webapp from the gateway's listener, often on the address the
@@ -184,7 +184,7 @@ def _listener_serves_webapp(holder: GatewayHolder) -> bool:
 
 
 def gateway_webapp_summary(host: str, port: int, home: Optional[Path] = None) -> Optional[str]:
-    """One line for ``hermes dashboard --status`` when this home's gateway serves the Webapp on the
+    """One line for ``aither dashboard --status`` when this home's gateway serves the Webapp on the
     concrete address *host*:*port* the status probe reached (its live listener takes that address),
     else None."""
     holder = gateway_holding_port(port, home, host=host)
@@ -205,8 +205,8 @@ def launcher_examples(platform: str) -> str:
 
 def _command_name(headless: Optional[bool]) -> str:
     if headless is None:
-        return "hermes dashboard / hermes serve"
-    return "hermes serve" if headless else "hermes dashboard"
+        return "aither dashboard / aither serve"
+    return "aither serve" if headless else "aither dashboard"
 
 
 def describe_gateway_holder(holder: GatewayHolder, host: str, port: int, *,
@@ -220,7 +220,7 @@ def describe_gateway_holder(holder: GatewayHolder, host: str, port: int, *,
                  "Dashboard's pages."]
         if holder.webapp_state != "serving":
             lines.append(f"  {holder.webapp_reason}")
-        lines.append(f"  Gateway listener: {holder.listener_address}. To open it, run hermes webapp "
+        lines.append(f"  Gateway listener: {holder.listener_address}. To open it, run aither webapp "
                      "with the same profile selection you used for the original command.")
         lines.append(f"  `{command}` cannot start on this port while the gateway holds it. Stop whatever starts "
                      f"it (for example its {launcher_examples(sys.platform)}), or pass --port <other> to run it "
@@ -228,4 +228,4 @@ def describe_gateway_holder(holder: GatewayHolder, host: str, port: int, *,
         return lines
     return [f"  Port {port} is held by this profile's Hermes gateway{pid} (its listener at "
             f"{holder.api_origin}). Retrying will not free it: pass --port <other> "
-            "(--port 0 picks a free ephemeral port), or stop the gateway (hermes gateway stop)."]
+            "(--port 0 picks a free ephemeral port), or stop the gateway (aither gateway stop)."]

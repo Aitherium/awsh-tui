@@ -4,7 +4,7 @@ Sign-in only decides whether a browser may open the dashboard or Webapp; it neve
 identity, so a signed-in person gets the owner's chats, memory, agent and terminal. A provider that
 cannot promise a single account (``DashboardAuthProvider.single_account`` unset: self-hosted OIDC,
 whose IdP app decides who signs in, and any third-party provider) is named here, so the serve
-startup log, ``hermes doctor`` and Desktop's Web Access pane can say so and point at the docs.
+startup log, ``aither doctor`` and Desktop's Web Access pane can say so and point at the docs.
 """
 from __future__ import annotations
 

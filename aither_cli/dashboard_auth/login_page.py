@@ -384,10 +384,10 @@ _TOKEN_MODE_HTML = _render_notice_html(
 
 # Loopback gateway-hosted Webapp (``private_launch(app.state)``): browser login cookies on
 # 127.0.0.1 are shared across ports (RFC 6265 §8.5), so the loopback Webapp opens strictly
-# via a ``hermes webapp`` private launch link rather than browser sign-in cookies.
+# via a ``aither webapp`` private launch link rather than browser sign-in cookies.
 _PRIVATE_LAUNCH_HTML = _render_notice_html(
     title="Launch-link sign-in — Hermes Agent",
-    heading="Open with hermes webapp",
+    heading="Open with aither webapp",
     body=(
         "<p>This local loopback Webapp opens through a private launch link,\n"
         "not browser sign-in cookies.</p>\n"
@@ -398,10 +398,10 @@ _PRIVATE_LAUNCH_HTML = _render_notice_html(
     ),
 )
 
-# The same rule on the standalone loopback dashboard, whose links come from ``hermes dashboard``.
+# The same rule on the standalone loopback dashboard, whose links come from ``aither dashboard``.
 _PRIVATE_DASHBOARD_LAUNCH_HTML = _render_notice_html(
     title="Launch-link sign-in — Hermes Agent",
-    heading="Open with hermes dashboard",
+    heading="Open with aither dashboard",
     body=(
         "<p>This local dashboard opens through a one-use launch link,\n"
         "not browser sign-in cookies.</p>\n"

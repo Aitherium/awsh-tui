@@ -1,4 +1,4 @@
-"""``hermes import --keep-host``: restore a backup over an agent whose host set part of it up.
+"""``aither import --keep-host``: restore a backup over an agent whose host set part of it up.
 
 A Hermes Cloud agent is provisioned by its platform: it is signed in to Nous Portal, its model and
 tools route through Nous, its dashboard is gated by the portal's OAuth client, and its scheduler is
@@ -7,7 +7,7 @@ everything that makes the agent theirs (memory, persona, skills, conversations, 
 their other API keys and logins) while the host-owned pieces stay as the host set them.
 
 This is not a second restore. :class:`KeepHostImport` is a per-member policy that
-``hermes import`` applies inside its own checked restore (the traversal and resolved-root checks
+``aither import`` applies inside its own checked restore (the traversal and resolved-root checks
 included), under the same ``exclusive_maintenance`` reservation, so nothing here writes outside it.
 
 * The root home's ``config.yaml``: the top-level sections in :data:`HOST_CONFIG_KEYS` keep the
@@ -25,7 +25,7 @@ included), under the same ``exclusive_maintenance`` reservation, so nothing here
   computer keeps answering until the user switches the bot over. Written into the same merged
   ``config.yaml`` the restore publishes.
 * ``--routines-paused`` (the Desktop transfer passes it; an undo does not): every scheduled job the
-  archive brings, in the root and in each profile, arrives paused (``hermes cron pause``'s own
+  archive brings, in the root and in each profile, arrives paused (``aither cron pause``'s own
   write, applied to a staged copy of the job store before it is published, so no tick ever sees a
   runnable copy), and its first resume starts at its next future run: occurrences that fell due
   while it was paused belong to the source computer.
@@ -38,16 +38,16 @@ included), under the same ``exclusive_maintenance`` reservation, so nothing here
   host's runtime records. A profile only the destination has is left exactly as it is, except on
   an undo: the undo point lists the profiles the agent had, and one the transfer brought is removed.
 
-The undo point is a full ``hermes backup`` of the destination (memory-provider files outside the
+The undo point is a full ``aither backup`` of the destination (memory-provider files outside the
 home included), taken under the reservation after the gateway drained, in
 ``backups/pre-transfer-*.zip`` (the last three are kept). An import that wrote files and did not
 finish leaves a marker naming its undo point, and the next keep-host import (a retry) reuses it
-instead of backing up a half-restored agent. ``hermes import <undo point> --force --keep-host`` puts
+instead of backing up a half-restored agent. ``aither import <undo point> --force --keep-host`` puts
 the agent back.
 
-In an s6 container (the image Hermes Cloud runs) the gateway owns the profile, and ``hermes import``
+In an s6 container (the image Hermes Cloud runs) the gateway owns the profile, and ``aither import``
 refuses ``state.db`` while it does. :func:`gateway_paused` asks the gateway to drain and exit through
-its control socket (the ``pause-for-update`` verb ``hermes update`` uses) with its s6 slot marked
+its control socket (the ``pause-for-update`` verb ``aither update`` uses) with its s6 slot marked
 run-once so the supervisor does not bring it back mid-restore, then starts the slot again.
 """
 
@@ -315,7 +315,7 @@ def kept_summary(root: Path) -> list[str]:
 
 
 def create_undo_point(root: Path, external_targets: Mapping[str, Path]) -> Optional[Path]:
-    """A full backup of ``root`` as ``hermes backup`` collects it (the memory provider's files outside
+    """A full backup of ``root`` as ``aither backup`` collects it (the memory provider's files outside
     the home included), plus the existing files at ``external_targets``, the paths the archive's
     ``_external/`` members are written to, each under the name it maps from (one that restores to it).
     None when it could not be written whole."""
@@ -489,7 +489,7 @@ class KeepHostImport:
             raise KeepHostRefused("could not back up this agent first (the undo point); nothing was restored")
         if reused:
             print("  An earlier transfer into this agent did not finish; its undo point still applies.")
-        print(f"{UNDO_POINT_LINE}{self.undo}\n  To put this agent back: hermes import {self.undo} --force --keep-host")
+        print(f"{UNDO_POINT_LINE}{self.undo}\n  To put this agent back: aither import {self.undo} --force --keep-host")
 
     def skips(self, parts: tuple[str, ...]) -> bool:
         """Members the destination keeps its own copy of."""
@@ -589,7 +589,7 @@ class KeepHostImport:
         if left:
             print(f"  Left as they are (not in this backup): profile(s) {', '.join(left)}")
         if errors or problems:
-            print(f"\n  The restore did not finish. To put this agent back: hermes import {self.undo} --force --keep-host")
+            print(f"\n  The restore did not finish. To put this agent back: aither import {self.undo} --force --keep-host")
             return problems
         from aither_cli.backup import _prune_prefixed_zips
         self._marker().unlink(missing_ok=True)
@@ -626,7 +626,7 @@ class KeepHostImport:
         self.tombstoned = sorted(self.created)
 
     def remove_created_profiles(self) -> None:
-        """Remove the tombstoned profiles through ``hermes profile delete``'s own flow (services,
+        """Remove the tombstoned profiles through ``aither profile delete``'s own flow (services,
         multiplexer, identity, the owner wait), after the import released their ``gateway.lock``:
         removing a home whose lock this process holds fails on Windows and frees the lock on POSIX."""
         from aither_cli.profiles import ProfileIdentitySettlementPending, delete_profile
@@ -639,7 +639,7 @@ class KeepHostImport:
             except (OSError, RuntimeError, ValueError) as exc:
                 self.errors.append(f"  profiles/{name}: {exc}")
         if self.tombstoned and self.errors:
-            print(f"\n  The restore did not finish. To put this agent back: hermes import {self.undo} --force --keep-host")
+            print(f"\n  The restore did not finish. To put this agent back: aither import {self.undo} --force --keep-host")
 
     def _clear_absent_host_files(self) -> list[str]:
         """A host file the archive does not carry keeps only its host-owned part."""
@@ -743,7 +743,7 @@ def _pausable(cron_jobs: Any, job: dict[str, Any]) -> bool:
 
 def _pause_store(stage: Path) -> list[str]:
     """Pause every job that could fire in the cron store under *stage* (a home with
-    ``cron/jobs.json``) the way ``hermes cron pause`` writes it; the names it paused."""
+    ``cron/jobs.json``) the way ``aither cron pause`` writes it; the names it paused."""
     from cron import jobs as cron_jobs
     names = []
     with cron_jobs.use_cron_store(stage):
@@ -763,7 +763,7 @@ def _pause_store(stage: Path) -> list[str]:
 @contextmanager
 def paused_jobs_copy(jobs_file: Path, stage_parent: Path):
     """``(path, names)``: a copy of *jobs_file* with every job that could fire paused, for an
-    archive that must never carry a runnable copy (``hermes backup --routines-paused``: a receiver
+    archive that must never carry a runnable copy (``aither backup --routines-paused``: a receiver
     older than ``--routines-paused`` restores the jobs as they are). The live store is untouched;
     the copy is removed on exit."""
     import shutil
@@ -784,7 +784,7 @@ def routine_stores(files: list[tuple[Path, Path]]) -> list[tuple[Path, Path]]:
 
 def write_paused_routines(zf: zipfile.ZipFile, jobs_files: list[tuple[Path, Path]], hermes_root: Path,
                           errors: list[str]) -> int:
-    """``hermes backup --routines-paused``: archive each job store with every job that could fire
+    """``aither backup --routines-paused``: archive each job store with every job that could fire
     paused; how many it paused. The live stores keep running: only the archive's copies are paused."""
     from aither_cli.backup import _write_zip_file
     paused = 0
@@ -801,7 +801,7 @@ def write_paused_routines(zf: zipfile.ZipFile, jobs_files: list[tuple[Path, Path
 def _publish_jobs(zf: zipfile.ZipFile, member: str, target: Path, mode: Optional[int], *,
                   policy: KeepHostImport, label: str) -> None:
     """A home's ``cron/jobs.json`` with every job that could fire paused (``--routines-paused``),
-    the way ``hermes cron pause`` writes it, in a staged store renamed into place afterwards: the
+    the way ``aither cron pause`` writes it, in a staged store renamed into place afterwards: the
     home never holds a runnable copy, even for a tick from outside the gateway."""
     import shutil
     from aither_cli.backup_restore import (
@@ -864,7 +864,7 @@ def gateway_paused(home: Path):
 
     The gateway drains its in-flight turns and exits (control-socket ``pause-for-update``); its
     slot is marked run-once first (``s6-svc -O``) so s6 does not relaunch it into the restore.
-    Outside an s6 container this does nothing: ``hermes import`` keeps refusing a live gateway.
+    Outside an s6 container this does nothing: ``aither import`` keeps refusing a live gateway.
     """
     from gateway.control_socket import pause_gateway_for_update
     from gateway.runtime_ownership import OwnershipConflict
@@ -890,7 +890,7 @@ def gateway_paused(home: Path):
             manager.start(slot)
             print(f"Started the gateway ({slot}) again.")
         except (S6Error, OSError) as exc:
-            print(f"{GATEWAY_DOWN_LINE}{slot}: {exc}\n  Start it with: hermes gateway start")
+            print(f"{GATEWAY_DOWN_LINE}{slot}: {exc}\n  Start it with: aither gateway start")
 
 
 def _had_profiles(zf: zipfile.ZipFile, prefix: str) -> Optional[set[str]]:

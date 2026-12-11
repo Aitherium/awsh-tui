@@ -233,7 +233,7 @@ def load_memory_provider(name: str, *, register_skills: Optional[bool] = None,
         logger.debug("Memory provider '%s' not found in bundled, user plugins, or entry points", name)
         return None
     if provider_dir is not None and _explicitly_disabled(name, provider_dir):
-        # The Plugins hub / `hermes plugins disable` (or an update that could not install it) park a
+        # The Plugins hub / `aither plugins disable` (or an update that could not install it) park a
         # user-installed provider in ``plugins.disabled``; the loader must honour it or "disabled" is a lie.
         logger.warning("%s", parked_provider_notice(name))
         return None
@@ -254,7 +254,7 @@ def load_memory_provider(name: str, *, register_skills: Optional[bool] = None,
 def import_memory_provider_module(name: Optional[str] = None) -> bool:
     """Import the provider's module (default: the configured ``memory.provider``) WITHOUT
     constructing a provider — the later ``load_memory_provider`` then hits ``sys.modules``
-    instead of a fresh native extension load. Exists so ``hermes acp`` can pay the heavy
+    instead of a fresh native extension load. Exists so ``aither acp`` can pay the heavy
     import (numpy / ML stack) on the main thread before any other thread starts: on Windows
     a first-time native import racing another thread's import chain deadlocked
     ``session/new`` (#58083). False when no provider is configured, the provider is
@@ -604,7 +604,7 @@ def missing_dependencies_notice(name: str) -> str:
     """How to restore a provider in the user plugins dir whose declared Python dependencies the
     environment Hermes runs in cannot import (an update or repair rebuilt it without them, #134469),
     or "". Only those are PM members (``pm.plugins_state.enabled_selection`` adds the active
-    provider of the home's plugins dir), so only for them does ``hermes pm repair`` restore the
+    provider of the home's plugins dir), so only for them does ``aither pm repair`` restore the
     packages; bundled, project-local and pip providers keep the generic notice."""
     from aither_cli.plugins_loader import installed_in_selected_environment, missing_dependencies_in
     provider_dir, user_dir = find_provider_dir(name), _get_user_plugins_dir()
@@ -622,7 +622,7 @@ def missing_dependencies_notice(name: str) -> str:
         return (f"Its Python dependencies ({deps}) were installed after this process started, and a running "
                 "process never switches dependency environments: restart Hermes to load them.")
     return (f"Its Python dependencies are missing from the environment Hermes runs in ({deps}): "
-            "run `hermes pm repair`, then restart Hermes.")
+            "run `aither pm repair`, then restart Hermes.")
 
 
 def _hermes_fit_error(provider_dir: Path) -> Optional[str]:

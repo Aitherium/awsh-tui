@@ -92,7 +92,7 @@ def _self_cloned_next_step(path: Path) -> str:
     if path.is_symlink() or is_junction(path):
         # `adopt` refuses a link on purpose: Hermes never updates or deletes files outside its plugins dir.
         return f"linked to {os.path.realpath(path)}; pull updates in that checkout"
-    return "self-cloned; run `hermes plugins adopt` first"
+    return "self-cloned; run `aither plugins adopt` first"
 
 
 def check_local_provenance(prov: Provenance) -> CheckResult:
@@ -127,13 +127,13 @@ def check_local_provenance(prov: Provenance) -> CheckResult:
         # threat class as a swap; never adopt silently
         result.needs_fixing = (
             f"manifest declares update_url {claimed!r} but no url was saved "
-            "at install; run `hermes plugins trust-update-url` after review"
+            "at install; run `aither plugins trust-update-url` after review"
         )
         return result
     if saved is not None and claimed != saved:
         result.needs_fixing = (
             f"update_url mismatch: saved {saved!r}, manifest declares "
-            f"{claimed!r}; run `hermes plugins trust-update-url` after review"
+            f"{claimed!r}; run `aither plugins trust-update-url` after review"
         )
         return result
 
@@ -385,7 +385,7 @@ def https_update_url(url: object) -> str:
 def default_fetch(url: str) -> str:
     """The real feed fetcher: url -> text (raises on failure).
 
-    ONE implementation shared by the manual ``hermes plugins
+    ONE implementation shared by the manual ``aither plugins
     check-updates`` and the cadence tick — callers never re-derive it.
     """
     import urllib.request

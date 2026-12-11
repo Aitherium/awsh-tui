@@ -78,7 +78,7 @@ class PlatformEntry:
     # Connected/configured for this PlatformConfig (``get_connected_platforms``, setup UI);
     # None falls back to ``validate_config`` or ``check_fn``.
     is_connected: Optional[Callable[[Any], bool]] = None
-    required_env: list = field(default_factory=list)  # ``hermes setup`` display
+    required_env: list = field(default_factory=list)  # ``aither setup`` display
     install_hint: str = ""  # shown when check_fn is False
     # Extras this platform needs installed under its ``PlatformConfig``, when that depends on
     # configuration rather than the fixed extra named after the platform (Matrix: ``[matrix-e2ee]``
@@ -87,7 +87,7 @@ class PlatformEntry:
     extra_names_fn: Optional[Callable[[Any], Sequence[str]]] = None
     setup_fn: Optional[Callable[[], None]] = None  # None = _setup_standard_platform / env display
     source: str = "plugin"  # "builtin" or "plugin"
-    plugin_name: str = ""  # owning manifest so ``hermes gateway setup`` can auto-enable it
+    plugin_name: str = ""  # owning manifest so ``aither gateway setup`` can auto-enable it
     allowed_users_env: str = ""  # comma-separated allowed user IDs (_is_user_authorized)
     allow_all_env: str = ""  # truthy "allow everyone" switch
     max_message_length: int = 0  # smart-chunking cap; 0 = no limit
@@ -177,7 +177,7 @@ class PlatformEntry:
     docs_url: str = ""  # setup guide linked from the card
     dashboard_env_vars: tuple = ()  # card fields shown first, in this order, before discovered vars
     # Credentials the card treats as "configured"; None = ``required_env`` (which also drives
-    # ``hermes setup`` and the child-env scrub, so the card may legitimately ask for a different set).
+    # ``aither setup`` and the child-env scrub, so the card may legitimately ask for a different set).
     dashboard_required_env: Optional[tuple] = None
     # ``{ENV_KEY: (accepts(value) -> bool, 400 detail)}``: the dashboard PUT rejects a non-empty value
     # the predicate refuses, catching credentials pasted into the wrong field.
@@ -194,7 +194,7 @@ class PlatformEntry:
     # False: the credential is not a single-owner bot identity (a push relay install key: every
     # profile's adapter delivers with it independently). ``create_adapter`` stamps it on the adapter
     # in the owning profile's scope, so the multiplexer takes no credential claim for it (nothing is
-    # parked); the migrate preflight, doctor, gateway status and ``hermes profile list`` read it per
+    # parked); the migrate preflight, doctor, gateway status and ``aither profile list`` read it per
     # profile (``profile_channels.non_exclusive_platforms``). True (default) = one owner.
     credential_exclusive: bool = True
 

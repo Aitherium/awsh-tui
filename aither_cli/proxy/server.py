@@ -78,7 +78,7 @@ def _request_is_authorized(authorization: str, proxy_token: str) -> bool:
 
 def _require_aiohttp() -> None:
     if not AIOHTTP_AVAILABLE:
-        raise RuntimeError("aiohttp is required for `hermes proxy`. Run `hermes setup` to install it.")
+        raise RuntimeError("aiohttp is required for `aither proxy`. Run `aither setup` to install it.")
 
 
 def _json_error(status: int, message: str, code: str = "proxy_error") -> web.Response:

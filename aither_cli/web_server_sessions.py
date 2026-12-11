@@ -381,7 +381,7 @@ async def _maintain_via_gateway_owner(profile, owner_params, operation, *args):
 
 _SCHEMA_UNAVAILABLE = (
     "Session store schema is unavailable or corrupt. Start or restart this profile's "
-    "gateway to reconcile it; if it persists, run `hermes doctor` for diagnosis. "
+    "gateway to reconcile it; if it persists, run `aither doctor` for diagnosis. "
     "Browsing does not repair the store.")
 
 
@@ -452,7 +452,7 @@ def _open_session_db_at_path(db_path: Path, *, read_only: bool):
         if isinstance(exc, CorruptStoreError) and (
                 not isinstance(cause, sqlite3.DatabaseError) or is_malformed_db_error(cause)):
             # Same structured 503 the analytics routers publish (``corrupt_store_as_status``): a
-            # corrupt image names the repair (`hermes doctor`), never a generic "schema unavailable".
+            # corrupt image names the repair (`aither doctor`), never a generic "schema unavailable".
             from aither_cli.web_routers._common import corrupt_store_status
             raise corrupt_store_status(db_path, exc) from exc
         if is_transient_store_error(exc):

@@ -1,6 +1,6 @@
 """Reuse a packaged desktop app across commits that changed none of its build inputs.
 
-``hermes update`` used to rebuild and repackage the Electron app (6-38 min on Windows) whenever HEAD
+``aither update`` used to rebuild and repackage the Electron app (6-38 min on Windows) whenever HEAD
 moved, because ``_packaged_desktop_current_for_head`` requires the app's baked commit to BE HEAD. The
 freshness receipt already proves everything else the build reads is byte-identical; the baked
 install stamp is the one input it cannot see, since only a build rewrites it. This module answers

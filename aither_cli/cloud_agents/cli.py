@@ -17,7 +17,7 @@ from aither_cli.cloud_agents import accounts, portal, transfer
 from aither_cli.cloud_agents.portal import CloudAgentsError
 from aither_cli.cloud_agents.state import SCOPE_REFUSED
 
-_SIGN_IN = ("Run `hermes auth add nous` and keep \"Open, create and start your Hermes Cloud machines\" "
+_SIGN_IN = ("Run `aither auth add nous` and keep \"Open, create and start your Hermes Cloud machines\" "
             "ticked on the Connect screen, then try again.")
 _SIGN_IN_CODES = frozenset({SCOPE_REFUSED, "portal_signin_required", "invalid_grant", "org_access_denied",
                             "org_not_found", "org_selection_required", "exchange_unsupported"})

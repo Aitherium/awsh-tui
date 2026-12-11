@@ -61,7 +61,7 @@ def _branch_lineage(persistence, session) -> list:
 
 def print_exit_summary(session_id: str, *, command: str) -> None:
     """Print the lines a chat launcher shows after its client exits: how to resume the session
-    with *command* (for example ``hermes --tui``), its id, title, message count and tokens. Prints
+    with *command* (for example ``aither --tui``), its id, title, message count and tokens. Prints
     nothing when the profile's store has no such session or the session has no messages."""
     try:
         from persistence_assembly import open_persistence_reader

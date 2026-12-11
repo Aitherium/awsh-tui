@@ -1,4 +1,4 @@
-"""``hermes webapp``: open the browser-hosted Desktop that the gateway serves.
+"""``aither webapp``: open the browser-hosted Desktop that the gateway serves.
 
 The gateway serves the Webapp on its own listener when its home's config sets ``webapp.enabled``
 (``gateway.webapp_listener``). This command builds the bundle when it is stale, starts the gateway that
@@ -28,7 +28,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
-RESTART_COMMAND = "hermes gateway restart"
+RESTART_COMMAND = "aither gateway restart"
 # The gateway reads the Webapp's settings and sign-in providers only when it starts.
 RETRY_AFTER_FIX = f"The gateway reads these settings when it starts: after fixing them, run {RESTART_COMMAND}."
 STARTED_BEFORE_ON = f"The gateway started before the Webapp was turned on. Restart it to serve the Webapp: {RESTART_COMMAND}"
@@ -160,7 +160,7 @@ def _profile_choice(home: Path, target: Path) -> dict:
 
 
 def _rerun_command(*flags: str) -> str:
-    """``hermes webapp *flags*`` for the profile this run used: ``-p`` re-homed only this process, so a
+    """``aither webapp *flags*`` for the profile this run used: ``-p`` re-homed only this process, so a
     bare rerun gets the sticky profile, and the command keeps ``-p <name>`` when that names another one."""
     import shlex
     from aither_cli.main import explicit_cli_profile
@@ -231,9 +231,9 @@ def _status(target: Path) -> int:
     except GatewayUnreachable:
         from gateway.webapp_listener import webapp_settings
         if webapp_settings(target).enabled:
-            print("The gateway is not running. Run hermes webapp to start it.")
+            print("The gateway is not running. Run aither webapp to start it.")
         else:
-            print(_off_message(target, "run hermes webapp"))
+            print(_off_message(target, "run aither webapp"))
         return 1
     if not response.get("ok"):
         print(_refusal(response))
@@ -259,7 +259,7 @@ def _status(target: Path) -> int:
             print(f"{target / 'config.yaml'} no longer turns the Webapp on: it stops at the next gateway restart "
                   f"({RESTART_COMMAND}).")
     elif status["state"] == "starting":
-        print("The gateway is still starting the Webapp. Run hermes webapp --status again in a moment.")
+        print("The gateway is still starting the Webapp. Run aither webapp --status again in a moment.")
     elif status["state"] == "off":
         print(_off_message(target, f"run {RESTART_COMMAND}"))
     else:
@@ -307,7 +307,7 @@ def _signed_out_summary(result: dict) -> str:
         return (f"Signed out every browser: {connections}. Every browser login behind sign-in has ended, "
                 "and the account tokens it held no longer work here: browsers must sign in again. Native apps "
                 "signed in to this gateway with their own sign-in stay signed in.")
-    return f"Signed out of every Webapp tab: {connections}. Run hermes webapp to open it again."
+    return f"Signed out of every Webapp tab: {connections}. Run aither webapp to open it again."
 
 
 def _sign_out(target: Path) -> int:
@@ -340,7 +340,7 @@ def _sign_out(target: Path) -> int:
         # never reaches it: wait until it answers the sign-out itself.
         if attempt < _START_WAIT_ATTEMPTS:
             time.sleep(_START_WAIT_INTERVAL)
-    print(f"The gateway is still starting, so nobody was signed out. Run hermes webapp --sign-out again once "
+    print(f"The gateway is still starting, so nobody was signed out. Run aither webapp --sign-out again once "
           f"it is up ({RESTART_COMMAND} if it never comes up).")
     return 1
 
@@ -368,7 +368,7 @@ def _explain_refused_launch(target: Path, response: dict) -> int:
 
 def _managed_refusal(changes: dict) -> str | None:
     """Why *changes* cannot take effect, else None: the administrator's managed scope pins one of their
-    keys, and it wins over config.yaml at load (``hermes config set`` refuses such a key too)."""
+    keys, and it wins over config.yaml at load (``aither config set`` refuses such a key too)."""
     from aither_cli import managed_scope
     managed = [key for key in changes if managed_scope.is_key_managed(key)]
     if not managed:
@@ -376,7 +376,7 @@ def _managed_refusal(changes: dict) -> str | None:
     where = managed_scope.get_managed_dir()  # set whenever a key is managed
     source = f" ({where / 'config.yaml'})" if where is not None else ""
     return (f"{', '.join(managed)} {'is' if len(managed) == 1 else 'are'} managed by your administrator"
-            f"{source}, so hermes webapp cannot change it.")
+            f"{source}, so aither webapp cannot change it.")
 
 
 def _config_changes(target: Path, host: str | None, port: int | None) -> tuple[dict, str | None]:
@@ -393,7 +393,7 @@ def _config_changes(target: Path, host: str | None, port: int | None) -> tuple[d
 
     settings = webapp_settings(target)
     if settings.reason:
-        return {}, _off_message(target, "run hermes webapp again")
+        return {}, _off_message(target, "run aither webapp again")
     changes: dict = {}
     if host is not None:
         canonical = _configured_address({"host": host})[0]
@@ -414,7 +414,7 @@ def _config_changes(target: Path, host: str | None, port: int | None) -> tuple[d
         return {}, managed
     if hosted_by_nous_cloud():
         # The Hermes Cloud Portal runs this agent and uses its dashboard: its config is not this command's.
-        return {}, ("This agent is run by Hermes Cloud, so hermes webapp does not change its config. "
+        return {}, ("This agent is run by Hermes Cloud, so aither webapp does not change its config. "
                     f"Set the webapp: block in {target / 'config.yaml'} yourself if you mean to.")
     if not settings.enabled and (served := _still_served(target)) is not None:
         # Turned off on purpose while it runs: say so rather than turn it back on.
@@ -431,7 +431,7 @@ def _config_changes(target: Path, host: str | None, port: int | None) -> tuple[d
     document["webapp"] = {**(block if isinstance(block, dict) else {}),
                           **{key.split(".", 1)[1]: value for key, value in changes.items()}}
     if (planned := webapp_settings(target, document=document)).reason:
-        return {}, f"The Webapp is off: {planned.reason}. Fix it, then run hermes webapp again."
+        return {}, f"The Webapp is off: {planned.reason}. Fix it, then run aither webapp again."
     return changes, None
 
 
@@ -590,7 +590,7 @@ def _restart_hint(target: Path) -> str:
     one follows the sticky profile, or an exported ``HERMES_HOME``, to another gateway."""
     from hermes_constants import profile_name_for_home
     name = profile_name_for_home(target)
-    return f"hermes -p {name} gateway restart" if name else RESTART_COMMAND
+    return f"aither -p {name} gateway restart" if name else RESTART_COMMAND
 
 
 def _gated_note(host: str) -> str | None:
@@ -600,7 +600,7 @@ def _gated_note(host: str) -> str | None:
         return None
     return (f"webapp.host {host} reaches beyond this machine, so the gateway serves the Webapp only behind "
             "sign-in, and keeps it off without a sign-in provider. Register Nous Portal sign-in with "
-            "hermes webapp register, set a password with hermes webapp password, or keep 127.0.0.1 "
+            "aither webapp register, set a password with aither webapp password, or keep 127.0.0.1 "
             "and use an SSH tunnel.")
 
 
@@ -645,7 +645,7 @@ def cmd_webapp(args) -> int:
         # A packaged bundle (HERMES_WEBAPP_DIST) is never built here, so no build can fix it.
         if packaged_webapp_dist() is None:
             print("  Build it explicitly:")
-            print("    hermes webapp --build-only")
+            print("    aither webapp --build-only")
         return 1
     if args.build_only:
         print("Webapp bundle ready.")

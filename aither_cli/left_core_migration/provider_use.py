@@ -192,7 +192,7 @@ def copilot_relogin_notice(home: Path, *, process_env: bool = False) -> str:
     """The Copilot API provider is in use in *home* with no token the plugin reads: no
     COPILOT_GITHUB_TOKEN / GH_TOKEN / GITHUB_TOKEN in its dotenv layers (process env too for the launch home
     with *process_env*) and no Hermes login in its ``auth.json`` (a ``manual`` credential-pool row from
-    ``hermes auth add copilot``, or ``providers.copilot``). Core also took ``gh auth token`` and the
+    ``aither auth add copilot``, or ``providers.copilot``). Core also took ``gh auth token`` and the
     GitHub/Copilot CLI's token files, which the plugin does not; read-only, never runs ``gh``."""
     if not providers_selected(home, _COPILOT_API, process_env=process_env):
         return ""
@@ -209,4 +209,4 @@ def copilot_relogin_notice(home: Path, *, process_env: bool = False) -> str:
     if isinstance(providers, dict) and isinstance(providers.get("copilot"), dict) and providers["copilot"]:
         return ""
     return ("This profile's Copilot login came from `gh auth token` or the GitHub/Copilot CLI, which the plugin "
-            "no longer reads: run `hermes auth add copilot` to sign in.")
+            "no longer reads: run `aither auth add copilot` to sign in.")

@@ -1,4 +1,4 @@
-"""Installing a row's catalog plugin: per-home migration (``hermes update``: :func:`migrate_home`,
+"""Installing a row's catalog plugin: per-home migration (``aither update``: :func:`migrate_home`,
 :func:`migrate_all_homes`), the once-per-process retry at agent and gateway start (:func:`recover_at_startup`),
 and the provider, platform and command hooks that recover one row on first use.
 """
@@ -42,7 +42,7 @@ def recover_for_provider(name: Optional[str]) -> None:
     """Runtime resolution of *name*, a provider a left-core plugin supplies, in a home that uses it and lacks
     the plugin: run :func:`recover_at_startup` now. The CLI and Desktop resolve the provider before the agent
     (whose start runs the migration) exists, so they would otherwise stop at "unknown provider" on a home no
-    ``hermes update`` migrated. Outcomes print in a declared terminal front end (:func:`serve_notices_on_stderr`),
+    ``aither update`` migrated. Outcomes print in a declared terminal front end (:func:`serve_notices_on_stderr`),
     else wait for the home's next turn someone sees."""
     from agent.safe_worker_policy import worker_config_snapshot
     from hermes_constants import get_hermes_home, hermes_home_key
@@ -58,7 +58,7 @@ def recover_for_provider(name: Optional[str]) -> None:
         return
     # A terminal front end shows outcomes now, also those another process (the gateway this CLI started) kept;
     # otherwise (Desktop, gateway, a detached turn) the home's next watched turn in any process gets them. Never
-    # inferred from a TTY: a foreground `hermes gateway run` has one, and its resolutions serve the chat user.
+    # inferred from a TTY: a foreground `aither gateway run` has one, and its resolutions serve the chat user.
     say = (lambda message: print(message, file=sys.stderr)) if _terminal_front_end else None
     if feature is not None and say is not None:
         for message in _claim_notices(home):
@@ -85,7 +85,7 @@ _terminal_front_end = False
 
 def serve_notices_on_stderr() -> None:
     """This process is a terminal front end (the classic CLI, whose turns run in the gateway): outcomes of
-    :func:`recover_for_provider` print to its stderr, also when its output is piped (``hermes chat -q``),
+    :func:`recover_for_provider` print to its stderr, also when its output is piped (``aither chat -q``),
     since a resolution that fails before any agent exists (no credentials) leaves no agent to deliver them.
     Only a declaration counts: a foreground gateway has a TTY too, and its outcomes belong to the chat user."""
     global _terminal_front_end
@@ -219,7 +219,7 @@ def _record_migration(home: Path, feature: LeftCoreFeature) -> None:
     conversion per home and row, independent of installation: a plugin installed before the update
     (it stays inert on a core that still ships the feature) still needs it. Completion is marked
     under ``_left_core_scoped`` so a later run never undoes a choice the user made since
-    (``hermes tools``). Raises when config.yaml cannot be read or written."""
+    (``aither tools``). Raises when config.yaml cannot be read or written."""
     from aither_cli.config import atomic_config_write, read_user_config_raw
     from aither_cli.config_backend import config_exists
     from aither_cli.toolset_validation import parse_platform_toolsets_value
@@ -315,7 +315,7 @@ def _pending(home: Path, *, say: Callable[[str], None], process_env: bool = Fals
             state = "kept-off" if kept_off else "present" if present else "absent"  # a new state is said anew
             _say_once(home, feature, f"unscoped-{state}", say, f"  ⚠ {feature.label} moved out of core into the "
                       f"'{feature.plugin}' plugin: its per-platform toolset selection could not be kept ({exc}). "
-                      "Check `hermes tools`" + (f"; {kept_off_sentence(feature.plugin, home)}" if kept_off else
+                      "Check `aither tools`" + (f"; {kept_off_sentence(feature.plugin, home)}" if kept_off else
                                                 "." if present else
                                                 f" and run `{_install_command(feature.plugin, home)}`."))
             continue
@@ -333,7 +333,7 @@ def _pending(home: Path, *, say: Callable[[str], None], process_env: bool = Fals
                     f"profile has. {extra}")
             continue
         if backoff and _failed_recently(home, feature.plugin):
-            logger.info("%s plugin install failed recently for %s; retrying later or on `hermes update`",
+            logger.info("%s plugin install failed recently for %s; retrying later or on `aither update`",
                         feature.label, home)
             continue
         if catalog_source(feature.plugin) is None:
@@ -523,7 +523,7 @@ def migrate_home(home: Path, *, install: Callable[[str], dict], say: Callable[[s
 
 
 def migrate_all_homes(*, say: Callable[[str], None] = print) -> list[str]:
-    """``hermes update`` hook: every profile home sharing this venv. Grouped by plugin and each home's
+    """``aither update`` hook: every profile home sharing this venv. Grouped by plugin and each home's
     unattended consent like the memory migration: homes of one group share dependency answers, and a
     failure names the rest of its group in one line instead of failing them one by one."""
     from aither_cli.plugins_cmd_install import shared_dependency_answers
@@ -570,7 +570,7 @@ def migrate_all_homes(*, say: Callable[[str], None] = print) -> list[str]:
                     break
     except KeyboardInterrupt:
         say("  ⚠ Plugin migration cancelled. Profiles already migrated keep their plugin; run "
-            "`hermes plugins install <name>` (with `-p <profile>`) for the rest.")
+            "`aither plugins install <name>` (with `-p <profile>`) for the rest.")
     return installed
 
 
@@ -705,7 +705,7 @@ def _attempt(home: Path, *, deliver: Callable[[str], None], gateway_start: bool,
                 # A plugin the install kept off (plugins.disabled) is served by no restart: its notice said so.
                 if not gateway_start and feature.platform and not _plugin_lists(home, feature.plugin)[1] \
                         and _gateway_serves(home) and not _running_gateway_serves(home, feature.platform):
-                    report(f"Restart the gateway (`hermes gateway restart`) so it serves {feature.label}.")
+                    report(f"Restart the gateway (`aither gateway restart`) so it serves {feature.label}.")
         return installed
     except Exception as exc:  # never take agent/gateway start down
         logger.warning("left-core plugin migration failed: %s", exc, exc_info=True)
@@ -713,14 +713,14 @@ def _attempt(home: Path, *, deliver: Callable[[str], None], gateway_start: bool,
 
 
 def recover_for_platform(name: Optional[str]) -> None:
-    """``hermes send --to <name>``, a platform a left-core plugin ships, in a home that uses it: make that one
+    """``aither send --to <name>``, a platform a left-core plugin ships, in a home that uses it: make that one
     plugin ready in this invocation before the target resolves. Nothing waits for a plugin that is ready or
     disabled (a ready plugin outranks a leftover ``installing`` marker). One the default-plugin child is placing right
     now (its ``installing`` marker) is waited for on
     the installer lock (bounded, :func:`startup_lock_wait`), then rechecked; one still owed (:func:`_pending` for this row
     only: never over a removal) is installed through :func:`_install_one`, which takes the same lock and
     rechecks under it. Starts no adapter (the send resolves its config as before). Outcomes print to stderr,
-    an unreadable installer lock included, so ``hermes send --json`` still prints the send's own JSON result."""
+    an unreadable installer lock included, so ``aither send --json`` still prints the send's own JSON result."""
     from hermes_constants import get_hermes_home
     feature = _platform_feature(str(name or "").strip().lower())
     home = Path(get_hermes_home())
@@ -764,8 +764,8 @@ def recover_for_command(name: Optional[str]) -> None:
     """``hermes <name>`` names a command a left-core plugin registers, and the active home uses that
     feature but lacks the plugin: run :func:`recover_at_startup` now, before plugin commands are
     discovered, so the command it installs runs in this same invocation. A home nothing migrated yet
-    (a Docker image swap runs no ``hermes update``) whose only Hermes process is a scheduled
-    ``hermes import-agent --sync`` never starts an agent or a gateway to do it."""
+    (a Docker image swap runs no ``aither update``) whose only Hermes process is a scheduled
+    ``aither import-agent --sync`` never starts an agent or a gateway to do it."""
     from hermes_constants import get_hermes_home
     home = Path(get_hermes_home())
     if any(name and name in (f.cli, f.command, *f.old_cli) and not plugin_present(f.plugin, home)

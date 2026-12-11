@@ -1,4 +1,4 @@
-"""Standalone ``hermes serve`` / ``hermes dashboard``: the Bot Desktop viewer socket piped to the gateway.
+"""Standalone ``aither serve`` / ``aither dashboard``: the Bot Desktop viewer socket piped to the gateway.
 
 With ``/api/ws`` relayed (``web_server_session_relay``), ``display.observe`` runs on the gateway, which
 mints the single-use display ticket in its own process. The viewer then opens ``/api/display/ws`` on

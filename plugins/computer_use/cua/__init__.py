@@ -16,7 +16,7 @@ class CuaDriverProvider(ComputerUseProvider):
         return CuaDriverBackend(permission_mode=permission_mode)
 
     def is_available(self) -> bool:
-        """macOS/Windows/Linux + cua-driver binary (or env override). `hermes computer-use doctor` names blocked checks."""
+        """macOS/Windows/Linux + cua-driver binary (or env override). `aither computer-use doctor` names blocked checks."""
         if sys.platform not in ("darwin", "win32", "linux"):
             return False
         from tools.computer_use.cua_backend_driver import cua_driver_binary_available

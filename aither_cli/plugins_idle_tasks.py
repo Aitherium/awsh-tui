@@ -2,7 +2,7 @@
 
 A plugin registers a session-less job over its own state. Every host that ticks the curator also
 polls the registered idle tasks of the active profile's plugin manager (:func:`run_idle_jobs`):
-gateway housekeeping (once per served profile), CLI/TUI startup maintenance and ``hermes serve``'s
+gateway housekeeping (once per served profile), CLI/TUI startup maintenance and ``aither serve``'s
 maintenance ticker. A task runs when the host has been idle ``min_idle_hours``, the task is not
 paused, ``interval_hours`` have passed since its last run (the first observation seeds
 ``last_run_at`` and defers one interval, like the curator, unless ``first_run="immediate"``) and no
@@ -15,7 +15,7 @@ and recorded, never raised. A host that stops (gateway housekeeping) polls under
 
 State is per (profile, plugin, task): ``<plugin data dir>/idle-tasks/<name>.json`` with
 ``last_run_at``, ``run_count``, ``paused``, ``last_summary``, ``last_status``, ``last_error``.
-``hermes plugins idle-tasks`` lists it and pauses/resumes a task.
+``aither plugins idle-tasks`` lists it and pauses/resumes a task.
 
 No capability gates this surface: it calls nothing privileged itself; model calls go through
 ``ctx.llm`` and its existing gates.
@@ -347,12 +347,12 @@ def run_idle_jobs(
 
 
 def cmd_idle_tasks(plugin: Optional[str] = None, *, pause: Optional[str] = None, resume: Optional[str] = None) -> None:
-    """``hermes plugins idle-tasks [plugin] [--pause TASK | --resume TASK]``: list the active
+    """``aither plugins idle-tasks [plugin] [--pause TASK | --resume TASK]``: list the active
     profile's idle task states, or pause/resume one task (the plugin name is required then)."""
     target = pause or resume
     if target is not None:
         if not plugin:
-            raise SystemExit("hermes plugins idle-tasks: name the plugin to pause or resume a task")
+            raise SystemExit("aither plugins idle-tasks: name the plugin to pause or resume a task")
         hit = next((path for path, state in iter_state_files(plugin) if state["task"] == target), None)
         if hit is None:
             raise SystemExit(f"No idle task {target!r} of plugin {plugin!r} has run or been seeded in this profile")

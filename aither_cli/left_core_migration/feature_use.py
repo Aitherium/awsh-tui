@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 def spotify_in_use(home: Path, *, process_env: bool = False) -> bool:
     """What made core's Spotify tools usable for *home*: a login stored in its ``auth.json``
-    (``providers.spotify``, written by ``hermes auth spotify``) or the ``spotify`` toolset selected
+    (``providers.spotify``, written by ``aither auth spotify``) or the ``spotify`` toolset selected
     for a platform. The tools were opt-in and login-gated, so a client id alone is not use."""
     providers = _auth_store(home).get("providers")
     state = providers.get("spotify") if isinstance(providers, dict) else None
@@ -90,7 +90,7 @@ def singularity_in_use(home: Path, *, process_env: bool = False) -> bool:
 
 
 def agent_imports_in_use(home: Path, *, process_env: bool = False) -> bool:
-    """*home* registered a ``hermes import-agent`` source for ``--sync`` (its ``import-sync.json``,
+    """*home* registered a ``aither import-agent`` source for ``--sync`` (its ``import-sync.json``,
     which scheduled syncs read). A one-shot import leaves no other trace, and installing the plugin
     for every home would add a command nobody asked for; the old spelling names the install."""
     return (home / "import-sync.json").is_file()

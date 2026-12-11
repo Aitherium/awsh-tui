@@ -78,7 +78,7 @@ def format_retirement_notice(issue: RetiredModelIssue) -> str:
     suggestion = f" (suggested: {r.replacement})" if r.replacement else ""
     return (
         f"Your configured model {r.provider}/{issue.configured_model} was retired on {when} "
-        f"({r.scope}), so every request fails with HTTP 400. Run `hermes model` to pick "
+        f"({r.scope}), so every request fails with HTTP 400. Run `aither model` to pick "
         f"another model{suggestion}. Details: {r.source_url}"
     )
 
@@ -98,7 +98,7 @@ def warn_retired_models_at_startup(config: dict) -> None:
         for ref in retired_xai_refs:
             sys.stderr.write(f"  \033[33m⚠\033[0m {format_issue(ref)}\n")
         sys.stderr.write(f"  \033[2mMigration guide: {MIGRATION_GUIDE_URL}\033[0m\n")
-        sys.stderr.write("  \033[2mRun 'hermes doctor' for details.\033[0m\n\n")
+        sys.stderr.write("  \033[2mRun 'aither doctor' for details.\033[0m\n\n")
     issue = find_retired_primary_model(config)
     if issue is not None:
         sys.stderr.write(f"\033[33m⚠ {format_retirement_notice(issue)}\033[0m\n\n")

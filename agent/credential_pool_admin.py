@@ -124,7 +124,7 @@ class CredentialPoolAdminMixin:
                         return None, None, (
                             f'No credential #{index}. A credential is labelled "{raw}"; '
                             "a digit target always means the numbered position, "
-                            "so address it by entry id (see `hermes auth list`).")
+                            "so address it by entry id (see `aither auth list`).")
                     return None, None, f"No credential #{index}."
 
             if len(label_matches) == 1:
@@ -155,7 +155,7 @@ class CredentialPoolAdminMixin:
                 and _borrowed_single_use_pool_root() is not None
             )
             if borrowed_ids or profile_borrows:
-                # ``hermes -p <profile> auth add <single-use provider>``: a fresh
+                # ``aither -p <profile> auth add <single-use provider>``: a fresh
                 # login inside the profile is the profile's OWN credential, so
                 # it goes to the profile store, never to root. Only that row is
                 # written: the rest of this pool is root's (its rows, or its

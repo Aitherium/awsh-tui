@@ -40,7 +40,7 @@ def _launch_bot_token_names() -> set[str]:
     """Messaging-adapter secrets (bot tokens, app secrets) the LAUNCH profile supplied: its ``.env``,
     any dotenv this process loaded, its secret sources. Those are the root bot's identity and must not
     follow a sibling (#135792). A provider key, a proxy, or a token the user's SHELL exported is not
-    the launch profile's: a manual ``hermes -p X gateway run`` from that shell has it too, so it stays."""
+    the launch profile's: a manual ``aither -p X gateway run`` from that shell has it too, so it stays."""
     from aither_cli.env_loader import launch_dotenv_keys, source_supplied_names
     from hermes_constants import get_routing_process_hermes_home
     from terminal_backends.local_env_policy import _ADAPTER_SECRET_ENV, _home_adapter_secret_env
@@ -61,7 +61,7 @@ def profile_gateway_restart_env(home: Optional[str]) -> Optional[dict[str, str]]
     (its ``.env``, loaded dotenvs, secret sources, bridged ``TERMINAL_*``, authorization gates:
     ``strip_launch_profile_env``) and, under a service manager, every adapter secret; then the target
     profile's own secrets on top. A key only the user's shell exported survives: a blanket credential
-    scrub dropped it, and the sibling came back from ``hermes update`` unable to call its model.
+    scrub dropped it, and the sibling came back from ``aither update`` unable to call its model.
 
     A gateway respawned on the launcher's OWN named profile keeps the launcher's environment (an
     exported bot token may be its only credential): None.
@@ -87,9 +87,9 @@ def pin_host_profile_selector(argv: list[str]) -> list[str]:
     """Insert ``--profile default`` before the ``gateway`` subcommand when a host respawn names no profile.
 
     A selector-less ``gateway run`` resolves its home from the sticky ``active_profile`` (#22502) unless a
-    supervisor marker is set, and the restart watcher sets none (and now sheds them). With ``hermes profile
+    supervisor marker is set, and the restart watcher sets none (and now sheds them). With ``aither profile
     use <named>`` in effect the respawned host re-homed into that profile and was refused ("Profile '<named>'
-    does not get a gateway of its own"), so ``hermes update`` left the multiplex host down (#132645).
+    does not get a gateway of its own"), so ``aither update`` left the multiplex host down (#132645).
     """
     if any(part in ("--profile", "-p") or part.startswith("--profile=") for part in argv) or "gateway" not in argv:
         return list(argv)

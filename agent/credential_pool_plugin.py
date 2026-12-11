@@ -14,7 +14,7 @@ Contract (documented in apps/docs/content/en/developer-guide/model-provider-plug
   natural token-endpoint shape) lands in ``entry.extra``; ``None``/empty = could not
   rotate and the pool benches the row like a failed refresh POST;
 * raising ``AuthError(..., relogin_required=True)`` (or a grant-dead OAuth code)
-  is terminal: the row goes DEAD with a WARNING naming ``hermes auth add``;
+  is terminal: the row goes DEAD with a WARNING naming ``aither auth add``;
   any other exception is transient and only benches the row.
 """
 
@@ -76,7 +76,7 @@ def external_process_login(provider: str, *, mode: Literal["select", "choose", "
     if cooldown:
         raise AuthError(cooldown, provider=provider, code=MODEL_RATE_LIMITED_CODE)
     raise AuthError(f"Every login in this profile's '{provider}' credential pool is signed out or out of rotation. "
-                    f"Sign one in again (see `hermes auth list {provider}`), then `hermes auth reset {provider}`.",
+                    f"Sign one in again (see `aither auth list {provider}`), then `aither auth reset {provider}`.",
                     provider=provider, code="pool_signed_out", relogin_required=True)
 
 
@@ -228,7 +228,7 @@ def recover_failed_plugin_refresh(
         # the dead token every cooldown at DEBUG with no trace for the user.
         logger.warning(
             "%s refresh token for %s is terminally invalid (%s); the credential leaves rotation. "
-            "Re-run 'hermes auth add %s' to sign in again.",
+            "Re-run 'aither auth add %s' to sign in again.",
             pool.provider, entry.label or entry.id[:8], exc, pool.provider,
         )
         pool._mark_dead_refresh_grant(entry, exc)

@@ -1,7 +1,7 @@
 """Unified typed mapping and precedence bridge for ``terminal.*`` -> ``TERMINAL_*`` env vars.
 
 Single source of truth shared by CLI, TUI, gateway, dashboard, ``terminal_tool``,
-``hermes config set``, and multiplex ``terminal_scope``.
+``aither config set``, and multiplex ``terminal_scope``.
 """
 
 from __future__ import annotations

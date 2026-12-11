@@ -5,7 +5,7 @@ instead of importing it. The host process imports it and runs ``register(ctx)``;
 arrives here and is replayed on the plugin's real :class:`~aither_cli.plugins.PluginContext`, with
 the plugin's callables and provider objects swapped for proxies that call back into the host. From
 then on the rest of Hermes sees ordinary registrations — the registry, hook dispatch, the ledger,
-unload and ``hermes plugins list`` do not know the plugin lives elsewhere, and neither does the
+unload and ``aither plugins list`` do not know the plugin lives elsewhere, and neither does the
 plugin: its code is unchanged and never learns which process or tenant it serves.
 
 Requests the host makes while Hermes is waiting on it (a tool handler calling ``ctx.dispatch_tool``)

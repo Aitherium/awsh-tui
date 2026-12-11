@@ -875,8 +875,16 @@ class RelayHostRegistry:
                 return host
             try:
                 host = RelayRuntime(profile_key=key)
+            except ModuleNotFoundError as exc:
+                # Optional extra (``awsh-tui[nemo-relay]``) not installed: run the cached no-op host
+                # quietly instead of logging a full traceback on every turn.
+                if (exc.name or "").split(".", 1)[0] != "nemo_relay":
+                    logger.warning("Relay runtime initialization failed", exc_info=True)
+                else:
+                    logger.debug("Relay runtime disabled: %s", exc)
+                host = NoopRelayRuntime(profile_key=key, reason=str(exc))
             except Exception as exc:
-                logger.warning("Hermes Relay runtime initialization failed", exc_info=True)
+                logger.warning("Relay runtime initialization failed", exc_info=True)
                 host = NoopRelayRuntime(profile_key=key, reason=str(exc))
             self._hosts[key] = host
             return host
@@ -1343,8 +1351,8 @@ def _configured_plugin_inputs() -> Path | None:
     if config_path is None and (legacy_vars := configured_legacy_relay_env_vars(os.environ)):
         logger.warning(
             "Legacy NeMo Relay exporter variables are set but no %s was provided. %s no longer configure "
-            "Relay exporters; any standard user or system plugins.toml still applies. Run `hermes migrate "
-            "relay` (or `hermes update`, which runs it for every profile) to generate %s and select it in .env.",
+            "Relay exporters; any standard user or system plugins.toml still applies. Run `aither migrate "
+            "relay` (or `aither update`, which runs it for every profile) to generate %s and select it in .env.",
             RELAY_PLUGINS_CONFIG_ENV,
             ", ".join(legacy_vars),
             get_hermes_home() / "relay-plugins.toml",

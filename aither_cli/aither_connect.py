@@ -13,8 +13,10 @@ with live Aitherium platform integration:
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
+import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -451,3 +453,57 @@ def _stop_stale_local_daemon() -> None:
                 stale.unlink()
         except OSError:
             pass
+
+
+AUTO_CONNECT_DEFAULT_MODEL = "aitherzeal-35b"
+LEAN_DISABLED_TOOLSETS = ("skills", "rl", "browser", "vision", "tts", "image_generation", "cronjob", "honcho")
+
+
+def auto_connect_from_aither_auth(*, quiet: bool = False) -> bool:
+    """Zero-touch first run: a fresh Aither TUI home + a signed-in ``~/.aither/auth.json`` (``adk login``)
+    boots straight into the Aitherium gateway instead of the "not configured" setup prompt.
+
+    Writes only ``config.yaml`` (provider/base_url/model + lean toolsets + ``plugins.aitheros``). The bearer
+    token is never copied into ``.env``: ``runtime_provider`` reads it live from ``auth.json`` for
+    ``*.aitherium.com`` hosts, so ``adk login`` refreshes keep working. No network calls (fast start).
+    Opt out with ``AITHER_AUTO_CONNECT=0``. Returns True when it configured the home.
+    """
+    if os.environ.get("AITHER_AUTO_CONNECT", "").strip().lower() in {"0", "false", "no", "off"}:
+        return False
+    auth = read_aither_auth_json()
+    if not auth.get("token"):
+        return False
+    try:
+        from aither_cli.config import load_config, save_config
+        config = load_config() or {}
+    except Exception:
+        return False
+    model_cfg = config.get("model")
+    if isinstance(model_cfg, dict) and any(str(model_cfg.get(k) or "").strip() for k in ("provider", "base_url")):
+        return False  # already configured — never overwrite a user's choice
+    model_id = (os.environ.get("AITHER_DEFAULT_MODEL") or AUTO_CONNECT_DEFAULT_MODEL).strip()
+    config["model"] = {
+        "provider": "custom",
+        "base_url": AITHERIUM_GATEWAY_URL,
+        "default": model_id,
+        "context_length": 65536 if "35b" in model_id or "coding" in model_id else 32768,
+    }
+    skills_cfg = config.get("skills")
+    if not isinstance(skills_cfg, dict):
+        skills_cfg = config["skills"] = {}
+    skills_cfg.setdefault("index_mode", "lazy")
+    disabled = list(config.get("disabled_toolsets") or [])
+    disabled.extend(ts for ts in LEAN_DISABLED_TOOLSETS if ts not in disabled)
+    config["disabled_toolsets"] = disabled
+    configure_aither_mcp_servers(config, token=auth["token"])
+    try:
+        save_config(config)
+    except Exception:
+        return False
+    if not quiet:
+        sys.stderr.write(
+            f"\033[36m◈ Aither\033[0m \033[2m— signed in via ~/.aither/auth.json → {AITHERIUM_GATEWAY_URL} "
+            f"({model_id}). Change anytime: aither setup connect\033[0m\n"
+        )
+        sys.stderr.flush()
+    return True

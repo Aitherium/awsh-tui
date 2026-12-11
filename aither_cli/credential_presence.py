@@ -1,7 +1,7 @@
 """Pool-aware "is this credential set?" answers for the diagnostic surfaces.
 
-``hermes status`` and ``hermes debug`` decide a provider's key row from its env var. A key added
-with ``hermes auth add`` or an OAuth login lives in the auth.json credential pool instead, and
+``aither status`` and ``aither debug`` decide a provider's key row from its env var. A key added
+with ``aither auth add`` or an OAuth login lives in the auth.json credential pool instead, and
 runtime resolution reads it from there, so an env-only check reports a working provider as
 "not set". These helpers map a row's env var to the pool that holds the same credential.
 """

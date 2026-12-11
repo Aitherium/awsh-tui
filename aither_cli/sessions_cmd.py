@@ -1,4 +1,4 @@
-"""``hermes sessions`` command.
+"""``aither sessions`` command.
 
 ``cmd_sessions`` routes ``args.sessions_action`` through ``_PRE_DB_HANDLERS`` (repair / recover /
 import — must run without opening the session store, which a malformed schema prevents) and
@@ -72,7 +72,7 @@ def _confirm_or_exit_code(prompt: str, *, declined: str = "Cancelled.", unattend
 
 
 def _not_found(session_id) -> int:
-    print(f"No session '{session_id}'. Run: hermes sessions list to find the id.")
+    print(f"No session '{session_id}'. Run: aither sessions list to find the id.")
     return 1
 
 
@@ -152,7 +152,7 @@ def _cmd_repair(args):
     from persistence_assembly import open_store_admin, profile_scope, store_location
     db_path = store_location(profile_scope())
     if db_path is None:
-        print("hermes sessions repair needs a file-backed session store; this profile's store has no file.")
+        print("aither sessions repair needs a file-backed session store; this profile's store has no file.")
         return
     admin = open_store_admin(db_path, read_only=False) if db_path.exists() else None
     if admin is None or isinstance(admin, AdminUnsupported):
@@ -203,11 +203,11 @@ def _cmd_repair(args):
     print(
         "  Keep state.db and the backup; do not delete them.\n"
         "\n  Next step — offline recovery (never modifies the source):\n"
-        f"    hermes sessions recover --source {source_hint} \\\n"
+        f"    aither sessions recover --source {source_hint} \\\n"
         "        --inspect-only\n"
         "  If that reports the data is recoverable, rebuild it into\n"
         "  a NEW database (the active one is left untouched):\n"
-        f"    hermes sessions recover --source {source_hint} \\\n"
+        f"    aither sessions recover --source {source_hint} \\\n"
         "        --output recovered-state.db"
     )
     return 1
@@ -735,7 +735,7 @@ def _cmd_delete(args, *, persistence=None):
         # The ledger refuses to delete a session with accepted, unfinished turns; say what to do.
         if exc.reason == 'unknown_execution':
             print(f"Cannot delete session '{resolved_session_id}': a turn was lost across a gateway restart. "
-                  f"Acknowledge it first with: hermes sessions discard {resolved_session_id}")
+                  f"Acknowledge it first with: aither sessions discard {resolved_session_id}")
         elif exc.reason == 'session_busy':
             print(f"Cannot delete session '{resolved_session_id}': it has a queued or running turn. "
                   "Wait for it to finish (or stop it), then retry.")
@@ -821,9 +821,9 @@ def _note_pinned_skipped(store, filters, action):
     suffix = "" if skipped == 1 else "s"
     if action == "prune":
         verb = "deleted"
-        optin = "Pass --include-pinned to delete them anyway, or unpin first with `hermes sessions unpin <id>`."
+        optin = "Pass --include-pinned to delete them anyway, or unpin first with `aither sessions unpin <id>`."
     else:
-        verb, optin = "archived", "Unpin first with `hermes sessions unpin <id>` to include them."
+        verb, optin = "archived", "Unpin first with `aither sessions unpin <id>` to include them."
     print(f"Note: {skipped} pinned session{suffix} also match these filters but will NOT be {verb} "
           f"(pin is a keep flag). {optin}")
 
@@ -870,7 +870,7 @@ def _cmd_prune_or_archive(args, action, *, persistence=None):
                     if (prune or not include_open) else 0)
     if skipped_open and prune:
         print(f"Note: {skipped_open} open session{'' if skipped_open == 1 else 's'} also match these filters but "
-              "will be skipped because prune only deletes ended sessions. Use `hermes sessions delete <id>` "
+              "will be skipped because prune only deletes ended sessions. Use `aither sessions delete <id>` "
               "to remove one explicitly.")
     elif skipped_open:
         print(f"Note: {skipped_open} matching session{'' if skipped_open == 1 else 's'} still open — "
@@ -976,7 +976,7 @@ def _cmd_pinned(args, *, persistence=None):
                           for s in pinned_rows], indent=2))
         return
     if not pinned_rows:
-        print("No pinned sessions. Pin one with: hermes sessions pin <session_id>")
+        print("No pinned sessions. Pin one with: aither sessions pin <session_id>")
         return
     print(f"{'Title':<32} {'Last Active':<13} {'Src':<9} {'ID'}\n" + "─" * 100)
     for s in pinned_rows:
@@ -1198,10 +1198,10 @@ def _cmd_optimize_storage(args, *, persistence=None):
     print("✓ Search index optimized.")
     _print_size_change(admin, db_path, before_mb, prefix="  ")
     if result.get("vacuum_skipped") == "in_use":
-        print("  (VACUUM skipped: another process is using the database. Re-run `hermes sessions optimize` "
+        print("  (VACUUM skipped: another process is using the database. Re-run `aither sessions optimize` "
               "with it closed to reclaim freed space.)")
     elif result.get("vacuumed") is False:
-        print("  (VACUUM was skipped or failed — run `hermes sessions optimize` later to reclaim freed space.)")
+        print("  (VACUUM was skipped or failed — run `aither sessions optimize` later to reclaim freed space.)")
 
 
 def _cmd_repair_routing(args, *, persistence=None):
@@ -1478,7 +1478,7 @@ def _print_empty_store(action: str, args) -> None:
     if action == "stats":
         print("Total sessions: 0\nTotal messages: 0")
     elif action == "pinned":
-        print("[]" if getattr(args, "json", False) else "No pinned sessions. Pin one with: hermes sessions pin <session_id>")
+        print("[]" if getattr(args, "json", False) else "No pinned sessions. Pin one with: aither sessions pin <session_id>")
     else:
         print("No sessions found.")
 
@@ -1489,7 +1489,7 @@ _HELD_STORE_ACTIONS = frozenset({"optimize", "optimize-storage", "prune"})
 
 
 def cmd_sessions(args, sessions_parser=None):
-    if args.sessions_action is None:  # bare `hermes sessions`: pick one to resume on a terminal, else the list
+    if args.sessions_action is None:  # bare `aither sessions`: pick one to resume on a terminal, else the list
         args.sessions_action = "browse" if sys.stdin.isatty() and sys.stdout.isatty() else "list"
     action = args.sessions_action
     pre = _PRE_DB_HANDLERS.get(action)
@@ -1527,7 +1527,7 @@ def cmd_sessions(args, sessions_parser=None):
         if observational and not path.exists():
             return _print_empty_store(action, args)
         print("Could not open your session history database. "
-              "Run: hermes sessions repair to fix it (a backup is made first).")
+              "Run: aither sessions repair to fix it (a backup is made first).")
         print(f"Details: {e}")
         return 1
     try:

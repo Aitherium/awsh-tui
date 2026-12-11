@@ -1,6 +1,6 @@
 """Set-time stale-route guard for provider switches.
 
-``hermes config set <block>.provider X`` must not carry the previous provider's route: the
+``aither config set <block>.provider X`` must not carry the previous provider's route: the
 runtime honours ``base_url``/``api_mode`` for whatever provider the block now names — and in an
 ``auxiliary.<task>`` block ``base_url`` even overrides ``provider`` (``config_defaults._aux``)
 — so the new provider's credential would be posted to the old provider's endpoint (#113719,
@@ -138,5 +138,5 @@ def stale_route_notice(user_config: dict, dotted_key: str, value: Any) -> str:
         return color(
             f"⚠ {prefix}.base_url ({_safe(block.get('base_url'))}) was set under {old_provider} and "
             f"still applies to {value} — requests go there. If it is not {value}'s endpoint: "
-            f"`hermes config unset {prefix}.base_url` (and {prefix}.api_mode).", Colors.YELLOW)
+            f"`aither config unset {prefix}.base_url` (and {prefix}.api_mode).", Colors.YELLOW)
     return ""

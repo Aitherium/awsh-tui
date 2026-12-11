@@ -327,7 +327,7 @@ def _session_ticket(home: Path, endpoint, *, purpose="interactive", scope=None, 
 
 # A restart's after-turn wait admits clients so a human can answer a parked prompt (#139041). A machine
 # poller held in it (a Kanban worker reading its card's receipt) keeps the turn the wait is waiting
-# on alive, so the restart, and ``hermes update`` behind it, is held until its cap.
+# on alive, so the restart, and ``aither update`` behind it, is held until its cap.
 _REFUSE_RESTART_WAIT: contextvars.ContextVar[bool] = contextvars.ContextVar("refuse_restart_wait", default=False)
 
 
@@ -372,6 +372,10 @@ async def connect_gateway(endpoint=None, subject=None, *, max_size=DEFAULT_MAX_F
         # A per-task overlay home is served by the profile its symlinked lock names (#138949).
         refused = run_elsewhere_verdict(get_hermes_home())  # as given: resolving may lead out of the root
         home = gateway_profile_home(get_hermes_home())
+        if not refused:
+            # cmd_chat may already be starting this daemon from a prewarm thread: join it, never race it.
+            from aither_cli.gateway_runtime_attach import await_prewarm
+            await asyncio.to_thread(await_prewarm, 90.0)
         # A client's own start: the daemon it may launch ends itself once idle (no client, adapter,
         # cron/kanban work or admission), and the next client starts a fresh one.
         result = refused or await asyncio.to_thread(ensure_gateway_runtime, home, idle_exit=True)

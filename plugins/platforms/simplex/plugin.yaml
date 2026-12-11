@@ -11,7 +11,7 @@ description: >
   time, making it one of the most private messengers available.
 author: Mibayy, jooray
 # ``requires_env`` and ``optional_env`` entries are surfaced in the
-# ``hermes config`` UI via the platform-plugin env var injector in
+# ``aither config`` UI via the platform-plugin env var injector in
 # ``aither_cli/config.py``.
 requires_env:
   - name: SIMPLEX_WS_URL

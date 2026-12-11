@@ -1,4 +1,4 @@
-"""``hermes approvals suggest`` — mine approval history into allowlist proposals.
+"""``aither approvals suggest`` — mine approval history into allowlist proposals.
 
 Hermes has no dedicated approval-decision ledger: ``always`` answers land in ``command_allowlist``
 (config.yaml) via :func:`approval.gate.save_permanent_allowlist`, while ``once``/``session``
@@ -366,13 +366,13 @@ def _render_text(proposals: list[Proposal], days: int) -> None:
             print(f"       e.g. {ex}")
     print(
         "\nNothing has been changed. Apply selected entries with:\n"
-        "  hermes approvals suggest --apply 1,3\n"
+        "  aither approvals suggest --apply 1,3\n"
         "Entries are merged into command_allowlist in ~/.hermes/config.yaml."
     )
 
 
 def suggest_command(args) -> int:
-    """Entry point for ``hermes approvals suggest``."""
+    """Entry point for ``aither approvals suggest``."""
     db_path = _store_target(getattr(args, "db", None))
     shown = _shown_store(getattr(args, "db", None))
     days = getattr(args, "days", 90)
@@ -426,7 +426,7 @@ def suggest_command(args) -> int:
 
 
 def approvals_command(args) -> int:
-    """Dispatch ``hermes approvals <subcommand>``."""
+    """Dispatch ``aither approvals <subcommand>``."""
     sub = getattr(args, "approvals_command", None)
     if sub == "suggest":
         return suggest_command(args)
@@ -434,7 +434,7 @@ def approvals_command(args) -> int:
         from aither_cli.approvals_test import approvals_test_command
         return approvals_test_command(args)
     print(
-        "usage: hermes approvals <subcommand>\n"
+        "usage: aither approvals <subcommand>\n"
         "\n"
         "subcommands:\n"
         "  suggest    Mine past approval decisions into a proposed\n"
@@ -442,6 +442,6 @@ def approvals_command(args) -> int:
         "  test       Dry-run the approval verdict for a command without\n"
         "             executing it (exit 0 allow / 2 ask / 3 deny)\n"
         "\n"
-        "Run `hermes approvals <subcommand> -h` for details."
+        "Run `aither approvals <subcommand> -h` for details."
     )
     return 1

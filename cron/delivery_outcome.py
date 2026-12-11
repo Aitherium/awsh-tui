@@ -4,7 +4,7 @@ An agent run hands its send to ``cron.delivery_queue`` and books ``last_status =
 "delivery_queued"`` / ledger ``delivery_outcome = "queued"``. Once a gateway drain sends,
 refuses, suppresses or fences the send ``unknown``, the job record and the execution
 ledger must carry the real result (main's inline ``ok``/``delivered`` and
-``delivery_failed``/``failed`` + ``last_delivery_error``); otherwise ``hermes cron list``
+``delivery_failed``/``failed`` + ``last_delivery_error``); otherwise ``aither cron list``
 says "delivery still in progress" forever and refused sends never surface.
 
 Both sides call :func:`settle_queued_delivery`: the drain right after it terminalizes a
@@ -173,7 +173,7 @@ def record_delivery_result(
     """React to one terminal send of a run's output.
 
     A clean send resolves the job's delivery incidents. A refused one opens (or refreshes) a
-    lane-keyed incident, so ``hermes cron incidents`` lists it, and queues ONE notice
+    lane-keyed incident, so ``aither cron incidents`` lists it, and queues ONE notice
     (``_notice_lane``) behind that incident's throttle. A failed notice never produces another
     notice. ``direct`` sends the notice now (no gateway will drain it); ``uncertain`` words it
     for a send whose owner died mid-send and may have delivered."""

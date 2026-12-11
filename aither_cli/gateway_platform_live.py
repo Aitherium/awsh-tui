@@ -1,7 +1,7 @@
 """Tell the running gateway that a profile's platform configuration changed, so it starts, restarts or
 stops that profile's adapters now (``reconcile-platforms`` control verb) instead of at a restart.
 
-Shared by the dashboard/Desktop messaging save (``web_routers/messaging.py``) and ``hermes config set``.
+Shared by the dashboard/Desktop messaging save (``web_routers/messaging.py``) and ``aither config set``.
 The gateway that serves a profile is the live multiplexing gateway serving it (whichever profile
 hosts it), else the profile's own gateway. ``None`` = no gateway answered, or one predating the verb.
 """
@@ -40,7 +40,7 @@ def reconcile_running_gateway_platforms(profile_name: str, home: str | Path, *,
 
 
 def set_config_value_live(key: str, value: str, force: bool = False) -> None:
-    """``hermes config set``: write the value, then print what a running gateway did with it, if anything."""
+    """``aither config set``: write the value, then print what a running gateway did with it, if anything."""
     from aither_cli.config import set_config_value
     set_config_value(key, value, force)
     note = config_set_live_note(key)
@@ -49,7 +49,7 @@ def set_config_value_live(key: str, value: str, force: bool = False) -> None:
 
 
 def config_set_live_note(key: str) -> Optional[str]:
-    """After ``hermes config set <key>``: nudge the running gateway only when the key can change a
+    """After ``aither config set <key>``: nudge the running gateway only when the key can change a
     platform (a platform's env setting such as a bot token, or a ``platforms.*`` / ``gateway.*`` path)
     and describe only what it did. Any other key (``model``, ``terminal.backend``) never contacts a
     gateway. None when nothing ran or changed, so no hint is printed that is not true."""
@@ -107,12 +107,12 @@ def _pending_note(answer: dict) -> str:
     """The gateway's verb window closed before its apply finished: say what it is still doing."""
     if answer.get("installing"):
         return ("  Running gateway is installing the plugin this platform needs; it starts the platform when "
-                "the install finishes (`hermes logs` shows the outcome)")
+                "the install finishes (`aither logs` shows the outcome)")
     parts = [f"{verb} {', '.join(names)}" for verb, names in (
         ("starting", answer.get("starting")), ("restarting", answer.get("restarting")),
         ("stopping", answer.get("stopping"))) if names]
     if not parts:
-        return "  Running gateway is still applying it; `hermes logs` shows the outcome"
+        return "  Running gateway is still applying it; `aither logs` shows the outcome"
     still = "still connecting" if parts[0].startswith("starting") and len(parts) == 1 else "still in progress"
     return f"  Running gateway is {'; '.join(parts)} ({still})"
 
@@ -127,5 +127,5 @@ def _live_note(answer: dict) -> str:
         ("started", answer.get("started")), ("restarted", answer.get("restarted")),
         ("stopped", answer.get("stopped"))) if (applied := [p for p in names or () if p not in down])]
     lines = [f"  Running gateway applied it now: {'; '.join(parts)}"] if parts else []
-    lines += [f"  ⚠ Running gateway could not start {p}: {reasons.get(p) or 'see `hermes logs`'}" for p in down]
+    lines += [f"  ⚠ Running gateway could not start {p}: {reasons.get(p) or 'see `aither logs`'}" for p in down]
     return "\n".join(lines)

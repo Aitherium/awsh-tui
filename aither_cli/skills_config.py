@@ -1,4 +1,4 @@
-"""Skills configuration for Hermes Agent. `hermes skills` enters this module."""
+"""Skills configuration for Hermes Agent. `aither skills` enters this module."""
 from typing import List, Optional, Set
 
 from aither_cli.config import cfg_get, load_config, save_config
@@ -111,7 +111,7 @@ def _toggle_by_category(skills: list[dict], disabled: set[str]) -> set[str]:
 
 
 def skills_command(args=None):
-    """Entry point for `hermes skills`."""
+    """Entry point for `aither skills`."""
     from aither_cli.curses_ui import curses_checklist
     config = load_config()
     skills = _list_all_skills()

@@ -1,4 +1,4 @@
-"""``hermes pause`` / ``hermes resume`` — the global emergency stop.
+"""``aither pause`` / ``aither resume`` — the global emergency stop.
 
 ``pause`` writes the ESTOP sentinel at ``$HERMES_HOME/ESTOP``; cron, kanban and new gateway
 turns halt on their next check (in-flight work is never killed). Every local turn is a gateway
@@ -26,7 +26,7 @@ def cmd_pause(args: argparse.Namespace) -> int:
     print(
         "    Cron dispatch, kanban dispatch, and new gateway turns (messaging and interactive\n"
         "    CLI, TUI and Desktop turns alike) are on hold. In-flight work keeps running.\n"
-        "    Run `hermes resume` to lift the pause.")
+        "    Run `aither resume` to lift the pause.")
     return 0
 
 
@@ -47,7 +47,7 @@ def build_pause_parser(subparsers) -> None:
         "pause", help="Emergency stop: pause cron/kanban dispatch and new gateway turns",
         description="Engage the global emergency stop. Halts NEW work only — cron "
             "dispatch, kanban dispatch, and new gateway turns — until "
-            "`hermes resume`. Interactive CLI, TUI and Desktop turns are gateway turns, so they "
+            "`aither resume`. Interactive CLI, TUI and Desktop turns are gateway turns, so they "
             "are held too: each gets \"Hermes is paused\" with the reason. Turns already "
             "running finish; in-flight work is never killed.")
     pause_parser.add_argument(
@@ -55,6 +55,6 @@ def build_pause_parser(subparsers) -> None:
     pause_parser.set_defaults(func=cmd_pause)
 
     resume_parser = subparsers.add_parser(
-        "resume", help="Lift the emergency stop set by `hermes pause`",
+        "resume", help="Lift the emergency stop set by `aither pause`",
         description="Remove the ESTOP sentinel; dispatch resumes on the next tick.")
     resume_parser.set_defaults(func=cmd_resume)

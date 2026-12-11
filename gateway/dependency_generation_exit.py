@@ -19,7 +19,7 @@ API, cron or managed-worker turn, no background delegation, process or queued no
 approval, admission or hosted-room task, no profile mid-start, no handoff, heartbeat or loop. Then it
 closes admission and stops with the service-restart code (75), so s6 boots the gateway again on the
 selected generation. Messaging adapters do not hold it: the restarted gateway reconnects them, as a
-``hermes gateway restart`` does. Every probe that cannot answer keeps the gateway up.
+``aither gateway restart`` does. Every probe that cannot answer keeps the gateway up.
 
 systemd and launchd gateways are not armed yet: their restart policies differ per install kind.
 """

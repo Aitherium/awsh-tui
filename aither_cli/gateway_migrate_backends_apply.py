@@ -1,7 +1,7 @@
-"""``hermes gateway migrate --backends --apply / --restore / --status``: move this home from the old
-``hermes dashboard`` / ``hermes serve`` backend to the gateway's Webapp on the same address.
+"""``aither gateway migrate --backends --apply / --restore / --status``: move this home from the old
+``aither dashboard`` / ``aither serve`` backend to the gateway's Webapp on the same address.
 
-Shape copied from ``hermes gateway migrate --multiplex`` (``gateway_migrate.py``): plan + preflight that
+Shape copied from ``aither gateway migrate --multiplex`` (``gateway_migrate.py``): plan + preflight that
 change nothing, a manifest written before the first change, apply, verify, and a compensator that puts
 everything back. The manifest (``backend_migration.json`` in the home) is the single record of the
 host's prior state and of where a run got to (``step``); ``--status`` reads it, ``--restore`` undoes a
@@ -367,7 +367,7 @@ def _apply_steps(run: Run, plan: BackendPlan, *, force_interrupt: bool) -> float
     run.step("manifest", "done")
     run.step("webapp_bundle")
     if not plan.is_serve and plan.bundle_missing:
-        print("→ Building the Webapp bundle (hermes webapp --build-only)...")
+        print("→ Building the Webapp bundle (aither webapp --build-only)...")
         host.build_bundle()
         if (reason := host.bundle_missing()) is not None:
             raise StepFailed(f"the Webapp bundle is still missing after the build: {reason}")
@@ -1286,7 +1286,7 @@ def _manual_close_step(m: dict, hermes: str, raw_home: Optional[str]) -> str:
 
 def _manual_rollback_steps(m: dict, *, home: Optional[Path] = None) -> list[str]:
     """The numbered-by-the-caller steps that finish a rollback by hand, from the recorded state. Every
-    ``hermes`` command names this run's profile (``hermes -p NAME``), so it acts on this home."""
+    ``hermes`` command names this run's profile (``aither -p NAME``), so it acts on this home."""
     from aither_cli.gateway_migrate_backends_plan import hermes_command
     rec = m["old_backend"]
     raw_home = m.get("home") or (str(home) if home is not None else None)

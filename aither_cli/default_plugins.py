@@ -8,10 +8,10 @@ recorded without reinstalling; one left on disk but never enabled (a refused ena
 is enabled on the next attempt.
 
 When it runs:
-- At the end of every source install and ``hermes update`` (``update_cmd_maint``'s maintenance tail,
+- At the end of every source install and ``aither update`` (``update_cmd_maint``'s maintenance tail,
   in the foreground, for every profile home).
 - As a bounded foreground preflight (:func:`ensure_defaults` / ``python -m aither_cli.default_plugins
-  ensure``) before the first backend/gateway start in Docker, Desktop, and ``hermes profile create``
+  ensure``) before the first backend/gateway start in Docker, Desktop, and ``aither profile create``
   (the install runs in a detached child that survives a timeout so a deadline never cuts an install
   short). The preflight holds only for the defaults a start needs (:func:`start_waits_for`); gateway
   platform defaults install after them in the same child while the start goes on.
@@ -385,7 +385,7 @@ def install_defaults(home: Path, *, say: Callable[[str], None] = logger.info,
         _installing(home, entry).unlink(missing_ok=True)  # a handled failure: the stamp above now governs
         say(f"  ⚠ Default plugin '{entry.name}' could not be installed for {_home_label(home)}: "
             f"{_first_cause(str(outcome.get('error') or ''))}. Hermes retries at a later start; "
-            f"`hermes plugins install {entry.name}` installs it now.")
+            f"`aither plugins install {entry.name}` installs it now.")
     if have:
         _record(home, have)
     return result

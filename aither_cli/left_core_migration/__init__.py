@@ -6,18 +6,18 @@ plugin keeps its names, config keys and env vars, so migrating is only "install 
 contract is the one memory providers established (``memory_provider_migration``, whose helpers this
 reuses; memory is not a row because its plugin name comes from ``memory.provider``, not a table):
 
-* ``hermes update`` installs the plugin for every profile home sharing the venv that uses the feature.
+* ``aither update`` installs the plugin for every profile home sharing the venv that uses the feature.
 * Agent start and gateway start retry once per process for the active home (Desktop users update
-  through the app and never run ``hermes update``), honouring ``security.allow_lazy_installs``, and
+  through the app and never run ``aither update``), honouring ``security.allow_lazy_installs``, and
   again in that process when the home's ``.env`` or config.yaml changed since (credentials added to a
   served profile after boot).
 * After a failed attempt (catalog miss or unreachable, failed install) agent starts skip the row for
   an hour, doubling with each further failure up to a week, so an offline
-  machine pays the network round trip once, not on every ``hermes chat``, and a home whose install
-  cannot succeed stops failing every hour. ``hermes update`` and a gateway start (the user starting or
+  machine pays the network round trip once, not on every ``aither chat``, and a home whose install
+  cannot succeed stops failing every hour. ``aither update`` and a gateway start (the user starting or
   restarting the gateway to serve the platform) always retry.
 * A home gets the plugin automatically at most once, by this migrator or the default-plugin installer
-  (``_left_core_installed`` / ``_default_plugins_installed`` in its config.yaml): ``hermes plugins remove``
+  (``_left_core_installed`` / ``_default_plugins_installed`` in its config.yaml): ``aither plugins remove``
   afterwards is the user's choice and sticks.
 * Installs hold the default-plugin installer's machine lock (``default_plugins.installer_lock``) and
   re-check the home after taking it, so a gateway start beside the detached default-plugin child installs
@@ -26,7 +26,7 @@ reuses; memory is not a row because its plugin name comes from ``memory.provider
 Installs go through the normal catalog install path at the reviewed pin (kill list, dependency
 constraints, enable). Unattended dependency consent covers only these rows: the feature shipped in
 core, so its users already accepted its dependencies. Agent/gateway start always installs with it
-(nothing can answer a prompt there); ``hermes update`` in a terminal still asks. Every outcome
+(nothing can answer a prompt there); ``aither update`` in a terminal still asks. Every outcome
 reaches the user (terminal, Desktop, chat); an outcome no terminal shows waits in the home for its next
 turn someone sees (:func:`claim_kept_notices`).
 
@@ -40,7 +40,7 @@ Modules:
 * ``hints``: install hints and reserved names other modules print or check.
 * ``locks``: installer-lock wait budgets and :func:`installs_held`.
 * ``notices``: kept and deferred outcome notices.
-* ``migrate``: installing the plugins: ``hermes update`` migration and the start/first-use recovery.
+* ``migrate``: installing the plugins: ``aither update`` migration and the start/first-use recovery.
 """
 
 from __future__ import annotations

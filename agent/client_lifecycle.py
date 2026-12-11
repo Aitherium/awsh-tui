@@ -1122,7 +1122,7 @@ class ClientLifecycleMixin:
             log = logger.debug if getattr(self, "_anthropic_pool_refresh_warned", False) else logger.warning
             self._anthropic_pool_refresh_warned = True
             log("Anthropic pool credential refresh failed (%s); keeping the current key. "
-                "Check the anthropic rows with `hermes auth list anthropic`.", exc, exc_info=True)
+                "Check the anthropic rows with `aither auth list anthropic`.", exc, exc_info=True)
             return False
         if entry is None or not getattr(entry, "runtime_api_key", None):
             return False

@@ -661,7 +661,7 @@ def _get_session_db() -> Optional[Any]:
         logger.debug("GoalManager: store bootstrap failed (%s)", exc)
         return None
 
-    # ``hermes profile delete`` force-closes every store under the profile home before rmtree; a
+    # ``aither profile delete`` force-closes every store under the profile home before rmtree; a
     # cached handle opens the store again on its next touch, so a same-name recreate writes a live store.
     cached = _DB_CACHE.get(home)
     if cached is not None:

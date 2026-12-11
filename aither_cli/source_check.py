@@ -58,7 +58,7 @@ def source_git_env() -> dict[str, str]:
 _GIT_TEXT_KW = {"text": True, "encoding": "utf-8", "errors": "replace"}
 
 # One deadline for the downgrade guard's git probes, not one timeout each (#148759, #155862).
-# The probes outlived the callers that run this check (`hermes --version` 15 s, Desktop's
+# The probes outlived the callers that run this check (`aither --version` 15 s, Desktop's
 # hermes:api 30 s). What they cannot answer inside the budget stays unknown — the guard's documented
 # "a target it cannot read is never a reason to refuse" — and the caller falls through to the GitHub
 # verdict it already consults.
@@ -274,12 +274,12 @@ def _unsupported_reason(stamp: dict, root: Path, *, explicit_root: bool, embedde
 
 
 def _installed_git(git: str) -> str:
-    """``git`` as given, unless it is a bare ``git`` PATH lacks: then the git ``hermes update`` runs.
+    """``git`` as given, unless it is a bare ``git`` PATH lacks: then the git ``aither update`` runs.
 
     A Windows source install's only git is often the copy install.ps1 staged in PM's store, which
-    is on PATH only inside ``hermes update`` (``expose_pm_git``). Desktop and the dashboard pass a
+    is on PATH only inside ``aither update`` (``expose_pm_git``). Desktop and the dashboard pass a
     bare ``git`` there, it dies with WinError 2, and the check reports ``head-unavailable``, which
-    Desktop shows as "couldn't reach the update server" while ``hermes update`` works.
+    Desktop shows as "couldn't reach the update server" while ``aither update`` works.
     """
     if git != "git" or shutil.which(git):
         return git
@@ -498,7 +498,7 @@ def _commit_is_local(co: _Checkout, sha: str) -> bool:
 
 
 def _hold_refused_release(result: dict, co: _Checkout, home: Path) -> None:
-    """Hold an offered release `hermes update` refuses (it predates the gateway runtime these session
+    """Hold an offered release `aither update` refuses (it predates the gateway runtime these session
     stores use). Covers releases off this checkout's history too, which the ancestry-only rollback
     test cannot see. Apply only after caching the release facts: stores can gain runtime history,
     or the only ledgered profile can be removed, between checks."""

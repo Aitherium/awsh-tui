@@ -2,7 +2,7 @@
 
 Owns the restore side of ``aither_cli.backup``: the page-copy SQLite restore
 (``_safe_restore_db`` plus the foreign-holder scan) and the zip-member publish
-helpers used by ``hermes import`` and ``/backup snapshot restore``.  Backup
+helpers used by ``aither import`` and ``/backup snapshot restore``.  Backup
 *creation* (``run_backup``, full-zip writing) stays in ``aither_cli.backup``,
 which composes these helpers.
 """
@@ -411,7 +411,7 @@ def _restore_snapshot_entry(rel: str, src: Path, dst: Path) -> bool:
             shutil.copy2(src, dst)
             if dst.name == "config.yaml":  # the snapshot copy carries the mode it was taken with
                 drop_other_access(dst)
-            elif dst.name == ".env":  # secrets file: owner-only, as `hermes import` leaves it
+            elif dst.name == ".env":  # secrets file: owner-only, as `aither import` leaves it
                 os.chmod(dst, 0o600)
         return True
     except (OSError, PermissionError) as exc:
@@ -428,7 +428,7 @@ def _validate_backup_zip(zf: zipfile.ZipFile) -> tuple[bool, str]:
     if not names:
         return False, "zip archive is empty"
 
-    # Look for telltale files that a hermes home would have
+    # Look for telltale files that a aither home would have
     markers = {"config.yaml", ".env", "state.db"}
     found = set()
     for n in names:
@@ -510,7 +510,7 @@ def rerun_lines(args: Any, archive: Path) -> list[str]:
     argv = ["hermes", "-p", profile or "", "import", "--force", *flags, "--", str(archive)]
     if profile and os_family() != "win32" and all(display_text(arg) == arg for arg in argv):
         return [shlex.join(argv)]
-    return ["the same `hermes import` command again, adding --force; the archive:", display_text(str(archive))]
+    return ["the same `aither import` command again, adding --force; the archive:", display_text(str(archive))]
 
 
 @dataclass(frozen=True)
@@ -712,7 +712,7 @@ def _extract_member_atomically(
     ``open(target, "wb")`` truncates the user's existing file to zero *before*
     any replacement bytes exist.  A Ctrl-C, an ENOSPC, a corrupt member, or a
     crash between the truncate and the write therefore leaves that file empty
-    with nothing behind it — during ``hermes import``, which is the
+    with nothing behind it — during ``aither import``, which is the
     disaster-recovery path a user reaches for *because* they already lost
     something.  Staging into the target's own directory and publishing with a
     rename means the target only ever moves from its old contents to the
@@ -731,7 +731,7 @@ def _extract_member_atomically(
     Permission bits *and* ownership are carried across the replace so routing
     through mkstemp does not change the file the caller would otherwise have
     produced.  ``os.replace`` swaps in a temp file owned by the *writing* user,
-    so without the chown a ``sudo hermes import`` would silently re-own every
+    so without the chown a ``sudo aither import`` would silently re-own every
     restored file to root — on the disaster-recovery path, and on exactly the
     Docker/NAS installs ``utils.restore_file_owner`` documents.  Both concerns
     delegate to the shared ``utils`` helpers rather than being re-derived here.
@@ -804,7 +804,7 @@ def _restored_file_metadata(
     # ``preserve_file_mode`` returns ``stat.S_IMODE``, i.e. all twelve
     # bits, and the content replacing this file comes from the archive.
     # Carrying the elevated bits across would let archive-controlled bytes
-    # take over an existing setuid/setgid file, so ``hermes import`` would
+    # take over an existing setuid/setgid file, so ``aither import`` would
     # hand whoever produced the zip the identity that file runs as.  Nothing
     # constrains that to Hermes' own state either: the ``_external/`` branch
     # of ``run_import`` publishes members under ``$HOME`` (provider paths).  The
@@ -913,7 +913,7 @@ def _import_db_member_exclusive(
     describes the database that was just unlinked.  Nothing fails, so nothing
     is reported — the sessions simply are not there afterwards (issue #100960).
 
-    ``hermes import`` is the disaster-recovery path, so that failure mode lands
+    ``aither import`` is the disaster-recovery path, so that failure mode lands
     on users who have already lost something once.  Route the member through
     the same ``_safe_restore_db`` page copy that ``/backup snapshot restore`` has used
     since #65942: the live inode is preserved, every open connection converges

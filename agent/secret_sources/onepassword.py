@@ -234,7 +234,7 @@ def apply_onepassword_secrets(
     preserve: frozenset = frozenset(),
 ) -> FetchResult:
     """Resolve configured ``op://`` references and set them on ``os.environ``
-    (``hermes secrets onepassword sync --apply``). Never raises. Refs already
+    (``aither secrets onepassword sync --apply``). Never raises. Refs already
     satisfied by the env (``override_existing`` false, or the name in ``preserve``,
     ``secrets.preserve_existing``) and the token var
     are skipped *before* fetching, so ``op`` never runs for a discarded value."""
@@ -293,7 +293,7 @@ class OnePasswordSource(SecretSource):
     # override_existing defaults True: an explicit VAR→op:// binding is the
     # strongest user intent; a stale .env line must not silently defeat it.
     override_existing_default = True
-    _AUTH_HINT = ("Run `hermes secrets onepassword token` to paste a fresh service-account token "
+    _AUTH_HINT = ("Run `aither secrets onepassword token` to paste a fresh service-account token "
                   "({token_env}), or `op signin` for an interactive session.")
     remediation_hints = {ErrorKind.AUTH_FAILED: _AUTH_HINT, ErrorKind.AUTH_EXPIRED: _AUTH_HINT,
                          ErrorKind.BINARY_MISSING: _MISSING_BINARY_HINT}

@@ -1,4 +1,4 @@
-"""Atomic commit-vs-force-vs-cancel handshake between ``hermes update`` and dashboard controls.
+"""Atomic commit-vs-force-vs-cancel handshake between ``aither update`` and dashboard controls.
 
 All claimants race on a single per-action gate file (``<root>/logs/.update-gate-<action_id>``)
 published from an already-populated sibling temp file under one universal non-replacing

@@ -1,4 +1,4 @@
-"""Read-only presentation: ``hermes plugins list``, ``show`` and ``compat``.
+"""Read-only presentation: ``aither plugins list``, ``show`` and ``compat``.
 
 Sibling of :mod:`aither_cli.plugins_cmd` (the facade re-exports the names other modules use and is
 imported late here, never at module level).
@@ -18,7 +18,7 @@ def _pc():
 
 
 def _filter_plugin_entries(entries: list, args: Any, enabled: set, disabled: set) -> list:
-    """Apply ``hermes plugins list`` CLI filters."""
+    """Apply ``aither plugins list`` CLI filters."""
     filtered = entries
     if getattr(args, "no_bundled", False) or getattr(args, "user", False):
         filtered = [entry for entry in filtered if entry[3] != "bundled"]
@@ -45,7 +45,7 @@ def cmd_list(args: Any | None = None) -> None:
     entries = _pc()._discover_all_plugins()
     if not entries:
         console.print("[dim]No plugins installed.[/dim]")
-        console.print("[dim]Install with:[/dim] hermes plugins install owner/repo")
+        console.print("[dim]Install with:[/dim] aither plugins install owner/repo")
         return
 
     enabled = _pc()._get_enabled_set()
@@ -112,9 +112,9 @@ def cmd_list(args: Any | None = None) -> None:
     for line in removed_lines:
         console.print(line)
     console.print()
-    console.print("[dim]Compact view:[/dim] hermes plugins list --plain --no-bundled")
-    console.print("[dim]Interactive toggle:[/dim] hermes plugins")
-    console.print("[dim]Enable/disable:[/dim] hermes plugins enable/disable <name>")
+    console.print("[dim]Compact view:[/dim] aither plugins list --plain --no-bundled")
+    console.print("[dim]Interactive toggle:[/dim] aither plugins")
+    console.print("[dim]Enable/disable:[/dim] aither plugins enable/disable <name>")
     console.print("[dim]Plugins are opt-in by default — only 'enabled' plugins load.[/dim]")
 
 
@@ -152,5 +152,5 @@ def cmd_show(name: str) -> None:
     console.print("[dim]Listens:[/dim] " + (", ".join(listens) if listens else "[dim](none)[/dim]"))
     from aither_cli.plugins_settings.cli import collect_fields
     if dir_path and (fields := collect_fields(key, Path(dir_path), manifest)):
-        console.print(f"[dim]Settings:[/dim] {len(fields)} — edit with [bold]hermes plugins config {pname}[/bold]")
+        console.print(f"[dim]Settings:[/dim] {len(fields)} — edit with [bold]aither plugins config {pname}[/bold]")
     console.print()

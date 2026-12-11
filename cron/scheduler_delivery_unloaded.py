@@ -52,7 +52,7 @@ def _unloaded_home_error(platform_name: str) -> str:
     """Job-result text for a saved home channel skipped because its platform plugin is not loaded."""
     from aither_cli.left_core_migration import platform_install_hint
     remedy = platform_install_hint(platform_name) or (
-        f". Install or enable the plugin that provides '{platform_name}' (`hermes plugins list`)")
+        f". Install or enable the plugin that provides '{platform_name}' (`aither plugins list`)")
     return (f"{platform_name} home channel skipped: no loaded plugin provides the platform{remedy}, "
             f"or remove platforms.{platform_name}.home_channel from config.yaml")
 

@@ -36,7 +36,7 @@ def _find(pool: Any, credential_id: str) -> Optional[PooledCredential]:
 def _store_state(pool: Any, entry: PooledCredential) -> str:
     """``"moved"`` when another process wrote a different token pair (or status) for this row since
     this pool last read or wrote it, ``"removed"`` when the row this pool read is gone from the store
-    (``hermes auth remove``), else ``"same"``. A pair this process holds newer is never rolled back."""
+    (``aither auth remove``), else ``"same"``. A pair this process holds newer is never rolled back."""
     if entry.id not in pool._persisted_token_pairs:  # an in-memory pool that never read this row
         return "same"
     from aither_cli.auth import _credential_token_pair, read_credential_pool

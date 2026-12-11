@@ -1,8 +1,8 @@
-"""``hermes gateway tickets``: tickets for a client that reaches the gateway over SSH.
+"""``aither gateway tickets``: tickets for a client that reaches the gateway over SSH.
 
 ``--probe`` says what this host can mint and touches nothing. ``--serve`` stays open on one channel:
 a hello line, then one reply line per request line, so a client does not pay an SSH exec per HTTP
-call. It never starts a gateway (that is ``hermes gateway attach --start``). A ticket is a
+call. It never starts a gateway (that is ``aither gateway attach --start``). A ticket is a
 credential for the process that asked: it goes to stdout only, never to stderr or a log.
 
 A request may name another profile of the same gateway (``"profile"``), as Desktop's local
@@ -22,7 +22,7 @@ TICKETS_PROTOCOL = 1
 # (aither_cli/dashboard_auth/native_http.py decides what each one may do).
 # ``interactive`` is the WebSocket's ticket as Desktop's local connection asks for it
 # (apps/desktop/electron/local-gateway.ts ``ticketScope``): scope ``host``, so the one socket selects
-# every profile the gateway serves. ``hermes gateway attach`` still returns its own, bound to one profile.
+# every profile the gateway serves. ``aither gateway attach`` still returns its own, bound to one profile.
 TICKET_PURPOSES = ("native-http", "native-profile-create", "native-profile-registry", "interactive")
 # Longest request line ``--serve`` reads, its LF or CRLF excluded. A longer one is refused unread.
 MAX_REQUEST_LINE_BYTES = 64 * 1024

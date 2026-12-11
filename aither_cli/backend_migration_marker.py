@@ -1,9 +1,9 @@
-"""The marker a backend migration leaves in the home, read by ``hermes update``.
+"""The marker a backend migration leaves in the home, read by ``aither update``.
 
-``hermes gateway migrate --backends --apply`` writes ``backend_migration.json`` in the home before its first
+``aither gateway migrate --backends --apply`` writes ``backend_migration.json`` in the home before its first
 change and keeps it (contract: ``state`` is ``running`` while it works, then ``done``, ``rolled_back``,
 ``failed`` or ``restored``). After a migration the old backend's unit is stopped and disabled, but
-``hermes update``'s managed-dashboard step (``main_dashboard._restart_managed_dashboard_service``) starts
+``aither update``'s managed-dashboard step (``main_dashboard._restart_managed_dashboard_service``) starts
 an inactive ``hermes-dashboard.service`` whose unit file reads as ``static`` (no ``[Install]`` section,
 so ``systemctl disable`` leaves it ``static``) or ``generated``/``linked``: it would bring the old backend
 back beside the gateway. While a migration retired it (or is still running, or failed without a complete

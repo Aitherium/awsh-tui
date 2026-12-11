@@ -1,7 +1,7 @@
-"""Windows facts for ``hermes gateway migrate --backends``: find the old backend, name what starts it,
+"""Windows facts for ``aither gateway migrate --backends``: find the old backend, name what starts it,
 and the steps that move it to the gateway by hand. Read-only.
 
-Hermes never starts ``hermes dashboard`` / ``hermes serve`` at sign-in itself, so a Windows user who
+Hermes never starts ``aither dashboard`` / ``aither serve`` at sign-in itself, so a Windows user who
 keeps one running made a Task Scheduler task (``At log on``) or put a shortcut/script in the Startup
 folder. The process scan has to work without ``wmic`` (Windows 11 24H2 and later ship without it):
 psutil reads the same command lines. The ``hermes.exe`` launcher runs the real backend as a child with
@@ -196,7 +196,7 @@ def lnk_command(raw: bytes) -> Optional[list[str]]:
 
 def _script_commands(text: str) -> list[list[str]]:
     """The command lines a ``.cmd`` / ``.bat`` / ``.ps1`` / ``.vbs`` script may run: each line, and each
-    double-quoted string in it (``WScript.Shell``'s ``Run "hermes dashboard", 0``)."""
+    double-quoted string in it (``WScript.Shell``'s ``Run "aither dashboard", 0``)."""
     found = []
     for line in text.splitlines():
         for candidate in (line, *re.findall(r'"([^"]*)"', line)):
@@ -249,7 +249,7 @@ def supervisor(pid: int, argv: list[str]) -> tuple[str, Optional[str], Optional[
 
 def _hermes_command(home: Optional[str]) -> tuple[list[str], str]:
     """``(lines to run first, how to type hermes)`` for *home*. A home outside the standard root pins
-    ``HERMES_HOME`` on every line, quoted for PowerShell (``$env:HERMES_HOME='…'; hermes -p NAME``)."""
+    ``HERMES_HOME`` on every line, quoted for PowerShell (``$env:HERMES_HOME='…'; aither -p NAME``)."""
     from aither_cli.gateway_migrate_backends_plan import hermes_command
     hermes = hermes_command(home, powershell=True)
     if hermes.startswith("$env:"):
@@ -273,8 +273,8 @@ def manual_steps(old_host: Optional[str], old_port: Optional[int], item, *, env_
                  public_url=None) -> list[str]:
     """One command per line, in order, each valid as typed in PowerShell and in Command Prompt (prose
     lines start with ``#``). The old backend is stopped and kept from starting at sign-in before the
-    gateway is installed, started or restarted (by what ``hermes gateway status`` says), so the gateway
-    can bind the port; ``hermes webapp --status`` checks the result. *public_url*: ``(url, problem)``."""
+    gateway is installed, started or restarted (by what ``aither gateway status`` says), so the gateway
+    can bind the port; ``aither webapp --status`` checks the result. *public_url*: ``(url, problem)``."""
     from aither_cli.gateway_migrate_backends_plan import gateway_tail, public_url_steps
     env = str(Path(home) / ".env") if home else "the Hermes .env file"
     first, hermes = _hermes_command(home)

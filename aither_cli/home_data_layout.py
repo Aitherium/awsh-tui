@@ -39,7 +39,7 @@ LEGACY_SECRET_CACHE_PATHS = (
 )
 # Credential stores for every guard that lists them.
 SECRET_CACHE_STORES = (*SECRET_CACHE_FILES, *LEGACY_SECRET_CACHE_PATHS)
-# `hermes proxy start`'s caller token and the ``.proxy_token.<random>.tmp`` file it stages beside it
+# `aither proxy start`'s caller token and the ``.proxy_token.<random>.tmp`` file it stages beside it
 # (aither_cli.proxy.cli). Valid only for the proxy that wrote it, so a backup neither archives nor restores them.
 PROXY_TOKEN_FILE = "proxy_token"
 # The home's dotenv files: provider secrets, and the 1Password service-account token that

@@ -3,7 +3,7 @@
 A client with JSON-only transport (the Desktop's OAuth connections, the Webapp's relayed ones)
 reads a backup off the source in base64 slices and appends each slice to an upload on the
 receiving agent, holding one slice at a time. The receiving side restores the finished upload
-with ``hermes import --keep-host`` (``aither_cli.backup_keep_host``).
+with ``aither import --keep-host`` (``aither_cli.backup_keep_host``).
 
 Every request body is bounded before it is buffered (:func:`_bounded_json`): FastAPI would otherwise
 read a JSON body of any size into memory before a model sees it.
@@ -156,7 +156,7 @@ async def append_transfer_chunk(request: Request, profile: Optional[str] = None)
 
 @router.post("/api/ops/transfer/restore")
 async def restore_transfer(request: Request, profile: Optional[str] = None):
-    """Restore a finished transfer upload with ``hermes import --keep-host --messaging-off
+    """Restore a finished transfer upload with ``aither import --keep-host --messaging-off
     --routines-paused``: the agent's bots arrive switched off and its scheduled jobs paused, so the
     computer it came from keeps answering and stays the only one running each routine."""
     from aither_cli.web_routers.ops import _spawn_import

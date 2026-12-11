@@ -3,7 +3,7 @@
 ``validate_media_delivery_path`` reads ``HERMES_MEDIA_DELIVERY_STRICT`` (gateway.strict),
 ``HERMES_MEDIA_ALLOW_DIRS`` (gateway.media_delivery_allow_dirs) and
 ``HERMES_MEDIA_TRUST_RECENT_FILES`` (gateway.trust_recent_files).  Every delivery
-entrypoint (gateway startup, ``hermes cron run``, ``hermes send``) calls
+entrypoint (gateway startup, ``aither cron run``, ``aither send``) calls
 :func:`apply_media_policy_env` first so standalone paths filter under the gateway's
 policy instead of silently dropping attachments in strict/allowlisted deployments.
 An explicitly-set env var WINS over config.yaml, so shell overrides survive. Under a HERMES_HOME
@@ -40,7 +40,7 @@ def _flag_value(value: Any, *, default: bool) -> bool:
     truthy value is on, a known falsy one is off, anything else returns ``default``. A
     hand-edited config.yaml spells flags as strings (``strict: "false"``), where ``bool()``
     would read the quoted "false" as True. Leading and trailing quotes are dropped: before the CLI
-    coerced them, ``hermes config set gateway.strict '"true"'`` stored ``'"true"'``."""
+    coerced them, ``aither config set gateway.strict '"true"'`` stored ``'"true"'``."""
     if value is None:
         return default
     if isinstance(value, bool):

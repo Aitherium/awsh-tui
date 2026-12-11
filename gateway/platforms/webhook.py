@@ -446,7 +446,7 @@ class WebhookAdapter(BasePlatformAdapter):
 
     def toolsets_for_source(self, source) -> Optional[list[str]]:
         """Per-route ``toolsets`` override (config.yaml or a manual key in webhook_subscriptions.json —
-        deliberately NOT settable via `hermes webhook subscribe`, so an agent-created subscription
+        deliberately NOT settable via `aither webhook subscribe`, so an agent-created subscription
         cannot self-grant tools). Keyed on ``user_id`` (exactly ``webhook:{route}`` as authenticated), not
         ``chat_id``, whose caller-supplied delivery id and ``:``-bearing route names make any split ambiguous
         (GHSA-2fmg-cjqm-hhrj)."""
@@ -483,7 +483,7 @@ class WebhookAdapter(BasePlatformAdapter):
             return False
         if not is_dispatchable_target(deliver := route.get("deliver", "log")):
             logger.warning("[webhook] Dynamic route '%s' skipped: unknown delivery target %r. "
-                           "Run `hermes webhook list` for a repair command that keeps its settings.", name, deliver)
+                           "Run `aither webhook list` for a repair command that keeps its settings.", name, deliver)
             return False
         try:
             # Hot-reloaded from the request handler: a malformed block must skip the route, not 500 the request.

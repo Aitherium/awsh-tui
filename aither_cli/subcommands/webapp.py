@@ -1,4 +1,4 @@
-"""``hermes webapp``: open the Desktop workspace in a browser, served by the gateway."""
+"""``aither webapp``: open the Desktop workspace in a browser, served by the gateway."""
 
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def build_webapp_parser(
     action.add_argument("--build-only", action="store_true", help="Build the Webapp bundle and stop")
     action.add_argument("--status", action="store_true", help="Show whether the gateway is serving the Webapp")
     action.add_argument("--sign-out", action="store_true",
-                        help="Sign out every Webapp tab (each needs a new link from hermes webapp)")
+                        help="Sign out every Webapp tab (each needs a new link from aither webapp)")
     parser.set_defaults(func=cmd_webapp)
 
     webapp_subparsers = parser.add_subparsers()
@@ -59,7 +59,7 @@ def build_webapp_parser(
             "Register a Nous Portal OAuth client for the gateway-served Webapp and save its "
             "registration under the gateway home (webapp/sign-in-registration.json). Never overwrites "
             "HERMES_DASHBOARD_OAUTH_CLIENT_ID in .env. Requires being logged into Nous Portal "
-            "(hermes setup or hermes auth add nous)."
+            "(aither setup or aither auth add nous)."
         ),
     )
     target_group = register_parser.add_mutually_exclusive_group()

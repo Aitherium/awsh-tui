@@ -1,4 +1,4 @@
-"""Remote ``hermes serve`` lifecycle over an SSH ControlMaster (Linux/macOS remotes).
+"""Remote ``aither serve`` lifecycle over an SSH ControlMaster (Linux/macOS remotes).
 
 Server-side port of ``apps/desktop/electron/remote-lifecycle.ts``: locate the remote Hermes, gate
 the platform, refuse while a remote install update is in progress, reuse a provably-owned

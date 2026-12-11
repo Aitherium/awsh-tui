@@ -1,4 +1,4 @@
-"""``hermes doctor`` subcommand parser."""
+"""``aither doctor`` subcommand parser."""
 
 from __future__ import annotations
 

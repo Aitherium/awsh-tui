@@ -4,7 +4,7 @@ Modules:
 
 - ``fields`` — the schema as renderable fields (type, current value, choices) and the validated
   writer; the Desktop/TUI Plugins hub and the CLI editor both read and write through it.
-- ``cli`` — ``hermes plugins config <name>``: the interactive terminal editor over those fields.
+- ``cli`` — ``aither plugins config <name>``: the interactive terminal editor over those fields.
 """
 
 from aither_cli.plugins_settings.fields import plugin_settings_fields, save_plugin_settings, secret_env_name

@@ -74,7 +74,7 @@ def _resolve_gateway_exit_verdict(runner, signal_initiated_shutdown: bool) -> bo
     return True
 
 # Windows has no bash/setsid chain: a tiny detached Python watcher waits for the gateway PID to
-# exit (bounded), then spawns ``hermes gateway restart``.
+# exit (bounded), then spawns ``aither gateway restart``.
 _WINDOWS_RESTART_WATCHER = """
 import os, subprocess, sys, time
 from aither_cli._subprocess_compat import windows_detach_flags_without_breakaway
@@ -799,7 +799,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         )
         logger.warning(
             "%s paused after %d consecutive failures (%s) — fix the underlying issue then run `/platforms "
-            "resume %s` to retry, or `hermes gateway restart` to restart the gateway.",
+            "resume %s` to retry, or `aither gateway restart` to restart the gateway.",
             platform.value, info.get("attempts", 0), info["pause_reason"], platform.value,
         )
 
@@ -1418,7 +1418,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         from aither_cli._startup_fast import project_root_str
         project_root = Path(project_root_str())
         # Console python (NOT pythonw.exe) under CREATE_NO_WINDOW: the watcher owns one hidden console its
-        # `hermes gateway restart` child inherits; a console-less watcher makes every descendant allocate a
+        # `aither gateway restart` child inherits; a console-less watcher makes every descendant allocate a
         # visible conhost (#54220/#56747).
         from aither_cli._launchers import runtime_command
         if hermes_cmd[1:] == ["-m", "aither_cli.main"]:  # bootstrap drops PYTHONPATH: bind the respawn to this checkout too
@@ -1557,7 +1557,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
 
     def _describe_active_work(self) -> list:
         """One dict per in-flight work unit the restart wait is holding for, so an observer
-        (``hermes update``, ``hermes gateway status``) can name it instead of printing a bare count.
+        (``aither update``, ``aither gateway status``) can name it instead of printing a bare count.
 
         ``kind`` ∈ ``chat`` (session turn), ``cron`` (job id + external worker pid when the run was handed to a
         restart-safe scope), ``managed`` (session + worker pid when a worker holds it), ``api`` / ``deferred``
@@ -1618,7 +1618,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         if not watchdog.start():
             return False
         self._systemd_watchdog = watchdog
-        watchdog.ready("Hermes Gateway running")
+        watchdog.ready("Aither Session Daemon running")
         return True
 
     async def _stop_systemd_watchdog(self) -> None:

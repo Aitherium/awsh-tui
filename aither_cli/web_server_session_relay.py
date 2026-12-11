@@ -1,4 +1,4 @@
-"""Standalone ``hermes serve`` / ``hermes dashboard``: each client ``/api/ws`` socket piped to the gateway.
+"""Standalone ``aither serve`` / ``aither dashboard``: each client ``/api/ws`` socket piped to the gateway.
 
 A standalone backend (no composed session authority, not a Desktop-owned backend) runs every chat turn
 in its own process, beside the gateway that owns the same home. With the switch on, the socket the

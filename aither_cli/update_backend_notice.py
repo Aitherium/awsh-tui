@@ -1,9 +1,9 @@
-"""The paragraph ``hermes update`` prints when this home still runs an old ``hermes dashboard`` /
-``hermes serve`` backend beside (or instead of) the gateway.
+"""The paragraph ``aither update`` prints when this home still runs an old ``aither dashboard`` /
+``aither serve`` backend beside (or instead of) the gateway.
 
 Only an update whose own pre-update inventory (or restart phase) already saw such a backend, other than
 a sibling profile's, looks further, so an update with none starts no process and prints exactly what it
-printed before. The detection is then the report ``hermes gateway migrate --backends`` prints (``gateway_migrate_backends``):
+printed before. The detection is then the report ``aither gateway migrate --backends`` prints (``gateway_migrate_backends``):
 it only reads (``ps``, ``/proc``, ``systemctl show``), never applies, stops, restarts or prompts. A failed
 detection is logged, never raised: the update's outcome does not depend on it.
 """
@@ -17,7 +17,7 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-#: After the profile-qualified ``hermes`` (``hermes -p NAME``), the way the migration prints its own steps.
+#: After the profile-qualified ``hermes`` (``aither -p NAME``), the way the migration prints its own steps.
 PLAN_ARGS = "gateway migrate --backends --apply --dry-run"
 #: Backends Hermes Desktop owns are its own business, never offered for migration.
 _DESKTOP_OWNED = frozenset({"desktop-ssh", "desktop-local"})
@@ -66,7 +66,7 @@ def backends_serving_home(items, home: Path) -> list:
 def _describe(item) -> str:
     from aither_cli.main_dashboard import _parse_dashboard_runtime
     runtime = _parse_dashboard_runtime(shlex.join(item.argv)) if item.argv else None
-    command = f"hermes {runtime[0]}" if runtime else "hermes dashboard / hermes serve"
+    command = f"hermes {runtime[0]}" if runtime else "aither dashboard / aither serve"
     where = []
     if item.unit:
         where.append(f"{item.supervisor} {item.scope + ' ' if item.scope else ''}unit {item.unit}")
@@ -80,7 +80,7 @@ def _describe(item) -> str:
 
 def plan_command(home: Path) -> str:
     """The dry-run command for *home*, typed the way the migration prints its steps (``hermes_command``:
-    ``hermes -p NAME``, with the root pinned when it is not the standard one; PowerShell on Windows)."""
+    ``aither -p NAME``, with the root pinned when it is not the standard one; PowerShell on Windows)."""
     from aither_cli.gateway_migrate_backends_plan import hermes_command
     return f"{hermes_command(str(home), powershell=os.name == 'nt')} {PLAN_ARGS}"
 

@@ -607,7 +607,7 @@ def discover_mcp_tools(allowed_mcp_names: Optional[list[str]] = None) -> list[st
 
     ``allowed_mcp_names``: spawn only the MCP servers named in it (built-in toolset names in the
     list simply don't match); ``None`` spawns every configured server. Used by
-    ``hermes -z -t <toolsets>`` to skip cold-starting servers the caller doesn't need (10-60s
+    ``aither -z -t <toolsets>`` to skip cold-starting servers the caller doesn't need (10-60s
     each); it only affects which servers start, not which names ``-t`` validation can see."""
     from agent.safe_worker_policy import safe_worker_enabled
     if safe_worker_enabled():
@@ -841,7 +841,7 @@ def _parked_tool_refusal(server_name: str, server: _conn.MCPServerTask) -> Optio
     if isinstance(getattr(server, "_auth_park", None), tuple):
         return (
             f"MCP server '{server_name}' is disconnected and requires re-authentication. "
-            f"Run `hermes mcp login {server_name}` to re-authenticate. "
+            f"Run `aither mcp login {server_name}` to re-authenticate. "
             f"Do NOT retry this tool — ask the user to re-authenticate."
         )
     if isinstance(getattr(server, "_header_auth_park", None), str):

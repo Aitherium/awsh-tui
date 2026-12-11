@@ -162,7 +162,7 @@ def spawn_unmanaged_gateway(profile_home: Path, *, deadline: float, idle_exit: b
     selector = [] if home.parent.name == "profiles" else ["--profile", "default"]
     command = [_daemon_python(root, home), "-m", "aither_cli.main", *selector, "gateway", "run",
                *unmanaged_run_flags(idle_exit=idle_exit, sessions_only=sessions_only, force=force)]
-    # The target profile's own secrets, never the launching client's: a `hermes -p work` client's
+    # The target profile's own secrets, never the launching client's: a `aither -p work` client's
     # dotenv would otherwise become the default daemon's frozen launch env (host_gateway_child_env).
     from terminal_backends.local import gateway_child_env
     env = gateway_child_env(home, base=dict(os.environ))

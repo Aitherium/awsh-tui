@@ -64,7 +64,7 @@ def resolve_entry_api_key(entry: dict[str, Any] | None) -> str | None:
 def fallback_entry_runtime_kwargs(entry: dict[str, Any]) -> dict[str, Any]:
     """``resolve_runtime_provider`` kwargs for one fallback entry: its provider pin, model, ``base_url``
     and :func:`resolve_entry_api_key`. The one shape every resolution-time walker (CLI, gateway, TUI,
-    cron) and ``hermes fallback check`` resolve an entry with, so a readiness verdict is the switch's."""
+    cron) and ``aither fallback check`` resolve an entry with, so a readiness verdict is the switch's."""
     kwargs: dict[str, Any] = {
         "requested": str(entry.get("provider") or "").strip(), "target_model": str(entry.get("model") or "").strip()}
     if entry.get("base_url"):
@@ -124,7 +124,7 @@ def _is_blank(entry: Any) -> bool:
 def _fallback_candidates(key: str, raw: Any) -> list[tuple[str, Any]]:
     """Declared entries before normalization, each with its config location (``key[i]``): a lone
     dict is one entry, a list is many, and any other scalar is one (unusable) declared entry.
-    ``None``, ``{}`` and a blank string declare nothing, matching how ``hermes config`` reads an
+    ``None``, ``{}`` and a blank string declare nothing, matching how ``aither config`` reads an
     unconfigured fallback."""
     if not isinstance(raw, list):
         return [] if _is_blank(raw) else [(key, raw)]

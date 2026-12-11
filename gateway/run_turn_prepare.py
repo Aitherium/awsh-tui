@@ -76,7 +76,7 @@ def _resolve_policy_agent_runtime(runner, policy, *, fallback=True, record_notic
 
 
 def _default_model_if_unset(model, runtime_kwargs: dict):
-    """Provider resolved but no model.default (`hermes auth add` without `hermes model`): use the
+    """Provider resolved but no model.default (`aither auth add` without `aither model`): use the
     provider's first catalog model. Returns *model* unchanged when set or when no default resolves."""
     provider = runtime_kwargs.get("provider")
     if model or not provider:

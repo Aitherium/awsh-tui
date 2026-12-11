@@ -4,12 +4,12 @@ A bundled ``plugins/memory/<name>`` that becomes a standalone catalog plugin kee
 name, the settings it already read, its data directory and tool names, so the migration is only
 "the code now lives under ``HERMES_HOME/plugins/<name>``". Two hooks call :func:`migrate_home`:
 
-* ``hermes update`` — for every profile home that shares the venv (primary; runs where the venv was
+* ``aither update`` — for every profile home that shares the venv (primary; runs where the venv was
   just rebuilt anyway).
 * agent init — when the configured provider cannot be found at all, once per process (Desktop
-  users update through the app and never run ``hermes update`` by hand). After a failed attempt,
+  users update through the app and never run ``aither update`` by hand). After a failed attempt,
   starts skip it for :data:`STARTUP_RETRY_SECONDS`, doubling with each further failure up to
-  :data:`STARTUP_RETRY_MAX_SECONDS` (``hermes update`` always retries): every ``hermes chat``, cron
+  :data:`STARTUP_RETRY_MAX_SECONDS` (``aither update`` always retries): every ``aither chat``, cron
   run and Desktop restart otherwise paid the network round trip again and showed the same failure.
 
 Both install the catalog entry at its reviewed pin through the normal plugin install path (kill
@@ -103,7 +103,7 @@ def _plugin_choice(home: Path):
     read: the loader's YAML layers (user config, ``${VAR}`` expansion, managed overlay; no defaults).
     The active home (an agent start) reads in the scope it has; another home (the update scan) reads its
     own files only, and a ``${VAR}`` provider there (from either file) is left to that profile's agent
-    start. This scans every profile on ``hermes update``; the CLI config loader would
+    start. This scans every profile on ``aither update``; the CLI config loader would
     set a profile up (directories, ``SOUL.md``) and the cached effective reader keeps a config backup,
     just to be read. A config that does not parse selects,
     enables and disables nothing, as in the memory loader."""
@@ -229,7 +229,7 @@ def _profile_command(command: str, home: Path) -> str:
     profile = profile_name_for_home(home)
     if profile is None or (profile == "default" and get_active_profile() == "default"):
         return f"hermes {command}"
-    return f"hermes -p {profile} {command}"
+    return f"aither -p {profile} {command}"
 
 
 def kept_off_sentence(name: str, home: Path) -> str:
@@ -326,7 +326,7 @@ def _interactive() -> bool:
 
 
 def _unattended_consent() -> bool:
-    """Without a terminal (Desktop, gateway, ``hermes update`` from a script) nobody can answer the
+    """Without a terminal (Desktop, gateway, ``aither update`` from a script) nobody can answer the
     dependency prompt, so every provider that declares Python deps would fail to migrate. The
     configured ``memory.provider`` plus ``security.allow_lazy_installs`` (read for the active home,
     i.e. the one being migrated) is the same consent that let the bundled provider install its deps
@@ -353,18 +353,18 @@ def _home_allows_lazy_installs(home: Path) -> bool:
 
 
 def _update_may_install(home: Path, name: str, *, say: Callable[[str], None]) -> bool:
-    """``hermes update`` installs plugin code for *home* only when its provider shipped in core, and
+    """``aither update`` installs plugin code for *home* only when its provider shipped in core, and
     without a terminal only when the home allows lazy installs (in a terminal the user ran the update
     and is asked about dependencies). The dependency-consent flag is not this gate: a plugin that
     declares no dependencies (ByteRover) is placed and enabled whatever it says, so without this a
     stale ``memory.provider`` alone would fetch and activate code."""
     if name not in _LEFT_CORE:
         say(f"  ⚠ Memory provider '{name}' is configured but not installed. It never shipped with Hermes, so "
-            f"`hermes update` does not install it: run `{_install_command(name, home)}`.")
+            f"`aither update` does not install it: run `{_install_command(name, home)}`.")
         return False
     if not _interactive() and not _home_allows_lazy_installs(home):
         say(f"  ⚠ Memory provider '{name}' moved out of core and is not installed. security.allow_lazy_installs "
-            f"is off, so `hermes update` did not fetch it: run `{_install_command(name, home)}`."
+            f"is off, so `aither update` did not fetch it: run `{_install_command(name, home)}`."
             + _LABS_NOTICES.get(name, ""))
         return False
     return True
@@ -393,7 +393,7 @@ def _home_label(home: Path) -> str:
 
 
 def migrate_all_homes(*, say: Callable[[str], None] = print) -> list[str]:
-    """``hermes update`` hook: every profile home sharing this venv. Returns installed plugin names.
+    """``aither update`` hook: every profile home sharing this venv. Returns installed plugin names.
 
     Each line names the profile it is about. Homes missing the same provider share one environment,
     so they share one set of dependency answers (#125794): the first install asks, the rest reuse
@@ -445,7 +445,7 @@ def migrate_all_homes(*, say: Callable[[str], None] = print) -> list[str]:
                     break
     except KeyboardInterrupt:
         say("  ⚠ Memory provider migration cancelled. Profiles already migrated keep their plugin; "
-            "run `hermes plugins install <name>` (with `-p <profile>`) for the rest.")
+            "run `aither plugins install <name>` (with `-p <profile>`) for the rest.")
     return installed
 
 

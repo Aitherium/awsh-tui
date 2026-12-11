@@ -98,7 +98,7 @@ def node_abi_error(server_name: str, stderr_text: str) -> Optional[NodeAbiMismat
     )
     if node is None or npm is None:
         return NodeAbiMismatchError(
-            f"{head}: install Hermes's Node with `hermes pm install npm`, then run `hermes mcp test {server_name}`"
+            f"{head}: install Hermes's Node with `aither pm install npm`, then run `aither mcp test {server_name}`"
         )
     root, package = _addon_package_of(module) if module else (None, "")
     return NodeAbiMismatchError(f"{head}: {_node_abi_remedy(root, package, node, npm)}")
@@ -478,7 +478,7 @@ _SSE_BOUNDARY_CARRY = 3
 
 
 def _shown_url(url: str) -> str:
-    """*url* for error text that reaches the model and ``hermes mcp test``: credential params masked."""
+    """*url* for error text that reaches the model and ``aither mcp test``: credential params masked."""
     from agent.redact import redact_sensitive_text
     return redact_sensitive_text(url, redact_url_credentials=True)
 

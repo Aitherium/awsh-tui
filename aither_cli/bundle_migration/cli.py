@@ -80,7 +80,7 @@ def _confirm_cli_migration(
 
 
 def cleanup_source_install_cli(args) -> int:
-    """Handler shared by ``hermes uninstall --migrate-from-source`` and ``python -m aither_cli.bundle_migration``."""
+    """Handler shared by ``aither uninstall --migrate-from-source`` and ``python -m aither_cli.bundle_migration``."""
     as_json = bool(getattr(args, "json", False))
     running_app = Path(args.running_app_path) if getattr(args, "running_app_path", None) else None
     raw_migrate = getattr(args, "migrate_from_source", None)

@@ -1,4 +1,4 @@
-"""Host operations for ``hermes gateway migrate --backends --apply/--restore``.
+"""Host operations for ``aither gateway migrate --backends --apply/--restore``.
 
 The plan (:mod:`aither_cli.gateway_migrate_backends_plan`) and the engine
 (:mod:`aither_cli.gateway_migrate_backends_apply`) reach the machine only through :class:`SystemHost`:
@@ -110,11 +110,11 @@ def unit_text_environment(text: str) -> tuple[dict[str, str], Optional[str]]:
 
 
 def _future_gateway_environment(kind: str) -> tuple[dict[str, str], Optional[str]]:
-    """The environment of the gateway service ``hermes gateway install`` would write for this home, and why it
+    """The environment of the gateway service ``aither gateway install`` would write for this home, and why it
     cannot be told: a systemd user unit gets the user manager's environment, then the ``Environment=`` lines
     of :func:`aither_cli.gateway.generate_systemd_unit`; a LaunchAgent the ``EnvironmentVariables`` of
     :func:`aither_cli.gateway_launchd.generate_launchd_plist`."""
-    service = "the gateway service `hermes gateway install` would write"
+    service = "the gateway service `aither gateway install` would write"
     if kind == "launchd":
         import plistlib
         from xml.parsers.expat import ExpatError
@@ -249,7 +249,7 @@ def run_quietly(fn):
     """Call *fn* with everything it prints captured: Python output and its children's (fds 1 and 2).
 
     The captured text is shown only when *fn* fails, before its exception propagates, so a step such
-    as ``hermes gateway install`` cannot fill the migration's output with its own "Next steps"."""
+    as ``aither gateway install`` cannot fill the migration's output with its own "Next steps"."""
     import io
     import sys
     import tempfile
@@ -282,15 +282,15 @@ def run_quietly(fn):
 def profile_args(home) -> list[str]:
     """``["-p", NAME]`` for the profile that owns *home* (``default`` for the root home), [] for a home
     that is no profile. Every re-launch and printed command carries it: without it a ``hermes`` started
-    with the root home re-reads the sticky ``hermes profile use`` choice and acts on another profile."""
+    with the root home re-reads the sticky ``aither profile use`` choice and acts on another profile."""
     from hermes_constants import profile_name_for_home
     name = profile_name_for_home(home) if home else None
     return ["-p", name] if name else []
 
 
 def _with_profile(argv: list[str], home: Path) -> list[str]:
-    """*argv* of a ``hermes dashboard``/``serve`` with this home's ``-p NAME`` before the subcommand
-    (unless it names a profile already): replayed without it, a sticky ``hermes profile use`` choice
+    """*argv* of a ``aither dashboard``/``serve`` with this home's ``-p NAME`` before the subcommand
+    (unless it names a profile already): replayed without it, a sticky ``aither profile use`` choice
     would start it for another profile."""
     from aither_cli._parser import scan_profile_flag
     extra = profile_args(home)
@@ -753,7 +753,7 @@ class SystemHost:
         in memory), and why it cannot be told (None when it can): a systemd user service gets the user
         manager's environment, then its unit's ``Environment=`` and ``EnvironmentFile=``; a LaunchAgent its
         plist's ``EnvironmentVariables``. One not installed yet (a first move installs it) gets what
-        ``hermes gateway install`` would write: :func:`_future_gateway_environment`."""
+        ``aither gateway install`` would write: :func:`_future_gateway_environment`."""
         from aither_cli import gateway as gw
         kind = self.gateway_kind()
         if kind == "systemd":
@@ -803,7 +803,7 @@ class SystemHost:
         return None
 
     def legacy_gateway_units(self) -> bool:
-        """Whether a legacy ``hermes.service`` exists: ``hermes gateway install`` would stop, disable and
+        """Whether a legacy ``hermes.service`` exists: ``aither gateway install`` would stop, disable and
         delete it, which no rollback or --restore could bring back."""
         from aither_cli import gateway as gw
         return self.gateway_kind() == "systemd" and gw.has_legacy_hermes_units()
@@ -865,7 +865,7 @@ class SystemHost:
     def write_gateway_env_dropin(self, path: str, lines: list[str]) -> None:
         from aither_cli.gateway_migrate_backends_apply import write_private_file
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-        header = "# Written by `hermes gateway migrate --backends`: the environment of the legacy unit it replaced.\n"
+        header = "# Written by `aither gateway migrate --backends`: the environment of the legacy unit it replaced.\n"
         write_private_file(Path(path), (header + "[Service]\n" + "\n".join(lines) + "\n").encode("utf-8"))
         self.daemon_reload("user")
 
@@ -974,7 +974,7 @@ class SystemHost:
         return None
 
     def install_gateway(self) -> None:
-        """``hermes gateway install`` for the user (unit + enable + lingering), non-interactive."""
+        """``aither gateway install`` for the user (unit + enable + lingering), non-interactive."""
         from aither_cli import gateway as gw
         if self.gateway_kind() == "launchd":
             # Written, not loaded: the agent is RunAtLoad, so loading it here would start the gateway
@@ -986,7 +986,7 @@ class SystemHost:
             try:
                 gw.systemd_install(system=False, non_interactive=True)
             except SystemExit as exc:
-                raise RuntimeError(f"hermes gateway install refused (exit {exc.code})") from None
+                raise RuntimeError(f"aither gateway install refused (exit {exc.code})") from None
         run_quietly(install)  # its own "Next steps" would contradict the migration's; shown on failure
         self._require(_systemctl("user", ["enable", gw.get_service_name()]), "enable the gateway service")
 
@@ -1204,9 +1204,9 @@ class SystemHost:
     # sees the gateway on its port and exits 78 (configuration error); this drop-in makes systemd stop
     # there instead of looping under Restart=always.
     DROPIN_NAME = "hermes-migrated.conf"
-    DROPIN_TEXT = ("# Written by `hermes gateway migrate --backends`: the gateway serves this backend's address now.\n"
+    DROPIN_TEXT = ("# Written by `aither gateway migrate --backends`: the gateway serves this backend's address now.\n"
                    "# Started by hand, the old command exits 78 (configuration error) and is not restarted.\n"
-                   "# `hermes gateway migrate --backends --restore` removes this file.\n"
+                   "# `aither gateway migrate --backends --restore` removes this file.\n"
                    "[Service]\nRestartPreventExitStatus=78\n")
 
     def user_unit_dir(self) -> Path:

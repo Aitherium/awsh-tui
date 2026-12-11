@@ -44,7 +44,7 @@ def os_keyring():
         import keyring
     except ImportError as exc:
         raise KeychainUnavailable(
-            "the keychain feature is not installed (`hermes pm install --extra keychain`)") from exc
+            "the keychain feature is not installed (`aither pm install --extra keychain`)") from exc
     try:
         backend = keyring.get_keyring()
     except Exception as exc:  # health: allow BLE001 -- backend discovery runs third-party entry points
@@ -56,7 +56,7 @@ def os_keyring():
 
 
 def backend_label() -> str:
-    """Human name of the keychain this process would use, for ``hermes vault key``."""
+    """Human name of the keychain this process would use, for ``aither vault key``."""
     try:
         backend = os_keyring()
     except KeychainUnavailable as exc:
@@ -85,10 +85,10 @@ def read_ref(path: Path) -> Optional[dict]:
         return None
     except (OSError, ValueError) as exc:
         from agent.vault_store import VaultError
-        raise VaultError(f"{path.name} is unreadable ({type(exc).__name__}); see `hermes vault key`") from exc
+        raise VaultError(f"{path.name} is unreadable ({type(exc).__name__}); see `aither vault key`") from exc
     if not isinstance(data, dict) or data.get("storage") != "keychain" or not data.get("account"):
         from agent.vault_store import VaultError
-        raise VaultError(f"{path.name} does not describe a keychain entry; see `hermes vault key`")
+        raise VaultError(f"{path.name} does not describe a keychain entry; see `aither vault key`")
     return data
 
 

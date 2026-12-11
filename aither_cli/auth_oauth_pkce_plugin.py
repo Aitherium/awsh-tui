@@ -233,7 +233,7 @@ def _validate_callback_params(
         display = label or provider
         raise OAuthLoginCancelled(
             f"{display} sign-in was canceled. Existing accounts were kept unchanged. "
-            f"Run `hermes auth add {provider}` whenever you want to try again.",
+            f"Run `aither auth add {provider}` whenever you want to try again.",
             provider=provider,
             code="oauth_access_denied",
             relogin_required=False,
@@ -701,7 +701,7 @@ def pkce_auth_handler(cfg: OAuthPKCEConfig) -> Callable[[str, Any], bool]:
             elif any(_is_usable(e.access_token, e.expires_at_ms, now_ms) for e in entries):
                 print(f"{provider}: logged in\n  auth_type: oauth (pkce)\n  credentials: {len(entries)}")
             else:
-                print(f"{provider}: expired (needs refresh) — run `hermes auth refresh {provider}`")
+                print(f"{provider}: expired (needs refresh) — run `aither auth refresh {provider}`")
             return True
         if action == "logout":
             target_sub = str(getattr(args, "sub", None) or "").strip()

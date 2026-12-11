@@ -135,7 +135,7 @@ def language_surfaces(home: str | None = None) -> dict[str, tuple[str, ...]]:
 
 def resolve_language_id(value: Any, home: str | None = None) -> str | None:
     """Canonical supported id for a user-supplied value (code, alias, regional tag), or ``None`` when no
-    layer supplies it — the validation ``hermes config set display.language`` runs."""
+    layer supplies it — the validation ``aither config set display.language`` runs."""
     key = i18n_layers.normalize_language_id(value)
     if not key:
         return None
@@ -154,17 +154,56 @@ def _normalize_lang(value: Any, home: str | None = None) -> str:
     return resolve_language_id(value, home) or DEFAULT_LANGUAGE
 
 
+def _bundled_cache_candidates(path: Path) -> list[Path]:
+    """Where a parsed bundled catalog may be cached: beside the YAML (shared by every profile home),
+    else under the current home's cache dir. The name carries mtime+size so an upgrade invalidates it."""
+    try:
+        st = path.stat()
+    except OSError:
+        return []
+    name = f"{path.stem}.{st.st_mtime_ns}.{st.st_size}.json"
+    out = [path.parent / "__pycache__" / name]
+    try:
+        out.append(Path(_current_home()) / "cache" / "i18n" / name)
+    except Exception:
+        pass
+    return out
+
+
 def _load_bundled(lang: str) -> dict[str, str]:
-    """One bundled locale YAML flattened to dotted keys (empty dict on any failure — never crashes)."""
+    """One bundled locale YAML flattened to dotted keys (empty dict on any failure — never crashes).
+
+    The flattened catalog is cached as JSON: ruamel's pure-Python parser (no C ext on Termux/ARM64)
+    took ~0.2s on x86 and 1-2s on a phone, paid by both the CLI and the session daemon at every start."""
+    import json
+
     path = _locales_dir() / f"{lang}.yaml"
     if not path.is_file():
         logger.debug("i18n catalog missing for %s at %s", lang, path)
         return {}
+    candidates = _bundled_cache_candidates(path)
+    for cache in candidates:
+        try:
+            data = json.loads(cache.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except (OSError, ValueError):
+            continue
     try:
-        return i18n_layers.parse_locale_file(path)
+        parsed = i18n_layers.parse_locale_file(path)
     except Exception as exc:
         logger.warning("Failed to load i18n catalog %s: %s", path, exc)
         return {}
+    for cache in candidates:
+        try:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            tmp = cache.with_name(f"{cache.name}.{os.getpid()}.tmp")
+            tmp.write_text(json.dumps(parsed, ensure_ascii=False), encoding="utf-8")
+            os.replace(tmp, cache)
+            break
+        except OSError:
+            continue
+    return parsed
 
 
 def _flatten_into(node: Any, prefix: str, out: dict[str, str]) -> None:

@@ -1,4 +1,4 @@
-"""Autostash handling for ``hermes update``: stash before the pull, restore/park/discard afterwards, warn about orphans.
+"""Autostash handling for ``aither update``: stash before the pull, restore/park/discard afterwards, warn about orphans.
 
 Split out of ``update_cmd.py``; names are re-imported there so ``aither_cli.update_cmd.<name>`` still resolves/monkeypatches.
 Origin helpers are imported lazily per function (no cycle; test patches on the origin stay effective).
@@ -407,9 +407,9 @@ def _push_stash(git_cmd: list[str], cwd: Path, stash_name: str, prev_stash: str,
                 # Intent-to-add entries are promoted before the push, so an unreadable file is
                 # what is left to name here (a key file another account owns, say).
                 print("  Git cannot read the file named above. Give your user read access to it, or move it")
-                print(f"  out of {cwd}, then re-run `hermes update`.")
+                print(f"  out of {cwd}, then re-run `aither update`.")
             else:
-                print("  Commit, stash, or clean up your local changes manually, then re-run `hermes update`.")
+                print("  Commit, stash, or clean up your local changes manually, then re-run `aither update`.")
             raise subprocess.CalledProcessError(push.returncode, push.args, output=push.stdout, stderr=push.stderr)
         # Non-zero but entry created: push saved everything yet couldn't delete some untracked files
         # (e.g. root-owned dir). Not a failure — continue.
@@ -452,7 +452,7 @@ def _unrestored_autostash_notice() -> Optional[str]:
     if _pending_autostash is None:
         return None
     stash_ref, file_count = _pending_autostash
-    return (f"⚠ hermes update stashed {file_count} local modification(s) and did NOT restore them.\n"
+    return (f"⚠ aither update stashed {file_count} local modification(s) and did NOT restore them.\n"
             f"  Stash ref: {stash_ref}\n"
             f"  Review with: git stash show --stat {stash_ref}\n"
             f"  Re-apply with: git stash show -p {stash_ref} | git apply --3way")

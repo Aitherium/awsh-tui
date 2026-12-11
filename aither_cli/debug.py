@@ -1,4 +1,4 @@
-"""``hermes debug`` debug tools for Hermes Agent."""
+"""``aither debug`` debug tools for Hermes Agent."""
 
 import contextlib
 import datetime
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 # Prepended to upload-bound content when redaction is enabled so paste reviewers know.
 _REDACTION_BANNER = (
-    "[hermes debug share: log content redacted at upload time. "
+    "[aither debug share: log content redacted at upload time. "
     "run with --no-redact to disable]\n")
 _PASTE_RS_URL = "https://paste.rs/"  # primary; dpaste.com is the fallback
 _DPASTE_COM_URL = "https://dpaste.com/api/"
@@ -32,7 +32,7 @@ _MAX_LOG_BYTES = 512_000  # per log file for upload (paste.rs caps at ~1 MB)
 _AUTO_DELETE_SECONDS = 21600  # 6 hours
 
 # Pending-deletion tracking: the gateway cron ticker calls ``_sweep_expired_pastes`` hourly and
-# ``hermes debug`` sweeps on entry (CLI-only users). Replaced a fork-and-sleep subprocess that
+# ``aither debug`` sweeps on entry (CLI-only users). Replaced a fork-and-sleep subprocess that
 # leaked ~20 MB per share.
 
 
@@ -57,7 +57,7 @@ def _save_pending(entries: list[dict]) -> None:
     try:
         atomic_json_write(_pending_file(), entries)
     except OSError:
-        pass  # non-fatal — worst case the user runs ``hermes debug delete`` manually
+        pass  # non-fatal — worst case the user runs ``aither debug delete`` manually
 
 
 @contextlib.contextmanager
@@ -129,11 +129,11 @@ _PRIVACY_NOTICE = """\
 
 It contains NO log lines, message text, user names/IDs, paths or config
 values. Full (secret-redacted) logs are never sent to the public paste: use
-`hermes debug share --nous` to send them to private Nous storage instead.
+`aither debug share --nous` to send them to private Nous storage instead.
 
 Pastes auto-delete after 6 hours. If paste.rs is unreachable the upload
 falls back to dpaste.com, which keeps it for the --expire window
-(default: 1 day) and CANNOT be deleted with `hermes debug delete`.
+(default: 1 day) and CANNOT be deleted with `aither debug delete`.
 
 Use --local to view everything on this machine without uploading.
 """
@@ -142,7 +142,7 @@ _GATEWAY_PRIVACY_NOTICE = (
     "⚠️ **Privacy notice:** This uploads an allowlisted debug summary (versions, platform and "
     "toolset names, config key names, error counts) to a public paste service. It contains no "
     "log lines or message text; full logs go only to private storage via "
-    "`hermes debug share --nous` from the CLI.\n"
+    "`aither debug share --nous` from the CLI.\n"
     "Pastes auto-delete after 6 hours (dpaste.com fallback pastes: kept for "
     "1 day, cannot be deleted).")
 
@@ -377,7 +377,7 @@ def _capture_default_log_snapshots(
 
 
 def _capture_dump(redact: bool = True) -> str:
-    """Run ``hermes dump`` and return its stdout, force-redacted unless *redact* is False: the dump
+    """Run ``aither dump`` and return its stdout, force-redacted unless *redact* is False: the dump
     is upload-bound and quotes config values (e.g. ``fallback_providers``), so URL credentials are
     redacted too, as in the uploaded logs."""
     from aither_cli.dump import run_dump
@@ -393,7 +393,7 @@ def collect_debug_report(
     log_snapshots: Optional[dict[str, LogSnapshot]] = None) -> str:
     """Build the summary debug report (system dump + log tails) as upload-ready text.
 
-    ``dump_text`` is pre-captured dump output; when empty, ``hermes dump`` is run internally.
+    ``dump_text`` is pre-captured dump output; when empty, ``aither dump`` is run internally.
     """
     buf = io.StringIO()
     buf.write(dump_text or _capture_dump())
@@ -470,7 +470,7 @@ def build_debug_share(
         *, log_lines: int = 200, expiry: int = 1, redact: bool = True) -> DebugShareResult:
     """Upload the allowlisted public summary and return its URL.
 
-    Shared by ``hermes debug share`` and the dashboard ``POST /api/ops/debug-share``. The public
+    Shared by ``aither debug share`` and the dashboard ``POST /api/ops/debug-share``. The public
     paste never carries log text (#46006), so ``redact`` has nothing to act on here and the result
     always reports ``redacted=True``; full logs go only through ``--nous``. Blocking network I/O —
     callers inside an event loop must run it in a worker thread.
@@ -545,7 +545,7 @@ def run_debug_share(args):
         result = build_debug_share(log_lines=log_lines, expiry=expiry, redact=redact)
     except RuntimeError as exc:
         print(f"\nUpload failed: {redact_debug_support_text(exc)}", file=sys.stderr)
-        print("\nRun `hermes debug share --local` to print the report instead.\n")
+        print("\nRun `aither debug share --local` to print the report instead.\n")
         sys.exit(1)
     label_width = max(len(k) for k in result.urls)
     print("\nDebug summary uploaded:")
@@ -559,17 +559,17 @@ def run_debug_share(args):
               f"{result.auto_delete_seconds // 3600} hours.")
         print(f"⚠️  {len(dpaste_urls)} of {len(result.urls)} upload(s) fell back to "
               f"dpaste.com: those pastes stay public for {expiry} day(s) and CANNOT be "
-              "deleted with `hermes debug delete`.\n"
+              "deleted with `aither debug delete`.\n"
               "\nShare these links with the Hermes team for support.")
         print(_FULL_LOGS_HINT)
     else:
         print(f"\n⏱  Pastes will auto-delete in {result.auto_delete_seconds // 3600} hours.\n"
-              "To delete now:  hermes debug delete <url>\n"
+              "To delete now:  aither debug delete <url>\n"
               "\nShare these links with the Hermes team for support.")
         print(_FULL_LOGS_HINT)
 
 
-_FULL_LOGS_HINT = ("If support needs the full logs, run `hermes debug share --nous` "
+_FULL_LOGS_HINT = ("If support needs the full logs, run `aither debug share --nous` "
                    "(private Nous storage, not a public paste).")
 
 
@@ -613,7 +613,7 @@ def run_debug_slash(cmd_original: str = "") -> None:
 
 
 def _run_debug_share_nous(args, *, log_lines: int, redact: bool) -> None:
-    """``hermes debug share --nous``: gzip the same bundle into the Nous envelope → Nous-S3."""
+    """``aither debug share --nous``: gzip the same bundle into the Nous envelope → Nous-S3."""
     from aither_cli.diagnostics_upload import share_to_nous
     print(_NOUS_PRIVACY_NOTICE)
     if not _confirm_upload(args):
@@ -624,7 +624,7 @@ def _run_debug_share_nous(args, *, log_lines: int, redact: bool) -> None:
     _best_effort_sweep_expired_pastes()
     bundle = collect_share_bundle(log_lines=log_lines, redact=redact)
     if redact:
-        logger.info("hermes debug share --nous: applied force-mode redaction before upload")
+        logger.info("aither debug share --nous: applied force-mode redaction before upload")
     print("Uploading to Nous diagnostics storage...")
     try:
         res = share_to_nous(build_nous_bundle(bundle, redact=redact))
@@ -634,8 +634,8 @@ def _run_debug_share_nous(args, *, log_lines: int, redact: bool) -> None:
         error = redact_debug_support_text(exc)
         cause = edge_block(exc) or "The Nous diagnostics service may be unavailable or not yet provisioned"
         print(f"\nNous upload failed: {error}\n\n{cause}.\n"
-              "Run `hermes debug share --local` to print the report instead, "
-              "or `hermes debug share` to upload to a public paste service.\n", file=sys.stderr)
+              "Run `aither debug share --local` to print the report instead, "
+              "or `aither debug share` to upload to a public paste service.\n", file=sys.stderr)
         sys.exit(1)
     view_url = res.get("viewUrl") or res.get("view_url")
     expires_at = res.get("expiresAt") or res.get("expires_at")
@@ -656,8 +656,8 @@ def run_debug_delete(args):
     """Delete one or more paste URLs uploaded by /debug."""
     urls = getattr(args, "urls", [])
     if not urls:
-        print("Usage: hermes debug delete <url> [<url> ...]\n"
-              "  Deletes paste.rs pastes uploaded by 'hermes debug share'.")
+        print("Usage: aither debug delete <url> [<url> ...]\n"
+              "  Deletes paste.rs pastes uploaded by 'aither debug share'.")
         return
     for url in urls:
         try:
@@ -687,7 +687,7 @@ def run_debug(args):
 
 
 _DEBUG_USAGE = """\
-Usage: hermes debug <command>
+Usage: aither debug <command>
 
 Commands:
   share    Upload an allowlisted debug summary to a public paste (full logs: --nous)

@@ -1,6 +1,6 @@
 """One client attach: find (or start) the profile's owner, then mint its single-use session ticket.
 
-Shared by ``hermes gateway attach`` (any local client) and Ink's ``ui-tui/scripts/gateway_bootstrap.py``.
+Shared by ``aither gateway attach`` (any local client) and Ink's ``ui-tui/scripts/gateway_bootstrap.py``.
 The ticket is a credential for the one process that dials: never log it, never put it in a repr.
 """
 from __future__ import annotations
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from aither_cli.gateway_runtime import GatewayDiscovery
 
 # Launch policy travels in session.create, not into daemon-wide defaults. That includes the Kanban
-# board `hermes --tui` pins at launch (_pin_kanban_board_env): a daemon started from here would
+# board `aither --tui` pins at launch (_pin_kanban_board_env): a daemon started from here would
 # otherwise resolve every later chat's, Desktop window's and cron job's board to this terminal's
 # launch-time board instead of the profile's `kanban/current`.
 CLIENT_LAUNCH_ENV = (
@@ -25,6 +25,44 @@ CLIENT_LAUNCH_ENV = (
 )
 # A plain attach only asks the control socket; it never waits for a start.
 DISCOVER_TIMEOUT = 5.0
+
+# ── Early session-daemon prewarm (v4.0.6 cold start) ─────────────────────────────────────────────────────────────
+# `aither chat` used to finish importing the whole classic CLI before it even spawned the session daemon,
+# so the daemon's own multi-second boot ran strictly after it. Prewarming starts the daemon from a thread
+# at the top of cmd_chat, letting its boot overlap the CLI's imports (separate process = separate core).
+_PREWARM_THREAD = None
+
+
+def prewarm_gateway(home: str | Path, *, timeout: float = 90.0) -> None:
+    """Start (or join) this home's on-demand daemon in the background. Never raises; idempotent."""
+    import logging
+    import threading
+
+    global _PREWARM_THREAD
+    if os.environ.get("AITHER_PREWARM_DAEMON", "").strip().lower() in {"0", "false", "no", "off"}:
+        return
+    if _PREWARM_THREAD is not None:
+        return
+
+    def _run() -> None:
+        try:
+            from aither_cli.gateway_runtime import ensure_gateway_runtime, gateway_profile_home, run_elsewhere_verdict
+            if run_elsewhere_verdict(home) is None:
+                ensure_gateway_runtime(gateway_profile_home(home), timeout=timeout, idle_exit=True)
+        except BaseException as exc:  # a prewarm must never break the foreground launch
+            logging.getLogger(__name__).debug("session daemon prewarm skipped: %s", exc)
+
+    _PREWARM_THREAD = threading.Thread(target=_run, name="aither-daemon-prewarm", daemon=True)
+    _PREWARM_THREAD.start()
+
+
+def await_prewarm(timeout: float) -> None:
+    """Let an in-flight prewarm finish first, so this process never races its own spawn."""
+    import threading
+
+    thread = _PREWARM_THREAD
+    if thread is not None and thread.is_alive() and thread is not threading.current_thread():
+        thread.join(max(0.0, timeout))
 
 
 # One line, stderr only: ``attach --start`` still starts the gateway (see ``windows_service_session``).
@@ -94,7 +132,7 @@ def attach_gateway(home: str | Path, *, start: bool, recover: bool = False, time
 
     ``start`` ensures the owner (a client's first launch); otherwise this only discovers it, except
     ``recover``, which re-ensures whenever the owner is not ready: crashed, ended by its idle exit,
-    stopped with ``hermes gateway stop``, or an older Hermes's gateway (ensure replaces that one). A
+    stopped with ``aither gateway stop``, or an older Hermes's gateway (ensure replaces that one). A
     restart's after-turn wait is attachable as it is (#139041). ``timeout`` bounds an ensure; a
     discovery waits at most ``DISCOVER_TIMEOUT`` of it. A daemon this starts ends itself once idle.
     A failed mint (control socket I/O, a refused or changed grant) raises ``TicketUnavailable``.
@@ -104,6 +142,8 @@ def attach_gateway(home: str | Path, *, start: bool, recover: bool = False, time
 
     if (refused := run_elsewhere_verdict(home)) is not None:  # as given: resolving may lead out of the root
         return GatewayAttach(refused)
+    if start or recover:
+        await_prewarm(timeout)
     home = gateway_profile_home(home)
     receipt = (ensure_gateway_runtime(home, timeout=timeout, idle_exit=True) if start
                else discover_gateway_endpoint(home, timeout=min(timeout, DISCOVER_TIMEOUT)))

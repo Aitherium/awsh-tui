@@ -449,7 +449,7 @@ def resolve_channel_name(platform_name: str, name: str) -> Optional[str]:
         if ch.get("id") == raw:
             return ch["id"]
     query = _normalize_channel_query(name)
-    # 1. Exact name match, including the display labels shown by `hermes send --list`
+    # 1. Exact name match, including the display labels shown by `aither send --list`
     for ch in channels:
         if query in (_normalize_channel_query(ch["name"]), _normalize_channel_query(_channel_target_name(platform_name, ch))):
             return ch["id"]
@@ -468,7 +468,7 @@ def resolve_channel_name(platform_name: str, name: str) -> Optional[str]:
 def format_directory_for_display(platforms: Optional[dict[str, Any]] = None) -> str:
     """Format the channel directory as a human-readable list for the model.
 
-    ``platforms`` overrides the on-disk directory (``hermes send --list`` merges in
+    ``platforms`` overrides the on-disk directory (``aither send --list`` merges in
     configured-but-undiscovered platforms); an empty channel list renders a "(no channels
     discovered yet)" hint because the platform is still a valid send target.
     """

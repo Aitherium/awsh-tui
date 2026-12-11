@@ -471,7 +471,7 @@ def run_mcp_picker(
 
     servers = load_servers_fn()
     if not servers:
-        print("  No MCP servers configured. Add one with: hermes mcp add <name> <url>")
+        print("  No MCP servers configured. Add one with: aither mcp add <name> <url>")
         return 0
 
     selected_name = servers[0].name

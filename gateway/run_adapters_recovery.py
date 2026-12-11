@@ -36,7 +36,7 @@ _MAX_PLUGIN_LOAD_REARMS = 3  # per queued platform: transient load failures heal
 
 def _adapter_unavailable_message(platform: Platform, *, retrying: bool = True) -> str:
     """Actionable ``adapter_unavailable`` status text, shared by startup and the reconnect watchers so
-    ``hermes status`` keeps the plugin/deps/credentials hint after the first retry."""
+    ``aither status`` keeps the plugin/deps/credentials hint after the first retry."""
     message = (
         f"No adapter available for enabled {platform.value}; check the plugin, dependencies, and credentials."
     )
@@ -191,7 +191,7 @@ class GatewaySecondaryReconnectMixin:
         strikes.pop(status_key, None)
         message = (f"{adapter.platform.value} bot token is in use elsewhere: another process (another machine or a "
                    f"leftover gateway) kept polling it through {len(_TOKEN_CONTENTION_RECONNECT_DELAYS)} reconnects. "
-                   "Stop that poller, then run 'hermes gateway restart'.")
+                   "Stop that poller, then run 'aither gateway restart'.")
         logger.error("%s: %s", status_key, message)
         adapter._set_fatal_error("token_in_use_elsewhere", message, retryable=False)
         self._update_platform_runtime_status(status_key, platform_state="fatal", error_code="token_in_use_elsewhere",

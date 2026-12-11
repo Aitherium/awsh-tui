@@ -328,7 +328,7 @@ class MSGraphWebhookAdapter(BasePlatformAdapter):
                 self._unbound_pipeline_warned = True
                 logger.warning("[msgraph_webhook] The Teams meeting pipeline is enabled for this profile but is not "
                                "loaded, so Graph notifications are acknowledged and not processed (never sent to "
-                               "the agent). `hermes plugins list` shows why; under plugins.isolation: host it "
+                               "the agent). `aither plugins list` shows why; under plugins.isolation: host it "
                                "needs plugins.isolation: in_process.")
             return
         await self._admit_notification(event)

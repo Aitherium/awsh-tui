@@ -101,5 +101,5 @@ def _validate_quoted_containers(config: dict[str, Any], issues: list[ConfigIssue
             _issue(issues, "warning",
                    f"{key} is the quoted string {value!r} — Hermes expects a YAML {kind} here "
                    "and every reader ignores the string",
-                   f"Run: hermes config set {key} {shlex.quote(value)}  (stores a real {kind}), "
+                   f"Run: aither config set {key} {shlex.quote(value)}  (stores a real {kind}), "
                    "or remove the quotes in config.yaml")

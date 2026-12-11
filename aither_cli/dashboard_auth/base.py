@@ -122,7 +122,7 @@ class DashboardAuthProvider(ABC):
     token stays valid: a replay is then harmless, so ``refresh_singleflight`` caches no success for
     it and every replay reaches ``refresh_session`` and the provider's own revocation check),
     ``single_account`` (True only when the provider itself can never admit more than one account,
-    e.g. one username/password; unset, the startup log, ``hermes doctor`` and Desktop's Web Access
+    e.g. one username/password; unset, the startup log, ``aither doctor`` and Desktop's Web Access
     pane warn that everyone it admits acts as the owner — see ``dashboard_auth.single_owner``).
     """
     name: str = ""

@@ -2,7 +2,7 @@
 
 ONE rule for every reader of those lists: the loader's gate (``plugins_discovery.gate_manifest``), PM's
 dependency selection (``pm.plugins_state``), the default-plugin installer (``default_plugins._settled``),
-the left-core migration's notices and installers, and ``hermes plugins`` status all ask
+the left-core migration's notices and installers, and ``aither plugins`` status all ask
 :func:`plugin_listed` about a plugin's :func:`plugin_identity`.
 
 A plugin's identity is its registry key (:func:`tree_key`: path-derived ``<category>/<dir>``, or the manifest

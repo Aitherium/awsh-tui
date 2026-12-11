@@ -1,4 +1,4 @@
-"""Structured drain/wait helpers for dashboard-initiated ``hermes update`` runs.
+"""Structured drain/wait helpers for dashboard-initiated ``aither update`` runs.
 
 Keeps ``web_routers/actions.py`` compact while enriching active work units with
 navigable session metadata, deduplicating repeated 30-second drain heartbeats,

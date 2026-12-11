@@ -59,7 +59,7 @@ _NO_STORE = {"Cache-Control": "no-store, no-cache, must-revalidate"}
 _NATIVE_EXPIRED_DETAIL = "Native login expired or unknown; restart sign-in."
 _PRIVATE_LAUNCH_LOGIN_DETAIL = (
     "This local loopback Webapp opens through a private launch link, not browser login cookies. "
-    "Run `hermes webapp` on this computer to sign in."
+    "Run `aither webapp` on this computer to sign in."
 )
 
 

@@ -1,4 +1,4 @@
-"""``hermes import`` subcommand parser."""
+"""``aither import`` subcommand parser."""
 
 from __future__ import annotations
 
@@ -28,6 +28,6 @@ def build_import_cmd_parser(subparsers, *, cmd_import: Callable) -> None:
     import_parser.add_argument(
         "--routines-paused", action="store_true",
         help="With --keep-host: every scheduled job the backup brings arrives paused, so the computer "
-        "it came from stays the only one running it. Resume each on the Routines page (or hermes cron "
+        "it came from stays the only one running it. Resume each on the Routines page (or aither cron "
         "resume). The Desktop transfer passes it; an undo does not")
     import_parser.set_defaults(func=cmd_import)

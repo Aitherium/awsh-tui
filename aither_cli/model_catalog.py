@@ -384,7 +384,7 @@ def get_default_model_from_cache(provider: str) -> str | None:
 def seed_cache_from_checkout(project_root: Path | str) -> bool:
     """Overwrite the disk cache with the checkout's model-catalog manifest.
 
-    After ``hermes update`` that file IS the newest catalog, so the picker stays current even
+    After ``aither update`` that file IS the newest catalog, so the picker stays current even
     when the remote fetch is bot-gated. The docs app's copy at
     ``apps/docs/public/api/model-catalog.json`` is preferred; the legacy copy at
     ``website/static/api/model-catalog.json`` (kept for the raw URL released clients fetch)
@@ -410,7 +410,7 @@ def seed_cache_from_checkout(project_root: Path | str) -> bool:
 
 
 def reset_cache() -> None:
-    """Clear the in-process cache and fetch-failure backoff. Used by tests and ``hermes model --refresh``."""
+    """Clear the in-process cache and fetch-failure backoff. Used by tests and ``aither model --refresh``."""
     global _catalog_cache, _catalog_cache_source_mtime, _catalog_cache_source_path
     with _fetch_retry_lock:
         _fetch_retry_after.clear()

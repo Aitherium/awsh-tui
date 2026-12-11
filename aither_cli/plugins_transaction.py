@@ -73,7 +73,7 @@ def _refresh_declared_dependencies(target: Path, staged: Path, manifest: dict, *
                 f"Node dependencies could not be refreshed: {reason}. "
                 "The installed plugin and active environment are unchanged.")
     if not staged_plugin_active(staged, target):
-        return  # a disabled plugin's deps are admitted (and consented) by `hermes plugins enable`
+        return  # a disabled plugin's deps are admitted (and consented) by `aither plugins enable`
     before, after = read_python_declaration(target), read_python_declaration(staged)
     after_needs = needs_workspace_member(after)
     if not after_needs:
@@ -89,7 +89,7 @@ def _refresh_declared_dependencies(target: Path, staged: Path, manifest: dict, *
     if not interactive:
         raise pc.PluginOperationError(
             f"The update declares new Python dependencies ({', '.join(added) or 'in its pyproject.toml'}); "
-            f"run `hermes plugins update {target.name}` in a terminal to review them.")
+            f"run `aither plugins update {target.name}` in a terminal to review them.")
     consented, reason = pc._consent_python_deps(manifest.get("name", target.name), added, pc._console())
     if not consented:
         raise pc.PluginOperationError(

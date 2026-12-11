@@ -3,7 +3,7 @@
 A Portal whose device-code grant dies a fixed time after a human approved it, whatever the hourly
 token refreshes do, lets a headless gateway report itself healthy right up to the refused refresh
 that takes it down. A Portal that reports a sliding horizon keeps a refreshing gateway out of the
-window, so this only fires for a sign-in that really is about to die. ``hermes auth status nous`` now knows the deadline
+window, so this only fires for a sign-in that really is about to die. ``aither auth status nous`` now knows the deadline
 (``aither_cli.auth_nous._apply_nous_grant_expiry``); this module tells the operator through the
 profile's home channels, once a day inside the warning window, while ``/login`` still works.
 """

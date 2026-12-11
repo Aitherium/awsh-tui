@@ -79,8 +79,8 @@ class CredentialPoolSelectionMixin:
         """Hold the auth-store lock with this pool's rows brought in line with the store (no-op for a pool it doesn't own).
 
         A chat holds its pool for hours while other processes change the store. A row this pool saw there and that is
-        gone was removed (`hermes auth remove`): it leaves memory, so the next write cannot bring it back. A row whose
-        health another process changed since this pool's last look (a session benched it, `hermes auth reset` cleared
+        gone was removed (`aither auth remove`): it leaves memory, so the next write cannot bring it back. A row whose
+        health another process changed since this pool's last look (a session benched it, `aither auth reset` cleared
         it) takes the newer observation, so a retry never picks a login benched elsewhere; this pool's own decisions
         (a lifted cooldown, a reset) stand. Use counts take the larger value, so a write never puts back older ones;
         ``counters`` also takes the store's order, which other runtimes advance between this pool's loads, and the
@@ -155,7 +155,7 @@ class CredentialPoolSelectionMixin:
             try:
                 probe_atomic_write(target, 4096)  # room for the rotated pair, too
             except OSError as exc:
-                login = f"hermes -p {get_hermes_home().name} auth add {self.provider}"
+                login = f"aither -p {get_hermes_home().name} auth add {self.provider}"
                 hint = f", or give this profile its own login with '{login}'" if root else ""
                 logger.warning(
                     "%s: not refreshing OAuth credential %s: its refresh token is single-use and the rotated one could "
@@ -561,7 +561,7 @@ class CredentialPoolSelectionMixin:
         """Entry *credential_id* once its cooldown has lifted (cleared and token-refreshed the way ``select`` would), else
         ``None``. Never bumps ``request_count`` or round-robin order: a live session asking "may I go back?" every turn is
         not a request. Answered from rows brought in line with the store, like ``select``'s pick, so a login another
-        process removed (``hermes auth remove``) or benched since this pool loaded is never handed back."""
+        process removed (``aither auth remove``) or benched since this pool loaded is never handed back."""
         with self._lock:
             pending = self._available_entries(clear_expired=True, refresh=True, model=model)[1]
         if any(e.id == credential_id for e in pending):
@@ -630,7 +630,7 @@ def _reconciled(entry: PooledCredential, row: dict[str, Any], counters: bool, *,
             updates = {**status, "extra": {**{k: v for k, v in entry.extra.items() if k not in POOL_STATUS_EXTRA_FIELDS},
                                            **sizing}}
         # Model cooldowns are health too: another pool's model-only 429 benches the model here as well, and a
-        # `hermes auth reset` run elsewhere cleared this pool's (#148937), which a later write must not put back.
+        # `aither auth reset` run elsewhere cleared this pool's (#148937), which a later write must not put back.
         cooldowns = merged.get("model_cooldowns") or None
         if cooldowns != (entry.model_cooldowns or None):
             updates["model_cooldowns"] = cooldowns

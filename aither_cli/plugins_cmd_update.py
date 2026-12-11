@@ -1,4 +1,4 @@
-"""``hermes plugins update`` plus the provenance verbs around it: ``adopt``, ``trust-update-url`` and the
+"""``aither plugins update`` plus the provenance verbs around it: ``adopt``, ``trust-update-url`` and the
 read-only ``check-updates``; the dashboard update path shares the same pull/re-clone core.
 
 Sibling of :mod:`aither_cli.plugins_cmd` (the facade re-exports the names other modules use and is
@@ -106,7 +106,7 @@ def _update_one_locked(name: str, target: Path, console, *, interactive: bool = 
     *interactive*; *force* (``--force``) accepts it without asking. A dangerous verdict always blocks.
     Refusals raise :class:`~aither_cli.plugins_cmd_catalog.RepinConsentRequired` or
     ``PluginOperationError`` with nothing changed; :func:`cmd_update` turns them into exit 1 and
-    ``hermes plugins update`` with no name records them per plugin and moves on.
+    ``aither plugins update`` with no name records them per plugin and moves on.
     """
     from rich.markup import escape
     from aither_cli import plugins_cmd_catalog as catalog
@@ -118,7 +118,7 @@ def _update_one_locked(name: str, target: Path, console, *, interactive: bool = 
         target,
         lambda rec: (
             f"Plugin '{name}' is pinned to {rec.get('revision')}. To move it, run "
-            f"`hermes plugins install {escape(str(rec.get('source', '<source>')))} --force "
+            f"`aither plugins install {escape(str(rec.get('source', '<source>')))} --force "
             "--ref <40-character commit SHA>`."),
         lambda: f"Plugin '{name}' was not installed from git (no .git directory). Cannot update.",
         before_pull=lambda: console.print(f"[dim]Updating {name}...[/dim]"),
@@ -142,7 +142,7 @@ def _update_one_locked(name: str, target: Path, console, *, interactive: bool = 
             if interactive:
                 _pc()._run_capability_consent(console, plugin_id, declared_caps, context="update")
             else:
-                console.print(f"[yellow]Plugin {plugin_id} has new capabilities; review them with `hermes plugins capabilities {plugin_id}`.[/yellow]")
+                console.print(f"[yellow]Plugin {plugin_id} has new capabilities; review them with `aither plugins capabilities {plugin_id}`.[/yellow]")
 
     out = output.strip()
     if "Already up to date" in out:
@@ -154,7 +154,7 @@ def _update_one_locked(name: str, target: Path, console, *, interactive: bool = 
 
 
 def cmd_update(name: str, *, interactive: bool = True, force: bool = False) -> None:
-    """``hermes plugins update <name> [--force]``: :func:`update_one`, exit 1 on a refusal."""
+    """``aither plugins update <name> [--force]``: :func:`update_one`, exit 1 on a refusal."""
     from rich.markup import escape
 
     from aither_cli.plugins_cmd_catalog import RepinConsentRequired
@@ -335,8 +335,8 @@ def cmd_check_updates(args: Any | None = None) -> None:
     console.print()
     console.print(table)
     console.print()
-    console.print("[dim]Check-only. Apply with: hermes plugins update <name>, or "
-                  "hermes plugins update to update them all[/dim]")
+    console.print("[dim]Check-only. Apply with: aither plugins update <name>, or "
+                  "aither plugins update to update them all[/dim]")
 
 
 def dashboard_update_user_plugin(name: str, *, accept_capabilities: bool = False, force: bool = False,
@@ -386,7 +386,7 @@ def _dashboard_update_locked(name: str, target: Path, *, accept_capabilities: bo
             target,
             lambda rec: (
                 f"Plugin '{name}' is pinned to {rec.get('revision')}; "
-                f"run `hermes plugins install {rec.get('source', '<source>')} --force "
+                f"run `aither plugins install {rec.get('source', '<source>')} --force "
                 "--ref <40-character commit SHA>` to move it."),
             lambda: f"Plugin '{name}' is not a git checkout; cannot pull updates.",
             force=force, surface_gate=surface_gate)

@@ -4,7 +4,7 @@ The install account is the DEFAULT profile's model-provider sign-in (``resolve_n
 under :func:`default_scope`): the Nous sign-in is global by design (one shared grant every profile
 mirrors through ``auth_nous``'s shared store), so Cloud machines are read once for the whole Hermes,
 never per request profile; every caller binds :func:`default_scope` (the ``/api/cloud/*`` routes and
-the relay's machine passes). It is never removed here (that is ``hermes auth logout nous``).
+the relay's machine passes). It is never removed here (that is ``aither auth logout nous``).
 An account is one person in one team: key ``{sub}:{org id}``.
 
 ``<root>/cloud_install_accounts.json`` (beside the shared gateway-connections store, the ROOT home,

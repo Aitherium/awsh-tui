@@ -200,7 +200,7 @@ def _recover_update_debts_on_startup() -> None:
     from aither_cli.update_pause_record import recover as _recover_paused_gateways
     # Unconditional: recover() itself skips the PARSED `update`/`gateway run` commands; a raw argv
     # value equal to "update" (`--resume update`) is no reason to strand paused gateways.
-    _recover_paused_gateways()  # a killed `hermes update` left gateways paused (Windows)
+    _recover_paused_gateways()  # a killed `aither update` left gateways paused (Windows)
 
 
 def _cleanup_quarantined_exes(scripts_dir: Path | None = None) -> None:
@@ -274,7 +274,7 @@ def _configured_features_missing_deps() -> list[tuple[str, str, str]]:
                 missing.extend((entry.label, install_hint(name), name)
                                for name in entry.extra_names_fn(config.platforms[platform]) if not available(name))
             elif not entry.check_fn():
-                missing.append((entry.label, entry.install_hint or "Run `hermes setup` to install support.",
+                missing.append((entry.label, entry.install_hint or "Run `aither setup` to install support.",
                                 entry.name))
     except Exception as exc:
         logger.debug("configured-platform dependency check skipped: %s", exc)
@@ -283,7 +283,7 @@ def _configured_features_missing_deps() -> list[tuple[str, str, str]]:
         from aither_cli.config import load_config_readonly
 
         if (load_config_readonly().get("mcp_servers") or {}) and importlib.util.find_spec("mcp") is None:
-            missing.append(("MCP servers", "Run `hermes pm install` to install MCP support.", "mcp"))
+            missing.append(("MCP servers", "Run `aither pm install` to install MCP support.", "mcp"))
     except Exception as exc:
         logger.debug("configured-MCP dependency check skipped: %s", exc)
     return missing
@@ -302,7 +302,7 @@ def _install_configured_features_missing_deps(project_root: Path) -> None:
     missing = _configured_features_missing_deps()
     if not missing:
         return
-    # `hermes pm install --without NAME` outranks a platform still left in config.
+    # `aither pm install --without NAME` outranks a platform still left in config.
     declared = set(declared_extras(project_root)) - declined_extras(project_root)
     extras = sorted({extra for *_, name in missing
                      if (extra := name.replace("_", "-")) in declared and extra_supported(extra)})

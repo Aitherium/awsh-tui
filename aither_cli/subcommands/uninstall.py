@@ -1,4 +1,4 @@
-"""``hermes uninstall`` subcommand parser."""
+"""``aither uninstall`` subcommand parser."""
 
 from __future__ import annotations
 

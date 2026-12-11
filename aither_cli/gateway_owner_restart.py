@@ -59,7 +59,7 @@ class SuccessorWaitStopped(GatewayClientError):
 
 def restart_wait_budget() -> float:
     """Seconds an owner restart may take: its after-turn wait, then its stop envelope (the CLI's
-    ``hermes gateway restart`` waits the same)."""
+    ``aither gateway restart`` waits the same)."""
     from aither_cli.gateway import _get_restart_exit_wait_budget
     return _get_restart_exit_wait_budget()
 

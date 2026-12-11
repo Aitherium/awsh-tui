@@ -94,6 +94,6 @@ def refuse_unbootable_launcher_write(definition: str, kind: str, *, system: bool
     print(f"✗ Not writing the gateway {kind}: its launcher {root / '.hermes' / 'bin' / 'hermes'} "
           f"would exit at start ({reason}).")
     print("  The installed service definition, if any, is left unchanged.")
-    print("  Run `hermes pm repair` for this install, or rerun this command with the install's own "
+    print("  Run `aither pm repair` for this install, or rerun this command with the install's own "
           "`hermes` (the one your service already runs), then retry.")
     return True

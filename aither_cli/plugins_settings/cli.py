@@ -1,4 +1,4 @@
-"""``hermes plugins config <name>``: edit a plugin's declared settings in the terminal.
+"""``aither plugins config <name>``: edit a plugin's declared settings in the terminal.
 
 The fields are the ones the Desktop Plugins page renders (:func:`plugin_settings_fields`), plus the
 plugin's ``requires_env`` variables, so a plugin gets a settings screen from its manifest alone.
@@ -216,7 +216,7 @@ def print_fields(name: str, plugin_id: str, fields: list[dict[str, Any]]) -> Non
         where = (f".env {field['env']}" if field.get("env")
                  else f"plugins.entries.{plugin_id}.settings.{field['key']}")
         print(f"    {where}" + (f" — {field['description']}" if field.get("description") else ""))
-    print(f"Run `hermes plugins config {name}` in a terminal to change them.")
+    print(f"Run `aither plugins config {name}` in a terminal to change them.")
 
 
 def run_editor(name: str, plugin_id: str, plugin_dir: Optional[Path], manifest: Mapping[str, Any]) -> None:
@@ -254,7 +254,7 @@ def offer_settings_after_install(console, name: str, plugin_dir: Optional[Path],
         return
     pname, _version, _desc, _source, _dir, key = match
     if brief or is_noninteractive() or not pc._is_tty():
-        console.print(f"[dim]Change its settings any time: hermes plugins config {pname}[/dim]")
+        console.print(f"[dim]Change its settings any time: aither plugins config {pname}[/dim]")
         return
     manifest = pc._read_manifest(plugin_dir)
     fields = collect_fields(key, plugin_dir, manifest)
@@ -273,16 +273,16 @@ def offer_settings_after_install(console, name: str, plugin_dir: Optional[Path],
     if (answer in ("y", "yes")) or (missing and answer == ""):
         run_editor(pname, key, plugin_dir, manifest)
     else:
-        console.print(f"[dim]Change them any time: hermes plugins config {pname}[/dim]")
+        console.print(f"[dim]Change them any time: aither plugins config {pname}[/dim]")
 
 
 def cmd_config(name: str) -> None:
-    """``hermes plugins config <name>``."""
+    """``aither plugins config <name>``."""
     from aither_cli import plugins_cmd as pc
     console = pc._console()
     match = pc._find_plugin_entry(name)
     if match is None:
-        pc._fail(console, f"[red]Plugin '{name}' not found.[/red]\n[dim]List installed plugins:[/dim] hermes plugins list")
+        pc._fail(console, f"[red]Plugin '{name}' not found.[/red]\n[dim]List installed plugins:[/dim] aither plugins list")
     pname, _version, _desc, _source, dir_path, key = match
     plugin_dir = Path(str(dir_path)) if dir_path else None
     manifest = pc._read_manifest(plugin_dir) if plugin_dir else {}

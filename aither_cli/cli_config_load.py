@@ -27,7 +27,7 @@ def _cli():
 def _load_prefill_messages(file_path: str, base_dir: Path | None = None) -> list[dict[str, Any]]:
     """Load prefill messages (JSON array) from *file_path*; missing/empty -> [].
 
-    Relative paths resolve against *base_dir*, defaulting to the CLI's hermes home.
+    Relative paths resolve against *base_dir*, defaulting to the CLI's aither home.
     """
     if not file_path:
         return []
@@ -150,7 +150,7 @@ def _mirror_config_to_env(config, user, file_has_terminal_config):
 
     # Classic CLI local launch-dir rule: local backend runs in os.getcwd() (beating stale .env)
     # unless THIS process imported gateway.run (whose _HERMES_GATEWAY marker is inherited by child
-    # shells, so `hermes chat` launched from a gateway terminal must still use its own cwd).
+    # shells, so `aither chat` launched from a gateway terminal must still use its own cwd).
     if not _is_gateway:
         if resolved_backend == "local":
             terminal["cwd"] = os.environ["TERMINAL_CWD"] = os.getcwd()

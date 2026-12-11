@@ -1,4 +1,4 @@
-"""``hermes chat`` session-argument steps split out of ``aither_cli.main``: ``--in DIR``, ``--resume
+"""``aither chat`` session-argument steps split out of ``aither_cli.main``: ``--in DIR``, ``--resume
 @claude/@codex`` imports, and recreating a removed ``--tui -w`` worktree a resumed session needs (N8)."""
 
 import os
@@ -51,7 +51,7 @@ def import_foreign_resume(args) -> None:
         print(f"Error: {e}")
         sys.exit(1)
     print(f"✓ Imported as {_imported_id} — resuming it now.")
-    print(f"  (later: hermes --resume {_imported_id})")
+    print(f"  (later: aither --resume {_imported_id})")
     args.resume = _imported_id
 
 

@@ -1,4 +1,4 @@
-"""``hermes profile create`` through the running gateway: one ``profiles.create`` RPC, one receipt.
+"""``aither profile create`` through the running gateway: one ``profiles.create`` RPC, one receipt.
 
 The CLI asks the gateway that serves its profile to make the profile (``HERMES_TUI_GATEWAY_URL``, the dial
 ``connect_gateway`` honours for every client, names a remote one), so a terminal attached to a gateway
@@ -141,7 +141,7 @@ def create_through_gateway(request: ProfileCreateRequest) -> Optional[ProfileCre
         return None
     from aither_cli.gateway_client import GatewayRPCError, NOT_SENT, connect_gateway
     machine = " on the gateway's machine" if remote else ""
-    unknown = f"{where} may have created '{request.name}'; check `hermes profile list`{machine} before retrying"
+    unknown = f"{where} may have created '{request.name}'; check `aither profile list`{machine} before retrying"
     local = _local_profile_dir(request.name)
     was_profile = _is_profile(local)
     # A discovered owner serves this home. A URL's gateway is this home's owner only if it reports the

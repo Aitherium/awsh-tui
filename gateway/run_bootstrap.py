@@ -82,8 +82,8 @@ async def _start_gateway_replace_existing_instance(existing_pid: int, replace: b
             f"   One gateway per host serves every profile, so there is nothing to start here.\n"
             f"   Attach is impossible: PID {existing_pid} published no usable host record\n"
             f"   (an older build, or an unwritable lock directory).\n"
-            f"   Take the host over:  hermes gateway run --replace\n"
-            f"   Or stop it first:    hermes gateway stop\n")
+            f"   Take the host over:  aither gateway run --replace\n"
+            f"   Or stop it first:    aither gateway stop\n")
         return False
 
     # Never signal a process not provably ours (a poisoned PID record → cross-profile restart loop).
@@ -234,7 +234,7 @@ def _start_gateway_make_shutdown_signal_handler(runner, _signal_initiated_shutdo
         planned_takeover = bool(_best_effort(_takeover, "Takeover marker check failed: %s"))
         planned_stop = received_signal == signal.SIGINT or (
             not planned_takeover and bool(_best_effort(_planned_stop, "Planned stop marker check failed: %s")))
-        # `hermes gateway stop` writes the marker, THEN signals: the planned-stop watcher can consume
+        # `aither gateway stop` writes the marker, THEN signals: the planned-stop watcher can consume
         # the marker in between, and the CLI's own SIGTERM must not then read as an external kill.
         if planned_stop:
             planned_stop_seen[0] = True
@@ -360,7 +360,7 @@ async def _start_gateway_start_control_socket(runner):
         _main_loop = asyncio.get_running_loop()
 
         def _pause_for_update_handler(params: dict) -> dict:
-            # ``{"force": true}`` (hermes update --force): stop live work now instead of waiting for idle.
+            # ``{"force": true}`` (aither update --force): stop live work now instead of waiting for idle.
             force = params.get("force") is True
             only_if_draining = params.get("only_if_draining") is True
             try:
@@ -422,7 +422,7 @@ async def _start_gateway_start_control_socket(runner):
             }
 
         def _rescan_profiles_handler() -> dict:
-            """``hermes profile create/delete`` asks the multiplexer to reconcile ``profiles/`` now
+            """``aither profile create/delete`` asks the multiplexer to reconcile ``profiles/`` now
             (the watcher also rescans periodically). Runs on the socket executor: marshal onto the loop
             and wait briefly so the caller learns whether the profile is served. A gateway standalone
             only because the host had one profile starts multiplexing in place on this rescan."""
@@ -450,7 +450,7 @@ async def _start_gateway_start_control_socket(runner):
                            "unserve-profile": unserve_profile_verb(runner),
                            "serve-profile": serve_profile_verb(runner),
                            "purge-profile-identity": purge_profile_identity_verb(runner),
-                           # `hermes gateway stop/restart` refuse while this names live work.
+                           # `aither gateway stop/restart` refuse while this names live work.
                            "active-work": active_work_verb(runner, _main_loop),
                            # A plugin installed/enabled by another process loads now and re-wires the
                            # live adapters' handlers (#87770); tools/prompt still wait for the next session.
@@ -651,7 +651,7 @@ def _launch_home_may_multiplex(config=None) -> bool:
         decision = MultiplexDecision(
             False, "guard",
             f"profile {name!r} launched the gateway, and only the default profile runs the multiplexer "
-            "(start it with `hermes gateway run` from the default profile to serve every profile)")
+            "(start it with `aither gateway run` from the default profile to serve every profile)")
         config.multiplex_profiles = False
         # The first load armed fail-closed secret reads for a multiplexer; boot work before the
         # runner (the left-core install) reads this profile's own env, unscoped.
@@ -664,7 +664,7 @@ def _launch_home_may_multiplex(config=None) -> bool:
     logger.error(
         "gateway.multiplex_profiles is set on profile %r, but only the default profile can run the "
         "multiplexer. Unset the flag in this profile's config.yaml, or start the gateway from the "
-        "default profile (`hermes gateway run`), which serves this profile too.", name)
+        "default profile (`aither gateway run`), which serves this profile too.", name)
     _write_runtime_status_quiet(gateway_state="startup_failed", exit_reason="multiplex_requires_default_profile")
     raise SystemExit(GATEWAY_FATAL_CONFIG_EXIT_CODE)
 
@@ -763,7 +763,7 @@ def _start_gateway_reserve_profiles(profile_homes) -> bool:
             from gateway.run import _write_runtime_status_quiet
             logger.error(
                 "The default gateway is running as a profile multiplexer and already serves this profile. "
-                "Manage it with `hermes gateway restart` from the default profile instead of starting a "
+                "Manage it with `aither gateway restart` from the default profile instead of starting a "
                 "second gateway for the profile.")
             _write_runtime_status_quiet(gateway_state="startup_failed", exit_reason=str(exc))
             raise SystemExit(GATEWAY_FATAL_CONFIG_EXIT_CODE)
@@ -914,7 +914,7 @@ def _start_gateway_own_process_env() -> None:
     """Settle process-wide env owned by the gateway before config, listener, or dashboard load.
 
     Set here (not at import) so incidental ``gateway.run`` imports from CLI code do not poison
-    the caller. The gateway is never the headless ``hermes serve`` backend: dropping an inherited
+    the caller. The gateway is never the headless ``aither serve`` backend: dropping an inherited
     ``HERMES_SERVE_HEADLESS`` prevents ``mount_spa()`` from installing the headless 404 catch-all
     on the Webapp listener and stops the gateway's children from carrying the flag on (#158262).
     """
@@ -1064,9 +1064,9 @@ async def _start_gateway_runtime(config: Optional[GatewayConfig] = None, replace
 
         _start_gateway_install_signal_handlers(loop, shutdown_signal_handler, restart_signal_handler)
 
-        # Windows has no add_signal_handler, so `hermes gateway stop`'s SIGTERM would never drain; poll the
+        # Windows has no add_signal_handler, so `aither gateway stop`'s SIGTERM would never drain; poll the
         # planned-stop marker (written BEFORE the kill) instead. Runs everywhere so masked-SIGTERM drains.
-        # Windows fallback: asyncio.add_signal_handler raises NotImplementedError on Windows, so `hermes gateway
+        # Windows fallback: asyncio.add_signal_handler raises NotImplementedError on Windows, so `aither gateway
         # stop`'s SIGTERM (which Python maps to TerminateProcess on Windows) never invokes
         # shutdown_signal_handler. That means the drain loop never runs, mark_resume_pending never fires, and
         # sessions are silently lost across restarts (issue #33778). The fix is a marker-polling thread: `hermes

@@ -1,4 +1,4 @@
-"""``hermes profile`` subcommand parser."""
+"""``aither profile`` subcommand parser."""
 
 from __future__ import annotations
 
@@ -34,9 +34,9 @@ def build_profile_parser(subparsers, *, cmd_profile: Callable) -> None:
              "multiplexed gateway.")
     profile_create.add_argument(
         "--sync-imports", action="store_true",
-        help="With --clone/--clone-from: also carry over the `hermes import-agent` sync manifest so "
+        help="With --clone/--clone-from: also carry over the `aither import-agent` sync manifest so "
              "the new profile stays registered against the same Claude Code / Codex trees "
-             "(`hermes -p <name> import-agent --sync`). Never syncs config from the source profile.")
+             "(`aither -p <name> import-agent --sync`). Never syncs config from the source profile.")
     profile_create.add_argument(
         "--no-alias", action="store_true", help="Skip wrapper script creation")
     profile_create.add_argument(
@@ -53,13 +53,13 @@ def build_profile_parser(subparsers, *, cmd_profile: Callable) -> None:
              "The default profile's logins stay readable for any provider the new profile has not signed in to.")
     profile_create.add_argument(
         "--no-skills", action="store_true",
-        help="Create an empty profile with no bundled skills (opts out of `hermes update` skill sync)",
+        help="Create an empty profile with no bundled skills (opts out of `aither update` skill sync)",
     )
     profile_create.add_argument(
         "--description", default=None,
         help="One- or two-sentence description of what this profile is good at. "
              "Used by the kanban decomposer to route tasks based on role instead "
-             "of profile name alone. Skip and add later via `hermes profile describe`.")
+             "of profile name alone. Skip and add later via `aither profile describe`.")
 
     profile_delete = profile_subparsers.add_parser("delete", help="Delete a profile")
     profile_delete.add_argument("profile_name", help="Profile to delete")
@@ -105,7 +105,7 @@ def build_profile_parser(subparsers, *, cmd_profile: Callable) -> None:
     profile_purge = profile_subparsers.add_parser(
         "purge-identity",
         help="Retry a deleted profile's session/routing identity purge",
-        description="Re-run the session/routing identity purge that `hermes profile delete` performs "
+        description="Re-run the session/routing identity purge that `aither profile delete` performs "
             "automatically. The profile directory is already gone when this is needed: state still "
             "keyed by the deleted profile name (routing keys, heartbeats, routing/delivery rows) is "
             "deleted. Run it after restarting the gateway (which reloads the routing index from the "
@@ -115,7 +115,7 @@ def build_profile_parser(subparsers, *, cmd_profile: Callable) -> None:
     profile_migrate = profile_subparsers.add_parser(
         "migrate-identity",
         help="Retry a renamed profile's session/routing identity migration",
-        description="Re-run the session/routing identity migration that `hermes profile rename` "
+        description="Re-run the session/routing identity migration that `aither profile rename` "
             "performs automatically. The rename has already happened when this is needed, so pass "
             "the OLD and NEW names: state still keyed by the old profile name (session keys, "
             "profile_name, heartbeats, routing/delivery rows) is rekeyed to the new one. Run it "

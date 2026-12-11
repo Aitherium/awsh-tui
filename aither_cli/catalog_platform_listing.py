@@ -1,8 +1,8 @@
 """Messaging platforms the curated plugin catalog offers that this home does not provide yet.
 
-``hermes gateway setup``, ``hermes setup gateway``, the dashboard Channels page and the Desktop
+``aither gateway setup``, ``aither setup gateway``, the dashboard Channels page and the Desktop
 Messaging page list the same rows and install a pick through the same path: the catalog install
-``hermes plugins install <name>`` uses (pinned commit, kill list, security scan), then enable, so
+``aither plugins install <name>`` uses (pinned commit, kill list, security scan), then enable, so
 the platform is configurable the moment the install returns. Only supported entries are offered
 here (``official`` / ``verified`` tiers); community platforms, Hermes Labs ones among them (built by
 Nous Research, unsupported, possibly out of date), stay in the plugin browser, where their status
@@ -11,7 +11,7 @@ is the first thing shown.
 Callers bind the owning profile (``_profile_scope`` / ``-p``) before calling; every read and the
 install resolve ``get_hermes_home()``. A setup surface outlives the installs it lists: a dashboard
 or Desktop backend that loaded plugins before the gateway's background default install finished,
-or before another terminal's ``hermes plugins install``, must see that plugin on the next read, so
+or before another terminal's ``aither plugins install``, must see that plugin on the next read, so
 every read goes through :func:`refresh_platform_plugins` instead of the process-lifetime discovery.
 """
 
@@ -90,7 +90,7 @@ def platform_list_signature(home: Path) -> str:
 
 def installed_catalog_names() -> frozenset[str]:
     """Catalog entries installed into the bound home and enabled, read from the install records
-    ``hermes plugins list`` reads, not from what this process loaded: an enabled plugin this process
+    ``aither plugins list`` reads, not from what this process loaded: an enabled plugin this process
     cannot import yet (its dependencies arrived in a newer environment) is installed all the same."""
     from aither_cli.plugins_cmd import (
         PluginOperationError, _get_enabled_set, _plugins_dir, _read_install_metadata, _read_manifest)

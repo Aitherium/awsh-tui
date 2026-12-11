@@ -1,4 +1,4 @@
-"""``hermes fallback check`` — readiness of every fallback-chain entry without an agent session (#63852).
+"""``aither fallback check`` — readiness of every fallback-chain entry without an agent session (#63852).
 
 Static mode resolves each entry with the switch's own kwargs; ``--live`` sends one request on the
 client the swap builds. The live request never goes through ``call_llm``: its recovery ladder would
@@ -323,7 +323,7 @@ def print_dropped_entries(dropped: list[str], usable: int) -> None:
 
 
 def cmd_fallback_check(args) -> None:
-    """``hermes fallback check [--live] [--json]``; exits 1 when any entry is not ready."""
+    """``aither fallback check [--live] [--json]``; exits 1 when any entry is not ready."""
     from aither_cli.config import load_config_readonly
     from aither_cli.fallback_config import describe_dropped_fallback_entries, get_fallback_chain
     from aither_cli.profiles import get_active_profile_name
@@ -346,7 +346,7 @@ def cmd_fallback_check(args) -> None:
         }
         print(json.dumps(payload, indent=2))
     elif not results and not dropped:
-        print("\n  No fallback providers configured. Add one with: hermes fallback add\n")
+        print("\n  No fallback providers configured. Add one with: aither fallback add\n")
     else:
         if results:
             _print_table(results, live=args.live)

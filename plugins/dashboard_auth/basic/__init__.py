@@ -298,8 +298,8 @@ def _load_config_basic_auth_section() -> dict:
 # these (nor a space), and everyone who copied the same line would share the same key.
 _UNEXPANDED_SHELL_MARKERS = ("$(", "`", "openssl rand")
 
-# The error above only reaches the log files, not the console of ``hermes serve`` /
-# ``hermes dashboard``; one stderr line per process makes it visible there too.
+# The error above only reaches the log files, not the console of ``aither serve`` /
+# ``aither dashboard``; one stderr line per process makes it visible there too.
 _shell_text_secret_reported = False
 
 
@@ -356,7 +356,7 @@ def _settings() -> dict:
     if not username:
         raise SkipRegistration(
             "dashboard.basic_auth.username is not set (and HERMES_DASHBOARD_BASIC_AUTH_USERNAME "
-            "is empty). Run `hermes webapp password` (or set dashboard.basic_auth.username and "
+            "is empty). Run `aither webapp password` (or set dashboard.basic_auth.username and "
             "password_hash in config.yaml) to enable username/password sign-in, or configure an "
             "OAuth provider.")
     if not password_hash and not plaintext:

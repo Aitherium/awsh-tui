@@ -1,9 +1,9 @@
 """Transfer this Hermes into a Hermes Cloud agent without Desktop: ``hermes cloud transfer``.
 
 The same steps Settings ▸ Backup & Transfer runs (``apps/desktop/src/lib/agent-transfer.ts``), with
-this machine as the source: ``hermes backup`` of the whole Hermes home, its bytes posted to the
+this machine as the source: ``aither backup`` of the whole Hermes home, its bytes posted to the
 cloud agent's ``/api/ops/transfer/chunk`` 8 MB at a time, then ``/api/ops/transfer/restore``, which
-runs ``hermes import --keep-host --messaging-off --routines-paused`` there and reports the undo
+runs ``aither import --keep-host --messaging-off --routines-paused`` there and reports the undo
 point the cloud agent took of itself first. Every request to the cloud agent carries a machine pass
 from :func:`aither_cli.cloud_agents.agents.mint_agent_token` (this install's Nous sign-in, Cloud scope
 ``cloud_agents:manage``); a pass the agent answers 401 to is re-minted once.
@@ -223,7 +223,7 @@ def check_receivable(status: dict[str, Any], name: str) -> None:
 # --- backup, copy, restore -------------------------------------------------------------------------
 
 def back_up(progress: Progress) -> tuple[Path, int]:
-    """A full ``hermes backup --routines-paused`` of this Hermes home into its ``backups/`` folder,
+    """A full ``aither backup --routines-paused`` of this Hermes home into its ``backups/`` folder,
     and how many scheduled jobs it carries paused. Pausing them in the archive, not only in the
     receiver's restore, keeps a cloud agent older than ``--routines-paused`` from running them."""
     from aither_cli.backup import run_backup

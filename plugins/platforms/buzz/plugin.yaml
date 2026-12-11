@@ -10,7 +10,7 @@ description: >
   buzz CLI binary (JSON in/out); verified inbound media uses Hermes' bundled
   HTTP client.
 author: Nous Research
-# ``requires_env`` entries are surfaced in ``hermes config`` UI via the
+# ``requires_env`` entries are surfaced in ``aither config`` UI via the
 # platform-plugin env var injector in ``aither_cli/config.py``.
 requires_env:
   - name: BUZZ_RELAY_URL

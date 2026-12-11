@@ -407,7 +407,7 @@ def preserve_existing_names(secrets_cfg: Optional[dict]) -> frozenset:
 
 def overrides_existing(var: str, override: bool, preserve: frozenset) -> bool:
     """Whether a source with *override* (its ``override_existing``) replaces a value *var* already has.
-    The one rule startup applies and ``hermes secrets <source> sync`` previews and applies."""
+    The one rule startup applies and ``aither secrets <source> sync`` previews and applies."""
     return override and var not in preserve
 
 

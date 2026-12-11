@@ -1,4 +1,4 @@
-"""Allowlisted public summary for ``hermes debug share`` (#46006).
+"""Allowlisted public summary for ``aither debug share`` (#46006).
 
 The public paste carries only values Hermes itself produces: versions, install kind, platform and
 toolset names, the KEY shape of config.yaml, and counts of warnings/errors by logger, exception
@@ -46,9 +46,9 @@ _KNOWN_LOGGER_ROOTS = frozenset({
     "uvicorn", "fastapi", "mcp"})
 
 PUBLIC_SUMMARY_BANNER = (
-    "[hermes debug share: PUBLIC SUMMARY. Allowlisted fields only (versions, config key "
+    "[aither debug share: PUBLIC SUMMARY. Allowlisted fields only (versions, config key "
     "shape, error counts); no log lines or message text. Full redacted logs go only to "
-    "private storage: hermes debug share --nous]\n")
+    "private storage: aither debug share --nous]\n")
 
 
 def _guarded(fn, default: Any = "unknown") -> Any:
@@ -255,7 +255,7 @@ def collect_public_summary(*, log_lines: int = 200) -> str:
     raw_config = _guarded(read_raw_config, {})
     raw_config = raw_config if isinstance(raw_config, dict) else {}
     lines = [
-        "--- hermes debug summary ---",
+        "--- aither debug summary ---",
         f"hermes:        {_guarded(_hermes_version)}",
         f"python:        {sys.version.split()[0]}",
         f"os:            {platform.system()} {platform.release()} {platform.machine()}",

@@ -7,7 +7,7 @@ user's setup implies, under the same consent rules as every other unattended ins
 * A default entry (``default: true``, official/verified tier: :mod:`aither_cli.default_plugins`) is
   installed now, through that module's own pass (its record, failure stamps and leftover handling), so
   the platform starts in this same gateway start instead of after the detached default install.
-* Any other entry gets one actionable line naming ``hermes plugins install <name>``: Hermes installs
+* Any other entry gets one actionable line naming ``aither plugins install <name>``: Hermes installs
   third-party code only when the user asks.
 
 Never for a plugin either installer already placed once (a removal sticks), one ``plugins.disabled``

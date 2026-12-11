@@ -1,4 +1,4 @@
-"""``--detach`` for ``hermes gateway migrate --backends --apply / --restore``, and the record a refused
+"""``--detach`` for ``aither gateway migrate --backends --apply / --restore``, and the record a refused
 detached run leaves for ``--status``.
 
 A detached run is started in the background (its own transient systemd unit, or a new session) and its
@@ -6,7 +6,7 @@ caller returns at once: the dashboard's button, Desktop, or a terminal inside th
 When that background run refuses to start (blocked, unsupported, nothing to restore, another run live),
 no manifest is written, so nothing would tell the caller why. It writes
 ``backend_migration/detached-refused.json`` instead, which ``--status`` reports as state ``failed`` with
-the reason. It is a separate file on purpose: ``backend_migration.json`` is what ``hermes update`` reads
+the reason. It is a separate file on purpose: ``backend_migration.json`` is what ``aither update`` reads
 to keep a retired backend down (``backend_migration_marker``), and a refusal changed nothing.
 """
 

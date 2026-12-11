@@ -1262,7 +1262,7 @@ def build_turn_context(
     # Set every turn so a cached agent never carries a wake turn's kind into the human turn after it.
     agent._turn_display_kind = persist_user_display_kind
 
-    # Tag log records on this thread with the session ID for ``hermes logs``; bind the
+    # Tag log records on this thread with the session ID for ``aither logs``; bind the
     # skill write-origin ContextVar; restore the primary runtime after a fallback turn.
     # NOTE: the DB session row is created later, AFTER the system prompt is restored/built (see
     # _ensure_db_session() below the system-prompt block). Creating it here — before _cached_system_prompt
@@ -1348,7 +1348,7 @@ def build_turn_context(
         )
 
     # System prompt is cached per session for prefix caching. A warm agent (kept across turns)
-    # first adopts any `hermes sessions refresh-prompts` request recorded since it set its prompt.
+    # first adopts any `aither sessions refresh-prompts` request recorded since it set its prompt.
     refresh_warm_prompt(agent, system_message, conversation_history)
     if agent._cached_system_prompt is None:
         restore_or_build_system_prompt(agent, system_message, conversation_history)

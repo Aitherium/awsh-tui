@@ -1,6 +1,6 @@
 """``gateway run --sessions-only``: a session owner that wakes no messaging bot and no cron ticker.
 
-A standalone ``hermes dashboard``/``hermes serve`` hands its chats to the gateway through the session
+A standalone ``aither dashboard``/``aither serve`` hands its chats to the gateway through the session
 relay, which starts an on-demand ``gateway run --idle-exit`` when none runs. For a user who never
 installed or started a gateway, that daemon must serve sessions only: the local API and WebSocket, the
 control socket, the session store, approvals and the dashboard's manual Run now. It must not connect
@@ -10,7 +10,7 @@ which that user never asked to run.
 The mode is published live on the control socket (``identify``/``status`` carry ``sessions_only: true``)
 and in ``gateway.pid``'s ``argv``; never in ``gateway_state.json``, whose snapshot is merged across lives.
 A client that wants the full gateway (``ensure_gateway_runtime`` with ``idle_exit`` and ``sessions_only``
-both False: Desktop, ``hermes webapp``) replaces a sessions-only owner instead of attaching to it.
+both False: Desktop, ``aither webapp``) replaces a sessions-only owner instead of attaching to it.
 """
 from __future__ import annotations
 
@@ -95,4 +95,4 @@ SESSIONS_ONLY_FIRE_ERROR = ("this gateway serves sessions only (the dashboard st
 
 SESSIONS_ONLY_RECONCILE_ERROR = (
     "this gateway serves sessions only (the dashboard started it); to run messaging platforms and scheduled "
-    "jobs, start the full gateway: `hermes gateway run`, or `hermes gateway install` to run it as a service")
+    "jobs, start the full gateway: `aither gateway run`, or `aither gateway install` to run it as a service")

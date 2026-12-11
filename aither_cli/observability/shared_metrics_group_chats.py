@@ -1,6 +1,6 @@
 """Group chat counts for the daily install snapshot (``hermes.install.snapshot``).
 
-A gateway keeps the group chats it hosts in its profile's ``state.db``; a standalone ``hermes serve``
+A gateway keeps the group chats it hosts in its profile's ``state.db``; a standalone ``aither serve``
 keeps its own in the root ``shared-state.db`` until the root profile's gateway takes them over. Each
 profile's snapshot counts its gateway's group chats and the root profile's also counts the standalone
 ones not yet handed over, so each group chat is counted once. The stores are only read: a missing one

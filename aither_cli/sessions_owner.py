@@ -1,7 +1,7 @@
 """Bulk prune while the gateway is up: the owner applies it, this process never writes.
 
 The one always-on gateway owns ``state.db``; a CLI rewriting it underneath is the second writer
-the held-store refusal exists to stop. So when a ready owner serves this home, ``hermes sessions
+the held-store refusal exists to stop. So when a ready owner serves this home, ``aither sessions
 prune`` reads its preview from a read-only view and sends the selected filters to the owner
 (``session.prune``), which deletes through the same ``retire_prunable`` path housekeeping uses.
 With no gateway, prune stays the local command it always was (holder scan, ``--force``).
@@ -33,6 +33,6 @@ def owner_prune(endpoint, **params) -> dict:
 
 
 def report_owner_failure(exc) -> int:
-    print(f"Error: the gateway did not complete the prune ({exc}). Run `hermes sessions prune --dry-run` "
+    print(f"Error: the gateway did not complete the prune ({exc}). Run `aither sessions prune --dry-run` "
           "with the same filters to see what is left.")
     return 1

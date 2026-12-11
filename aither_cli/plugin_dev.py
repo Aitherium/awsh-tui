@@ -1,4 +1,4 @@
-"""Runtime-backed validation behind ``hermes plugins doctor``: every manifest/import/registration
+"""Runtime-backed validation behind ``aither plugins doctor``: every manifest/import/registration
 check routes through the real runtime contracts instead of a parallel scanner."""
 
 from __future__ import annotations
@@ -76,7 +76,7 @@ def _refuse_to_run(plugin_path: Path) -> None:
         raise _DoctorLoadError(
             f"{what} runs only in-process, and plugins.isolation is 'host' (third-party plugin code never "
             "runs inside the Hermes process); run it from a separate development profile that sets "
-            "plugins.isolation: in_process (hermes -p <dev-profile> plugins doctor <path>) instead of "
+            "plugins.isolation: in_process (aither -p <dev-profile> plugins doctor <path>) instead of "
             "changing this profile's setting")
 
 
@@ -407,8 +407,8 @@ def _check_manifest_v2(report: DoctorReport, manifest: Any) -> None:
         if missing := unsatisfied_python_requirements(declaration.install_requirements):
             report.error(
                 "Unsatisfied Python requirements in this runtime: " + ", ".join(missing)
-                + " — install and enable the plugin with hermes plugins. "
-                "For an enabled plugin, run hermes pm repair, then restart Hermes.")
+                + " — install and enable the plugin with aither plugins. "
+                "For an enabled plugin, run aither pm repair, then restart Hermes.")
 
     schema = getattr(manifest, "config_schema", {}) or {}
     if schema:

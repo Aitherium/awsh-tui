@@ -70,7 +70,7 @@ def secondary_profile_home() -> Optional[Path]:
 
 def _scan_profile_plugins(home: Path) -> list:
     """The profile at ``home``'s dashboard plugins, read from disk: its own ``plugins/``, then the
-    root's (as a standalone ``hermes --profile <name> serve`` scanned them; the profile's own copy
+    root's (as a standalone ``aither --profile <name> serve`` scanned them; the profile's own copy
     wins a same-name conflict), then the bundled ones."""
     from aither_cli.plugins import get_bundled_plugins_dir
     from aither_cli.profiles import _get_default_hermes_home

@@ -90,4 +90,4 @@ def config_load_issue(exc: Exception):
             "error", f"Hermes storage is unavailable: {exc}",
             "Check the reported path, link target, mount and permissions; keep config.yaml unchanged.",
         )
-    return ConfigIssue("error", "Could not load config.yaml", "Run 'hermes setup' to create a valid config")
+    return ConfigIssue("error", "Could not load config.yaml", "Run 'aither setup' to create a valid config")

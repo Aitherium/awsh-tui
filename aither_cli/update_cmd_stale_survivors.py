@@ -82,7 +82,7 @@ def warn_stale_system_unit_left_running(svc_name: str, unit_home: str) -> None:
         f"    non-root update cannot rewrite /etc/systemd/system. Restarting it could boot the previous\n"
         f"    interpreter against the new dependencies, so this update did not restart it.\n"
         f"    Refresh and restart it as root:\n"
-        f"      sudo {home_arg}hermes gateway restart --system"
+        f"      sudo {home_arg}aither gateway restart --system"
     )
 
 
@@ -156,7 +156,7 @@ def signal_stale_fleet_survivors(fleet: list, restart, drain_budget: float) -> l
         if isinstance(stopped, set):
             stopped.update(manual)
         print(f"  → Stopped {len(manual)} manual gateway process(es) that had no supervisor to respawn them")
-        print("    Restart manually: hermes gateway run")
+        print("    Restart manually: aither gateway run")
         if len(manual) > 1:
-            print("    (or: hermes -p <profile> gateway run  for each profile)")
+            print("    (or: aither -p <profile> gateway run  for each profile)")
     return signalled

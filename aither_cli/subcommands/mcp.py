@@ -1,4 +1,4 @@
-"""``hermes mcp`` subcommand parser."""
+"""``aither mcp`` subcommand parser."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ def build_mcp_parser(subparsers, *, cmd_mcp: Callable) -> None:
         help="Manage MCP server connections",
         description=(
             "Manage MCP server connections.\n\n"
-            "Use 'hermes mcp add <name> <url>' or 'hermes mcp add <name> -- <cmd...>' to connect a server."
+            "Use 'aither mcp add <name> <url>' or 'aither mcp add <name> -- <cmd...>' to connect a server."
         ),
     )
     mcp_sub = mcp_parser.add_subparsers(dest="mcp_action")

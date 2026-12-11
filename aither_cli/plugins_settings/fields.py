@@ -1,4 +1,4 @@
-"""Plugin-declared settings fields for the Desktop/TUI Plugins hub and ``hermes plugins config``
+"""Plugin-declared settings fields for the Desktop/TUI Plugins hub and ``aither plugins config``
 (#46600, #87934).
 
 A ``plugin.yaml`` ``config_schema`` describes the keys under ``plugins.entries.<id>.settings``.

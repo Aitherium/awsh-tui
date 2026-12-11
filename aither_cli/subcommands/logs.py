@@ -1,4 +1,4 @@
-"""``hermes logs`` subcommand parser."""
+"""``aither logs`` subcommand parser."""
 
 from __future__ import annotations
 
@@ -15,20 +15,20 @@ def build_logs_parser(subparsers, *, cmd_logs: Callable) -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""\
 Examples:
-    hermes logs                    Show last 50 lines of agent.log
-    hermes logs -f                 Follow agent.log in real time
-    hermes logs errors             Show last 50 lines of errors.log
-    hermes logs gateway -n 100     Show last 100 lines of gateway.log
-    hermes logs gui -f             Follow gui.log in real time
-    hermes logs desktop -f         Follow desktop.log (Electron app boot/backend)
-    hermes logs update             Show last 50 lines of update.log (hermes update mirror)
-    hermes logs handoff            Show last 50 lines of desktop-update-handoff.log
-    hermes logs --level WARNING    Only show WARNING and above
-    hermes logs --session abc123   Filter by session ID
-    hermes logs --component tools  Only show tool-related lines
-    hermes logs --since 1h         Lines from the last hour
-    hermes logs --since 30m -f     Follow, starting from 30 min ago
-    hermes logs list               List available log files with sizes
+    aither logs                    Show last 50 lines of agent.log
+    aither logs -f                 Follow agent.log in real time
+    aither logs errors             Show last 50 lines of errors.log
+    aither logs gateway -n 100     Show last 100 lines of gateway.log
+    aither logs gui -f             Follow gui.log in real time
+    aither logs desktop -f         Follow desktop.log (Electron app boot/backend)
+    aither logs update             Show last 50 lines of update.log (aither update mirror)
+    aither logs handoff            Show last 50 lines of desktop-update-handoff.log
+    aither logs --level WARNING    Only show WARNING and above
+    aither logs --session abc123   Filter by session ID
+    aither logs --component tools  Only show tool-related lines
+    aither logs --since 1h         Lines from the last hour
+    aither logs --since 30m -f     Follow, starting from 30 min ago
+    aither logs list               List available log files with sizes
 """)
     logs_parser.add_argument(
         "log_name",

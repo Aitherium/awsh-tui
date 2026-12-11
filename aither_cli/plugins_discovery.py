@@ -125,6 +125,122 @@ def _get_enabled_plugins() -> Optional[set]:
         return None
 
 
+# ── Aither lean cold start ───────────────────────────────────────────────────────────────────────
+# Bundled third-party backends in these categories are skipped at startup unless the user opted in.
+# Mobile/ARM64 (Termux on Pixel) paid 20-30s importing ~30 vendor SDK shims nobody configured.
+LEAN_BACKEND_CATEGORIES = frozenset({"image_gen", "video_gen", "browser", "web"})
+# Always loaded: the keyless web_search/web_extract free-tier ring (exa, parallel, firecrawl, keenable)
+# so web search works out of the box with zero keys.
+LEAN_BACKEND_KEEP = frozenset({"web/exa", "web/parallel", "web/firecrawl", "web/keenable"})
+# Credentials that activate a backend whose manifest does not declare ``requires_env``.
+LEAN_BACKEND_ENV: Dict[str, tuple] = {
+    "browser/browser_use": ("BROWSER_USE_API_KEY",),
+    "browser/browserbase": ("BROWSERBASE_API_KEY",),
+    "browser/firecrawl": ("FIRECRAWL_API_KEY",),
+    "web/brave_free": ("BRAVE_SEARCH_API_KEY",),
+    "web/ddgs": ("AITHER_WEB_DDGS",),
+    "web/openai_native": ("OPENAI_API_KEY",),
+    "web/perplexity": ("PERPLEXITY_API_KEY",),
+    "web/searxng": ("SEARXNG_URL",),
+    "web/tavily": ("TAVILY_API_KEY",),
+    "web/xai": ("XAI_API_KEY",),
+    "image_gen/openai": ("OPENAI_API_KEY",),
+    "image_gen/openrouter": ("OPENROUTER_API_KEY",),
+    "video_gen/openrouter": ("OPENROUTER_API_KEY",),
+    "image_gen/deepinfra": ("DEEPINFRA_API_KEY",),
+    "video_gen/deepinfra": ("DEEPINFRA_API_KEY",),
+    "image_gen/krea": ("KREA_API_KEY",),
+    "image_gen/meta-ai": ("META_AI_API_KEY", "LLAMA_API_KEY"),
+}
+FULL_PLUGINS_ENV = ("AITHER_FULL_PLUGINS", "AITHER_LOAD_ALL_PLUGINS", "HERMES_FULL_PLUGINS")
+
+
+def full_plugin_catalog_requested() -> bool:
+    import os
+    return any(os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"} for name in FULL_PLUGINS_ENV)
+
+
+def ensure_full_plugin_catalog() -> None:
+    """Interactive pickers (``aither tools`` / ``aither setup``) list every bundled backend, so the user
+    can choose one the lean start skipped. Re-runs discovery only when the lean gate skipped something."""
+    import os
+    os.environ["AITHER_FULL_PLUGINS"] = "1"
+    try:
+        from aither_cli.plugins import discover_plugins, get_plugin_manager
+        manager = get_plugin_manager()
+        if any(str(p.error or "").startswith("lean start") for p in manager._plugins.values()):
+            discover_plugins(force=True)
+    except Exception as exc:
+        logger.debug("full plugin catalog reload skipped: %s", exc)
+
+
+def _config_selected_values() -> set:
+    """Lower-cased scalar values under the backend-selection config sections (``web.backend``,
+    ``image_gen.provider``, ``browser.cloud_provider`` …): naming a vendor there selects it."""
+    try:
+        from aither_cli.config import load_config
+        cfg = load_config() or {}
+    except Exception:
+        return set()
+    out: set = set()
+
+    def _walk(value: Any, depth: int = 0) -> None:
+        if depth > 3:
+            return
+        if isinstance(value, str) and value.strip():
+            out.add(value.strip().lower())
+        elif isinstance(value, dict):
+            for item in value.values():
+                _walk(item, depth + 1)
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                _walk(item, depth + 1)
+
+    for section in ("web", "browser", "image_gen", "video_gen"):
+        _walk(cfg.get(section) if isinstance(cfg, dict) else None)
+    return out
+
+
+def _env_present(name: str) -> bool:
+    import os
+    if os.environ.get(name, "").strip():
+        return True
+    try:
+        from aither_cli.config import get_env_path
+        from aither_cli.profile_env import load_env_file
+        return bool((load_env_file(get_env_path()) or {}).get(name, "").strip())
+    except Exception:
+        return False
+
+
+def lean_backend_skip_reason(manifest: PluginManifest, names: set, enabled: Optional[set]) -> Optional[str]:
+    """``None`` = load this bundled backend now; else the reason it stays lazily unloaded."""
+    key = manifest_key(manifest)
+    category = key.split("/", 1)[0] if "/" in key else ""
+    if category not in LEAN_BACKEND_CATEGORIES or key in LEAN_BACKEND_KEEP:
+        return None
+    if full_plugin_catalog_requested() or (enabled and plugin_listed(names, enabled)):
+        return None
+    env_names: list = [e if isinstance(e, str) else str((e or {}).get("name") or "") for e in
+                       (manifest.requires_env or [])]
+    env_names.extend(LEAN_BACKEND_ENV.get(key, ()))
+    env_names = [e for e in env_names if e]
+    if any(_env_present(e) for e in env_names):
+        return None
+    leaf = key.split("/", 1)[-1].lower()
+    aliases = {leaf, leaf.replace("_", "-"), leaf.replace("-", "_"), str(manifest.name or "").lower()}
+    raw = getattr(manifest, "raw", None)
+    if isinstance(raw, dict):
+        for field_name, provided in raw.items():
+            if str(field_name).startswith("provides_") and isinstance(provided, list):
+                aliases.update(str(p).lower() for p in provided)
+    if aliases & _config_selected_values():
+        return None
+    hint = f"set {env_names[0]} or " if env_names else ""
+    return (f"lean start — not configured ({hint}run `aither plugins enable {key}`; "
+            "AITHER_FULL_PLUGINS=1 loads every bundled backend)")
+
+
 def plugin_tree_signature() -> tuple:
     """What decides which platform plugins the bound home loads: every user platform manifest
     (added, removed, replaced, edited) and the ``plugins.enabled`` / ``plugins.disabled`` lists.
@@ -198,7 +314,7 @@ def collect_directory_manifests(user_home: Optional[Path] = None) -> list[Plugin
 
     # Excluded bundled top-level categories have their own discovery. ``platforms/`` is an ordinary category
     # dir: the recursion keys its adapters ``platforms/<dir>`` like every other category (``web/firecrawl``),
-    # which is the key `hermes plugins enable/disable` and the dashboard write (#27548); the manifest name
+    # which is the key `aither plugins enable/disable` and the dashboard write (#27548); the manifest name
     # (``photon-platform``) stays an accepted alias through ``gate_manifest``.
     repo_plugins = _origin.get_bundled_plugins_dir()
     logger.debug("Scanning bundled plugins: %s", repo_plugins)
@@ -220,7 +336,7 @@ def resolve_manifest_winners(manifests: list[PluginManifest]) -> dict[str, Plugi
     ``~/.hermes/plugins/<name>`` is the documented way to override a bundled plugin, and is logged. A flat
     user/project manifest that claims a bundled key from a *differently named* directory is an impostor, not
     an override (``impostor_dir/plugin.yaml`` with ``name: kanban``): it is skipped with a warning so
-    ``hermes plugins enable kanban`` never activates unrelated code under the bundled name."""
+    ``aither plugins enable kanban`` never activates unrelated code under the bundled name."""
     winners: dict[str, PluginManifest] = {}
     for manifest in manifests:
         key = manifest_key(manifest)
@@ -309,6 +425,11 @@ def gate_manifest(
     if manifest.source == "bundled":
         # Bundled backends auto-load; selection among them is ``<category>.provider`` config.
         if manifest.kind == "backend":
+            # Aither lean cold start: unused third-party cloud backends (image/video gen, cloud
+            # browsers, keyed web vendors) stay unloaded until enabled, selected or keyed.
+            lean_reason = lean_backend_skip_reason(manifest, names, enabled)
+            if lean_reason:
+                return _placeholder(lean_reason, logging.DEBUG, "Lean start: skipping '%s' (%s)", lean_reason)
             return ManifestGate("load_now")
         # Bundled platforms register LAZILY: eagerly importing ~20 heavy SDKs added seconds to every `hermes`
         # invocation. A deferred loader keeps every platform available on first use.
@@ -316,7 +437,7 @@ def gate_manifest(
             return ManifestGate("defer")
     if not plugin_listed(names, enabled):
         return _placeholder(
-            f"not enabled in config (run `hermes plugins enable {lookup_key}` to activate)", logging.DEBUG,
+            f"not enabled in config (run `aither plugins enable {lookup_key}` to activate)", logging.DEBUG,
             "Skipping '%s' (not in plugins.enabled)",
         )
     if manifest.source != "bundled":
@@ -326,6 +447,6 @@ def gate_manifest(
         removed = installed_plugin_removal(manifest.name, manifest.path)
         if removed is not None:
             error = f"removed from the Hermes plugin catalog: {removed.reason or 'no reason recorded'}"
-            return _placeholder(error, logging.WARNING, "Refusing to load plugin '%s' — %s; run `hermes plugins remove`",
+            return _placeholder(error, logging.WARNING, "Refusing to load plugin '%s' — %s; run `aither plugins remove`",
                                 error)
     return ManifestGate("load")

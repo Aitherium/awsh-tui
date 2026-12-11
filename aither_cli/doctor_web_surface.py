@@ -1,5 +1,5 @@
-"""``hermes doctor``'s Web Surface & Sessions rows: who owns this home's chat sessions and, on a standalone
-``hermes serve`` / ``hermes dashboard`` or ``dashboard.sessions: legacy``, the next step to the gateway's
+"""``aither doctor``'s Web Surface & Sessions rows: who owns this home's chat sessions and, on a standalone
+``aither serve`` / ``aither dashboard`` or ``dashboard.sessions: legacy``, the next step to the gateway's
 Webapp. Read-only (:mod:`aither_cli.serve_cutover`); adds no issue, so doctor's exit status is unchanged."""
 
 from __future__ import annotations

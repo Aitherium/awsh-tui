@@ -243,7 +243,7 @@ def _catalog_provider_env_metadata() -> dict:
 
     Returns ``{env_var: {provider, provider_label, description, url, is_password,
     advanced}}`` for every API-key provider in the unified ``provider_catalog()``
-    (the ``hermes model`` universe). When multiple providers intentionally share
+    (the ``aither model`` universe). When multiple providers intentionally share
     one env var, ``provider_profiles`` preserves every provider identity while
     the legacy singular fields keep describing the first provider. Hand
     ``OPTIONAL_ENV_VARS`` prose is layered on top in the endpoint; this only
@@ -353,7 +353,7 @@ def _get_env_vars_sync(profile: Optional[str] = None):
             # Keys/Env page hides it rather than duplicate the richer UI.
             "channel_managed": var_name in channel_keys,
             # Provider grouping from the unified catalog, so the desktop groups
-            # by the SAME provider identity the CLI `hermes model` picker uses.
+            # by the SAME provider identity the CLI `aither model` picker uses.
             "provider": cat_meta.get("provider", ""),
             "provider_label": cat_meta.get("provider_label", ""),
             # One credential can intentionally serve multiple built-in routes.
@@ -683,7 +683,7 @@ def _drop_credentials_on_origin_move(entry: dict[str, Any], existing: dict[str, 
                                      submitted_key: Optional[str], pool_keys: tuple[str, ...] = ()) -> None:
     """Strip *entry*'s stored credentials when the edit changes the endpoint's origin.
 
-    Raises 400 when credentials exist (config fields, or ``hermes auth add`` / dashboard pool
+    Raises 400 when credentials exist (config fields, or ``aither auth add`` / dashboard pool
     rows for the entry) and the payload left the key untouched (``None``): reusing them would
     authenticate to a host they were never entered for. Pool rows stay bound to the old origin.
     """
@@ -851,7 +851,7 @@ def _write_custom_endpoint(cfg: dict[str, Any], body: CustomEndpointUpdate) -> t
     })
     # A Responses-only or Anthropic-compatible host 404s on the runtime's
     # Chat Completions default, so the panel pins the transport the same way
-    # ``hermes model`` does (``api_mode``; the runtime also reads the v12
+    # ``aither model`` does (``api_mode``; the runtime also reads the v12
     # ``transport`` spelling, so drop it rather than let the two disagree).
     # ``None`` = older UI payload: keep whatever is hand-written. See #93622.
     if body.api_mode is not None:

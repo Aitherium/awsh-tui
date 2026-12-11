@@ -71,7 +71,7 @@ def request_authorization() -> Generator[None, None, None]:
 
 @contextmanager
 def interactive_login() -> Generator[None, None, None]:
-    """The login mode of every interactive MCP sign-in: ``hermes mcp login``, the dashboard's
+    """The login mode of every interactive MCP sign-in: ``aither mcp login``, the dashboard's
     ``/api/mcp/{name}/oauth/start`` worker and the Desktop/TUI gateway's ``mcp.oauth.*`` sessions.
     The user is present (no TTY needed) and the sign-in starts even on a server that never
     challenges; one seam, so no surface can drift back to waiting for a 401 (#89412)."""
@@ -663,7 +663,7 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
                 or ("urn:ietf:params:oauth:grant-type:device_code" in grants and "authorization_code" not in grants)):
             from tools.mcp.auth.flows import OAuthNonInteractiveError
             raise OAuthNonInteractiveError(
-                "MCP device authorization requires `hermes mcp login <server> --flow device`; "
+                "MCP device authorization requires `aither mcp login <server> --flow device`; "
                 "background reconnects cannot start a device login")
         self._hermes_pin_configured_scope()
         self._tolerate_missing_iss_for_known_server()
@@ -866,7 +866,7 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
             from mcp.client.auth.exceptions import OAuthFlowError  # health: allow PLC0415 -- the MCP SDK is imported lazily across this module
             raise OAuthFlowError(
                 f"Refusing to send the configured OAuth client secret to {self._hermes_configured_secret_target()}: "
-                f"the client is tied to another authorization server. Re-authorize with: hermes mcp login "
+                f"the client is tied to another authorization server. Re-authorize with: aither mcp login "
                 f"{self._hermes_server_name}")
         return self._hermes_stamp_token_request(request)
 
@@ -1101,7 +1101,7 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
 
         Returns True only when disk holds a pair that is BOTH different from
         the one we just failed with AND still live. That is the signature of
-        a writer outside the fence (an interactive ``hermes mcp login`` or a
+        a writer outside the fence (an interactive ``aither mcp login`` or a
         pre-fence Hermes) having rotated the grant between our read and our
         POST -- a recoverable race, not a dead credential.
 
@@ -1291,7 +1291,7 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
             f"server advertises no registration_endpoint), so the SDK's fallback would POST {expected} and fail "
             "(Google's hosted Gmail/Drive MCP servers and similar providers return 404 for it). Create an OAuth "
             "client for this provider and add it under config.yaml mcp_servers.<name>.oauth (client_id, "
-            f"client_secret), then run `hermes mcp login {name}`."
+            f"client_secret), then run `aither mcp login {name}`."
         )
 
     async def _drive_sdk_auth_flow(self, request):
@@ -1450,7 +1450,7 @@ class MCPOAuthManager:
             raise OAuthNonInteractiveError(
                 f"MCP OAuth for '{server_name}': non-interactive environment and no cached tokens found "
                 f"(looked for {storage._tokens_path()}). "
-                f"Run `hermes mcp login {server_name}` interactively first to complete initial authorization."
+                f"Run `aither mcp login {server_name}` interactively first to complete initial authorization."
             )
         return _HERMES_PROVIDER_CLS(
             server_name=server_name,

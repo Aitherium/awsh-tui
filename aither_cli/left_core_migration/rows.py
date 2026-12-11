@@ -26,7 +26,7 @@ from aither_cli.left_core_migration.provider_use import (
 )
 
 
-# ``terminal.*`` keys a left-core plugin still reads -> the ``.env`` copy core's ``hermes config set`` also
+# ``terminal.*`` keys a left-core plugin still reads -> the ``.env`` copy core's ``aither config set`` also
 # wrote. Not in DEFAULT_CONFIG (a seeded default would hide the plugin's env fallback), so ``config
 # set/get`` recognise them here, and ``config unset`` removes that copy too: the plugin falls back to it,
 # and the old value would return instead of the default.
@@ -82,20 +82,20 @@ class LeftCoreFeature:
     # prefixes it shared with the feature's tools (stripped only when the source runs the adapter).
     enable_env: tuple[str, ...] = ()
     channel_env_prefixes: tuple[str, ...] = ()
-    # Top-level command the plugin registers in place of core's ``hermes auth <cli>`` login
+    # Top-level command the plugin registers in place of core's ``aither auth <cli>`` login
     # (``hermes <cli> login|status|logout``); :func:`moved_command_hint` points the old spelling at it.
     cli: str = ""
     # Top-level command the plugin registers: core's own command kept under its name (``hermes
-    # import-agent``), or in place of core's nested ``old_command`` (``hermes mcp serve`` -> ``hermes
+    # import-agent``), or in place of core's nested ``old_command`` (``aither mcp serve`` -> ``hermes
     # mcp-serve``); :func:`moved_command_hint` points the old spelling at it.
     command: str = ""
     old_command: str = ""
     # Other top-level commands core shipped that the same plugin now registers (``hermes claw``, the
-    # OpenClaw migration's spelling before ``hermes import-agent openclaw``); hinted like *command*.
+    # OpenClaw migration's spelling before ``aither import-agent openclaw``); hinted like *command*.
     old_cli: tuple[str, ...] = ()
     # Key of the bundled plugin core shipped (``observability/langfuse``). It stays an alias of the
     # catalog plugin in ``plugins.enabled`` / ``plugins.disabled`` (the loader's gate, an
-    # administrator's pinned list) and for every `hermes plugins <verb>` (:func:`legacy_plugin_alias`).
+    # administrator's pinned list) and for every `aither plugins <verb>` (:func:`legacy_plugin_alias`).
     plugin_key: str = ""
     # Other names that bundled plugin was listed under (its manifest ``name:``, ``yuanbao-platform``): the
     # same alias as *plugin_key*, so core's old disable keeps holding for the catalog plugin.
@@ -150,7 +150,7 @@ LEFT_CORE: tuple[LeftCoreFeature, ...] = (
     LeftCoreFeature(
         plugin="spotify", label="Spotify", in_use=spotify_in_use,
         unchanged="your Spotify login, the spotify toolset and the spotify_* tools are unchanged; "
-                  "`hermes auth spotify` is now `hermes spotify login`",
+                  "`aither auth spotify` is now `hermes spotify login`",
         cli="spotify",
     ),
     LeftCoreFeature(
@@ -180,11 +180,11 @@ LEFT_CORE: tuple[LeftCoreFeature, ...] = (
                                  "`hermes teams-pipeline` is not available"),
     ),
     LeftCoreFeature(
-        # MCP clients that launch `hermes mcp serve` are configured outside Hermes, so no home shows the
+        # MCP clients that launch `aither mcp serve` are configured outside Hermes, so no home shows the
         # feature in use: nothing installs automatically, and the old spelling prints where it went.
         plugin="mcp-serve", label="Hermes as an MCP server", in_use=lambda home, **_: False,
         unchanged="the conversation tools keep their names; MCP clients change their args to [\"mcp-serve\"]",
-        command="mcp-serve", old_command="hermes mcp serve",
+        command="mcp-serve", old_command="aither mcp serve",
     ),
     LeftCoreFeature(
         # CAMOFOX_URL is an address, not a credential: core kept it out of children only through its
@@ -204,15 +204,15 @@ LEFT_CORE: tuple[LeftCoreFeature, ...] = (
         terminal_backend="singularity",
     ),
     LeftCoreFeature(
-        plugin="agent-importers", label="`hermes import-agent`", in_use=agent_imports_in_use,
-        unchanged="`hermes import-agent`, its flags and your import-sync.json sync sources are unchanged",
+        plugin="agent-importers", label="`aither import-agent`", in_use=agent_imports_in_use,
+        unchanged="`aither import-agent`, its flags and your import-sync.json sync sources are unchanged",
         command="import-agent", old_cli=("claw",),
     ),
     LeftCoreFeature(
         # Core kept COPILOT_GITHUB_TOKEN and the two base-URL overrides out of children as provider env
         # (Tier 2: credentialed CLIs still get them); GH_TOKEN/GITHUB_TOKEN stay on core's static lists.
         plugin="github-copilot", label="GitHub Copilot", in_use=copilot_in_use,
-        unchanged="your COPILOT_GITHUB_TOKEN / GH_TOKEN / GITHUB_TOKEN and `hermes auth add copilot` logins, model "
+        unchanged="your COPILOT_GITHUB_TOKEN / GH_TOKEN / GITHUB_TOKEN and `aither auth add copilot` logins, model "
                   "names and copilot-acp settings are unchanged",
         private_env=("COPILOT_GITHUB_TOKEN", "COPILOT_API_BASE_URL", "COPILOT_ACP_BASE_URL"),
         providers=_COPILOT_API + _COPILOT_ACP, hosts=("githubcopilot.com", "models.github.ai"),
@@ -287,7 +287,7 @@ LEFT_CORE: tuple[LeftCoreFeature, ...] = (
         plugin="weixin", label="Weixin", in_use=weixin_in_use, plugin_key="platforms/weixin",
         plugin_names=("weixin-platform",),
         unchanged="WEIXIN_* settings, platforms.weixin, WEIXIN_HOME_CHANNEL, the QR-login account files and "
-                  "`hermes gateway setup` are unchanged",
+                  "`aither gateway setup` are unchanged",
         secret_env=("WEIXIN_TOKEN",),
         private_env=("WEIXIN_ACCOUNT_ID", "WEIXIN_ALLOWED_USERS", "WEIXIN_ALLOW_ALL_USERS", "WEIXIN_BASE_URL",
                      "WEIXIN_CDN_BASE_URL", "WEIXIN_DM_POLICY", "WEIXIN_GROUP_ALLOWED_USERS", "WEIXIN_GROUP_POLICY",

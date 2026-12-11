@@ -1,4 +1,4 @@
-"""``hermes approvals test`` — dry-run approval verdict for a command.
+"""``aither approvals test`` — dry-run approval verdict for a command.
 
 Answers "what would the approval system do with this command?" WITHOUT running it, prompting anyone,
 or persisting anything. It composes the REAL runtime evaluators from ``approval.gate`` in the same
@@ -54,7 +54,7 @@ def _user_deny_detail(pattern: str, even: str) -> str:
     from approval import floors
     if pattern == floors._POLICY_UNVERIFIED_DESCRIPTION:
         return (f"the approvals.deny rules could not be read (config.yaml is unreadable, has a formatting error, or its "
-                f"approvals section is malformed): every command is blocked {even} until it is fixed (`hermes config check`)")
+                f"approvals section is malformed): every command is blocked {even} until it is fixed (`aither config check`)")
     return f"matches a user-defined approvals.deny rule in config.yaml (blocked {even})"
 
 
@@ -180,13 +180,13 @@ def _render_text(verdict: dict) -> None:
 
 
 def approvals_test_command(args) -> int:
-    """Handle ``hermes approvals test <command...>``. Returns the exit code."""
+    """Handle ``aither approvals test <command...>``. Returns the exit code."""
     words = list(getattr(args, "command_words", None) or [])
     # argparse REMAINDER keeps a leading "--" separator; it is not part of the command.
     if words and words[0] == "--":
         words = words[1:]
     if not words:
-        print("usage: hermes approvals test [--env-type TYPE] [--json] -- <command...>")
+        print("usage: aither approvals test [--env-type TYPE] [--json] -- <command...>")
         return EXIT_USAGE
 
     verdict = evaluate_command(" ".join(words), env_type=getattr(args, "env_type", None) or "local")

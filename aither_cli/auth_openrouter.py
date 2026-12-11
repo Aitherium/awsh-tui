@@ -1,4 +1,4 @@
-"""OpenRouter OAuth PKCE login (``hermes auth add openrouter --type oauth``).
+"""OpenRouter OAuth PKCE login (``aither auth add openrouter --type oauth``).
 
 Contract: https://openrouter.ai/docs/guides/overview/auth/oauth. The browser is sent to
 ``/auth?callback_url=...&code_challenge=...&code_challenge_method=S256``; the redirect carries
@@ -118,8 +118,8 @@ def _openrouter_pconfig():
 
 
 def get_openrouter_auth_status() -> dict[str, Any]:
-    """``hermes auth status openrouter``: the API-key resolution every registry provider gets, the env
-    var, then the credential pool a ``hermes auth add openrouter`` key lands in."""
+    """``aither auth status openrouter``: the API-key resolution every registry provider gets, the env
+    var, then the credential pool a ``aither auth add openrouter`` key lands in."""
     from aither_cli.auth import get_api_key_provider_status
 
     return get_api_key_provider_status("openrouter", _openrouter_pconfig())

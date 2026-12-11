@@ -1,7 +1,7 @@
 """What a worktree holds that neither git nor an archive can bring back.
 
 Every path that deletes a tree (the sweep, the classic clean-tree pruner, exit-time Archive,
-subagent finalization, the attended ``hermes worktree prune``) asks :func:`removal_blocker`
+subagent finalization, the attended ``aither worktree prune``) asks :func:`removal_blocker`
 first; anything it names keeps the tree. The rule: a tree may only be removed when everything
 that is not reproducible is in git or in the archive. Not reproducible:
 

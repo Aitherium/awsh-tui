@@ -1,4 +1,4 @@
-"""Name what a draining gateway is waiting on while ``hermes update`` blocks on it.
+"""Name what a draining gateway is waiting on while ``aither update`` blocks on it.
 
 The gateway's in-band restart (SIGUSR1 → ``request_restart``) defers ``stop()`` until in-flight
 work finishes, capped by ``agent.restart_after_turn_timeout`` (30 min by default). From the
@@ -124,7 +124,7 @@ def _tui_command(home: Optional[Path]) -> str:
     from hermes_constants import profile_name_for_home
 
     name = profile_name_for_home(home)
-    return f"hermes -p {name} --tui" if name and name != "default" else "hermes --tui"
+    return f"aither -p {name} --tui" if name and name != "default" else "aither --tui"
 
 
 def format_drain_report(work: Optional[list], *, remaining_s: float, home: Optional[Path] = None) -> str:
@@ -143,7 +143,7 @@ def format_drain_report(work: Optional[list], *, remaining_s: float, home: Optio
             # approval/clarify is answered from a client, not waited out.
             lines.append("     a chat turn waiting on an approval or clarify question can be answered now: "
                          f"open it with `{_tui_command(home)}` (resume the session)")
-        lines.append("     finish or kill the work above to restart now, or `hermes update --force` "
+        lines.append("     finish or kill the work above to restart now, or `aither update --force` "
                      "to stop it now")
     return "\n".join(lines)
 
@@ -205,6 +205,6 @@ def report_restart_left_pending(label: str, home: Optional[Path] = None, *, supe
     work = read_active_work(home)
     what = "; ".join(describe_active_work_unit(u, home) for u in work if isinstance(u, dict)) if work else ""
     after = ("restarts itself on the new code once idle" if supervised else
-             "exits once idle (start it again with `hermes gateway run` if nothing relaunches it)")
+             "exits once idle (start it again with `aither gateway run` if nothing relaunches it)")
     emit(f"  ↻ {label}: still running live work{f' ({what})' if what else ''} — left running; it {after}. "
-         "`hermes update --force` stops it now.")
+         "`aither update --force` stops it now.")

@@ -13,9 +13,9 @@ from __future__ import annotations
 try:
     import hermes_bootstrap
 except ModuleNotFoundError:
-    pass  # partial `hermes update` — only skips the Windows UTF-8 stdio setup
+    pass  # partial `aither update` — only skips the Windows UTF-8 stdio setup
 
-# The `hermes-agent` console script lands here without aither_cli.main: repair a `hermes update` killed
+# The `hermes-agent` console script lands here without aither_cli.main: repair a `aither update` killed
 # while git wrote the new tree before importing anything else from the checkout.
 from aither_cli import _early_recovery
 

@@ -63,7 +63,7 @@ def turn_origin() -> str | None:
     delegation's result re-entering its parent, ``"kanban_wake"`` for a Kanban card's terminal event
     waking its subscriber. ``None`` for every other turn, whoever started it:
     a message typed in a client or sent on a messaging chat, an API request, a Bot Chat delivery or
-    ``hermes peer dm``, a restart's resume of an interrupted turn, a goal continuation, cron, ``/loop``
+    ``aither peer dm``, a restart's resume of an interrupted turn, a goal continuation, cron, ``/loop``
     ticks and other automation wakes, a message a plugin injected, and a steer or interrupt text run as the
     next turn. ``None`` too outside a turn, in a delegated child, in a detached fork (``fork_origin()``
     non-empty: a plugin fork, a side question, a background review runs its own prompt in a copy of the
@@ -156,7 +156,7 @@ def active_clients() -> list[dict]:
 def session_source() -> str:
     """The label the calling session was created with: its launch policy's ``source``. ``cli``,
     ``tui``, ``gui`` or ``acp`` for a chat opened in that client, ``tool`` for a run a third-party
-    integration launched (``hermes chat --source tool``), ``oneshot`` for a finite ``chat -q`` /
+    integration launched (``aither chat --source tool``), ``oneshot`` for a finite ``chat -q`` /
     ``-z`` run; any other non-empty value is a label Hermes gives a session it starts itself. It is a
     launch label, not proof that a person is waiting. ``""`` says only that no launch policy is
     bound: outside a session, for a person's messaging chat turn and for a cron run

@@ -224,7 +224,7 @@ def _spawn_bash_ls(root: str, ctx: ServerContext) -> Optional[SpawnSpec]:
     if not (isinstance(configured, str) and os.access(configured, os.X_OK)) and _which("shellcheck") is None:
         _warn_once("shellcheck", "bash-language-server: shellcheck not found on PATH — shell diagnostics are off "
                    "until shellcheck is installed (apt: shellcheck, brew: shellcheck, scoop: shellcheck), then run "
-                   "hermes lsp restart.")
+                   "aither lsp restart.")
         return None
     bin_path = _find_binary(ctx, "bash-language-server", ("bash-language-server",), "bash-language-server")
     if bin_path is None:
@@ -267,7 +267,7 @@ def _spawn_tsrs(root: str, ctx: ServerContext) -> Optional[SpawnSpec]:
 
 _VUE_REINSTALL = (
     "delete <HERMES_HOME>/lsp/node_modules/@vue and <HERMES_HOME>/lsp/bin/vue-language-server*, "
-    "then run: hermes lsp install vue-language-server"
+    "then run: aither lsp install vue-language-server"
 )
 _VUE_TUNNEL_MSG = (
     "vue-language-server: the installed @vue/language-server is 3.x, which only works behind a client-hosted "
@@ -329,7 +329,7 @@ def _spawn_vue(root: str, ctx: ServerContext) -> Optional[SpawnSpec]:
 
 _TS_UNTRUSTED_MSG = (
     "typescript-language-server: no TypeScript SDK next to the server, and this workspace is untrusted so its "
-    "own node_modules/typescript is not loaded — diagnostics are skipped. Reinstall: hermes lsp install "
+    "own node_modules/typescript is not loaded — diagnostics are skipped. Reinstall: aither lsp install "
     "typescript-language-server, or list the workspace under lsp.trusted_workspaces."
 )
 

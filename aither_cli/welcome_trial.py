@@ -61,7 +61,7 @@ def _machine_is_used(assume_fresh: bool) -> bool:
 
 
 def _person_at_cli_setup() -> bool:
-    """A person is answering ``hermes setup`` on this machine: an interactive stdin, outside a
+    """A person is answering ``aither setup`` on this machine: an interactive stdin, outside a
     container, not CI, and not a run the dashboard or Desktop spawned. stdout is not checked: a user
     who logs the installer through ``tee`` is still at the keyboard."""
     from aither_cli.setup import is_interactive_stdin, is_noninteractive

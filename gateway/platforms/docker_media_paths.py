@@ -234,7 +234,7 @@ def docker_media_mounts(
     """Explicit and inferred host-to-container mounts, in lookup order."""
     from gateway.platforms.base import _cache_dir_container_mounts, _parse_docker_volume_mounts
 
-    # In-process gateways (Desktop, `hermes serve`) may not have bridged terminal.* config into
+    # In-process gateways (Desktop, `aither serve`) may not have bridged terminal.* config into
     # TERMINAL_* env yet; the bridge is idempotent.
     with contextlib.suppress(Exception):
         from tools.terminal_tool import _ensure_terminal_env_bridged

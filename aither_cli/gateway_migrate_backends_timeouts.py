@@ -1,4 +1,4 @@
-"""Shared timeout budgets for ``hermes gateway migrate --backends``.
+"""Shared timeout budgets for ``aither gateway migrate --backends``.
 
 Leaf module imported by the plan, host, and apply engine so all three read the same timeout
 budgets without cyclic imports.

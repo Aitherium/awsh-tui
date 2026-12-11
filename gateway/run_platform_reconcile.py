@@ -4,7 +4,7 @@ served profile's platform configuration changes, instead of waiting for a gatewa
 Every served profile is covered, the launch (primary) profile of a single-profile gateway included:
 its ``.env`` / ``config.yaml`` signature is watched by ``_profile_reconcile_watcher``; a plugin that
 registers a platform mid-run fires the ``on_plugin_loaded`` subscription (``run_plugin_rewire``); the
-``reconcile-platforms`` control verb (dashboard/Desktop save, ``hermes config set``) runs it at once and
+``reconcile-platforms`` control verb (dashboard/Desktop save, ``aither config set``) runs it at once and
 answers each platform's live state, so a caller can say "applied" or "restart needed" truthfully.
 
 A platform whose plugin is not installed yet arrives the same way: when the profile's credential layer
@@ -251,7 +251,7 @@ def _read_dotenv(home: Path) -> dict:
 
 
 def _credential_print(home: Path) -> str:
-    """Digest of ``home``'s ``.env``: the layer a platform's credentials arrive in (``hermes config set``,
+    """Digest of ``home``'s ``.env``: the layer a platform's credentials arrive in (``aither config set``,
     the dashboard / Desktop save, an edit). Only its change re-runs the plugin recovery, so other config
     writes never re-attempt an install that keeps failing."""
     try:

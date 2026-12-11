@@ -1,4 +1,4 @@
-"""``hermes status`` subcommand parser."""
+"""``aither status`` subcommand parser."""
 
 from __future__ import annotations
 

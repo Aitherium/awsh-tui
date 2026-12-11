@@ -80,7 +80,7 @@ def ensure_named_job(
     Every job counts, disabled ones included. Two or more with that name raise
     ``AmbiguousJobReference`` and create nothing. An existing enabled job has its trigger registered
     with the active scheduler provider again and is returned as stored, in the shape a new job has:
-    its prompt and schedule are not updated. A new job is created and registered the way ``hermes cron add`` does it. A
+    its prompt and schedule are not updated. A new job is created and registered the way ``aither cron add`` does it. A
     registration that fails, for a new job or an existing one, raises that command's
     ``CronSchedulerRegistrationError`` (a ``RuntimeError`` with the saved job as ``.job``).
 

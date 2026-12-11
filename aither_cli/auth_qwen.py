@@ -21,7 +21,7 @@ logger = logging.getLogger("aither_cli.auth")
 
 QWEN_OAUTH_DISCONTINUED = (
     "Qwen OAuth was discontinued on 2026-04-15 and current Qwen CLI no longer creates "
-    "~/.qwen/oauth_creds.json. Pick an API-key provider in `hermes model` instead: "
+    "~/.qwen/oauth_creds.json. Pick an API-key provider in `aither model` instead: "
     "Alibaba Cloud (Token Plan), Alibaba Cloud (Coding Plan) or Qwen Cloud."
 )
 
@@ -150,7 +150,7 @@ def get_qwen_auth_status() -> dict[str, Any]:
     from aither_cli.auth import _qwen_cli_auth_path, resolve_qwen_runtime_credentials
     auth_path = _qwen_cli_auth_path()
     try:
-        # Refresh-validate: otherwise stale CLI tokens read as "logged in" and break `hermes model`.
+        # Refresh-validate: otherwise stale CLI tokens read as "logged in" and break `aither model`.
         creds = resolve_qwen_runtime_credentials(refresh_if_expiring=True)
         return {
             "logged_in": True, "auth_file": str(auth_path), "source": creds.get("source"),

@@ -54,7 +54,7 @@ def scoped_lock_conflict(existing: Optional[dict[str, Any]], resource_desc: str)
                 "usually the previous gateway shutting down; retrying until it is released."), True
     owner_profile = _status.scoped_lock_owner_label(existing)  # machine-global lock: name WHICH gateway
     holder = f" by the '{owner_profile}' profile gateway{pid_part}" if owner_profile else pid_part
-    remedy = (f" Stop that gateway first (hermes --profile {owner_profile} gateway stop)."
+    remedy = (f" Stop that gateway first (aither --profile {owner_profile} gateway stop)."
               if owner_profile else " Stop the other gateway first.")
     return f"{resource_desc} already in use{holder}.{remedy}", False
 

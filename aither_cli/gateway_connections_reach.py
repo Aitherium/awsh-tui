@@ -140,7 +140,7 @@ def mint_ws_ticket(connection_id: str, *, for_base_url: Optional[str] = None,
 
 def _plugin_ticket_unsupported(response: httpx.Response) -> bool:
     """True when *response* shows the remote gateway predates ``socket=plugin`` (or serves a
-    non-Webapp surface like ``hermes serve`` / SSH, whose GET-only SPA catch-all answers 405 to
+    non-Webapp surface like ``aither serve`` / SSH, whose GET-only SPA catch-all answers 405 to
     ``POST /api/webapp/socket-ticket``), as opposed to a modern Webapp refusing a missing profile
     (404 ``Profile ... not found``)."""
     if response.status_code == 405:
@@ -167,7 +167,7 @@ def mint_plugin_ws_ticket(
 ) -> Optional[str]:
     """Mint a scoped one-use plugin socket ticket on *connection_id*'s gateway when it supports
     ``POST /api/webapp/socket-ticket?socket=plugin``, or ``None`` when the remote predates that
-    endpoint or serves a non-Webapp surface (such as SSH ``hermes serve``). Retains
+    endpoint or serves a non-Webapp surface (such as SSH ``aither serve``). Retains
     :func:`mint_ws_ticket`'s one forced OAuth refresh on a 401 and *for_base_url* address-change
     check."""
     base_url, headers = _ticket_target(connection_id, "", for_base_url, actor_token)

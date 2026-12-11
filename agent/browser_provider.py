@@ -31,14 +31,14 @@ class BrowserProvider(ProviderBase):
 
     Subclasses implement :attr:`name` (the ``browser.cloud_provider`` value), :meth:`is_available`, and
     the lifecycle trio :meth:`create_session` / :meth:`close_session` / :meth:`emergency_cleanup`.
-    ``get_setup_schema`` may add ``"post_setup"`` naming a ``hermes tools`` install hook.
+    ``get_setup_schema`` may add ``"post_setup"`` naming a ``aither tools`` install hook.
     """
 
     @abc.abstractmethod
     def is_available(self) -> bool:
         """True when this provider can service calls. Cheap check only (env var, token readable, dep
         importable) — must NOT make network calls; runs at tool-registration time and on every
-        ``hermes tools`` paint."""
+        ``aither tools`` paint."""
 
     @abc.abstractmethod
     def create_session(self, task_id: str) -> dict[str, object]:

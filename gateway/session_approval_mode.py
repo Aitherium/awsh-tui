@@ -1,7 +1,7 @@
 """A profile's ``approvals.mode`` on canonical ``session.info``, pushed to its open chats when it moves.
 
 The mode is a profile setting with many writers: a settings save, ``config.set``, ``/approvals``,
-``hermes config set``, a hand edit of ``config.yaml``. Most of them run in another process, so the
+``aither config set``, a hand edit of ``config.yaml``. Most of them run in another process, so the
 config layer is the only shared signal: the change watcher polls each served profile's config
 signature, re-reads the mode only when the signature moved, and re-publishes ``session.info`` only
 when the mode itself changed. The owner's own write publishes at once and records the mode here, so

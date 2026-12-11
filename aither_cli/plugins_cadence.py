@@ -209,7 +209,7 @@ def _auto_apply(updates: list, checked_installs: dict, apply_updates_fn: Callabl
         except HeldWithRef as exc:  # held with --ref while the check ran
             log.info("plugin %s not auto-updated: %s", r.name, exc)
         except RepinConsentRequired:
-            log.info("plugin %s has an update that needs your review: run `hermes plugins update %s`",
+            log.info("plugin %s has an update that needs your review: run `aither plugins update %s`",
                      r.name, r.name)
         except PluginOperationError as exc:
             log.warning("auto-apply of %s not applied: %s", r.name, exc)
@@ -258,19 +258,19 @@ def _run_check_locked(
     if updates:
         names = ", ".join(r.name for r in updates)
         log.info(
-            "plugin updates available: %s — run `hermes plugins check-updates` "
-            "and `hermes plugins update <name>`",
+            "plugin updates available: %s — run `aither plugins check-updates` "
+            "and `aither plugins update <name>`",
             names,
         )
     if needs_fixing:
         names = ", ".join(r.name for r in needs_fixing)
         log.warning(
             "plugin update_url mismatches need attention: %s — run "
-            "`hermes plugins trust-update-url <name>` after review",
+            "`aither plugins trust-update-url <name>` after review",
             names,
         )
 
-    # Opt-in unattended apply: the classes `hermes plugins update` can move (catalog re-pins to the
+    # Opt-in unattended apply: the classes `aither plugins update` can move (catalog re-pins to the
     # reviewed sha, tracked git pulls), scan-gated by the update path itself, which also refuses a
     # widened catalog pin or a too-new requires_hermes without a terminal. Pinned/manual/drift/pip
     # are never auto-applied (their update_available is False/None or their class excludes it).
@@ -303,9 +303,9 @@ def maybe_run_gateway_check(
 
     Fills in the REAL seams ``run_scheduled_check`` leaves injectable:
     the same read-only ``plugins_updates.run_checks`` the manual
-    ``hermes plugins check-updates`` uses (urllib feed fetch, git
+    ``aither plugins check-updates`` uses (urllib feed fetch, git
     ls-remote, PyPI latest), the real plugins dir, and the manual
-    ``hermes plugins update <name>`` flow as the opt-in apply path —
+    ``aither plugins update <name>`` flow as the opt-in apply path —
     auto-apply rides the identical security/consent/scan pipeline.
 
     Returns the check results, or None when not due / disabled. Due-gated
@@ -319,7 +319,7 @@ def maybe_run_gateway_check(
     if run_checks_fn is None:
         # ONE shared network-default implementation — plugins_updates
         # owns default_fetch / default_ls_remote / _default_pypi_latest;
-        # the manual `hermes plugins check-updates` passes the same
+        # the manual `aither plugins check-updates` passes the same
         # defaults. No boilerplate re-derivation here.
         from aither_cli.plugins_updates import run_checks
 

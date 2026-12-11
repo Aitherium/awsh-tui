@@ -2,7 +2,7 @@
 here too) then user ``$HERMES_HOME/plugins/<name>/`` (bundled wins on collision). Exactly one provider is active:
 ``computer_use.backend`` in the active profile's config.yaml names its directory (default ``cua``), read per call.
 Only that provider is imported; the others stay on disk, so a plugin that is installed but not selected is just an
-option in ``hermes tools``. A configured name that resolves to nothing fails; there is no fallback driver."""
+option in ``aither tools``. A configured name that resolves to nothing fails; there is no fallback driver."""
 
 from __future__ import annotations
 
@@ -104,5 +104,5 @@ def get_active_provider() -> ComputerUseProvider:
         state = "could not be loaded (see the log)" if find_provider_dir(name) else "is not installed"
         raise LookupError(
             f"computer_use.backend is {name!r}, but that computer-use provider {state} (available: {available}). "
-            "Install it under ~/.hermes/plugins/<name>/ or pick a backend with `hermes tools`.")
+            "Install it under ~/.hermes/plugins/<name>/ or pick a backend with `aither tools`.")
     return provider

@@ -296,11 +296,11 @@ def _announce_launch_link(state, host: str, actual_port: int, open_browser: bool
     with contextlib.suppress(OSError, ValueError):
         if out is None:
             # Service-manager output and pipes end up in logs: never a live link there.
-            print("  Run `hermes dashboard` in a terminal on this computer for a one-use link that opens it.",
+            print("  Run `aither dashboard` in a terminal on this computer for a one-use link that opens it.",
                   file=sys.__stdout__ or sys.stderr, flush=True)
         else:
             print(f"  Open Hermes with this one-use link (valid for {LAUNCH_TICKET_TTL_SECONDS} seconds; "
-                  "run `hermes dashboard` again for a new one):", file=out, flush=True)
+                  "run `aither dashboard` again for a new one):", file=out, flush=True)
             print(f"  {launch_url(state, origin, query, checked=checked)}", file=out, flush=True)
     if open_browser:
         url = launch_url(state, origin, query, checked=checked)
@@ -528,7 +528,7 @@ def _report_port_in_use(host: str, port: int, *, headless: Optional[bool] = None
         return GATEWAY_FATAL_CONFIG_EXIT_CODE
     print(
         f"  Port {port} on {host} is already in use — likely another "
-        "'hermes serve' / 'hermes dashboard' backend or the Hermes gateway. "
+        "'aither serve' / 'aither dashboard' backend or the Hermes gateway. "
         "Stop the other process, or pass --port <other> "
         "(--port 0 picks a free ephemeral port).",
         flush=True,

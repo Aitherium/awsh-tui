@@ -62,7 +62,7 @@ def discover_attach_url(session_id: str, *, registry_home: str | Path | None = N
     if not isinstance(endpoint, str) or not endpoint:
         raise ValueError("This chat is open in another Hermes window/terminal, and attaching "
                          "this terminal to it is not available in this build. Close the chat "
-                         "there and run hermes --resume " + session_id + " here to take it over.\n"
+                         "there and run aither --resume " + session_id + " here to take it over.\n"
                          + session_owner_details(session_id, owner))
     origin = _local_origin(endpoint, "http")
     parts = urlsplit(endpoint)
@@ -94,7 +94,7 @@ def discover_attach_url(session_id: str, *, registry_home: str | Path | None = N
         # Never include a remote body or authenticated URL in diagnostics.
         raise ValueError("This chat is open in another Hermes window/terminal, and attaching "
                          "this terminal to it just failed. Use the chat where it is open, or "
-                         "close it there and run hermes --resume " + session_id + " here.\n"
+                         "close it there and run aither --resume " + session_id + " here.\n"
                          + session_owner_details(session_id, owner)) from exc
     # Echoed fields only prove the listener heard the request; the proof is what ties the
     # reply to the registry's lease id, which a rogue listener cannot learn from the request.

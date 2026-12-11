@@ -21,7 +21,7 @@ _installs_held: ContextVar[bool] = ContextVar("left_core_installs_held", default
 
 @contextmanager
 def installs_held():
-    """No migration attempt inside (a read-only diagnostic such as ``hermes doctor``, whose provider checks run
+    """No migration attempt inside (a read-only diagnostic such as ``aither doctor``, whose provider checks run
     the runtime resolver): the unknown-provider and host hints still name the install command."""
     token = _installs_held.set(True)
     try:

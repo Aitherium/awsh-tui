@@ -4,7 +4,7 @@ An elevated gateway refuses every normal Hermes window (``gateway_elevated``), s
 sits on "connecting". Two starts hand a detached gateway an elevated token while the user's
 desktop runs filtered: the logon Scheduled Task on the built-in Administrator with Admin Approval
 Mode on (``FilterAdministratorToken=1``), where the task engine hands out the full token despite
-``RunLevel=LeastPrivilege``; and ``hermes gateway install|start`` approved through UAC or run from
+``RunLevel=LeastPrivilege``; and ``aither gateway install|start`` approved through UAC or run from
 an administrator prompt, whose detached spawn inherits the caller's token.
 
 Such a gateway starts itself again as a child of the desktop shell (``GetShellWindow``), so the

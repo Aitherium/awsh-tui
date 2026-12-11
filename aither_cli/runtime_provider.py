@@ -358,7 +358,7 @@ def _maybe_apply_codex_app_server_runtime(*, provider: str, api_mode: str, model
 # ── base_url / credential helpers ──────────────────────────────────────────────────────────
 
 _ANTHROPIC_DEFAULT_BASE_URL = "https://api.anthropic.com"
-_NO_ANTHROPIC_CREDENTIALS_MSG = ("No Anthropic credentials found. Run 'hermes auth add anthropic' to sign in, "
+_NO_ANTHROPIC_CREDENTIALS_MSG = ("No Anthropic credentials found. Run 'aither auth add anthropic' to sign in, "
                                  "or set ANTHROPIC_TOKEN / ANTHROPIC_API_KEY.")
 
 
@@ -506,7 +506,7 @@ def _anthropic_token_or_raise(*, model: str | None = None) -> str:
         if model and (reset := _anthropic_model_reset(model)):
             from agent.auxiliary_unavailable import format_local_reset
             raise AuthError(f"Every Anthropic credential is rate-limited for {model} until {format_local_reset(reset)}; "
-                            "other Claude models remain available (see `hermes auth list`).",
+                            "other Claude models remain available (see `aither auth list`).",
                             provider="anthropic", code=MODEL_RATE_LIMITED_CODE)
         raise AuthError(_NO_ANTHROPIC_CREDENTIALS_MSG, provider="anthropic")
     return token
@@ -541,9 +541,9 @@ def _anthropic_model_refusal(token: str, model: str) -> str:
     if reset is not None:
         return (f"The Anthropic credential in use is rate-limited for every Claude model (a credential-wide "
                 f"429) until {format_local_reset(reset)}. Wait for the reset, use a different Anthropic "
-                "key or login, or switch provider with `hermes model`.")
+                "key or login, or switch provider with `aither model`.")
     return (f"Anthropic credentials are rate-limited for {model}; "
-            "other Claude models remain available (see `hermes auth list`).")
+            "other Claude models remain available (see `aither auth list`).")
 
 
 def _host_derived_api_key(base_url: str) -> str:
@@ -793,7 +793,7 @@ def _openrouter_should_use_pool(requested_provider, model_cfg, explicit_api_key,
     cfg_base_url = str(model_cfg.get("base_url") or "").strip()
     env_base_urls = get_secret_str("OPENAI_BASE_URL", "").strip() or get_secret_str("OPENROUTER_BASE_URL", "").strip()
     # A config base_url under provider: openrouter is a mirror only when it is NOT the canonical
-    # OpenRouter host — `hermes setup` persists https://openrouter.ai/api/v1 for plain installs,
+    # OpenRouter host — `aither setup` persists https://openrouter.ai/api/v1 for plain installs,
     # and treating that as custom would drop the auth.json pool (empty key).
     cfg_is_mirror = bool(cfg_base_url) and (
         _cfg_provider(model_cfg) in {"auto", "custom"}
@@ -805,7 +805,7 @@ def _openrouter_should_use_pool(requested_provider, model_cfg, explicit_api_key,
 
 def _refresh_nous_pool_entry(pool: CredentialPool, entry: Any, pool_api_key: str):
     """Nous pool entries carry the agent_key (an invoke JWT) which the pool does not refresh on
-    selection (avoids network calls in `hermes auth list`); refresh here before falling back to
+    selection (avoids network calls in `aither auth list`); refresh here before falling back to
     singleton auth resolution. Returns (entry, pool_api_key) — key "" when still unusable."""
     min_ttl = _nous_min_key_ttl()
     if _nous_entry_key_usable(entry, min_ttl):
@@ -1112,7 +1112,7 @@ _NO_AZURE_KEY = ("No Azure Anthropic API key found. Set AZURE_ANTHROPIC_KEY or A
 
 def anthropic_foundry_entry_ok(entry: Any, base_url: str) -> bool:
     """Whether an anthropic pool row may be sent to the Azure Foundry ``base_url``: a key the user
-    added (`hermes auth add anthropic --api-key`) and recorded for that origin. An unrecorded row's
+    added (`aither auth add anthropic --api-key`) and recorded for that origin. An unrecorded row's
     address is api.anthropic.com (``recorded_address``, #130410). Never an OAuth row, which Foundry
     rejects, nor a seeded env row (ANTHROPIC_API_KEY would outrank the Foundry key_env/api_key)."""
     from agent.anthropic_credentials import _is_oauth_token
@@ -1297,7 +1297,7 @@ def _resolve_vertex_runtime(requested_provider: str) -> dict[str, Any]:
         raise AuthError("Vertex AI credentials could not be resolved. Vertex uses OAuth2 (not a static API key): provide a "
                         "service-account JSON via GOOGLE_APPLICATION_CREDENTIALS (or VERTEX_CREDENTIALS_PATH) in ~/.hermes/.env, "
                         "or run 'gcloud auth application-default login' for ADC. Set the GCP project/region under vertex: in "
-                        "config.yaml if they aren't embedded in the credentials. Run `hermes setup` to install Vertex support.")
+                        "config.yaml if they aren't embedded in the credentials. Run `aither setup` to install Vertex support.")
     return _runtime("vertex", "chat_completions", base_url.rstrip("/"), token, source="vertex-oauth", requested_provider=requested_provider)
 
 

@@ -1,10 +1,10 @@
-"""``hermes dashboard password``: set or change the dashboard's username and password.
+"""``aither dashboard password``: set or change the dashboard's username and password.
 
 The bundled ``basic`` sign-in provider (``plugins/dashboard_auth/basic``) reads
 ``dashboard.basic_auth.{username,password_hash,secret}`` from ``config.yaml``, and every listener that
-mounts the dashboard app reads it there: ``hermes dashboard`` / ``hermes serve`` and the gateway's own
+mounts the dashboard app reads it there: ``aither dashboard`` / ``aither serve`` and the gateway's own
 listener that serves the Webapp (``gateway.run_api.GatewayDashboardMount``), each when it starts. Until
-now the only way to write it was the TTY prompt ``hermes dashboard`` offers when its sign-in gate finds no
+now the only way to write it was the TTY prompt ``aither dashboard`` offers when its sign-in gate finds no
 provider. This command writes the same fields the same way (:func:`store_basic_auth`, shared with that
 prompt): an scrypt hash only, never the password; a signing secret when ``config.yaml`` has none, so
 sign-ins survive a restart. It reads the password from a TTY prompt, or with ``--password-stdin`` from
@@ -316,21 +316,21 @@ def _clear_dotenv_shadows() -> tuple[list[str], list[str]]:
 
 def _hermes_command(home) -> str:
     """``hermes`` pinned to *home*, for a command this one prints: a bare ``hermes`` follows a sticky
-    ``hermes profile use``, so the default home is named ``-p default`` and a profile ``--profile NAME``;
+    ``aither profile use``, so the default home is named ``-p default`` and a profile ``--profile NAME``;
     a home that is neither gets ``HERMES_HOME=...``."""
     import shlex
 
     from aither_cli.gateway import _profile_arg
     from hermes_constants import get_default_hermes_root
     if Path(home).resolve() == get_default_hermes_root().resolve():
-        return "hermes -p default"
+        return "aither -p default"
     profile_arg = _profile_arg(str(home))
-    return f"hermes {profile_arg}" if profile_arg else f"HERMES_HOME={shlex.quote(str(home))} hermes"
+    return f"aither {profile_arg}" if profile_arg else f"HERMES_HOME={shlex.quote(str(home))} hermes"
 
 
 def _profile_scope_lines(home, *, command_name: str = "dashboard") -> list[str]:
     """For a named profile: which listeners read its own sign-in. Dashboard sign-in belongs to a
-    listener's launch home, and ``hermes -p NAME dashboard`` / ``serve`` open the machine dashboard
+    listener's launch home, and ``aither -p NAME dashboard`` / ``serve`` open the machine dashboard
     unless ``--isolated``, so a profile's credentials reach only the listeners it launches itself."""
     from aither_cli.gateway import _profile_arg
     from hermes_constants import get_default_hermes_root
@@ -373,13 +373,13 @@ def _restart_lines(*, command_name: str = "dashboard") -> list[str]:
         if command_name == "webapp":
             restart.append(f"  A standalone web backend is running (PID {pids}): restart it to use the new sign-in.")
         else:
-            restart.append(f"  hermes dashboard / hermes serve is running (PID {pids}): restart it to use the new sign-in.")
+            restart.append(f"  aither dashboard / aither serve is running (PID {pids}): restart it to use the new sign-in.")
     if not restart:
         if command_name == "webapp":
-            restart.append("  The gateway uses it on its next start (run hermes webapp --host 0.0.0.0 to expose "
-                           "the Webapp on your network, or hermes gateway restart).")
+            restart.append("  The gateway uses it on its next start (run aither webapp --host 0.0.0.0 to expose "
+                           "the Webapp on your network, or aither gateway restart).")
         else:
-            restart.append("  A gateway or hermes dashboard / hermes serve started from now on uses it.")
+            restart.append("  A gateway or aither dashboard / aither serve started from now on uses it.")
     return lines + restart
 
 
@@ -433,11 +433,11 @@ def cmd_dashboard_password(args, *, command_name: str = "dashboard") -> int:
               "Environment=) still signs in with that value, not the new one. Unset it there.")
     if command_name == "webapp":
         print("  Sign-ins made with the old password end once the gateway restarts with the new one. Sign-in is "
-              "asked for on a non-loopback address (e.g. hermes webapp --host 0.0.0.0) or webapp.public_url, "
+              "asked for on a non-loopback address (e.g. aither webapp --host 0.0.0.0) or webapp.public_url, "
               "while a loopback-only Webapp opens without it.")
     else:
         print("  Sign-ins made with the old password end once a listener restarts with the new one. The same "
-              "sign-in works on hermes dashboard / hermes serve and on the gateway's Webapp; it is asked for on a "
+              "sign-in works on aither dashboard / aither serve and on the gateway's Webapp; it is asked for on a "
               "non-loopback address or a public URL, while a loopback-only listener opens without it.")
     for line in _restart_lines(command_name=command_name):
         print(line)
@@ -445,5 +445,5 @@ def cmd_dashboard_password(args, *, command_name: str = "dashboard") -> int:
 
 
 def cmd_webapp_password(args) -> int:
-    """``hermes webapp password``: set or change the Webapp username and password."""
+    """``aither webapp password``: set or change the Webapp username and password."""
     return cmd_dashboard_password(args, command_name="webapp")

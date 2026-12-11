@@ -25,7 +25,7 @@ def _(rid, params: dict) -> dict:
     from aither_cli.plugins_cmd_catalog import looks_like_catalog_name
 
     name = str(params.get("name") or "").strip()
-    if not looks_like_catalog_name(name):  # the same rule `hermes plugins install <name>` applies
+    if not looks_like_catalog_name(name):  # the same rule `aither plugins install <name>` applies
         return _ok(rid, {"status": "invalid_name"})
     # The loaders never raise: a dead host falls back to the cache, then to the in-tree catalog.
     # Nothing readable at all is "unavailable", never a guess.

@@ -1,6 +1,6 @@
 """Whether a Hermes turn started this process.
 
-A ``hermes chat -q`` a person typed is their own request; one a Hermes turn ran (a Kanban wake's
+A ``aither chat -q`` a person typed is their own request; one a Hermes turn ran (a Kanban wake's
 terminal command, a background process, a delegate, a Kanban worker) is not, even though it is the
 same command line. The terminal tool stamps :data:`TURN_LINEAGE_ENV` on every command it runs, and a
 ``-q`` submission carries the answer to the gateway (``hermes_launched``), so the approval gate

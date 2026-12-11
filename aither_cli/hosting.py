@@ -11,7 +11,7 @@ _AGENT_PREFIX = "agent:"
 
 
 def hosted_by_nous_cloud() -> bool:
-    """Is this an agent the Hermes Cloud Portal runs? The Portal talks to the agent's own ``hermes dashboard``
+    """Is this an agent the Hermes Cloud Portal runs? The Portal talks to the agent's own ``aither dashboard``
     process, so nothing moves that dashboard to the gateway or changes where its sessions live by default.
     Read the way ``shared_metrics_install.install_hosting`` reads it (trimmed, any case), without that
     module's imports."""

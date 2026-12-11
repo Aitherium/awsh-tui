@@ -24,7 +24,7 @@ def _verdict_payload(result) -> dict:
         payload["endpoint"] = endpoint_payload(result.endpoint)
     # The code THIS client (and any gateway it starts) runs, resolved exactly like the owner's
     # ``endpoint.code_sha``: a client that sees them differ is attached to a gateway that
-    # outlived ``hermes update`` and must restart it rather than re-attach.
+    # outlived ``aither update`` and must restart it rather than re-attach.
     from aither_cli.version_info import get_code_identity
     payload["client_code_sha"] = get_code_identity().get("sha")
     return payload
@@ -106,7 +106,7 @@ def cmd_gateway_service_status(args) -> None:
 
 
 def answer_service_status_early(argv: list[str]) -> None:
-    """``hermes gateway service-status [--json]`` answers from ``aither_cli.main`` right after profile
+    """``aither gateway service-status [--json]`` answers from ``aither_cli.main`` right after profile
     resolution, before startup logging and boot maintenance create anything under HERMES_HOME."""
     if argv[:2] == ["gateway", "service-status"] and set(argv[2:]) <= {"--json"}:
         cmd_gateway_service_status(None)

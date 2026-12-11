@@ -24,7 +24,7 @@ UPGRADE_SERVICE_BUSY = ("Signing in couldn't finish because the Nous service is 
 UPGRADE_SERVICE_UNREACHABLE = ("The Nous service couldn't be reached to finish signing you in. "
                                "Check your internet connection and try again. Your session is still here.")
 
-UPGRADE_NO_DEFAULT_TERMINAL = "No default model is set yet; run `hermes model` to pick one."
+UPGRADE_NO_DEFAULT_TERMINAL = "No default model is set yet; run `aither model` to pick one."
 UPGRADE_NO_DEFAULT_CHAT = "No default model is set yet; run /model to pick one."
 UPGRADE_WAITING = "Waiting for sign-in..."
 UPGRADE_WAITING_UP_TO = "Waiting for sign-in, up to {minutes}."
@@ -34,7 +34,7 @@ LOGIN_STARTING = "Starting sign-in..."
 LOGIN_DM_ONLY = "Sign in from a direct message with Hermes."
 LOGIN_BUSY_ELSEWHERE = "Another sign-in is already running on this Hermes. Try again in a few minutes."
 LOGIN_NOT_ALLOWED = "Only an operator of this Hermes can sign it in."
-# The card form (a surface with its own buttons) and the chat form (names `hermes model` and /login).
+# The card form (a surface with its own buttons) and the chat form (names `aither model` and /login).
 # No refresh time: the allowance is several limits at once, so the soonest reset does not mean
 # the next message gets through.
 FREE_TIER_RATE_LIMIT_CARD = (
@@ -43,7 +43,7 @@ FREE_TIER_RATE_LIMIT_CARD = (
 
 
 def free_tier_provider_door() -> str:
-    """`/model` only switches between providers already connected; `hermes model` connects a new
+    """`/model` only switches between providers already connected; `aither model` connects a new
     one, pinned to the failing profile so setup in another terminal unblocks THIS chat."""
     return f"To use a different provider: run `hermes {profile_cli_selector()}model`."
 

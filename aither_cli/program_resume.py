@@ -87,7 +87,7 @@ def _cached_prefix(surface: str, flags: tuple[str, ...], home: str) -> tuple[str
 
 
 def resume_argv_prefix(surface: str = "cli", *flags: str) -> tuple[str, ...] | None:
-    """``hermes -p NAME --cli|--tui [flags] [bypass flag]``, resolved once per home; None when no command
+    """``aither -p NAME --cli|--tui [flags] [bypass flag]``, resolved once per home; None when no command
     can bring this session back (report nothing)."""
     import os
 

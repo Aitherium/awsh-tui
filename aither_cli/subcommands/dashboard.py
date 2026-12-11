@@ -1,4 +1,4 @@
-"""``hermes dashboard`` / ``hermes serve`` subcommand parsers.
+"""``aither dashboard`` / ``aither serve`` subcommand parsers.
 
 ``dashboard`` is the browser web UI; ``serve`` is the same gateway, headless —
 what the desktop app and remote backends run. ``serve`` also skips the web UI
@@ -18,10 +18,10 @@ from typing import Callable
 #: starts for itself) and in --help. The one place to change their wording; the docs and the dashboard's banner
 #: say the same.
 DASHBOARD_DEPRECATION = (
-    "`hermes dashboard` is deprecated: the gateway's Webapp (`hermes webapp`) and Hermes Desktop replace it. "
-    "See what a move would do with `hermes gateway migrate --backends --apply --dry-run`.")
+    "`aither dashboard` is deprecated: the gateway's Webapp (`aither webapp`) and Hermes Desktop replace it. "
+    "See what a move would do with `aither gateway migrate --backends --apply --dry-run`.")
 SERVE_DEPRECATION = (
-    "`hermes serve` is deprecated as a way to host chats: the gateway is the supported backend for Hermes "
+    "`aither serve` is deprecated as a way to host chats: the gateway is the supported backend for Hermes "
     "Desktop, the Webapp and the mobile apps.")
 
 
@@ -59,8 +59,8 @@ def _add_server_runtime_args(parser) -> None:
     # Internal: set by the unified-launch re-exec to preselect the launching profile.
     parser.add_argument("--open-profile", dest="open_profile", default="", help=argparse.SUPPRESS)
     # Lifecycle flags win over the start-a-server flags (they exit first). No service
-    # manager / PID file: they scan the process table for `hermes dashboard|serve`
-    # cmdlines and SIGTERM them — the same path `hermes update` uses.
+    # manager / PID file: they scan the process table for `aither dashboard|serve`
+    # cmdlines and SIGTERM them — the same path `aither update` uses.
     parser.add_argument(
         "--stop", action="store_true", help="Stop all running Hermes web server processes and exit")
     parser.add_argument(
@@ -118,7 +118,7 @@ def build_dashboard_parser(
     # Set by a supervisor that restarts the dashboard when it exits (the container's s6 run script):
     # the dashboard may then retire itself, between sessions, to load a newer dependency generation.
     dashboard_parser.add_argument("--external-supervisor", action="store_true", help=argparse.SUPPRESS)
-    # Compat shim: desktop shells <= 0.15.x spawn `hermes dashboard --no-open --tui ...`;
+    # Compat shim: desktop shells <= 0.15.x spawn `aither dashboard --no-open --tui ...`;
     # `--tui` was removed (embedded chat always on). Accept + ignore so an old app with a
     # new CLI doesn't die on "unrecognized arguments". Drop once the app floor is > 0.16.0.
     dashboard_parser.add_argument("--tui", action="store_true", help=argparse.SUPPRESS)
@@ -136,7 +136,7 @@ def build_dashboard_parser(
         epilog=SERVE_DEPRECATION)
     _configure_serve_parser(serve_parser, cmd_dashboard=cmd_dashboard)
 
-    # `register` is nested so bare `hermes dashboard` keeps launching the server.
+    # `register` is nested so bare `aither dashboard` keeps launching the server.
     dashboard_subparsers = dashboard_parser.add_subparsers(dest="dashboard_subcommand")
     dashboard_register_parser = dashboard_subparsers.add_parser(
         "register",
@@ -144,7 +144,7 @@ def build_dashboard_parser(
         description="Register this install as a self-hosted dashboard with your Nous "
             "Portal account. Creates an OAuth client, writes "
             "HERMES_DASHBOARD_OAUTH_CLIENT_ID into ~/.hermes/.env, and prints "
-            "how to engage the login gate. Requires being logged in (hermes setup).")
+            "how to engage the login gate. Requires being logged in (aither setup).")
     dashboard_register_parser.add_argument(
         "--name", default=None,
         help="Human-readable label for the dashboard (default: an auto-generated name)")
@@ -164,7 +164,7 @@ def build_dashboard_parser(
         "password",
         help="Set or change the dashboard username and password (also the gateway Webapp's sign-in)",
         description="Set or change the username and password the dashboard sign-in asks for, on "
-            "hermes dashboard / hermes serve and on the gateway's Webapp. Stores only a password hash "
+            "aither dashboard / aither serve and on the gateway's Webapp. Stores only a password hash "
             "(config.yaml, dashboard.basic_auth) and creates the signing secret when missing. Reads the "
             "password from a hidden prompt, or from standard input with --password-stdin; never from "
             "the command line. A running gateway or backend must be restarted to use it.")

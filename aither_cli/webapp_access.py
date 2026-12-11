@@ -119,7 +119,7 @@ def _registered_callback(record: dict) -> Optional[tuple[Optional[str], Optional
 def registered_lan_origin(home: Path, port: int) -> Optional[str]:
     """``http://<LAN address>:<port>`` when Web Access last registered Nous sign-in for *home*'s
     Webapp on the LAN at that address and *port*, and the address is still this machine's; else None.
-    Sign-in returns only to the callback the Portal has, so ``hermes webapp`` opens this address."""
+    Sign-in returns only to the callback the Portal has, so ``aither webapp`` opens this address."""
     callback = _registered_callback(_registration(home))
     if callback is None or callback[1] != port or callback[0] != lan_address():
         return None
@@ -168,7 +168,7 @@ def _register_nous_sign_in(
     portal_override: Optional[str] = None,
 ) -> dict[str, Any]:
     """Register Web Access's own portal client with *callback_url*, or update it in place, as
-    ``hermes dashboard register --redirect-uri`` does for the dashboard's. It never sends the
+    ``aither dashboard register --redirect-uri`` does for the dashboard's. It never sends the
     dashboard's client id and writes nothing to ``.env``: the Portal may replace a client's redirect
     URI on every registration. The same callback for the same client and Portal is never posted
     twice (unless *name* is explicitly given to rename it), so a start with nothing changed asks
@@ -210,7 +210,7 @@ def _register_nous_sign_in(
         if getattr(exc, "relogin_required", False):
             raise WebappAccessError(
                 "You're not logged into Nous Portal.\n"
-                "  Run `hermes setup` (or `hermes auth add nous`) first, then retry."
+                "  Run `aither setup` (or `aither auth add nous`) first, then retry."
             ) from exc
         raise WebappAccessError(f"Could not resolve a Nous Portal access token: {exc}") from exc
     except Exception as exc:
@@ -428,7 +428,7 @@ def _port_free(host: str, port: int) -> bool:
 
 
 def build_bundle() -> None:
-    """Build the Webapp bundle the gateway serves, with the function ``hermes webapp`` uses (it
+    """Build the Webapp bundle the gateway serves, with the function ``aither webapp`` uses (it
     reuses a current bundle), so Start never turns on a Webapp with nothing to serve."""
     from aither_cli.config import get_project_root
     from aither_cli.webapp import WebappBuildError, prepare_webapp_renderer
@@ -437,7 +437,7 @@ def build_bundle() -> None:
         prepare_webapp_renderer(get_project_root())
     except WebappBuildError as exc:
         raise WebappAccessError(
-            f"{str(exc).rstrip('.')}. Run hermes webapp --build-only to see the full output, then start again.") from exc
+            f"{str(exc).rstrip('.')}. Run aither webapp --build-only to see the full output, then start again.") from exc
 
 
 def register(callback_url: str) -> None:
@@ -497,7 +497,7 @@ def _gateway_state(home: Path) -> dict:
 def _mode(settings) -> Optional[str]:
     """Who the configured Webapp serves: ``public`` (its own URL pins the callback and Host),
     ``lan`` (a wildcard bind, or one specific address of this machine), ``local`` (a loopback bind, as
-    ``hermes webapp`` sets it up), or None when it is off."""
+    ``aither webapp`` sets it up), or None when it is off."""
     from gateway.webapp_listener import _is_wildcard, _specific_address
 
     if not settings.enabled:
@@ -560,7 +560,7 @@ def _is_loopback_host(host: str) -> bool:
 
 
 def _validate_cli_public_url(raw: Optional[str]) -> str:
-    """Validate ``--public-url`` for ``hermes webapp register``: ``http(s)://...``, no credentials,
+    """Validate ``--public-url`` for ``aither webapp register``: ``http(s)://...``, no credentials,
     query or fragment, and a non-loopback host."""
     from gateway.webapp_listener import _public_url as read_public_url
 
@@ -578,7 +578,7 @@ def _validate_cli_public_url(raw: Optional[str]) -> str:
 
 
 def _validate_redirect_uri(raw: Optional[str]) -> str:
-    """Validate ``--redirect-uri`` for ``hermes webapp register`` without importing plugin modules."""
+    """Validate ``--redirect-uri`` for ``aither webapp register`` without importing plugin modules."""
     from gateway.webapp_listener import _public_url as read_public_url
 
     value = (raw or "").strip()
@@ -608,7 +608,7 @@ def _raw_webapp_has_key(target: Path, key: str) -> bool:
 
 
 def _plan_cli_register(target: Path, args) -> tuple[str, dict[str, Any], list[str]]:
-    """Compute ``(callback_url, config_updates, config_clears)`` for ``hermes webapp register``."""
+    """Compute ``(callback_url, config_updates, config_clears)`` for ``aither webapp register``."""
     from gateway.webapp_listener import _specific_address, bind_origin, webapp_settings
 
     settings = webapp_settings(target)
@@ -766,9 +766,9 @@ def _print_cli_register_summary(target: Path, registration: dict[str, Any], save
     print("\n  Next steps:")
     if settings.enabled and (settings.public_url or settings.host not in _LOOPBACK_HOSTS):
         print(f"    • If the gateway is already running, restart it to load the registration: {restart_cmd}")
-        print("    • Or start/open the Webapp with: hermes webapp")
+        print("    • Or start/open the Webapp with: aither webapp")
     else:
-        print("    • Expose the Webapp on your network with: hermes webapp --host 0.0.0.0")
+        print("    • Expose the Webapp on your network with: aither webapp --host 0.0.0.0")
         print(f"    • If the gateway is already running, restart it to load the registration: {restart_cmd}")
     print(f"\n  Manage or revoke this client at {registration['portal']}/local-dashboards")
 
@@ -787,7 +787,7 @@ def _target_home_scope(target: Path):
 
 
 def cmd_webapp_register(args) -> int:
-    """``hermes webapp register``: register the gateway Webapp with Nous Portal."""
+    """``aither webapp register``: register the gateway Webapp with Nous Portal."""
     import sys
 
     from aither_cli.config import is_managed
@@ -795,7 +795,7 @@ def cmd_webapp_register(args) -> int:
     from hermes_constants import get_hermes_home
 
     if is_managed():
-        print("✗ `hermes webapp register` is not available in a managed/hosted install.\n"
+        print("✗ `aither webapp register` is not available in a managed/hosted install.\n"
               "  The Webapp OAuth client is provisioned by the hosting platform.")
         return 1
     home = get_hermes_home()

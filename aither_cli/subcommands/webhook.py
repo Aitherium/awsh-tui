@@ -1,4 +1,4 @@
-"""``hermes webhook`` subcommand parser."""
+"""``aither webhook`` subcommand parser."""
 
 from __future__ import annotations
 

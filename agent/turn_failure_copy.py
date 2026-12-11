@@ -206,7 +206,7 @@ def is_max_iteration_handoff(result: Any) -> bool:
 _NEXT_STEPS_RETRY = "Wait a minute and send /retry, or switch models with /model."
 _NEXT_STEPS_LOOP = (
     "Your message is saved. Send `continue` to try again, or start a new session with /new. "
-    "If it happens again, run `hermes doctor` and share the error details."
+    "If it happens again, run `aither doctor` and share the error details."
 )
 
 # Lead sentence per classifier reason once retries and fallback are exhausted.
@@ -232,11 +232,11 @@ _NONRETRYABLE_COPY: dict[str, str] = {
     ),
     FailoverReason.model_not_found.value: (
         "Model '{model}' isn't available on {label}. Pick a different model with /model "
-        "(or `hermes model` in a terminal).{prefix_hint}"
+        "(or `aither model` in a terminal).{prefix_hint}"
     ),
     FailoverReason.format_error.value: (
         "{label} rejected this request as malformed, so the model didn't answer. Start a clean "
-        "session with /new or switch models with /model; if it keeps happening, run `hermes doctor`."
+        "session with /new or switch models with /model; if it keeps happening, run `aither doctor`."
     ),
     FailoverReason.role_alternation.value: (
         "{label} requires user and assistant turns to strictly alternate and rejected this "
@@ -298,7 +298,7 @@ _AUTH_COPY: dict[str, str] = {
     "oauth": "{label} rejected your sign-in, so the model can't be reached. Sign in again: `{relogin}`.",
     "api_key": (
         "{label} rejected your API key, so the model can't be reached. Update it in "
-        "Settings → Providers, or run `hermes setup` in a terminal."
+        "Settings → Providers, or run `aither setup` in a terminal."
     ),
 }
 
@@ -432,7 +432,7 @@ _ONE_OFF_COPY: dict[str, str] = {
     ),
     "nous_rate_limit": (
         "Wait for the reset and send /retry, or switch models with /model. To avoid waits, add "
-        "a backup provider with `hermes fallback add`."
+        "a backup provider with `aither fallback add`."
     ),
 }
 _SITE_COPY: dict[str, str] = {**_FAILURE_CODE_COPY, **_ONE_OFF_COPY}
@@ -466,7 +466,7 @@ def exhausted_copy(reason: str, *, label: str, attempts: int, summary: str, rese
         situation = f"it looks temporarily unavailable. {_NEXT_STEPS_RETRY}"
     return (
         f"{lead} — {situation} To avoid this in future, "
-        f"add a backup provider with `hermes fallback add`.\n\nProvider said: {summary}"
+        f"add a backup provider with `aither fallback add`.\n\nProvider said: {summary}"
     )
 
 
@@ -485,7 +485,7 @@ def limit_reset_copy(resets_at: float, now: Optional[float] = None) -> str:
 
 def oauth_relogin_command(provider: Any) -> str:
     """The exact re-login command for a rejected OAuth grant, naming the provider slug and the active
-    named profile: a profile's credentials are its own (93889b770da), so a bare ``hermes auth`` from
+    named profile: a profile's credentials are its own (93889b770da), so a bare ``aither auth`` from
     the root profile re-signs the wrong store and the goal judge, reading a bare 401, guesses which
     service revoked the token (#114012)."""
     from hermes_constants import profile_cli_selector
@@ -494,13 +494,13 @@ def oauth_relogin_command(provider: Any) -> str:
     if slug == "nous":
         return f"hermes {profile_cli_selector()}portal"
     if slug == QWEN_OAUTH_PROVIDER:
-        # `auth add` only re-reads the discontinued login's token file; `hermes model` picks a replacement.
+        # `auth add` only re-reads the discontinued login's token file; `aither model` picks a replacement.
         return f"hermes {profile_cli_selector()}model"
     return external_cli_relogin_command(slug) or f"hermes {profile_cli_selector()}auth add {slug} --type oauth"
 
 
 # Qwen OAuth was discontinued upstream (2026-04-15): no sign-in renews its token, so every
-# surface names one remedy, an API-key Qwen provider picked in `hermes model` (#161244).
+# surface names one remedy, an API-key Qwen provider picked in `aither model` (#161244).
 QWEN_OAUTH_PROVIDER = "qwen-oauth"
 _QWEN_API_KEY_PROVIDERS = ("alibaba-token-plan", "alibaba-coding-plan", "alibaba")
 _DISCONTINUED_LOGIN_COPY = "{label} rejected your saved sign-in, so the model can't be reached. {remedy}"
@@ -509,7 +509,7 @@ _DISCONTINUED_LOGIN_COPY = "{label} rejected your saved sign-in, so the model ca
 def discontinued_login_remedy(provider: Any, *, command: str = "") -> str:
     """The switch-provider sentence for a provider whose sign-in can no longer be renewed, else "".
     ``command`` names the setting the failing run actually reads when it is not ``model.provider``
-    (``hermes model`` writes only that), e.g. ``cron.model_provider`` for an unpinned cron job."""
+    (``aither model`` writes only that), e.g. ``cron.model_provider`` for an unpinned cron job."""
     if str(provider or "").strip().lower() != QWEN_OAUTH_PROVIDER:
         return ""
     # A config key takes the slug, not the label: name both when the remedy is a `config set`.
@@ -554,10 +554,10 @@ def external_cli_relogin_command(slug: str) -> str:
     """The re-login for an ``external_process`` plugin whose vendor CLI owns the sign-in, else "".
 
     A declared CLI login wins even when the plugin also ships an ``auth_handler``: the handler's
-    ``hermes auth add`` fills a credential pool, which does not renew the CLI's own expired login.
-    With no declaration, a handler-less plugin gets ``hermes model`` (``auth add`` refuses it, and
+    ``aither auth add`` fills a credential pool, which does not renew the CLI's own expired login.
+    With no declaration, a handler-less plugin gets ``aither model`` (``auth add`` refuses it, and
     the picker runs the CLI login, though it also saves the provider as the default) while a
-    handler-shipping one keeps its ``hermes auth add`` command ("" here)."""
+    handler-shipping one keeps its ``aither auth add`` command ("" here)."""
     from aither_cli.auth_plugin_providers import plugin_auth_handler, plugin_profile
     from hermes_constants import profile_cli_selector
 
@@ -580,7 +580,7 @@ def auth_add_command(slug: str, *, auth_type: Optional[str] = None) -> str:
 def relogin_command_hint(provider: Any, agent: Any = None) -> str:
     """Re-sign-in command for a rejected credential on surfaces that may not know the provider:
     the exact OAuth command for a known OAuth slug (or when ``agent``'s live credential is a sign-in),
-    ``hermes auth add <slug>`` for a known API-key slug, and the ``<provider>`` placeholder when the
+    ``aither auth add <slug>`` for a known API-key slug, and the ``<provider>`` placeholder when the
     slug is unknown — always carrying the ``-p <profile>`` selector so a profile user never re-signs
     the ROOT store (#114012)."""
     slug = str(provider or "").strip().lower()

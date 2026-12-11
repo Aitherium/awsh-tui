@@ -29,7 +29,7 @@ _YELLOW_BELOW = 0.5
 _RED_BELOW = 0.2
 
 # Words and limit lines come from ``plan_usage.*`` in locales/ (``usage_chip_label``, ``basis_line``,
-# ``_t``); the `hermes model` setup picker passes ``lang="en"`` (its own text is English, as on main).
+# ``_t``); the `aither model` setup picker passes ``lang="en"`` (its own text is English, as on main).
 # The multiplier sign the chips use (a real multiplication sign, not the letter x).
 MULTIPLIER_SIGN = "\u00d7"
 # Window pickers split the list here; messaging pickers just order recommended first.
@@ -152,7 +152,7 @@ class PickerUsage:
         plan is paused."""
         if self.paused_reason:
             return "included usage paused"
-        # Only the `hermes model` setup picker shows this, and its own text is English.
+        # Only the `aither model` setup picker shows this, and its own text is English.
         return self.limit_line(lang="en") or "every model below is included"
 
     def gauges_for_model(self, model_id: str) -> tuple[UsageGauge, ...]:

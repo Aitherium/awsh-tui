@@ -1,4 +1,4 @@
-"""``hermes update --force``: stop every gateway this update owns at once, without a drain.
+"""``aither update --force``: stop every gateway this update owns at once, without a drain.
 
 The default pre-swap pause (``update_cmd_posix_pause._stop_gateways``) asks each gateway to finish
 its in-flight work first and waits up to the restart budget (30 min by default). ``--force`` is the

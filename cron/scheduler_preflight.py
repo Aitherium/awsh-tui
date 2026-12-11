@@ -123,8 +123,8 @@ def _preflight_check_provider_key(job: dict, cfg: dict) -> Optional[str]:
             return None
         return (
             f"provider credential missing: {exc} {_credential_store_scope_label()}. "
-            "Set the provider API key in .env (or `hermes setup`) for that home, or pin a "
-            "working provider via `hermes cron edit "
+            "Set the provider API key in .env (or `aither setup`) for that home, or pin a "
+            "working provider via `aither cron edit "
             f"{job.get('id')} --provider <p>`."
         )
     except Exception:
@@ -575,7 +575,7 @@ def _preflight_check_delivery(job: dict) -> Optional[str]:
             return (
                 f"delivery platform '{platform_name}' has no gateway "
                 "credentials configured (not connected). Configure it via "
-                "`hermes setup` or change the job's `deliver` target."
+                "`aither setup` or change the job's `deliver` target."
             )
     return None
 
@@ -678,7 +678,7 @@ def prepare_no_agent_delivery(job: dict, job_id: str) -> None:
     per-run dotenv reload never runs for no_agent jobs; existing values win), then dry-runs the
     destination resolver the way agent preflight does. That dry run discovers plugins and loads the
     target-resolution code now, on the tree this process booted on: left for after the script, a
-    run spanning an in-place ``hermes update`` imported it from the new tree and the finished run
+    run spanning an in-place ``aither update`` imported it from the new tree and the finished run
     was recorded as ``delivery_failed`` with an ImportError. Its verdict is ignored: no_agent jobs
     are not gated by preflight.
     """

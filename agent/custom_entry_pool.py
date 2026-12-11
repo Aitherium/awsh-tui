@@ -31,7 +31,7 @@ def entry_declares_credential(entry: Any) -> bool:
 
 
 def row_owned_by_entry(row: Any, entry: Any) -> bool:
-    """Ownership by provenance: ``hermes auth add`` (manual) rows, and rows seeded from the entry's
+    """Ownership by provenance: ``aither auth add`` (manual) rows, and rows seeded from the entry's
     own ``key_env``. Rows the built-in seeded from its registry env vars or auth files are foreign."""
     from agent.credential_pool import _is_manual_source
     source = str(getattr(row, "source", "") or "").strip()
@@ -97,7 +97,7 @@ def _warn_withheld_builtin_key(pool_key: str, entry: dict[str, Any], rows: list[
         _WARNED_WITHHELD.add(seen)
     env_vars = sorted({src[4:] for src in (str(getattr(r, "source", "") or "") for r in rows) if src.startswith("env:")})
     remedy = (f"set `key_env: {env_vars[0]}` on providers.{name}" if env_vars else
-              f"add the endpoint's key with `hermes auth add {pool_key}` while providers.{name} is configured")
+              f"add the endpoint's key with `aither auth add {pool_key}` while providers.{name} is configured")
     where = (f"the built-in {pool_key} provider's own host, but its stored credentials were recorded for another host"
              if builtin and same_base_url_origin(builtin, target)
              else f"a host other than the built-in {pool_key} provider's own")
@@ -146,7 +146,7 @@ def recorded_address(row: Any, pool_key: Optional[str]) -> str:
 
 
 def bind_unrecorded_rows(pool: Any, base_url: str) -> list[Any]:
-    """Record ``base_url`` on the pool's manual rows that recorded no address (``hermes auth add``
+    """Record ``base_url`` on the pool's manual rows that recorded no address (``aither auth add``
     and dashboard rows written before writers recorded one): the key was entered while the entry
     pointed there. Persisted once when the active store owns the rows, so a later edit of the
     entry's address leaves them behind. Only a pool the entry owns alone is bound: a built-in's
@@ -248,7 +248,7 @@ def _key_env_name(block: dict[str, Any]) -> str:
 def _entry_holds_credential(entry: dict[str, Any], literal: str, key_env: str) -> bool:
     """Whether ``entry``'s credential is the model block's, each taken the way the runtime takes it
     (inline key first, then ``key_env``): equal keys, or, when neither has an inline key, the same
-    ``key_env`` (``hermes model`` writes ``model.api_key: ${VAR}`` beside ``key_env: VAR``). A
+    ``key_env`` (``aither model`` writes ``model.api_key: ${VAR}`` beside ``key_env: VAR``). A
     ``key_cmd`` mints its own token, so it is another account's."""
     from agent.credential_pool import get_env_prefer_dotenv
     from aither_cli.auth import has_usable_secret

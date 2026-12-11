@@ -25,7 +25,7 @@ from agent import redact_vault_values as _vault
 _PREFIX_PROBE_CHARS = 16
 # Failed full compares on one value before the scan switches to a single KMP pass.
 _MAX_PROBE_MISSES = 32
-# A process that booted before ``hermes update`` (a kanban worker mid-turn) keeps the registry
+# A process that booted before ``aither update`` (a kanban worker mid-turn) keeps the registry
 # modules it loaded then, and first reads this file from the pulled tree on its next tool call, via
 # the lazily imported tool executor. Registries that predate the value readers yield no values here:
 # that process cuts output unscrubbed, as its own release did, instead of failing the import.

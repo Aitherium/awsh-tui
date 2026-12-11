@@ -59,7 +59,7 @@ _SCROLL_TOOL_ROW_MAX, _SCROLL_TEXT_MAX = 1500, 8000
 _TOOL_ARGS_PREVIEW, _ANCHOR_TOOL_ARGS_MAX = 200, 2000
 # Asked for "the resume command" in 7 of 81 recall requests; agents then queried state.db for the
 # compression children because nothing said a resume follows the lineage (resolve_resume_target).
-_RESUME_HINT = ("To resume one: `hermes --resume <session_id>`; it opens the latest continuation, "
+_RESUME_HINT = ("To resume one: `aither --resume <session_id>`; it opens the latest continuation, "
                 "so any session_id from its lineage works.")
 # FTS rows scanned before dedup-by-lineage — well above the distinct sessions a query
 # returns, so interactive matches buried under cron hits survive the demotion pass.

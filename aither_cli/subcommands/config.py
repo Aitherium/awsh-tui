@@ -1,4 +1,4 @@
-"""``hermes config`` subcommand parser."""
+"""``aither config`` subcommand parser."""
 
 from __future__ import annotations
 

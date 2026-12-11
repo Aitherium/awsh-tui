@@ -1,4 +1,4 @@
-"""Windows ConPTY bridge for the `hermes dashboard` chat tab."""
+"""Windows ConPTY bridge for the `aither dashboard` chat tab."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ class WinPtyBridge:
         cols: int = 80, rows: int = 24) -> WinPtyBridge:
         if not _PTY_AVAILABLE:
             if PtyProcess is None:
-                raise PtyUnavailableError("pywinpty is not installed. Run hermes pm repair, then restart Hermes.")
+                raise PtyUnavailableError("pywinpty is not installed. Run aither pm repair, then restart Hermes.")
             raise PtyUnavailableError("ConPTY is unavailable on this platform.")
         # See pty_bridge.py: exact-preservation factory for the env=None fallback.
         from terminal_backends.local import build_subprocess_env

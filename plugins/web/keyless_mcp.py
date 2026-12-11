@@ -74,7 +74,7 @@ def _is_search_failover_eligible(message: str) -> bool:
 
 def _fail_msg(vendor: str, kind: str, exc: Any, *, other_backends: bool = True) -> str:
     label, env_key, site = _VENDOR_HINTS[vendor]
-    alt = " or another web backend via `hermes tools`" if other_backends else ""
+    alt = " or another web backend via `aither tools`" if other_backends else ""
     return f"Keyless {label} {kind} failed: {exc}. Set {env_key} ({site}){alt} for reliable service."
 
 
@@ -90,7 +90,7 @@ def _search(vendor: str, rows: Callable[[], list[dict[str, Any]]], catch: Any = 
 
 
 def _per_url(urls: list[str], fetch: Callable[[str], dict[str, Any]], vendor: str, catch: Any = Exception, hint: bool = False) -> list[dict[str, Any]]:
-    """Per-URL extract loop: a ``catch`` failure becomes an error entry (``hint`` adds the ``hermes tools`` hint)."""
+    """Per-URL extract loop: a ``catch`` failure becomes an error entry (``hint`` adds the ``aither tools`` hint)."""
     def _one(url: str) -> dict[str, Any]:
         try:
             return fetch(url)
@@ -122,7 +122,7 @@ def _web_config_selects(name: str) -> bool:
 
 
 def provider_tier(name: str) -> str:
-    """``web.provider_tier.<name>`` (``hermes tools`` Free/Paid rows): ``free``, ``paid``, or ``auto`` (anything else/unset)."""
+    """``web.provider_tier.<name>`` (``aither tools`` Free/Paid rows): ``free``, ``paid``, or ``auto`` (anything else/unset)."""
     try:
         from aither_cli.config import load_config
         tiers = (load_config().get("web") or {}).get("provider_tier") or {}
