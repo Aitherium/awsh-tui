@@ -880,7 +880,7 @@ class TestRunSessionKeyOutsideRooms:
         worker_home = tmp_path / "profiles" / "worker"
         worker_home.mkdir(parents=True)
         (worker_home / ".env").write_text("API_SERVER_KEY=worker-profile-api-key-123456\n", encoding="utf-8")
-        monkeypatch.setattr("hermes_cli.profiles.get_profile_dir", lambda name: worker_home)
+        monkeypatch.setattr("aither_cli.profiles.get_profile_dir", lambda name: worker_home)
         adapter = _make_adapter(api_key="default-listener-api-key-123456")
         secret_scope.set_multiplex_active(True)
         token = _api_request_profile.set("worker")

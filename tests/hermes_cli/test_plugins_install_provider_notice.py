@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import plugins_cmd
+from aither_cli import plugins_cmd
 from tests.pm.test_plugin_survival_contract import _uv_available, admission_env
 from tests._fixtures.provider_registry_isolation import forget_discovery as _clear_provider_caches
 from tests._fixtures.provider_registry_isolation import isolated_provider_registry

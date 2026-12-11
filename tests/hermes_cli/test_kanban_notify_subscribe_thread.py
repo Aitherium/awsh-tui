@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import kanban as kc
-from hermes_cli import kanban_db as kb
-from hermes_cli import kanban_db_connect as kbc
-from hermes_cli import kanban_db_notify as kbn
+from aither_cli import kanban as kc
+from aither_cli import kanban_db as kb
+from aither_cli import kanban_db_connect as kbc
+from aither_cli import kanban_db_notify as kbn
 
 DM = "8631530276"
 

@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from scripts.build.launchers import posix_launcher
-from tests.hermes_cli.test_gateway_service import _osascript_exec_argv
+from tests.aither_cli.test_gateway_service import _osascript_exec_argv
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -24,10 +24,10 @@ def _mac_bundle(tmp_path: Path) -> tuple[Path, Path, Path]:
     app = tmp_path / "Hermes.app"
     payload = app / "Contents" / "Resources" / "agent-payload"
     repo = payload / "hermes-agent"
-    (repo / "hermes_cli").mkdir(parents=True)
-    for relative in ("hermes_cli/__init__.py", "hermes_cli/stderr_timestamp.py"):
+    (repo / "aither_cli").mkdir(parents=True)
+    for relative in ("aither_cli/__init__.py", "aither_cli/stderr_timestamp.py"):
         shutil.copy2(ROOT / relative, repo / relative)
-    (repo / "hermes_cli" / "main.py").write_text(
+    (repo / "aither_cli" / "main.py").write_text(
         "import json, sys\ndef main():\n    print(json.dumps(sys.argv[1:]), flush=True)\n    return 7\n", encoding="utf-8")
     (repo / "install-stamp.json").write_text(json.dumps({
         "commit": "a" * 40, "distribution": "desktop-app", "updateMechanism": "electron-updater",
@@ -45,7 +45,7 @@ def _mac_bundle(tmp_path: Path) -> tuple[Path, Path, Path]:
         encoding="utf-8")
     launcher = payload / "bin" / "hermes"
     launcher.parent.mkdir()
-    launcher.write_text(posix_launcher("hermes", "hermes_cli.main:main", python=str(interpreter), repo="hermes-agent",
+    launcher.write_text(posix_launcher("hermes", "aither_cli.main:main", python=str(interpreter), repo="hermes-agent",
                                        site=site, target="darwin-arm64"), encoding="utf-8")
     launcher.chmod(0o755)
     return app, repo, launcher
@@ -54,8 +54,8 @@ def _mac_bundle(tmp_path: Path) -> tuple[Path, Path, Path]:
 @pytest.mark.platforms("macos")
 @pytest.mark.spawns_gateway_lookalike
 def test_gateway_service_runs_the_apps_own_launcher_and_writes_nothing_into_it(tmp_path, monkeypatch):
-    from hermes_cli import gateway
-    from hermes_cli.gateway_runtime_service_identity import verify_launchd_plist
+    from aither_cli import gateway
+    from aither_cli.gateway_runtime_service_identity import verify_launchd_plist
 
     app, repo, launcher = _mac_bundle(tmp_path)
     home = tmp_path / "home" / ".hermes"

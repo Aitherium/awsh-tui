@@ -21,7 +21,7 @@ def _resolve(tmp_path, monkeypatch, model_key, providers):
     (home / "config.yaml").write_text(json.dumps(
         {"model": {"provider": "custom", "base_url": OPENROUTER, "default": "m", **model_key},
          "providers": providers}), encoding="utf-8")
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     resolved = resolve_runtime_provider(requested="custom")
     assert resolved["base_url"] == OPENROUTER

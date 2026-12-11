@@ -57,7 +57,7 @@ def _wrapper(home: Path, task_name: str = "Hermes_Gateway") -> Path:
 
 @pytest.mark.parametrize("case", ["bare", "quoted", "utf16"])
 def test_the_pre_wscript_task_of_this_home_is_logon_only(case, tmp_path):
-    from hermes_cli.gateway_runtime_service_identity import LogonOnlyTask, verify_windows_task
+    from aither_cli.gateway_runtime_service_identity import LogonOnlyTask, verify_windows_task
 
     home = tmp_path / "hermes"
     command = str(_wrapper(home))
@@ -89,7 +89,7 @@ def test_the_pre_wscript_task_of_this_home_is_logon_only(case, tmp_path):
     ("extra_action", "service_identity_unverified", "action(s)"),
 ])
 def test_only_this_homes_own_wrapper_is_recognised(case, reason, check, tmp_path):
-    from hermes_cli.gateway_runtime_service_identity import verify_windows_task
+    from aither_cli.gateway_runtime_service_identity import verify_windows_task
 
     home = tmp_path / "hermes"
     command, kwargs, task_name = str(_wrapper(home)), {}, "Hermes_Gateway"
@@ -149,7 +149,7 @@ def _schtasks(service, monkeypatch, name, xml):
 
 
 def test_discovery_leaves_the_pre_wscript_task_for_the_next_logon(tmp_path, monkeypatch):
-    from hermes_cli import gateway_runtime_service as service
+    from aither_cli import gateway_runtime_service as service
 
     home = tmp_path / "profile"
     home.mkdir()
@@ -160,7 +160,7 @@ def test_discovery_leaves_the_pre_wscript_task_for_the_next_logon(tmp_path, monk
 
 
 def test_discovery_still_refuses_a_task_running_another_script(tmp_path, monkeypatch):
-    from hermes_cli import gateway_runtime_service as service
+    from aither_cli import gateway_runtime_service as service
 
     home = tmp_path / "profile"
     home.mkdir()
@@ -175,7 +175,7 @@ def test_ensure_starts_a_stopped_gateway_beside_the_pre_wscript_task(tmp_path, m
     """The reported boot: Desktop's ensure met the old registration and refused with
     ``service_identity_unverified`` on every launch. It now takes the detached direct spawn manual
     ``hermes gateway start`` uses, and never runs or rewrites the task."""
-    from hermes_cli import gateway_runtime as runtime, gateway_runtime_service as service, gateway_runtime_start as start
+    from aither_cli import gateway_runtime as runtime, gateway_runtime_service as service, gateway_runtime_start as start
 
     home = tmp_path / "profile"
     home.mkdir(mode=0o700)

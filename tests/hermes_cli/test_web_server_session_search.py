@@ -2,8 +2,8 @@ import asyncio
 from dataclasses import fields as _fields
 from types import SimpleNamespace
 
-from hermes_cli import web_server
-import hermes_cli.web_routers.sessions as _rt_sessions
+from aither_cli import web_server
+import aither_cli.web_routers.sessions as _rt_sessions
 from persistence.conversation.search import SearchHit
 from persistence.conversation.sessions import SessionListEntry, SessionRecord
 

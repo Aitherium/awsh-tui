@@ -60,7 +60,7 @@ from renames import config_keys, current_name, emptied_folders, git, module_rena
 #: (by hand), and ``hermes_agent/compat`` and the move scripts hold the old names as data.
 EXCLUDED = (
     "tests/compat/**", "hermes_agent/compat/**", "plugin-catalog/**", "evals/**/results/**", "**/SCORECARD*",
-    "tests/install/KNOWN_FAILURES.md", "scripts/update-test/HANDOFF.md", "hermes_cli/observability/schemas/**",
+    "tests/install/KNOWN_FAILURES.md", "scripts/update-test/HANDOFF.md", "aither_cli/observability/schemas/**",
     "**/vendor/conformance/**", "apps/docs/content/en/user-guide/skills/bundled/**",
     "apps/docs/content/en/user-guide/skills/optional/**", "apps/docs/content/en/reference/*skills-catalog.md",
     "apps/docs/content/en/developer-guide/plugins/public-api.md", "apps/docs/content/en/developer-guide/gateway-command-parity.md",

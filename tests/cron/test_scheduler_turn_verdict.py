@@ -64,7 +64,7 @@ def test_a_refused_run_keeps_its_token_usage_in_the_audit_row(tmp_path, monkeypa
             return refused
 
     monkeypatch.setattr(run_agent, "AIAgent", Agent)
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider",
+    monkeypatch.setattr("aither_cli.runtime_provider.resolve_runtime_provider",
                         lambda **kwargs: {"provider": "openai", "api_key": "fixture"})
     ok, _output, _final, error = s.run_job(create_job(prompt="tidy the repo", schedule="0 8 * * *"))
     assert not ok and "Every tool call in this run was refused" in error

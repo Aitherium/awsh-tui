@@ -271,7 +271,7 @@ def _import_from_workspace() -> None:
 def core_version() -> str:
     """The release the checked-out Hermes reports, as an install by catalog name compares it."""
     _import_from_workspace()
-    from hermes_cli.plugins_manifest import running_hermes_version
+    from aither_cli.plugins_manifest import running_hermes_version
 
     return running_hermes_version()
 
@@ -314,7 +314,7 @@ def _validate_without_load(plugin_dir: str, entry: str) -> None:
 def core_excluded(requires_hermes: str, version: str) -> str:
     """Why the entry's ``requires_hermes`` excludes this core, or ``""`` when it admits it."""
     _import_from_workspace()
-    from hermes_cli.plugins_manifest import version_satisfies
+    from aither_cli.plugins_manifest import version_satisfies
 
     if not requires_hermes or version_satisfies(requires_hermes, version):
         return ""

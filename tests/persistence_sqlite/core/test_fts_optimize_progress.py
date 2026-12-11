@@ -10,7 +10,7 @@ from argparse import Namespace
 
 import pytest
 
-from hermes_cli.sessions_cmd import _cmd_optimize_storage, _optimize_progress_line
+from aither_cli.sessions_cmd import _cmd_optimize_storage, _optimize_progress_line
 from persistence.sqlite._holder import StoreHolder
 from persistence.sqlite._schema_ddl import LEGACY_FTS_SQL, LEGACY_FTS_TRIGRAM_SQL, SCHEMA_SQL
 from persistence.sqlite.admin import _maintenance

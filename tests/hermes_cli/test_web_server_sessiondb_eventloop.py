@@ -14,9 +14,9 @@ import pytest
 from tests.fixtures.storage_seed import seed_session
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
 
-import hermes_cli.web_models as _web_models
-import hermes_cli.web_routers.sessions as _rt_sessions
-import hermes_cli.web_server_sessions as _web_server_sessions
+import aither_cli.web_models as _web_models
+import aither_cli.web_routers.sessions as _rt_sessions
+import aither_cli.web_server_sessions as _web_server_sessions
 
 
 def test_bulk_delete_sessiondb_work_runs_off_event_loop(monkeypatch):

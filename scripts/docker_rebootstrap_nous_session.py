@@ -27,14 +27,14 @@ incomparable seeds remain no-ops, so a retained env cannot roll auth backward.
 
 Design constraints
 ------------------
-- Pure stdlib, no hermes_cli imports: runs early in the boot hook, before the
+- Pure stdlib, no aither_cli imports: runs early in the boot hook, before the
   app venv/modules are guaranteed importable, as its own subprocess.
 - Surgical: replaces ONLY ``providers.nous`` in the existing auth.json, leaving
   every other provider, the version, and any other top-level state untouched.
 - Fail-safe: any parse/IO error leaves auth.json exactly as-is and exits 0 (a
   failed re-seed must never take the container further down than it already is).
 - One locked transaction: read, decide and replace run under the same auth.lock
-  every ``hermes_cli.auth`` writer takes, so a live gateway's token rotation is
+  every ``aither_cli.auth`` writer takes, so a live gateway's token rotation is
   never reverted; a lock held past ``LOCK_TIMEOUT_SECONDS`` skips the re-seed.
 """
 from __future__ import annotations
@@ -65,7 +65,7 @@ def _nous_entry_is_terminal(nous_state: Any) -> bool:
     """True iff the on-disk Nous provider entry is in the terminal/quarantined
     state AND holds no usable credential.
 
-    Mirrors the ``terminal`` predicate in ``hermes_cli.auth.get_nous_session_validity``:
+    Mirrors the ``terminal`` predicate in ``aither_cli.auth.get_nous_session_validity``:
     a persisted ``last_auth_error.relogin_required`` with the token material
     already cleared. Keeping this in lockstep is what guarantees we only re-seed
     a session that is genuinely dead.
@@ -154,10 +154,10 @@ LOCK_TIMEOUT_SECONDS = 10.0
 
 
 def _store_lock_path(auth_path: str) -> str:
-    """The lock file ``hermes_cli.auth`` takes for *auth_path*.
+    """The lock file ``aither_cli.auth`` takes for *auth_path*.
 
-    A stdlib mirror of ``hermes_cli/auth_store_paths.py::store_lock_path`` (this module may not import
-    hermes_cli, see the module docstring); the two must agree or the writers do not exclude each other.
+    A stdlib mirror of ``aither_cli/auth_store_paths.py::store_lock_path`` (this module may not import
+    aither_cli, see the module docstring); the two must agree or the writers do not exclude each other.
     A symlinked ``auth.json`` locks beside its target, so every home sharing one store takes one lock;
     beside the link only when no lock exists at the target and its directory is not writable."""
     link_lock = os.path.splitext(auth_path)[0] + ".lock"
@@ -170,7 +170,7 @@ def _store_lock_path(auth_path: str) -> str:
 
 
 def _open_lock_fd(lock_path: str) -> int:
-    """Open (creating when absent) *lock_path* as ``hermes_cli/auth.py::_file_lock`` does. A lock file this
+    """Open (creating when absent) *lock_path* as ``aither_cli/auth.py::_file_lock`` does. A lock file this
     account cannot write (another account sharing the store made it) is opened read-only: flock needs no
     write access, and that existing file is the lock every other writer takes."""
     try:
@@ -181,9 +181,9 @@ def _open_lock_fd(lock_path: str) -> int:
 
 @contextlib.contextmanager
 def _store_lock_held(lock_path: str) -> Iterator[bool]:
-    """``fcntl.flock(LOCK_EX)`` on *lock_path*, the primitive ``hermes_cli/auth.py::_file_lock`` uses.
+    """``fcntl.flock(LOCK_EX)`` on *lock_path*, the primitive ``aither_cli/auth.py::_file_lock`` uses.
 
-    Creates the lock file on first use, exactly like the first ``hermes_cli.auth`` writer would: without a
+    Creates the lock file on first use, exactly like the first ``aither_cli.auth`` writer would: without a
     lock there is nothing for that writer to wait on. Yields True while held, False when it could not be
     taken within ``LOCK_TIMEOUT_SECONDS`` (or at all), so the caller declines instead of racing the
     gateway's token rotation."""
@@ -244,7 +244,7 @@ def reseed_if_terminal(auth_path: str, seed_raw: str) -> str:
 
     # The read, the terminal/newer decision and the replace are ONE transaction under the store lock,
     # taken before the read even when no Hermes process has created the lock yet: the gateway rotates
-    # refresh tokens (and every other writer saves) through hermes_cli.auth under that lock, and an
+    # refresh tokens (and every other writer saves) through aither_cli.auth under that lock, and an
     # unlocked read-modify-replace here erases whatever they commit after our read.
     with _store_lock_held(_store_lock_path(auth_path)) as locked:
         if not locked:

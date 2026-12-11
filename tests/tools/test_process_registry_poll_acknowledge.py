@@ -14,7 +14,7 @@ from terminal_backends.process_registry import ProcessRegistry
 
 @pytest.fixture()
 def registry(monkeypatch):
-    monkeypatch.setattr("hermes_cli.process_identity._update_supervised_pgids", lambda verb, pgids: None)
+    monkeypatch.setattr("aither_cli.process_identity._update_supervised_pgids", lambda verb, pgids: None)
     reg = ProcessRegistry()
     monkeypatch.setattr(pr_module, "process_registry", reg)
     monkeypatch.setattr(process_manage_tool, "process_registry", reg)

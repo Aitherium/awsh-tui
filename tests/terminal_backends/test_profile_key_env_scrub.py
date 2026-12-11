@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.config import custom_endpoint_key_env
+from aither_cli.config import custom_endpoint_key_env
 from tests.tools._child_env_fixtures import child_env as _isolated_child_env
 from tests.tools._child_env_fixtures import observe_child, observe_terminal
 from terminal_backends import local

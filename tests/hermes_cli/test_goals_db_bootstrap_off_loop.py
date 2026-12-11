@@ -25,7 +25,7 @@ import time
 
 import pytest
 
-from hermes_cli import goals
+from aither_cli import goals
 from tests.fixtures.storage_holder import raw_holder
 
 

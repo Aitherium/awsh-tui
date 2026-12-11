@@ -4,7 +4,7 @@ import shutil
 import pytest
 import hermes_yaml as yaml
 
-from tests.hermes_cli.plugin_worker_support import (
+from tests.aither_cli.plugin_worker_support import (
     plugin_world as plugin_world,  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
     isolated_python as isolated_python,  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
 )
@@ -12,7 +12,7 @@ from tests.hermes_cli.plugin_worker_support import (
 
 @pytest.mark.parametrize("query", ["trace-leaf", "trace-manifest", "observability/trace-leaf"])
 def test_nested_enable_disable_and_composite_use_canonical_key(plugin_world, monkeypatch, query):
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     from rich.console import Console
 
     world = plugin_world
@@ -40,7 +40,7 @@ def test_nested_enable_disable_and_composite_use_canonical_key(plugin_world, mon
 
 
 def test_ambiguous_and_unknown_names_cannot_change_config(plugin_world):
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
 
     world = plugin_world
     for category in ("image_gen", "model-providers"):
@@ -60,7 +60,7 @@ def test_exact_key_beats_nested_manifest_name_and_duplicate_names_fail(plugin_wo
     """Regression for #166417 (A): exact key wins over a nested manifest-name match; duplicate
     manifest names without an exact key refuse and name both directories."""
     import logging
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
 
     world = plugin_world
     for rel, mname in (("REPO/plugin", "my-provider"), ("my-provider", "my-provider"),
@@ -72,7 +72,7 @@ def test_exact_key_beats_nested_manifest_name_and_duplicate_names_fail(plugin_wo
     (world.home / "config.yaml").write_text(
         yaml.safe_dump({"plugins": {"enabled": ["REPO/plugin"], "disabled": []}}), encoding="utf-8")
 
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins_cmd"):
+    with caplog.at_level(logging.WARNING, logger="aither_cli.plugins_cmd"):
         entry = plugins_cmd._find_plugin_entry("my-provider")
     assert entry is not None and entry[5] == "my-provider"
     assert "REPO/plugin" in caplog.text and "my-provider" in caplog.text
@@ -88,7 +88,7 @@ def test_exact_key_beats_nested_manifest_name_and_duplicate_names_fail(plugin_wo
     out = capsys.readouterr().out
     assert "REPO1/plugin" in out and "REPO2/plugin" in out
     assert (world.home / "config.yaml").read_bytes() == before
-    from hermes_cli import plugins_cmd_listing
+    from aither_cli import plugins_cmd_listing
     with pytest.raises(SystemExit):
         plugins_cmd_listing.cmd_show("dup-provider")
     out = capsys.readouterr().out
@@ -102,8 +102,8 @@ def test_exact_key_beats_nested_manifest_name_and_duplicate_names_fail(plugin_wo
 def test_update_changing_kind_gates_and_publishes_on_post_update_state(plugin_world, old_kind, new_kind, active_after):
     """Regression for #166417: an update that adds or drops ``kind: model-provider`` is judged on the
     staged tree by both the unattended consent gate and staged publication, so they agree."""
-    from hermes_cli import plugins_cmd
-    from hermes_cli.plugins_transaction import _refresh_declared_dependencies
+    from aither_cli import plugins_cmd
+    from aither_cli.plugins_transaction import _refresh_declared_dependencies
     from pm.publication import StagedPlugin
     from pm.store import tree_digest
 
@@ -131,7 +131,7 @@ def test_update_changing_kind_gates_and_publishes_on_post_update_state(plugin_wo
 def test_enabling_an_exact_key_selects_and_loads_only_that_copy(plugin_world, monkeypatch):
     """Regression for #166417: ``my-provider`` is the flat copy's exact key, so enabling it never also selects
     or loads a nested ``REPO/plugin`` that merely declares ``name: my-provider``."""
-    from hermes_cli import plugins as plugins_mod
+    from aither_cli import plugins as plugins_mod
     from pm.workspace import enabled_plugin_dirs
 
     world = plugin_world
@@ -158,8 +158,8 @@ def test_enabling_an_exact_key_selects_and_loads_only_that_copy(plugin_world, mo
 def test_update_turning_a_plugin_on_asks_for_its_unchanged_requirements(plugin_world, monkeypatch, interactive):
     """Regression for #166417: an inactive standalone plugin that an update turns into a default-on model
     provider never had its requirements admitted, so identical requirements still need consent."""
-    from hermes_cli import plugins_cmd
-    from hermes_cli.plugins_transaction import _refresh_declared_dependencies
+    from aither_cli import plugins_cmd
+    from aither_cli.plugins_transaction import _refresh_declared_dependencies
 
     world = plugin_world
     target, staged = world.home / "plugins" / "switcher", world.root / "stage" / "switcher"
@@ -184,7 +184,7 @@ def test_default_on_model_provider_install_prepares_python_dependencies_without_
     """Regression for #166417 (B): a flat kind: model-provider plugin installed with --no-enable
     is active by default and must get its declared python_dependencies installed by PM."""
     from pm import client
-    from tests.hermes_cli.plugin_worker_support import git
+    from tests.aither_cli.plugin_worker_support import git
 
     world = plugin_world
     client.sync_venv(explicit=True)
@@ -207,7 +207,7 @@ def test_default_on_model_provider_install_prepares_python_dependencies_without_
 
 
 def test_dependency_free_enable_no_churn_and_tool_override_fails_closed(plugin_world, monkeypatch):
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     from pm import client, receipt
 
     world = plugin_world
@@ -237,7 +237,7 @@ def test_dependency_free_enable_no_churn_and_tool_override_fails_closed(plugin_w
     bundled = world.core / "plugins/trusted-fixture"
     bundled.mkdir(parents=True)
     (bundled / "plugin.yaml").write_text("name: trusted-fixture\n", encoding="utf-8")
-    monkeypatch.setattr("hermes_cli.plugins.get_bundled_plugins_dir", lambda: world.core / "plugins")
+    monkeypatch.setattr("aither_cli.plugins.get_bundled_plugins_dir", lambda: world.core / "plugins")
     def unexpected(*args, **kwargs):
         pytest.fail("bundled plugin requested privilege consent")
     monkeypatch.setattr("rich.console.Console.input", unexpected)
@@ -249,7 +249,7 @@ def test_dependency_free_enable_no_churn_and_tool_override_fails_closed(plugin_w
 
 @pytest.mark.parametrize("config_changes", [False, True])
 def test_fallback_compares_the_preinteraction_selection(plugin_world, monkeypatch, config_changes):
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     from pm import receipt
 
     world = plugin_world
@@ -259,7 +259,7 @@ def test_fallback_compares_the_preinteraction_selection(plugin_world, monkeypatc
     config_path = world.home / "config.yaml"
     before = config_path.read_bytes()
     selected = world.selected()
-    monkeypatch.setattr("hermes_cli.plugins.get_bundled_plugins_dir", lambda: world.core / "plugins")
+    monkeypatch.setattr("aither_cli.plugins.get_bundled_plugins_dir", lambda: world.core / "plugins")
     monkeypatch.setattr(plugins_cmd, "_provider_categories", list)
     monkeypatch.setattr(plugins_cmd.sys.stdin, "isatty", lambda: True)
     monkeypatch.setitem(plugins_cmd.sys.modules, "curses", None)
@@ -356,8 +356,8 @@ class TestCompositeMenuRawArrowKeys:
             return 0
 
     def _run_menu(self, keys, monkeypatch):
-        from hermes_cli import plugins_cmd
-        from hermes_cli.plugins_cmd_toggle import _run_composite_ui
+        from aither_cli import plugins_cmd
+        from aither_cli.plugins_cmd_toggle import _run_composite_ui
         from rich.console import Console
 
         saved = {}
@@ -371,7 +371,7 @@ class TestCompositeMenuRawArrowKeys:
         monkeypatch.setattr(plugins_cmd, "_discover_all_plugins", list)
         monkeypatch.setattr(plugins_cmd, "_refuse_recalled_entry", lambda _entry: None)
         monkeypatch.setattr(plugins_cmd, "_admit_and_save_plugin_sets", _capture_save)
-        monkeypatch.setattr("hermes_cli.curses_ui.flush_stdin", lambda: None)
+        monkeypatch.setattr("aither_cli.curses_ui.flush_stdin", lambda: None)
 
         _run_composite_ui(
             self.FakeCurses(keys),

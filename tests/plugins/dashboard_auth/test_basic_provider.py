@@ -18,7 +18,7 @@ import pytest
 
 import plugins.dashboard_auth._shared as dashboard_auth_shared
 import plugins.dashboard_auth.basic as basic_plugin
-from hermes_cli.dashboard_auth import (
+from aither_cli.dashboard_auth import (
     InvalidCredentialsError,
     RefreshExpiredError,
     assert_protocol_compliance,
@@ -254,7 +254,7 @@ class TestRegister:
     def test_forced_discover_plugins_without_secret_keeps_sessions(self, tmp_path, monkeypatch):
         # Real forced re-discovery evicts and re-execs ``hermes_plugins.dashboard_auth__basic``.
         # The fallback signing key must survive module eviction, not just a second register() call.
-        import hermes_cli.plugins as plugins_mod
+        import aither_cli.plugins as plugins_mod
 
         home = tmp_path / "hermes"
         home.mkdir()
@@ -284,7 +284,7 @@ class TestRegister:
         # If saving the revocation file fails (e.g. disk full / read-only), forced re-discovery
         # keeps the same fallback signing key, so the unsaved logout must survive provider
         # replacement and keep both access and refresh tokens rejected.
-        import hermes_cli.plugins as plugins_mod
+        import aither_cli.plugins as plugins_mod
 
         home = tmp_path / "hermes"
         home.mkdir()

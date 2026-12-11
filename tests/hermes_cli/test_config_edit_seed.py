@@ -20,7 +20,7 @@ def _config_edit(tmp_path, monkeypatch, cfg, *, template):
 
 def _setup_agent_enter(tmp_path, monkeypatch, cfg):
     """`hermes setup agent` on a fresh home, pressing Enter (the offered default) on every prompt."""
-    from hermes_cli import setup
+    from aither_cli import setup
 
     monkeypatch.setattr(setup, "prompt", lambda question, default=None, *a, **k: default or "")
     monkeypatch.setattr(setup, "prompt_yes_no", lambda *a, **k: False)
@@ -29,13 +29,13 @@ def _setup_agent_enter(tmp_path, monkeypatch, cfg):
 
 def _apply_default_agent_settings(tmp_path, monkeypatch, cfg):
     """Quick and full first-time setup."""
-    from hermes_cli.setup import _apply_default_agent_settings
+    from aither_cli.setup import _apply_default_agent_settings
 
     _apply_default_agent_settings(cfg.load_config())
 
 
 def _blank_slate(tmp_path, monkeypatch, cfg):
-    from hermes_cli.setup_quick import _blank_slate_minimize_config
+    from aither_cli.setup_quick import _blank_slate_minimize_config
 
     config = cfg.load_config()
     _blank_slate_minimize_config(config)
@@ -44,8 +44,8 @@ def _blank_slate(tmp_path, monkeypatch, cfg):
 
 def _doctor_fix(tmp_path, monkeypatch, cfg):
     """`hermes doctor --fix` on a home with no config.yaml: the real config-file check, fix enabled."""
-    from hermes_cli import doctor
-    from hermes_cli.doctor_config import _check_config_file
+    from aither_cli import doctor
+    from aither_cli.doctor_config import _check_config_file
 
     root = tmp_path / "checkout"  # only the template, so a stray cli-config.yaml cannot short-circuit the seed
     root.mkdir()
@@ -70,7 +70,7 @@ SEEDERS = {
 
 @pytest.mark.parametrize("seeder", list(SEEDERS))
 def test_every_seeder_keeps_every_platform_display_default(tmp_path, monkeypatch, seeder):
-    import hermes_cli.config as cfg
+    import aither_cli.config as cfg
     from gateway.run import _load_gateway_config
 
     home = tmp_path / "home"
@@ -87,7 +87,7 @@ def test_every_seeder_keeps_every_platform_display_default(tmp_path, monkeypatch
 def test_config_edit_refusal_without_a_config_file_exits_nonzero(tmp_path, monkeypatch, capsys):
     """A backend with no local file (Remote Config) refuses `config edit` with rc 1, so a script
     cannot read the refusal as a successful edit (teknium1 P3 on #122509)."""
-    import hermes_cli.config as cfg
+    import aither_cli.config as cfg
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setattr(cfg, "is_managed", lambda: False)
@@ -103,9 +103,9 @@ def test_config_edit_refusal_without_a_config_file_exits_nonzero(tmp_path, monke
 def test_template_seeded_config_keeps_the_update_backup_default(tmp_path, monkeypatch):
     from argparse import Namespace
 
-    import hermes_cli.config as cfg
-    from hermes_cli.config_defaults import DEFAULT_CONFIG
-    from hermes_cli.update_cmd_maint import _resolve_pre_update_backup_mode
+    import aither_cli.config as cfg
+    from aither_cli.config_defaults import DEFAULT_CONFIG
+    from aither_cli.update_cmd_maint import _resolve_pre_update_backup_mode
 
     home = tmp_path / "home"
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -121,9 +121,9 @@ def test_template_seeded_config_changes_no_shipped_default_but_the_model(tmp_pat
     install's default."""
     import hermes_yaml as yaml
 
-    import hermes_cli.config as cfg
-    from hermes_cli.config_defaults import DEFAULT_CONFIG
-    from hermes_cli.observability.shared_metrics_config_off_default import off_default_settings
+    import aither_cli.config as cfg
+    from aither_cli.config_defaults import DEFAULT_CONFIG
+    from aither_cli.observability.shared_metrics_config_off_default import off_default_settings
 
     home = tmp_path / "home"
     monkeypatch.setenv("HERMES_HOME", str(home))

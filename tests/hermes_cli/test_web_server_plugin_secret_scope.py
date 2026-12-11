@@ -6,7 +6,7 @@ import shutil
 
 import pytest
 
-from tests.hermes_cli import test_web_server as web_server_tests
+from tests.aither_cli import test_web_server as web_server_tests
 
 _EXAMPLE_PLUGIN_FIXTURE = web_server_tests._EXAMPLE_PLUGIN_FIXTURE
 _install_example_plugin = web_server_tests._install_example_plugin  # the fixture
@@ -34,8 +34,8 @@ class TestPluginAPISecretScopeProductionMount:
             pytest.skip("fastapi/starlette not installed")
 
         from hermes_constants import get_hermes_home
-        from hermes_cli import profiles
-        from hermes_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
+        from aither_cli import profiles
+        from aither_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
 
         default_home = get_hermes_home()
 
@@ -69,7 +69,7 @@ class TestPluginAPISecretScopeProductionMount:
             yield
         finally:
             set_multiplex_active(self._previous_multiplex)
-            from hermes_cli import plugins as plugins_mod
+            from aither_cli import plugins as plugins_mod
             for manager in list(plugins_mod._plugin_managers_by_home.values()):
                 host = getattr(manager, "_plugin_host_instance", None)
                 if host is not None:

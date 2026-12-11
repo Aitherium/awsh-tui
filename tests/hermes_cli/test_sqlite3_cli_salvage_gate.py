@@ -31,7 +31,7 @@ from persistence.sqlite.admin._lost_and_found import (
     find_sqlite3_cli,
     find_sqlite3_cli_refusal,
 )
-from hermes_cli.sqlite_runtime import is_sqlite_wal_reset_vulnerable
+from aither_cli.sqlite_runtime import is_sqlite_wal_reset_vulnerable
 
 LIVE_DB_SALVAGE_COMMAND = 'sqlite3 ~/.hermes/state.db ".recover"'
 
@@ -247,7 +247,7 @@ class TestEmittedCommandsSatisfyCliContract:
     def _namespace(source: Path, **overrides) -> argparse.Namespace:
         """The namespace hermes main() produces for `sessions recover`.
 
-        Mirrors the registrations in hermes_cli/main.py (sessions_recover
+        Mirrors the registrations in aither_cli/main.py (sessions_recover
         subparser): --source, --output, --inspect-only, --work-dir,
         --chunk-size (default 1000), --allow-partial, --report.
         """
@@ -268,7 +268,7 @@ class TestEmittedCommandsSatisfyCliContract:
         """Guard the test's own premise: the bare `--source <db>` shape the
         v1 banner printed (neither --inspect-only nor --output) is rejected
         with rc 2 by the real dispatcher."""
-        import hermes_cli.sessions_cmd as sc
+        import aither_cli.sessions_cmd as sc
 
         rc = sc.cmd_sessions(self._namespace(tmp_path / "state.db"))
         assert rc == 2
@@ -277,7 +277,7 @@ class TestEmittedCommandsSatisfyCliContract:
         """`--inspect-only` (stage 1 of the emitted sequence) must pass
         the contract gate and reach actual inspection work (rc 0/1, not
         the gate's 2)."""
-        import hermes_cli.sessions_cmd as sc
+        import aither_cli.sessions_cmd as sc
 
         source = tmp_path / "state.db"
         conn = sqlite3.connect(str(source))
@@ -295,7 +295,7 @@ class TestEmittedCommandsSatisfyCliContract:
     def test_output_stage_dispatches_past_gate(self, tmp_path):
         """`--output recovered-state.db` (stage 2) must pass the contract
         gate and reach actual recovery work (rc 0/1, not the gate's 2)."""
-        import hermes_cli.sessions_cmd as sc
+        import aither_cli.sessions_cmd as sc
 
         source = tmp_path / "state.db"
         conn = sqlite3.connect(str(source))

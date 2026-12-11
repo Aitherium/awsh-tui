@@ -41,7 +41,7 @@ class WsPublisherTransport:
         if ws_connect is None or self._dead:
             return
         from agent.proxy_bypass import loopback_connect_kwargs
-        from hermes_cli.gateway_client import gateway_owner_keepalive
+        from aither_cli.gateway_client import gateway_owner_keepalive
 
         try:
             self._ws = ws_connect(

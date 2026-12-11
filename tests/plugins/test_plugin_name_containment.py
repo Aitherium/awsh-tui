@@ -66,7 +66,7 @@ def test_escaped_dir_is_not_treated_as_bundled(tmp_path, monkeypatch, module, lo
     root = getattr(module, root_attr)
     escaped = root / _lexical_escape(root, target)
     host = _RecordingHost()
-    monkeypatch.setattr("hermes_cli.plugin_isolation.user_plugin_host", lambda: host)
+    monkeypatch.setattr("aither_cli.plugin_isolation.user_plugin_host", lambda: host)
 
     with pytest.raises(RuntimeError, match="routed to plugin host"):
         getattr(module, loader)(escaped)

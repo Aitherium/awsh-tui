@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import hermes_yaml as yaml
 
-from hermes_cli.config import DEFAULT_CONFIG
+from aither_cli.config import DEFAULT_CONFIG
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = REPO_ROOT / "scripts" / "docker_config_migrate.py"
@@ -225,8 +225,8 @@ def test_docker_config_migrate_leaves_file_untouched_on_unreadable_config(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A transient FailedConfigRead reports failed_step and exits cleanly without overwriting config."""
-    import hermes_cli.config as cfg
-    from hermes_cli.config_read_errors import FailedConfigRead
+    import aither_cli.config as cfg
+    from aither_cli.config_read_errors import FailedConfigRead
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     module = _load_script_module()

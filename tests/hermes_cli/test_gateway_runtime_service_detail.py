@@ -29,7 +29,7 @@ def _installed_vbs(home, configured, *, extra_env="", extra_line=""):
         '  env.Item("PYTHONPATH") = "C:\\\\Hermes;" & existing_pp', 'Else',
         '  env.Item("PYTHONPATH") = "C:\\\\Hermes"', 'End If',
         f'sh.CurrentDirectory = "{home}"',
-        f'sh.Run "{sys.executable} -m hermes_cli.main gateway run", 0, False',
+        f'sh.Run "{sys.executable} -m aither_cli.main gateway run", 0, False',
     ]) + "\n", encoding="utf-8")
     return script
 
@@ -37,8 +37,8 @@ def _installed_vbs(home, configured, *, extra_env="", extra_line=""):
 def _windows_refusal(tmp_path, monkeypatch, *, xml_rc=0, whoami=None, launcher_env="", run_level="",
                      launcher_home=None, launcher_line="", launcher_edit=None,
                      xml_error="ERROR: Access is denied.\r\n"):
-    from hermes_cli import gateway_runtime_service as service
-    from hermes_cli.gateway_windows import _build_scheduled_task_xml
+    from aither_cli import gateway_runtime_service as service
+    from aither_cli.gateway_windows import _build_scheduled_task_xml
 
     home = tmp_path / "profile"
     home.mkdir()
@@ -142,9 +142,9 @@ def test_child_output_in_a_refusal_is_redacted(tmp_path, monkeypatch):
     ("environment_unreadable", ["show-environment exited 3", "Failed to connect to bus"]),
 ])
 def test_ensure_reports_which_unit_check_failed(case, needles, tmp_path, monkeypatch):
-    from hermes_cli import gateway as gw
-    from hermes_cli import gateway_runtime as runtime
-    from hermes_cli.gateway_runtime_service import service_suffix
+    from aither_cli import gateway as gw
+    from aither_cli import gateway_runtime as runtime
+    from aither_cli.gateway_runtime_service import service_suffix
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     home = tmp_path / "custom root"
@@ -153,8 +153,8 @@ def test_ensure_reports_which_unit_check_failed(case, needles, tmp_path, monkeyp
     unit = tmp_path / ".config/systemd/user" / f"hermes-gateway-{service_suffix(home)}.service"
     unit.parent.mkdir(parents=True)
     unit.write_text("[Service]\n", encoding="utf-8")
-    command = "/bin/echo hermes_cli.main gateway run" if case == "wrong_command" else (
-        f"{sys.executable} -m hermes_cli.main gateway run")
+    command = "/bin/echo aither_cli.main gateway run" if case == "wrong_command" else (
+        f"{sys.executable} -m aither_cli.main gateway run")
     props = dict(LoadState="loaded", ActiveState="inactive", SubState="dead", UnitFileState="enabled",
                  User=str(os.getuid()), DynamicUser="yes" if case == "dynamic_user" else "no",
                  Environment=f'"HERMES_HOME={home}" "HERMES_SUPERVISED_CHILD=1"',

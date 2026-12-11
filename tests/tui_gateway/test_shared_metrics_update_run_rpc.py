@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from hermes_cli.observability import relay_shared_metrics
-from hermes_cli.observability import shared_metrics_contract as contract
+from aither_cli.observability import relay_shared_metrics
+from aither_cli.observability import shared_metrics_contract as contract
 from tui_gateway import server
 
 

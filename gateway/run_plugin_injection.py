@@ -140,14 +140,14 @@ class GatewayPluginInjectionMixin:
     def _install_plugin_message_injector(self) -> None:
         """Publish this live gateway's plugin message scheduler process-wide. Runs on the gateway
         loop at startup: its context is the one every plugin-triggered turn starts from."""
-        from hermes_cli.plugins import publish_gateway_message_host
+        from aither_cli.plugins import publish_gateway_message_host
 
         self._plugin_injection_context = contextvars.copy_context()
         publish_gateway_message_host(self, self._schedule_plugin_message_injection)
 
     def _clear_plugin_message_injector(self) -> None:
         """Remove this runner's scheduler without clobbering a newer owner."""
-        from hermes_cli.plugins import clear_published_gateway_message_host
+        from aither_cli.plugins import clear_published_gateway_message_host
 
         clear_published_gateway_message_host(self)
 

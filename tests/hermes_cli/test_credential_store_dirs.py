@@ -25,7 +25,7 @@ def home(tmp_path, monkeypatch):
 def _written_stores(home: Path) -> list[Path]:
     from agent.vault_store import VaultStore
     from gateway import pairing
-    from hermes_cli.web_server_messaging import _whatsapp_session_path
+    from aither_cli.web_server_messaging import _whatsapp_session_path
     from plugins.platforms.matrix.adapter import MatrixAdapter
 
     assert pairing.PAIRING_DIR is None
@@ -41,7 +41,7 @@ def _written_stores(home: Path) -> list[Path]:
 
 
 def test_op_env_is_the_file_the_loader_bootstraps_from(home, monkeypatch):
-    from hermes_cli.env_loader import _bootstrap_env
+    from aither_cli.env_loader import _bootstrap_env
 
     monkeypatch.delenv("OP_SERVICE_ACCOUNT_TOKEN", raising=False)
     (home / ".op.env").write_text("OP_SERVICE_ACCOUNT_TOKEN=FAKE-op-token\n", encoding="utf-8")
@@ -55,7 +55,7 @@ def test_every_surface_refuses_the_stores(home, monkeypatch):
 def _assert_refused_everywhere(home, monkeypatch, paths):
     import agent.file_safety as fs
     from gateway.platforms import base
-    from hermes_cli.web_routers.files import _is_sensitive_path
+    from aither_cli.web_routers.files import _is_sensitive_path
 
     monkeypatch.setattr(fs, "_hermes_home_path", lambda: home)
     monkeypatch.setattr(fs, "_hermes_root_path", lambda: home)
@@ -94,7 +94,7 @@ def test_case_variants_of_the_stores_are_refused(home, monkeypatch):
 
 
 def test_ordinary_files_with_similar_names_stay_usable(home):
-    from hermes_cli.web_routers.files import _is_sensitive_path
+    from aither_cli.web_routers.files import _is_sensitive_path
 
     for rel in ("notes/vault/todo.md", "projects/session/log.txt", "docs/store/readme.md"):
         assert not _is_sensitive_path(home / rel), rel

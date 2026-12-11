@@ -1,4 +1,4 @@
-"""Unit and cross-reader parity tests for ``hermes_cli.dotenv_parser`` (CFG-06 / #166432)."""
+"""Unit and cross-reader parity tests for ``aither_cli.dotenv_parser`` (CFG-06 / #166432)."""
 
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ import pytest
 from agent.secret_scope import build_profile_secret_scope
 from gateway.config import Platform
 from gateway.run_adapters import GatewayAdapterLifecycleMixin
-from hermes_cli import dotenv_parser, env_loader
-from hermes_cli.gateway_setup_service import _expand_choice_from_dotenv
-from hermes_cli.profile_channels import _env_values, shared_channel_credentials
-from hermes_cli.web_routers.backend_migration import _secret_values
+from aither_cli import dotenv_parser, env_loader
+from aither_cli.gateway_setup_service import _expand_choice_from_dotenv
+from aither_cli.profile_channels import _env_values, shared_channel_credentials
+from aither_cli.web_routers.backend_migration import _secret_values
 
 
 class TestDotenvParserCore:
@@ -162,7 +162,7 @@ class TestLaunchAndRoutedParity:
         launch_home.mkdir()
         managed_dir.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(launch_home))
-        monkeypatch.setattr("hermes_cli.managed_scope.get_managed_dir", lambda: managed_dir)
+        monkeypatch.setattr("aither_cli.managed_scope.get_managed_dir", lambda: managed_dir)
 
         (launch_home / ".env").write_text("TELEGRAM_BOT_TOKEN=user-tok\n", encoding="utf-8")
         (managed_dir / ".env").write_text("TELEGRAM_BOT_TOKEN=managed-tok\n", encoding="utf-8")
@@ -178,7 +178,7 @@ class TestLaunchAndRoutedParity:
         managed_dir.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(home))
         monkeypatch.delenv("MY_CHOICE", raising=False)
-        monkeypatch.setattr("hermes_cli.managed_scope.get_managed_dir", lambda: managed_dir)
+        monkeypatch.setattr("aither_cli.managed_scope.get_managed_dir", lambda: managed_dir)
 
         (managed_dir / ".env").write_text(
             "MY_CHOICE=decline\nHERMES_DASHBOARD_BASIC_AUTH_PASSWORD=managed-pass-9999\n",
@@ -205,14 +205,14 @@ class TestLaunchAndRoutedParity:
         routed_home.mkdir(parents=True)
         managed_dir.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(launch_home))
-        monkeypatch.setattr("hermes_cli.managed_scope.get_managed_dir", lambda: managed_dir)
+        monkeypatch.setattr("aither_cli.managed_scope.get_managed_dir", lambda: managed_dir)
 
         (routed_home / ".env").write_text("DATA_DIR=${HERMES_HOME}/data\n", encoding="utf-8")
         assert build_profile_secret_scope(routed_home)["DATA_DIR"] == f"{routed_home}/data"
         assert env_loader.resolve_home_dotenv(routed_home, include_managed=False)["DATA_DIR"] == f"{routed_home}/data"
 
         (managed_dir / ".env").write_text("MANAGED_KEY=admin-val\n", encoding="utf-8")
-        monkeypatch.setattr("hermes_cli.env_loader._home_runs_elsewhere", lambda _h: True)
+        monkeypatch.setattr("aither_cli.env_loader._home_runs_elsewhere", lambda _h: True)
         assert env_loader.resolve_home_dotenv(routed_home, include_managed=False) == {}
         assert env_loader.resolve_home_dotenv(routed_home) == {"MANAGED_KEY": "admin-val"}
 
@@ -223,7 +223,7 @@ class TestLaunchAndRoutedParity:
         routed_home = launch_home / "profiles" / "sat"
         routed_home.mkdir(parents=True)
         monkeypatch.setenv("HERMES_HOME", str(launch_home))
-        monkeypatch.setattr("hermes_cli.managed_scope.get_managed_dir", lambda: None)
+        monkeypatch.setattr("aither_cli.managed_scope.get_managed_dir", lambda: None)
         monkeypatch.setenv("LAUNCH_ONLY_TOKEN", "launch-secret")
         (routed_home / ".env").write_text("SAT_TOKEN=${LAUNCH_ONLY_TOKEN:-sat-default}\n", encoding="utf-8")
         (launch_home / ".env").write_text("OWN_TOKEN=${LAUNCH_ONLY_TOKEN:-launch-default}\n", encoding="utf-8")
@@ -248,7 +248,7 @@ class TestLaunchAndRoutedParity:
     def test_launcher_template_blocker_handles_bare_sign_in_key(self, tmp_path):
         """Regression for Greptile/Argus blocker: bare sign-in keys must not raise KeyError."""
         from types import SimpleNamespace
-        from hermes_cli.gateway_migrate_backends_plan import launcher_template_blocker
+        from aither_cli.gateway_migrate_backends_plan import launcher_template_blocker
 
         home = tmp_path / "home"
         home.mkdir()

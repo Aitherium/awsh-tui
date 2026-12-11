@@ -20,7 +20,7 @@ async def probe(peer, target, kind):
     from gateway.session_authority import initialize_session_authority
     from gateway.session_contract import SessionRef
     from gateway.run_api import start_gateway_api, stop_gateway_api
-    from hermes_cli import web_server
+    from aither_cli import web_server
     from run_agent import AIAgent
     from approval.gate import resolve_gateway_approval
 
@@ -29,7 +29,7 @@ async def probe(peer, target, kind):
     api = await start_gateway_api(runner)
     port = api.socket.getsockname()[1]
     web_server.app.state.auth_required = True
-    from hermes_cli.dashboard_auth.ws_tickets import mint_ticket
+    from aither_cli.dashboard_auth.ws_tickets import mint_ticket
     sid = None
     sockets = []
 

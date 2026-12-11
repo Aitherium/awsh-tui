@@ -72,7 +72,7 @@ def test_new_root_climb_and_module_sys_path_edit_fail_and_name_the_owner(tmp_pat
     }
     rises = lint.regressions(lint.tally(lint.collect(tmp_path)), {"root_from_file": {"top.py": 1}})
     assert rises == ["root_from_file: pkg/sub/mod.py (1, baseline 0)", "module_sys_path: pkg/sub/mod.py (1, baseline 0)"]
-    assert "hermes_cli._startup_fast.project_root_str()" in lint.FIX_HINT
+    assert "aither_cli._startup_fast.project_root_str()" in lint.FIX_HINT
 
 
 def test_a_moved_file_is_judged_where_it_is_and_a_climb_to_its_old_root_blocks(tmp_path, monkeypatch):

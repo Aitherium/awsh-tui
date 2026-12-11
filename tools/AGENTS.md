@@ -68,7 +68,7 @@ Rules for tool code:
 - **`_last_resolved_tool_names`** is a process-global in `tools/schemas.py`; `_run_single_child()` in
   `agent/subagents/spawn.py` saves/restores it around child runs — readers may see it stale mid-delegation.
 - New tools integrate with existing setup UX (`hermes tools`, `hermes setup`, auto-install) rather
-  than a raw env var; secrets go in `OPTIONAL_ENV_VARS` (`hermes_cli/AGENTS.md`).
+  than a raw env var; secrets go in `OPTIONAL_ENV_VARS` (`aither_cli/AGENTS.md`).
 
 ## Toolsets (`tools/toolsets.py`)
 

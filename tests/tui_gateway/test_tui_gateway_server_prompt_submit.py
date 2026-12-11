@@ -64,7 +64,7 @@ def test_prompt_submit_releases_old_history_before_heap_trim(monkeypatch, tmp_pa
         profile = types.SimpleNamespace(reset=lambda: order.append("reset_profile"))  # released after trim
         monkeypatch.setattr(server, "_profile_runtime_scope_tokens", lambda _home, **_kw: profile)
         monkeypatch.setattr(server, "_session_profile_runtime_scope", lambda _session, **_kw: contextlib.nullcontext())
-        monkeypatch.setattr("hermes_cli.mem_trim.trim_memory", _trim)
+        monkeypatch.setattr("aither_cli.mem_trim.trim_memory", _trim)
 
         resp = server.handle_request(
             {"id": "1", "method": "prompt.submit", "params": {"session_id": "sid_trim", "text": "hi"}})
@@ -759,7 +759,7 @@ def test_reload_env_rpc_surfaces_errors(monkeypatch):
         raise RuntimeError("env path locked")
 
     fake = types.SimpleNamespace(reload_env=_broken)
-    with patch.dict(sys.modules, {"hermes_cli.config": fake}):
+    with patch.dict(sys.modules, {"aither_cli.config": fake}):
         resp = server.handle_request({"id": "1", "method": "reload.env", "params": {}})
 
     assert "error" in resp
@@ -804,7 +804,7 @@ def test_make_agent_uses_session_runtime_overrides(monkeypatch):
         }
 
     monkeypatch.setattr(
-        "hermes_cli.runtime_provider.resolve_runtime_provider",
+        "aither_cli.runtime_provider.resolve_runtime_provider",
         fake_resolve_runtime_provider,
     )
 

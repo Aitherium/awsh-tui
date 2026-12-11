@@ -44,7 +44,7 @@ def codex_cloudflare_headers(access_token: str, *, base_url: str = CODEX_AUX_BAS
     OAuth JWT (see :func:`codex_account_headers`).
     """
     if is_official_codex_base_url(base_url):
-        from hermes_cli.version_info import get_version_info
+        from aither_cli.version_info import get_version_info
         headers = {
             "User-Agent": f"HermesAgent/{get_version_info().base_version}",
             "originator": "hermes-agent",
@@ -87,9 +87,9 @@ def codex_account_headers(access_token: str) -> dict[str, str]:
 
 def _codex_compression_enabled() -> bool:
     """``agent.codex_request_compression`` (default on)."""
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from aither_cli.config_backend import ConfigBackendUnavailable
     try:
-        from hermes_cli.config import cfg_get, load_config_readonly
+        from aither_cli.config import cfg_get, load_config_readonly
         return cfg_get(load_config_readonly(), "agent", "codex_request_compression", default=True) is not False
     # The caller drops its whole HTTP client on an exception, and a refused backend read is a
     # SystemExit that would end the gateway turn worker; plain JSON is the safe answer for both.

@@ -8,9 +8,9 @@ import sys
 
 import pytest
 
-from hermes_cli import update_cmd, update_cmd_fleet, update_cmd_fleet_verify as fleet_verify, update_cmd_maint
-from hermes_cli import update_receipt
-from hermes_cli.update_inventory import RuntimeRecord, UpdatePlan
+from aither_cli import update_cmd, update_cmd_fleet, update_cmd_fleet_verify as fleet_verify, update_cmd_maint
+from aither_cli import update_receipt
+from aither_cli.update_inventory import RuntimeRecord, UpdatePlan
 
 _WATCHED = ("subprocess.Popen", "os.posix_spawn", "os.fork", "os.exec", "os.system", "socket.connect")
 _events: list[tuple] = []
@@ -56,7 +56,7 @@ def test_the_fleet_check_prints_main_s_text_and_starts_nothing(plan, monkeypatch
     monkeypatch.setattr(update_cmd, "_surviving_pre_update_serve_runtimes", lambda plan: [])
     monkeypatch.setattr(update_cmd_maint, "_refresh_dashboard_after_update", lambda **kwargs: set())
     monkeypatch.setattr(update_receipt, "_code_identity", lambda **kwargs: {})
-    monkeypatch.setattr("hermes_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: None)
+    monkeypatch.setattr("aither_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: None)
     snapshot = [{"profile": "default", "pid": 1234, "state": "current"}]
     monkeypatch.setattr(fleet_verify, "_collect_fleet_snapshot", lambda outcome, rows_expected: snapshot)
 

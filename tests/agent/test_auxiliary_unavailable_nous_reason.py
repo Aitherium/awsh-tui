@@ -10,7 +10,7 @@ import pytest
 import hermes_yaml as yaml
 
 import agent.auxiliary_unavailable as unavailable
-from hermes_cli.auth_constants import AuthError
+from aither_cli.auth_constants import AuthError
 
 
 def _reset(monkeypatch):
@@ -26,7 +26,7 @@ def test_goal_judge_reason_names_nous_auth_failure_and_still_fails_open(tmp_path
         "model": {"provider": "nous", "default": "test-model"},
         "auxiliary": {"goal_judge": {"provider": "nous", "model": "test-model"}},
     }), encoding="utf-8")
-    from hermes_cli.goals import judge_goal
+    from aither_cli.goals import judge_goal
 
     verdict, reason, parse_failed, wait_directive, judge_errored = judge_goal(
         "ship the fix", "edited the file and ran the tests", timeout=5)
@@ -93,7 +93,7 @@ def _unreadable_auth_store(provider):
 def test_dead_credential_with_missing_code_still_warns(caplog, monkeypatch, state_reader):
     """A ``nous_auth_missing*`` code still warns when a login is stored, or the store can't be read."""
     _reset(monkeypatch)
-    monkeypatch.setattr("hermes_cli.auth.get_provider_auth_state", state_reader)
+    monkeypatch.setattr("aither_cli.auth.get_provider_auth_state", state_reader)
     dead = AuthError("Session expired and no refresh token is available.", provider="nous",
                      code="nous_auth_missing_refresh_token", relogin_required=True)
 
@@ -109,7 +109,7 @@ def test_debug_for_a_message_does_not_hide_a_later_warning(caplog, monkeypatch):
     missing = AuthError("Hermes is not logged into Nous Portal.", provider="nous", code="nous_auth_missing",
                         relogin_required=True)
     states = iter([{}, {"tokens": {"access_token": "stale"}}])
-    monkeypatch.setattr("hermes_cli.auth.get_provider_auth_state", lambda provider: next(states))
+    monkeypatch.setattr("aither_cli.auth.get_provider_auth_state", lambda provider: next(states))
 
     with caplog.at_level(logging.DEBUG, logger="agent.auxiliary_unavailable"):
         first = unavailable.record_nous_credential_failure(missing)

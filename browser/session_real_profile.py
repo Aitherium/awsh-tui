@@ -58,7 +58,7 @@ def real_profile_fallback_note(err: str) -> str:
 def _unsupported_reason(browser) -> Optional[str]:
     """Why the default browser's profile can't be used, else None. A pre-release channel lives in a profile
     dir we don't resolve; normalizing it to the stable family would drive a DIFFERENT account."""
-    from hermes_cli.browser_connect import UNSUPPORTED_CHANNEL
+    from aither_cli.browser_connect import UNSUPPORTED_CHANNEL
     if browser is None:
         return (_RP + "your default browser is not a supported Chromium browser (Chrome, Edge, Brave, "
                 "Brave Origin, Chromium). Real-profile browsing requires a Chromium default; set one or turn the toggle off.")
@@ -71,7 +71,7 @@ def _unsupported_reason(browser) -> Optional[str]:
 
 def _snapshot_error(err: str) -> str:
     """A locked profile adds the approved-close command, which the agent must ASK the user about first."""
-    from hermes_cli.browser_connect import _PROFILE_LOCKED_PREFIX
+    from aither_cli.browser_connect import _PROFILE_LOCKED_PREFIX
     if err and err.startswith(_PROFILE_LOCKED_PREFIX):
         return (err[len(_PROFILE_LOCKED_PREFIX):] + " To close it (only after the user approves — it "
                 "quits their browser and loses unsaved tabs), run: `hermes browser close-profile`; the next "
@@ -103,7 +103,7 @@ def _consent_revoked() -> tuple[None, None]:
     revoking consent actually removes the credential copies."""
     terminate_real_profile_browser()
     try:
-        from hermes_cli.browser_connect import cleanup_real_profile_snapshots
+        from aither_cli.browser_connect import cleanup_real_profile_snapshots
         cleanup_real_profile_snapshots()
     except OSError as exc:
         logger.debug("real-profile cleanup-on-consent-off failed: %s", exc)
@@ -149,7 +149,7 @@ def _live_cookie_count(cdp_url: str) -> Optional[int]:
 def _purged_copy_error(browser_name: str, copy_dir: str, copied: int, live: int) -> str:
     """Drop the snapshot's done marker of a copy whose cookies Chromium deleted, so a later locked-profile
     launch can't reuse that signed-out copy as if it held the user's logins; the launcher stops the browser."""
-    from hermes_cli.browser_connect import _SNAPSHOT_DONE_MARKER
+    from aither_cli.browser_connect import _SNAPSHOT_DONE_MARKER
     with contextlib.suppress(OSError):
         os.unlink(os.path.join(copy_dir, _SNAPSHOT_DONE_MARKER))
     return (f"{_RP}{browser_name} deleted the copied cookies when it started on the copy ({live} of {copied} "
@@ -160,7 +160,7 @@ def _purged_copy_error(browser_name: str, copy_dir: str, copied: int, live: int)
 
 
 def _launch(browser_name: str) -> tuple[Optional[str], Optional[str]]:
-    from hermes_cli.browser_connect import chromium_executable, real_profile_copy_dir, snapshot_real_profile
+    from aither_cli.browser_connect import chromium_executable, real_profile_copy_dir, snapshot_real_profile
     from browser.launcher import launch_chromium
     from browser.session import ensure_screen_for_headed_chromium
     real_binary = chromium_executable(browser_name)
@@ -228,7 +228,7 @@ def real_profile_cdp() -> tuple[Optional[str], Optional[str]]:
         running = get_browser(real_profile_key())
         if running is not None:
             return running.cdp_url, None
-        from hermes_cli.browser_connect import detect_default_chromium
+        from aither_cli.browser_connect import detect_default_chromium
         browser_name = detect_default_chromium()
         unsupported = _unsupported_reason(browser_name)
         if unsupported:

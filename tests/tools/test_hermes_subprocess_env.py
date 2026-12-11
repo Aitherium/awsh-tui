@@ -123,7 +123,7 @@ class TestTierInvariants:
     def test_left_core_secrets_stripped_without_their_plugin(self):
         """A feature that left core for a catalog plugin keeps its credentials out of children even
         when the plugin is not installed (no manifest declares them then)."""
-        from hermes_cli.left_core_migration import LEFT_CORE
+        from aither_cli.left_core_migration import LEFT_CORE
         names = {"HASS_TOKEN"} | {n for feature in LEFT_CORE for n in feature.secret_env}
         for inherit in (False, True):
             assert not names & set(_build({n: "secret" for n in names}, inherit_credentials=inherit))
@@ -296,7 +296,7 @@ class TestInternalDynamicSecrets:
             assert "OSC7577_TOKEN" not in hermes_subprocess_env(inherit_credentials=True)
 
     def test_hermes_proxy_token_registered_and_scrubbed_from_subprocesses(self):
-        from hermes_cli.config import OPTIONAL_ENV_VARS
+        from aither_cli.config import OPTIONAL_ENV_VARS
 
         assert OPTIONAL_ENV_VARS.get("HERMES_PROXY_TOKEN", {}).get("password") is True
         assert "HERMES_PROXY_TOKEN" in _ALWAYS_STRIP_KEYS

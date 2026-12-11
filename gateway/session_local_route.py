@@ -15,7 +15,7 @@ def resolve_launch_route(params: dict, config: dict) -> dict:
     model = params.get('model')
     if not isinstance(model, str) or not model.strip() or 'base_url' in params or 'api_key' in params:
         return params
-    from hermes_cli.model_switch import resolve_startup_model_route
+    from aither_cli.model_switch import resolve_startup_model_route
     model_cfg = config.get('model')
     if not isinstance(model_cfg, dict):
         model_cfg = {}
@@ -45,6 +45,6 @@ def entry_default_model(params: dict, config: dict) -> str:
     provider = params.get('provider')
     if 'model' in params or not isinstance(provider, str) or not provider.strip():
         return ''
-    from hermes_cli.runtime_provider_custom import _get_named_custom_provider
+    from aither_cli.runtime_provider_custom import _get_named_custom_provider
     entry = _get_named_custom_provider(provider.strip(), config=config, resolve_credentials=False)
     return str((entry or {}).get('model') or '').strip()

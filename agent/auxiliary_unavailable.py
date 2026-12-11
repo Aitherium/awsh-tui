@@ -33,7 +33,7 @@ _logged_nous_details: set[tuple[str, int]] = set()
 
 def _nous_auth_state() -> Optional[dict]:
     """Persisted Nous auth state (``{}`` when there is none), or None when the store could not be read."""
-    from hermes_cli.auth import get_provider_auth_state
+    from aither_cli.auth import get_provider_auth_state
 
     try:
         return get_provider_auth_state("nous") or {}
@@ -50,8 +50,8 @@ def _quarantined_nous_error(exc: BaseException, state: Optional[dict]) -> BaseEx
     carries the message and code the user needs (#42177). ``format_auth_error`` appends the
     remediation sentence with a space, so an unterminated message reads "Invalid refresh token Run …".
     """
-    from hermes_cli.auth import AuthError
-    from hermes_cli.auth_nous import _terminal_quarantine_marker
+    from aither_cli.auth import AuthError
+    from aither_cli.auth_nous import _terminal_quarantine_marker
 
     with contextlib.suppress(Exception):
         marker = _terminal_quarantine_marker(state or {})
@@ -85,7 +85,7 @@ def pool_cooldown_message(provider_id: str, *, rate_limited_only: bool = False) 
     unless every live bench is a 429, so an auth or billing bench keeps its own remedy.
     """
     from agent.credential_pool import STATUS_DEAD, PooledCredential, _exhausted_until
-    from hermes_cli.auth import read_credential_pool
+    from aither_cli.auth import read_credential_pool
 
     entries = []
     with contextlib.suppress(Exception):
@@ -160,7 +160,7 @@ def pool_billing_message(
         if pool is not None:
             entries = list(pool.entries())
         else:
-            from hermes_cli.auth import read_credential_pool
+            from aither_cli.auth import read_credential_pool
 
             entries = [PooledCredential.from_dict(provider_id, e)
                        for e in read_credential_pool(provider_id) if isinstance(e, dict)]
@@ -234,11 +234,11 @@ def missing_provider_credentials_message(provider_id: str) -> str:
         return cooldown
     pconfig = None
     with contextlib.suppress(Exception):
-        from hermes_cli.auth import PROVIDER_REGISTRY
+        from aither_cli.auth import PROVIDER_REGISTRY
         pconfig = PROVIDER_REGISTRY.get(provider_id)
     env_vars = tuple(getattr(pconfig, "api_key_env_vars", None) or ())
     problem, remedy = "no API key was found", ""
-    from hermes_cli.local_runtime.endpoint import LLAMACPP_ALIASES
+    from aither_cli.local_runtime.endpoint import LLAMACPP_ALIASES
     if provider_id in LLAMACPP_ALIASES:
         problem, remedy = "no local llama.cpp server is running", "Start it in Settings → Providers → Local models"
     elif env_vars:
@@ -260,7 +260,7 @@ def _nous_credential_present(exc: BaseException, state: Optional[dict]) -> bool:
     is the normal condition for users who never chose Nous, and the auto-route walk hits it on every
     discovery pass. An unreadable store (*state* None) counts as present, so it still warns.
     """
-    from hermes_cli.auth import _NOUS_AUTH_MISSING_CODES
+    from aither_cli.auth import _NOUS_AUTH_MISSING_CODES
 
     code = getattr(exc, "code", None)
     if code and str(code) not in _NOUS_AUTH_MISSING_CODES:
@@ -275,7 +275,7 @@ def record_nous_credential_failure(exc: BaseException) -> str:
     WARNING otherwise (including an unreadable auth store). Keying on the level too means an earlier
     DEBUG for the same text never hides a later WARNING.
     """
-    from hermes_cli.auth import format_auth_error
+    from aither_cli.auth import format_auth_error
 
     state = _nous_auth_state()
     exc = _quarantined_nous_error(exc, state)

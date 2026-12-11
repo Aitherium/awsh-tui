@@ -249,7 +249,7 @@ def test_an_ended_turns_reply_speech_leaves_the_mic_with_the_running_turn(mic, t
     listener once the speech ends."""
     a, b = _session(tmp_path, "sid-a", "a"), _session(tmp_path, "sid-b", "b")
     speaking = threading.Event()
-    monkeypatch.setitem(sys.modules, "hermes_cli.voice", types.SimpleNamespace(
+    monkeypatch.setitem(sys.modules, "aither_cli.voice", types.SimpleNamespace(
         speak_text=lambda text, stop=None: speaking.wait(10)))
     _arm_as(a)
     wait_until(lambda: len(mic.listens) == 1)
@@ -471,7 +471,7 @@ def test_a_stop_phrase_mid_generation_ends_the_voice_chat(mic, tmp_path, monkeyp
     voice chat, emitted as the explicit stop_phrase signal."""
     a = _session(tmp_path, "sid-a", "a")
     mic.text = "stop"  # the default voice.stop_phrases
-    monkeypatch.setitem(sys.modules, "hermes_cli.voice", types.SimpleNamespace(stop_continuous=lambda **_kw: None))
+    monkeypatch.setitem(sys.modules, "aither_cli.voice", types.SimpleNamespace(stop_continuous=lambda **_kw: None))
     _arm_as(a)
     wait_until(lambda: len(mic.listens) == 1)
     mic.trip.set()

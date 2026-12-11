@@ -15,7 +15,7 @@ _REPO = Path(__file__).resolve().parents[2]
 
 def _write_key_from_another_process(home: Path, key: str, value: str) -> None:
     code = ("import sys, json\n"
-            "from hermes_cli.config_backend import write_config_key\n"
+            "from aither_cli.config_backend import write_config_key\n"
             "write_config_key(sys.argv[1], sys.argv[2], json.loads(sys.argv[3]))\n")
     subprocess.run([sys.executable, "-c", code, str(home / "config.yaml"), key, value],
                    cwd=_REPO, env={"HERMES_HOME": str(home), "HOME": str(home.parent), "PATH": "/usr/bin:/bin",
@@ -39,7 +39,7 @@ def prepared(tmp_path, monkeypatch):
 def test_an_unrelated_key_written_meanwhile_neither_refuses_nor_is_lost(prepared):
     """The default install of a platform plugin enabled it while the user answered the dashboard's metrics
     prompt: the whole-file compare refused the enable, leaving the plugin installed but disabled."""
-    from hermes_cli.runtime_state import finish_publication, runtime_lock
+    from aither_cli.runtime_state import finish_publication, runtime_lock
     from hermes_yaml import safe_load
     from pm.publication import PluginSelection
 
@@ -57,7 +57,7 @@ def test_an_unrelated_key_written_meanwhile_neither_refuses_nor_is_lost(prepared
 
 
 def test_a_plugin_selection_written_meanwhile_still_refuses_and_survives(prepared):
-    from hermes_cli.runtime_state import runtime_lock
+    from aither_cli.runtime_state import runtime_lock
     from pm.publication import PluginSelection, SelectionChanged
 
     home, repo = prepared

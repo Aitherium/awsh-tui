@@ -52,7 +52,7 @@ _PRELUDE = (
 )
 
 _OWNER = _PRELUDE + (
-    "from hermes_cli.process_identity import attach_self_to_kill_on_close_job\n"
+    "from aither_cli.process_identity import attach_self_to_kill_on_close_job\n"
     "attach_self_to_kill_on_close_job()\n"  # the owner's boot step (gateway/run.py)
     "from plugins.platforms.whatsapp.adapter import _spawn_bridge_process\n"
     "try:\n"
@@ -62,7 +62,7 @@ _OWNER = _PRELUDE + (
 )
 
 _DESKTOP_LAUNCH = _PRELUDE + (
-    "from hermes_cli.bundled_app import launch_detached\n"
+    "from aither_cli.bundled_app import launch_detached\n"
     "try:\n"
     "    report(launch_detached(SLEEPER))\n"
     "except PermissionError:\n"
@@ -83,7 +83,7 @@ def _kernel32():
 
 def _job(flags: int) -> int:
     """The enclosing job; closing it kills whatever the run left inside."""
-    from hermes_cli.update_lock import new_kill_on_close_job
+    from aither_cli.update_lock import new_kill_on_close_job
 
     return new_kill_on_close_job(flags & ~_KILL_ON_CLOSE)
 
@@ -101,7 +101,7 @@ def _in_job(k, pid: int, job: int) -> bool:
 
 def _run_in_job(job: int, source: str, pid_file: Path) -> tuple[subprocess.Popen, int | None]:
     """Start ``source`` inside ``job``; return the driver and the pid it reported (None: it exited)."""
-    from hermes_cli.update_lock import CREATE_SUSPENDED, assign_to_job, resume_suspended_child
+    from aither_cli.update_lock import CREATE_SUSPENDED, assign_to_job, resume_suspended_child
 
     driver = subprocess.Popen([_PYTHON, "-I", "-c", source, str(pid_file)], cwd=str(pid_file.parent),
                               creationflags=CREATE_SUSPENDED)

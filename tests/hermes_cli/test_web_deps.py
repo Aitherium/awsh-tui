@@ -1,9 +1,9 @@
 """``web_deps`` late binding resolves against a complete module.
 
 Router helpers also run outside the dashboard app: a plugin's host process can call
-``config_env.get_env_vars`` from worker threads without ever importing ``hermes_cli.web_server``.
+``config_env.get_env_vars`` from worker threads without ever importing ``aither_cli.web_server``.
 Two such first calls both resolve ``late("_channel_managed_env_keys",
-"hermes_cli.web_server_messaging")``; the second one got the module the first was still importing
+"aither_cli.web_server_messaging")``; the second one got the module the first was still importing
 and failed with "partially initialized module ... (most likely due to a circular import)".
 """
 
@@ -12,7 +12,7 @@ from __future__ import annotations
 import importlib
 import sys
 
-from hermes_cli import web_deps
+from aither_cli import web_deps
 from tests.held_import import held_import
 
 _TARGET = "hermes_test_late_target"
@@ -33,7 +33,7 @@ def test_a_module_resolving_itself_during_its_own_import_sees_its_partial_self(t
     module, as a plain ``import`` would, instead of waiting for its own import."""
     name = "hermes_test_late_self"
     (tmp_path / f"{name}.py").write_text(
-        "from hermes_cli import web_deps\n"
+        "from aither_cli import web_deps\n"
         "EARLY = 1\n"
         f"SEEN = web_deps.LateState('EARLY', {name!r}) == 1\n",
         encoding="utf-8",

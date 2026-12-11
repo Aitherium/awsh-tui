@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 from websockets.sync.server import serve
 
-from hermes_cli import web_server_session_relay as relay_mod
+from aither_cli import web_server_session_relay as relay_mod
 
 _TOKEN = "c" * 43
 _HEADERS = {"X-Hermes-Session-Token": _TOKEN}
@@ -53,8 +53,8 @@ class _EchoGateway:
 
 @pytest.fixture
 def relayed_webapp(monkeypatch, tmp_path):
-    from hermes_cli import mcp_startup
-    from hermes_cli import web_server as server
+    from aither_cli import mcp_startup
+    from aither_cli import web_server as server
     from websockets.asyncio.client import connect
 
     launch = tmp_path / ".hermes"
@@ -197,8 +197,8 @@ class TestAttachOnlyTicketFallback:
 
     @pytest.fixture
     def attach_only(self, relayed_webapp, monkeypatch):
-        from hermes_cli import gateway_runtime
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli import gateway_runtime
+        from aither_cli.gateway_runtime import GatewayDiscovery
 
         monkeypatch.setattr(relay_mod, "_SETTLE_S", 0.0)
         monkeypatch.setattr(relay_mod, "attach_only_reason", lambda home=None: "windows_service_session")

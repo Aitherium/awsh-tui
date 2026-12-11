@@ -25,12 +25,12 @@ import time
 from dataclasses import fields, replace
 from typing import TYPE_CHECKING, Any, Literal, Mapping, Optional, Tuple
 
-from hermes_cli.auth import _OAUTH_GRANT_DEAD_CODES
-from hermes_cli.auth_constants import AuthError
+from aither_cli.auth import _OAUTH_GRANT_DEAD_CODES
+from aither_cli.auth_constants import AuthError
 
 if TYPE_CHECKING:  # pragma: no cover
     from agent.credential_pool import CredentialPool, PooledCredential
-    from hermes_cli.runtime_provider import PoolKey
+    from aither_cli.runtime_provider import PoolKey
 
 logger = logging.getLogger(__name__)
 _UNREADABLE_EXPIRY_WARNED: set[tuple[str, str]] = set()
@@ -65,8 +65,8 @@ def external_process_login(provider: str, *, mode: Literal["select", "choose", "
     """
     from agent.auxiliary_unavailable import pool_cooldown_message
     from agent.credential_pool import load_pool
-    from hermes_cli.auth_constants import MODEL_RATE_LIMITED_CODE
-    from hermes_cli.runtime_provider import choose_pool_key
+    from aither_cli.auth_constants import MODEL_RATE_LIMITED_CODE
+    from aither_cli.runtime_provider import choose_pool_key
 
     pool = load_pool(provider)
     picked = choose_pool_key(pool, provider, mode=mode)
@@ -90,7 +90,7 @@ def external_process_client_credentials(provider: str, main_runtime: Optional[Ma
     login is still in rotation the side task runs on it, since a fresh read of the pool names another row under
     ``round_robin`` (the saved order already moved past the pick) or ``random``.
     """
-    from hermes_cli.auth import resolve_external_process_provider_credentials
+    from aither_cli.auth import resolve_external_process_provider_credentials
 
     try:
         creds = resolve_external_process_provider_credentials(provider)
@@ -110,7 +110,7 @@ def main_login_entry(provider: str, main_runtime: Optional[Mapping[str, Any]], p
     too: two chats on two logins in one process must not share the client built for the first.
     """
     from agent.credential_pool import load_pool
-    from hermes_cli.auth_plugin_providers import pool_is_per_profile
+    from aither_cli.auth_plugin_providers import pool_is_per_profile
 
     login = (main_runtime or {}).get("api_key") if (main_runtime or {}).get("provider") == provider else None
     if not isinstance(login, str) or not login.strip() or not pool_is_per_profile(provider):

@@ -4,8 +4,8 @@ import threading
 
 import pytest
 
-from hermes_cli import ssh_workspace_fs
-from hermes_cli.ssh_workspace_fs import SshWorkspaceFs, SshWorkspaceFsError
+from aither_cli import ssh_workspace_fs
+from aither_cli.ssh_workspace_fs import SshWorkspaceFs, SshWorkspaceFsError
 
 
 class FakeEnv:
@@ -547,8 +547,8 @@ def test_ssh_workspace_probes_succeed_under_multiplex_with_env_passthrough(monke
     import subprocess
 
     from agent import secret_scope
-    from hermes_cli import profiles as profiles_mod, web_server
-    from hermes_cli.config import invalidate_env_cache
+    from aither_cli import profiles as profiles_mod, web_server
+    from aither_cli.config import invalidate_env_cache
     from starlette.testclient import TestClient
     from terminal_backends import env_passthrough, ssh as ssh_env
     from tests.waiting import wait_until

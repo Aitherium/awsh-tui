@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.profile_env import invalidate_env_file_cache
+from aither_cli.profile_env import invalidate_env_file_cache
 from agent.secret_scope import get_secret
 from gateway.run import _async_profile_runtime_scope, _profile_runtime_scope
 
@@ -93,7 +93,7 @@ async def _async_reenter(home: Path) -> str | None:
 async def test_reentry_after_a_hermes_config_write_reads_the_new_terminal_policy(profile_home):
     """A record prepared before a Hermes config write is never served after it: media delivery
     inside the same body must see the backend the turn just switched to."""
-    from hermes_cli.config import atomic_config_write
+    from aither_cli.config import atomic_config_write
     from terminal_backends.terminal_scope import terminal_env
 
     async with _async_profile_runtime_scope(profile_home):
@@ -149,7 +149,7 @@ async def test_a_config_outage_while_prefetching_is_left_to_the_body(profile_hom
     unprepared and the body's own bind meets the outage where it is handled."""
     import gateway.run as gateway_run
     from gateway.profile_scope_prefetch import prefetched_profile_scopes
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from aither_cli.config_backend import ConfigBackendUnavailable
 
     def outage(_home):
         raise ConfigBackendUnavailable("remote config backend unreachable")
@@ -176,7 +176,7 @@ async def test_a_failed_fresh_prefetch_never_serves_the_older_record(profile_hom
     own bind reads it, and the record an enclosing prefetch made before the edit never answers."""
     import gateway.run as gateway_run
     from gateway.profile_scope_prefetch import prefetched_profile_scopes
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from aither_cli.config_backend import ConfigBackendUnavailable
 
     def outage(_home):
         raise ConfigBackendUnavailable("remote config backend unreachable")

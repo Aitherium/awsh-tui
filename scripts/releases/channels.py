@@ -7,7 +7,7 @@ import http.client
 import secrets
 import uuid
 
-from hermes_cli.release_channels import (
+from aither_cli.release_channels import (
     ChannelError, ChannelNotFound, ChannelReader, artifact_key, build_prefix,
     canonical_json, channel_key, decode_json, package_versions, public_base as validate_public_base,
     validate_name, validate_record, validate_repository, validate_request, validate_manifest, require_sha256,
@@ -382,7 +382,7 @@ class ChannelPublisher:
     def _require_newer_versions(self, record: dict, request: dict, policy: str) -> None:
         from scripts.releases.semver import compare
         from scripts.releases.stable import windows_version
-        from hermes_cli.update_channel import published_canary_timestamp as canary_timestamp
+        from aither_cli.update_channel import published_canary_timestamp as canary_timestamp
         previous_head = record["head"]
         previous = self.store.get(previous_head["manifestKey"])
         if previous is None or hashlib.sha256(previous[0]).hexdigest() != previous_head["sha256"]:

@@ -20,7 +20,7 @@ def main():
         os.environ["HERMES_HOME"] = directory
         from fastapi import FastAPI
         from fastapi.testclient import TestClient
-        from hermes_cli.web_routers.sessions import manage_router
+        from aither_cli.web_routers.sessions import manage_router
         from persistence.conversation.messages import NewMessage
         from persistence_assembly import open_persistence, profile_scope
         from tests.fixtures.storage_seed import seed_session

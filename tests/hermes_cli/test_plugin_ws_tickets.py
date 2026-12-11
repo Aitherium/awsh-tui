@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 from starlette.testclient import TestClient
 
-from tests.hermes_cli.conftest_plugin_ws_tickets import (
+from tests.aither_cli.conftest_plugin_ws_tickets import (
     _PLUGIN_PROTO,
     _PLUGIN_TICKET_PREFIX,
     _expect_refused,
@@ -27,7 +27,7 @@ from tests.hermes_cli.conftest_plugin_ws_tickets import (
     _plugin_protocols,
     plugin_webapp_context,
 )
-from tests.hermes_cli.test_webapp_socket_tickets import _SESSION, _TOKEN, serve_webapp
+from tests.aither_cli.test_webapp_socket_tickets import _SESSION, _TOKEN, serve_webapp
 
 
 @pytest.fixture
@@ -66,7 +66,7 @@ def test_single_use_plugin_ticket_connects_via_subprotocol_and_strips_secret(plu
 
 
 def test_expired_plugin_ticket_is_rejected(plugin_webapp, monkeypatch):
-    from hermes_cli.dashboard_auth import ws_tickets
+    from aither_cli.dashboard_auth import ws_tickets
 
     now = [1_700_000_000.0]
     monkeypatch.setattr(ws_tickets.time, "time", lambda: now[0])
@@ -131,10 +131,10 @@ def test_electron_token_mode_plugin_ws_still_opens_on_webapp(plugin_webapp, monk
     dialing a Webapp gateway with ``?token=`` keep live plugin streams in both loopback and gated
     modes, while browser-origin ``?token=`` and browser-login tokens remain rejected."""
     import time
-    from hermes_cli.dashboard_auth import clear_providers, register_provider
-    from hermes_cli.dashboard_auth.ws_tickets import _reset_for_tests
-    from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider, _sign
-    from tests.hermes_cli.test_dashboard_auth_ws_auth import _logged_in
+    from aither_cli.dashboard_auth import clear_providers, register_provider
+    from aither_cli.dashboard_auth.ws_tickets import _reset_for_tests
+    from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider, _sign
+    from tests.aither_cli.test_dashboard_auth_ws_auth import _logged_in
 
     client = plugin_webapp.client
     # Loopback Webapp: packaged Electron (file://) and non-Origin token-mode clients still open.
@@ -267,7 +267,7 @@ def test_missing_or_foreign_origin_and_bad_subprotocol_are_rejected(plugin_webap
 
 
 def test_cross_endpoint_and_cross_plugin_scope_isolation(plugin_webapp):
-    from hermes_cli.dashboard_auth.ws_tickets import mint_ticket
+    from aither_cli.dashboard_auth.ws_tickets import mint_ticket
 
     client, host = plugin_webapp.client, plugin_webapp.host
 
@@ -412,10 +412,10 @@ def test_profile_scope_and_consent_are_bound_to_the_plugin_ticket(plugin_webapp)
 
 
 def test_gated_webapp_plugin_ticket_auth(plugin_webapp, monkeypatch):
-    from hermes_cli.dashboard_auth import clear_providers, register_provider
-    from hermes_cli.dashboard_auth.ws_tickets import _reset_for_tests
-    from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
-    from tests.hermes_cli.test_dashboard_auth_ws_auth import _logged_in
+    from aither_cli.dashboard_auth import clear_providers, register_provider
+    from aither_cli.dashboard_auth.ws_tickets import _reset_for_tests
+    from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider
+    from tests.aither_cli.test_dashboard_auth_ws_auth import _logged_in
 
     server = plugin_webapp.server
     _reset_for_tests()
@@ -465,8 +465,8 @@ def test_gated_webapp_plugin_ticket_auth(plugin_webapp, monkeypatch):
 
 
 def test_sign_out_closes_live_plugin_ws_and_invalidates_unused_tickets(plugin_webapp, monkeypatch):
-    from hermes_cli import browser_credential, web_session_sockets
-    from tests.hermes_cli.test_webapp_sign_out_sockets import _close_code
+    from aither_cli import browser_credential, web_session_sockets
+    from tests.aither_cli.test_webapp_sign_out_sockets import _close_code
 
     client, server = plugin_webapp.client, plugin_webapp.server
     live_ticket = _mint_plugin(client, "probe")
@@ -498,8 +498,8 @@ def test_real_kanban_plugin_events_ws_opens_with_plugin_ticket_on_webapp(tmp_pat
     """End-to-end check against the real bundled Kanban plugin router (unmodified): its
     ``/api/plugins/kanban/events`` socket opens with a browser plugin ticket and rejects ``?token=``
     on the Webapp surface."""
-    from hermes_cli import web_server
-    from hermes_cli.dashboard_auth.ws_tickets import _reset_for_tests
+    from aither_cli import web_server
+    from aither_cli.dashboard_auth.ws_tickets import _reset_for_tests
 
     _reset_for_tests()
     served = serve_webapp(tmp_path, monkeypatch)
@@ -533,7 +533,7 @@ def test_prefixed_root_path_plugin_ws_ticket_opens(plugin_webapp):
     """Under a non-empty ASGI ``root_path`` (e.g. ``/hermes`` behind a reverse proxy), both
     ``PluginApiWebSocketGate`` and ``authenticate_plugin_ws`` must match the stripped route path
     so ``_ws_auth_ok`` accepts the redeemed ticket principal instead of closing the socket."""
-    from hermes_cli import web_server
+    from aither_cli import web_server
 
     prefixed = TestClient(web_server.app, base_url="http://localhost", root_path="/hermes")
     ticket = _mint_plugin(plugin_webapp.client, "probe")
@@ -643,12 +643,12 @@ def test_native_absent_origin_unnamed_query_ticket_on_gated_webapp_and_sign_out(
     Portal/bearer and cookie sessions; cookie-minted sockets still close on ``hermes webapp
     --sign-out`` while bearer/Portal sockets stay open."""
     import time
-    from hermes_cli import browser_credential, web_session_sockets, webapp_sign_in
-    from hermes_cli.dashboard_auth import clear_providers, register_provider
-    from hermes_cli.dashboard_auth.ws_tickets import _reset_for_tests
-    from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider, _sign
-    from tests.hermes_cli.test_dashboard_auth_ws_auth import _logged_in
-    from tests.hermes_cli.test_webapp_sign_out_sockets import _close_code
+    from aither_cli import browser_credential, web_session_sockets, webapp_sign_in
+    from aither_cli.dashboard_auth import clear_providers, register_provider
+    from aither_cli.dashboard_auth.ws_tickets import _reset_for_tests
+    from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider, _sign
+    from tests.aither_cli.test_dashboard_auth_ws_auth import _logged_in
+    from tests.aither_cli.test_webapp_sign_out_sockets import _close_code
 
     portal_pass = _sign({
         "sub": "mobile-1", "email": "mobile@example.test", "name": "Mobile", "org_id": "org-1",
@@ -752,11 +752,11 @@ def test_native_absent_origin_refuses_scoped_query_tickets_and_browser_fetch_sit
     ``4401 auth: plugin_ticket_required``, and absent Origin + browser ``Sec-Fetch-Site`` values
     fail on both query tickets and plugin subprotocol tickets."""
     from starlette.websockets import WebSocketDisconnect
-    from hermes_cli import webapp_sign_in
-    from hermes_cli.dashboard_auth import clear_providers, register_provider
-    from hermes_cli.dashboard_auth.ws_tickets import _reset_for_tests
-    from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
-    from tests.hermes_cli.test_dashboard_auth_ws_auth import _logged_in
+    from aither_cli import webapp_sign_in
+    from aither_cli.dashboard_auth import clear_providers, register_provider
+    from aither_cli.dashboard_auth.ws_tickets import _reset_for_tests
+    from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider
+    from tests.aither_cli.test_dashboard_auth_ws_auth import _logged_in
 
     server = plugin_webapp.server
     _reset_for_tests()

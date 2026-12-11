@@ -15,11 +15,11 @@ import logging
 import os
 from typing import Dict, List, Any, Set, Optional, Tuple
 
-from hermes_cli.config import get_env_value
-from hermes_cli.platforms import PLATFORMS as _PLATFORMS_REGISTRY
-from hermes_cli.toolset_scope import (
+from aither_cli.config import get_env_value
+from aither_cli.platforms import PLATFORMS as _PLATFORMS_REGISTRY
+from aither_cli.toolset_scope import (
     _TOOLSET_PLATFORM_RESTRICTIONS, toolset_allowed_for_platform as _toolset_allowed_for_platform)
-from hermes_cli.toolset_validation import parse_platform_toolsets_value
+from aither_cli.toolset_validation import parse_platform_toolsets_value
 from tools.registry import registry as tool_registry
 
 logger = logging.getLogger(__name__)
@@ -287,7 +287,7 @@ def _left_core_bundle(name: str, registry: Any) -> Optional[dict[str, Any]]:
     tools plus feishu_doc + feishu_drive), so a saved explicit selection keeps resolving. Only in a profile where
     the plugin registered every one of those toolsets; elsewhere the name stays unknown, as no bundled code is
     left to back it."""
-    from hermes_cli.left_core_migration import legacy_bundle_toolsets
+    from aither_cli.left_core_migration import legacy_bundle_toolsets
     includes = legacy_bundle_toolsets(name)
     if not includes or not all(registry.get_tool_names_for_toolset(part) for part in includes):
         return None
@@ -735,7 +735,7 @@ def _xai_credentials_present() -> bool:
     """Cheap offline check for xAI credentials (auth store + env only); the runtime ``check_fn`` still gates
     schema registration if creds expire. Also used by ``provider_readiness_status`` for ``xai_grok`` rows."""
     try:
-        from hermes_cli.auth import _read_xai_oauth_tokens
+        from aither_cli.auth import _read_xai_oauth_tokens
         _read_xai_oauth_tokens()
         return True
     except Exception:
@@ -770,7 +770,7 @@ def _get_plugin_toolset_keys() -> set:
             return {key for key, _, _ in projected[0]}
         # Non-blocking on CLI startup: while background discovery is still importing, serve last
         # launch's persisted key set instead of joining the discovery thread.
-        from hermes_cli.plugins import get_plugin_toolset_keys_nowait
+        from aither_cli.plugins import get_plugin_toolset_keys_nowait
         return get_plugin_toolset_keys_nowait()
     except Exception:
         return set()
@@ -781,7 +781,7 @@ def _plugin_toolset_default_platforms() -> dict[str, frozenset[str]]:
     if _projected_plugin_toolsets() is not None:
         provider = _gateway_plugin_toolset_platforms
         return provider() if provider is not None else {}
-    from hermes_cli.plugins import get_plugin_toolset_default_platforms_nowait
+    from aither_cli.plugins import get_plugin_toolset_default_platforms_nowait
     return get_plugin_toolset_default_platforms_nowait()
 
 
@@ -792,7 +792,7 @@ def _plugin_toolset_view() -> tuple[set[str], dict[str, frozenset[str]]]:
         if (projected := _projected_plugin_toolsets()) is not None:
             provider = _gateway_plugin_toolset_platforms
             return {key for key, _, _ in projected[0]}, (provider() if provider is not None else {})
-        from hermes_cli.plugins import get_plugin_toolset_view_nowait
+        from aither_cli.plugins import get_plugin_toolset_view_nowait
         return get_plugin_toolset_view_nowait()
     except Exception:  # health: allow BLE001 -- same fail-soft as _get_plugin_toolset_keys
         return set(), {}
@@ -817,7 +817,7 @@ def enabled_mcp_server_names(config: dict) -> set[str]:
     try:
         projected = _projected_plugin_toolsets()
         if projected is None:
-            from hermes_cli.plugins import get_portable_mcp_server_names_nowait
+            from aither_cli.plugins import get_portable_mcp_server_names_nowait
         portable = projected[1] if projected is not None else get_portable_mcp_server_names_nowait()
         names |= portable - set(mcp_servers)  # native config wins on a name collision (mirrors _load_mcp_config)
     except Exception:
@@ -1128,7 +1128,7 @@ def _warn_all_invalid_platform_toolsets(platform: str, explicit: list, config: d
     The own-bundle and registered-toolset checks run first because this is reached on every schema build
     (the kanban gate resolves every saved platform row) and on bypass launches that must not read profile
     plugin state; the resolver's manifest scan and plugin lookup run only for names those cannot place."""
-    from hermes_cli.toolset_validation import is_known_platform_bundle, saved_toolset_resolver
+    from aither_cli.toolset_validation import is_known_platform_bundle, saved_toolset_resolver
 
     if platform in _warned_invalid_platform_toolsets:
         return

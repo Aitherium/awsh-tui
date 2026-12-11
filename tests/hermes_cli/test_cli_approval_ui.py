@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 import cli as cli_module
 from agent.i18n import t
 from cli import HermesCLI
-from hermes_cli.cli_modal_mixin import ClarifyLine
+from aither_cli.cli_modal_mixin import ClarifyLine
 
 
 class _FakeBuffer:

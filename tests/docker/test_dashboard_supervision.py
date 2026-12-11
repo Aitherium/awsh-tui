@@ -53,9 +53,9 @@ def test_standalone_dashboard_refusal_exit_reaches_the_s6_slot(monkeypatch, caps
     """`hermes dashboard`'s auth-gate refusal leaves with EX_CONFIG (78) when the configuration
     decided it, so the shipped finish script parks the slot; a refusal a restart may clear keeps 1
     and stays restartable. A plain SystemExit(<message>) exited 1 either way (#49567)."""
-    from hermes_cli import web_server
-    from hermes_cli.dashboard_auth import clear_providers
-    from hermes_cli.main_dashboard import _start_dashboard_server
+    from aither_cli import web_server
+    from aither_cli.dashboard_auth import clear_providers
+    from aither_cli.main_dashboard import _start_dashboard_server
 
     clear_providers()
     monkeypatch.setattr(web_server, "_sign_in_plugin_load_gaps", lambda: list(gaps))

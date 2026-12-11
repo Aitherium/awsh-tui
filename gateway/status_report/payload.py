@@ -12,8 +12,8 @@ from gateway.disk_status import collect_disk_status
 from gateway.memory_status import collect_memory_status
 from gateway.status import get_process_start_time, read_runtime_status
 from gateway.status_report.public import public_exit_reason, public_platform_entry
-from hermes_cli.auth import get_nous_session_validity
-from hermes_cli.version_info import get_version_info
+from aither_cli.auth import get_nous_session_validity
+from aither_cli.version_info import get_version_info
 from hermes_constants import get_hermes_home
 
 logger = logging.getLogger(__name__)

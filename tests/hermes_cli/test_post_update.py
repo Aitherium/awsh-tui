@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import post_update
-from hermes_cli.post_update import (
+from aither_cli import post_update
+from aither_cli.post_update import (
     HOME_STEPS,
     MACHINE_STEPS,
     run_steps,
@@ -63,7 +63,7 @@ def test_run_steps_isolates_failures():
 
 
 def test_migrate_config_noop_when_current(monkeypatch):
-    import hermes_cli.config as cfg
+    import aither_cli.config as cfg
 
     monkeypatch.setattr(cfg, "check_config_version", lambda: (34, 34))
     result = step_migrate_config()
@@ -72,8 +72,8 @@ def test_migrate_config_noop_when_current(monkeypatch):
 
 def test_migrate_config_retries_on_unreadable_config_without_restoring_backup(tmp_path, monkeypatch):
     """A transient FailedConfigRead leaves the file untouched and reports failed_step so boot retries."""
-    import hermes_cli.config as cfg
-    from hermes_cli.config_read_errors import FailedConfigRead
+    import aither_cli.config as cfg
+    from aither_cli.config_read_errors import FailedConfigRead
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     config_path = tmp_path / "config.yaml"
@@ -90,7 +90,7 @@ def test_migrate_config_retries_on_unreadable_config_without_restoring_backup(tm
 
 def test_migrate_config_restores_env_and_raises_when_commit_write_fails(tmp_path, monkeypatch):
     """If the single commit write raises (e.g. ENOSPC), boot restores .env (undoing v49) and re-raises."""
-    import hermes_cli.config as cfg
+    import aither_cli.config as cfg
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("_config_version: 30\n", encoding="utf-8")
@@ -109,8 +109,8 @@ def test_migrate_config_restores_env_and_raises_when_commit_write_fails(tmp_path
 def test_migrate_config_restores_backup_when_version_does_not_advance(
     tmp_path, monkeypatch
 ):
-    import hermes_cli.config as cfg
-    import hermes_cli.config_migrations as mig
+    import aither_cli.config as cfg
+    import aither_cli.config_migrations as mig
 
     config_path = tmp_path / "config.yaml"
     config_path.write_text("_config_version: 20\n", encoding="utf-8")
@@ -146,10 +146,10 @@ def test_boot_keeps_the_steps_before_a_failing_one_and_retries_it_each_start(
     import json
 
     import hermes_yaml as yaml
-    from hermes_cli import boot_bootstrap
-    from hermes_cli.config import DEFAULT_CONFIG
-    from hermes_cli.doctor_config import _drift_config_version
-    from hermes_cli.doctor_report import Finding
+    from aither_cli import boot_bootstrap
+    from aither_cli.config import DEFAULT_CONFIG
+    from aither_cli.doctor_config import _drift_config_version
+    from aither_cli.doctor_report import Finding
 
     home = tmp_path / "home"
     home.mkdir()
@@ -193,8 +193,8 @@ def test_a_retry_that_raises_still_owes_the_step(tmp_path, monkeypatch):
     import json
 
     import hermes_yaml as yaml
-    from hermes_cli import boot_bootstrap
-    from hermes_cli.config import DEFAULT_CONFIG
+    from aither_cli import boot_bootstrap
+    from aither_cli.config import DEFAULT_CONFIG
 
     home = tmp_path / "home"
     home.mkdir()
@@ -407,8 +407,8 @@ def test_scope_cli_rejects_unrelated_flags_without_running_steps(monkeypatch):
 @pytest.mark.platforms("posix")
 def test_migration_backups_are_owner_only_even_from_a_world_readable_source(tmp_path, monkeypatch):
     """copy2 keeps the source mode, and migration backups outlive a successful run (#148317)."""
-    monkeypatch.setattr("hermes_cli.config.is_managed", lambda: False)
-    monkeypatch.setattr("hermes_cli.config._container_or_chmod_skipped", lambda: False)
+    monkeypatch.setattr("aither_cli.config.is_managed", lambda: False)
+    monkeypatch.setattr("aither_cli.config._container_or_chmod_skipped", lambda: False)
     sources = []
     for name in ("config.yaml", ".env"):
         path = tmp_path / name

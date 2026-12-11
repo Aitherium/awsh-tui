@@ -10,7 +10,7 @@ import stat
 
 import pytest
 
-from hermes_cli import config
+from aither_cli import config
 
 _PEM = ('TLS_KEY="-----BEGIN SCRATCH PEM BLOCK-----\n'
         'HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=look-alike-line-inside-the-pem\n'
@@ -101,7 +101,7 @@ def test_a_quoted_name_the_loader_reads_is_removed_whole(dotenv, data):
 
 
 def test_dashboard_password_removes_its_overrides_through_remove_env_value(dotenv, monkeypatch):
-    from hermes_cli import dashboard_password
+    from aither_cli import dashboard_password
     _write(dotenv, ("A=1\n" + _PEM + f'{_KEY}="first\nsecond"\n').encode())
     seen = []
     real = config.remove_env_value

@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.bundle_migration import inspect_source_install, migrate_from_source
-from tests.hermes_cli.bundle_migration_test_support import (
+from aither_cli.bundle_migration import inspect_source_install, migrate_from_source
+from tests.aither_cli.bundle_migration_test_support import (
     _fake_bundle_root,
     _init_source_repo,
     _seed_hermes_home,
@@ -153,7 +153,7 @@ def test_macos_launchd_osascript_jxa_wrapper_is_discovered_and_respects_boundari
 ) -> None:
     import plistlib
     import shutil
-    from hermes_cli.gateway_launchd import launchd_program_arguments
+    from aither_cli.gateway_launchd import launchd_program_arguments
 
     fake_home, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     bundle_root = _fake_bundle_root(tmp_path)
@@ -293,8 +293,8 @@ def test_dangling_service_cleanup_failure_is_not_marked_complete_and_retries_rer
 def test_write_ahead_pending_reregister_persists_before_removal_and_aborts_on_write_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import hermes_cli.bundle_migration.service_handoff as handoff_mod
-    from hermes_cli.bundle_migration.pending_state import pending_reregister_path
+    import aither_cli.bundle_migration.service_handoff as handoff_mod
+    from aither_cli.bundle_migration.pending_state import pending_reregister_path
 
     fake_home, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     bundle_root = _fake_bundle_root(tmp_path)
@@ -431,8 +431,8 @@ def test_write_ahead_pending_reregister_persists_before_removal_and_aborts_on_wr
 def test_non_root_systemd_system_refusal_rolls_back_fresh_wal(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import hermes_cli.bundle_migration.service_handoff as handoff_mod
-    from hermes_cli.bundle_migration.pending_state import pending_reregister_path
+    import aither_cli.bundle_migration.service_handoff as handoff_mod
+    from aither_cli.bundle_migration.pending_state import pending_reregister_path
 
     _fake_home, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     sys_unit = tmp_path / "hermes-gateway-system.service"
@@ -465,8 +465,8 @@ def test_windows_service_removal_fails_honestly_and_retains_launcher_on_task_err
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import subprocess
-    import hermes_cli.bundle_migration.service_handoff as handoff_mod
-    from hermes_cli.bundle_migration.models import SourceServiceRef
+    import aither_cli.bundle_migration.service_handoff as handoff_mod
+    from aither_cli.bundle_migration.models import SourceServiceRef
 
     launcher = tmp_path / "Hermes_Gateway.vbs"
     launcher.write_text("WScript.Quit 0\n", encoding="utf-8")
@@ -520,7 +520,7 @@ def test_launchd_dashboard_does_not_suppress_pending_gateway_and_sh_c_forwards_p
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import plistlib
-    from hermes_cli.bundle_migration.pending_state import save_pending_reregister_services
+    from aither_cli.bundle_migration.pending_state import save_pending_reregister_services
 
     fake_home, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     bundle_root = _fake_bundle_root(tmp_path)
@@ -583,13 +583,13 @@ def test_astra_r2_partial_removal_retains_wal_query_access_denied_preserves_laun
 ) -> None:
     import plistlib
     import subprocess
-    import hermes_cli.bundle_migration.service_handoff as handoff_mod
-    from hermes_cli.bundle_migration.models import SourceServiceRef
-    from hermes_cli.bundle_migration.pending_state import (
+    import aither_cli.bundle_migration.service_handoff as handoff_mod
+    from aither_cli.bundle_migration.models import SourceServiceRef
+    from aither_cli.bundle_migration.pending_state import (
         load_pending_reregister_services,
         save_pending_reregister_services,
     )
-    from hermes_cli.bundle_migration.services import _extract_launchd_command
+    from aither_cli.bundle_migration.services import _extract_launchd_command
 
     fake_home, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     bundle_root = _fake_bundle_root(tmp_path)

@@ -3,12 +3,12 @@ import time
 
 import pytest
 
-from hermes_cli import gateway, gateway_windows, gateway_windows_store
-from hermes_cli import gateway_runtime_service as service
-from hermes_cli import gateway_runtime_service_identity as identity
-from hermes_cli.gateway_runtime_service_identity import _vbs_identity, launcher_text
-from tests.hermes_cli.gateway_windows_store.packaged import PER_PACKAGE, PYTHON, SHARED, as_unpackaged
-from tests.hermes_cli.test_gateway_windows_dead_launcher import _fake_schtasks
+from aither_cli import gateway, gateway_windows, gateway_windows_store
+from aither_cli import gateway_runtime_service as service
+from aither_cli import gateway_runtime_service_identity as identity
+from aither_cli.gateway_runtime_service_identity import _vbs_identity, launcher_text
+from tests.aither_cli.gateway_windows_store.packaged import PER_PACKAGE, PYTHON, SHARED, as_unpackaged
+from tests.aither_cli.test_gateway_windows_dead_launcher import _fake_schtasks
 
 pytestmark = pytest.mark.platforms("any")
 

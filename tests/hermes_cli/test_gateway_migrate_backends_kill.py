@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from tests.hermes_cli.backend_migration_race_host import MODULE
+from aither_cli import gateway_migrate_backends_apply as engine
+from tests.aither_cli.backend_migration_race_host import MODULE
 from tests.waiting import wait_until
 
 pytestmark = pytest.mark.platforms("linux", "macos")  # SIGKILL
@@ -115,7 +115,7 @@ def test_a_run_killed_while_a_copy_is_staged_leaves_it_only_in_the_guarded_folde
     """Killed between the staged write and its rename: the copy holding the migration's writes (for .env, the
     new password) is in ``backend_migration/``, which the Files routes refuse, never directly in the home. The
     next run's recovery removes it and the run after that migrates."""
-    from tests.hermes_cli.test_web_server_files import _client_with_app_state, _close_client, _restore_app_state
+    from tests.aither_cli.test_web_server_files import _client_with_app_state, _close_client, _restore_app_state
     home, race_dir, env = scratch
     before = {n: (home / n).read_bytes() for n in ("config.yaml", ".env")}
 

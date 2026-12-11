@@ -15,12 +15,12 @@ import sys
 import psutil
 import pytest
 
-from hermes_cli import gateway_migrate_backends as gmb
+from aither_cli import gateway_migrate_backends as gmb
 from tests.waiting import wait_until
 
-# The launcher's shape: an "entry" bootstrap ending in ``from hermes_cli.main import main``.
+# The launcher's shape: an "entry" bootstrap ending in ``from aither_cli.main import main``.
 _LAUNCHER_SOURCE = ("import os, re, sys\nimport time\ntime.sleep(120)\n"
-                    "from hermes_cli.main import main\nsys.exit(main())\n")
+                    "from aither_cli.main import main\nsys.exit(main())\n")
 _ARGS = ["dashboard", "--no-open", "--host", "127.0.0.1", "--port", "59119"]
 
 

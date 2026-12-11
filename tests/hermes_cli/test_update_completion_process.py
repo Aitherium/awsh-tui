@@ -10,7 +10,7 @@ import venv
 
 import pytest
 
-from hermes_cli import update_completion
+from aither_cli import update_completion
 
 
 @pytest.fixture
@@ -19,7 +19,7 @@ def transition(tmp_path):
     root.mkdir()
     home = tmp_path / "home"
     home.mkdir()
-    package = root / "hermes_cli"
+    package = root / "aither_cli"
     package.mkdir()
     (package / "__init__.py").write_text("")
     pm_package = root / "pm"
@@ -37,7 +37,7 @@ def transition(tmp_path):
     old = git("rev-parse", "HEAD")
     # Deliberately incompatible: a cached OLD_API-only PM cannot prepare this tree.
     (root / "pm/__init__.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aither_cli.probe import event\n"
         "def sync_venv(extras, *, explicit, project_root, evict_incompatible_plugins):\n"
         "    assert explicit and evict_incompatible_plugins\n"
         "    event('prepare')\n"
@@ -50,7 +50,7 @@ def transition(tmp_path):
         "    assert data['update_id'] == update_id\n"
     )
     (root / "pm/client.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aither_cli.probe import event\n"
         "ensure_tools_for_sync = lambda: event('tools')\n"
     )
     # A tree that already has PM facts: nothing to carry from a pre-PM venv.
@@ -71,7 +71,7 @@ def transition(tmp_path):
         f"project_python = lambda root: Path({str(selected_python)!r})\n"
         "activation_environment = lambda root: {**os.environ, 'PYTHONPATH': str(root)}\n"
         "def activate_dependencies(root):\n"
-        "    from hermes_cli.probe import event\n"
+        "    from aither_cli.probe import event\n"
         "    event('activate')\n"
     )
     (root / "hermes_constants.py").write_text(
@@ -83,7 +83,7 @@ def transition(tmp_path):
         "    return Path(os.environ['HERMES_HOME'])\n"
     )
     (package / "venv_sync.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aither_cli.probe import event\n"
         "publish_launchers = lambda root: event('launchers')\n"
         "collect_superseded_generations = lambda root: event('collect')\n"
         "record_failed_sync = lambda root: event('sync_failed')\n"
@@ -98,17 +98,17 @@ def transition(tmp_path):
         "    (Path(os.environ['HERMES_HOME']) / 'completion-pending').unlink()\n"
     )
     (package / "source_build.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aither_cli.probe import event\n"
         "def build_update_products(root, *, desktop, after_dependencies=None):\n"
         "    after_dependencies()\n"
         "    event('build', desktop=desktop)\n"
     )
     (package / "update_launch_files.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aither_cli.probe import event\n"
         "def refresh_launch_files(): event('launch_files')\n"
     )
     (package / "source_stamp.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aither_cli.probe import event\n"
         "write_source_stamp = lambda root: event('stamp')\n"
     )
     # The shared completion tail is part of the NEW tree the child runs from, and so are the
@@ -130,7 +130,7 @@ def transition(tmp_path):
     shutil.copy2(Path(update_completion.__file__).with_name("_early_recovery.py"),
                  package / "_early_recovery.py")
     (package / "gitlock.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aither_cli.probe import event\n"
         "convert_treeless_checkout_first = lambda root: event('convert')\n"
     )
     (package / "main.py").write_text("")
@@ -140,14 +140,14 @@ def transition(tmp_path):
         "from types import SimpleNamespace\nRuntimeRecord = UpdatePlan = SimpleNamespace\n"
     )
     (package / "update_cmd_maint.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aither_cli.probe import event\n"
         "def _run_post_update_maintenance(**kwargs):\n"
-        "    from hermes_cli.update_cmd_config import _LAST_SIBLING_SNAPSHOTS\n"
+        "    from aither_cli.update_cmd_config import _LAST_SIBLING_SNAPSHOTS\n"
         "    event('maintenance', snapshots=_LAST_SIBLING_SNAPSHOTS, **kwargs)\n"
         "    return True\n"
     )
     (package / "update_cmd.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aither_cli.probe import event\n"
         "_invalidate_update_cache = lambda: event('cache')\n"
         "_sweep_bytecode_after_update = lambda branch: event('bytecode')\n"
         "_write_fleet_restart_pending_marker = lambda **kw: event('pending')\n"
@@ -164,7 +164,7 @@ def transition(tmp_path):
         "        token['resume_needed'] = False\n"
         "        event('emergency_resume')\n"
         "def _verify_fleet_after_update(out, **kw):\n"
-        "    from hermes_cli.update_receipt import finalize_pending_update_receipt\n"
+        "    from aither_cli.update_receipt import finalize_pending_update_receipt\n"
         "    event('verify')\n"
         "    finalize_pending_update_receipt(0, 'verified')\n"
     )
@@ -217,14 +217,14 @@ def transition(tmp_path):
 
 @pytest.mark.parametrize("bom_boundary", [None, "request", "receipt"])
 def test_old_process_new_git_tree_completes_in_fresh_python(transition, tmp_path, bom_boundary):
-    from hermes_cli import update_completion
+    from aither_cli import update_completion
 
     root, git, old, new, request = transition
     request["pre_update_version"] = "日本 café"
     if bom_boundary == "receipt":
         request["receipt"]["encoding"] = "utf-8-sig"
     # Copy executable code, not its text shape: the process exercises the real transport.
-    shutil.copy2(update_completion.__file__, root / "hermes_cli/update_completion.py")
+    shutil.copy2(update_completion.__file__, root / "aither_cli/update_completion.py")
     git("add", ".")
     git("-c", "commit.gpgsign=false", "commit", "-m", "completion entrypoint")
     new = git("rev-parse", "HEAD")
@@ -273,7 +273,7 @@ def test_old_process_new_git_tree_completes_in_fresh_python(transition, tmp_path
 def _run_cmd_update(monkeypatch, request, capsys):
     """``hermes update --gateway`` whose impl hands this request to the real post-commit completion."""
     from types import SimpleNamespace
-    from hermes_cli import main, update_cmd, update_receipt
+    from aither_cli import main, update_cmd, update_receipt
 
     monkeypatch.setenv("HERMES_HOME", request["home"])
     monkeypatch.setattr(main, "_update_preflight_handled", lambda args: False)
@@ -302,11 +302,11 @@ def test_missing_child_result_is_an_owed_completion_and_releases_lock(transition
     Was exit ``code or 1``, receipt ``failed``, ``.update_exit_code`` 1 and the paused gateways left
     paused: that pinned the failure invariant 3 forbids.
     """
-    from hermes_cli import update_lock
+    from aither_cli import update_lock
 
     root, _git, _old, _new, request = transition
     die = f"os._exit({code})" if code >= 0 else "os.kill(os.getpid(), 9)"
-    (root / "hermes_cli/update_completion.py").write_text(f"import os\n{die}\n", encoding="utf-8")
+    (root / "aither_cli/update_completion.py").write_text(f"import os\n{die}\n", encoding="utf-8")
     exit_code, receipt, out = _run_cmd_update(monkeypatch, request, capsys)
     assert exit_code == 0, out
     assert receipt["update_id"] == request["receipt"]["update_id"]
@@ -345,10 +345,10 @@ def test_completion_spawn_failure_after_commit_is_owed(transition, monkeypatch, 
 
 def test_lost_completion_with_parked_local_changes_stays_partial(transition, monkeypatch, capsys):
     """The one documented exception survives the owed path: parked user changes still exit 1."""
-    from hermes_cli import update_cmd
+    from aither_cli import update_cmd
 
     root, _git, _old, _new, request = transition
-    (root / "hermes_cli/update_completion.py").write_text("import os\nos._exit(0)\n", encoding="utf-8")
+    (root / "aither_cli/update_completion.py").write_text("import os\nos._exit(0)\n", encoding="utf-8")
     notice = "⚠ Your local changes are parked in stash@{0}; re-apply them by hand."
     monkeypatch.setattr(update_cmd, "_unrestored_autostash_notice", lambda: notice)
     exit_code, receipt, out = _run_cmd_update(monkeypatch, request, capsys)
@@ -371,16 +371,16 @@ def test_desktop_build_that_never_ran_is_named_for_the_handoff(transition, capsy
     assert update_completion.DESKTOP_BUILD_OWED == "Desktop app build owed:"
     root, _git, _old, _new, request = transition
     request["desktop"] = desktop
-    shutil.copy2(update_completion.__file__, root / "hermes_cli/update_completion.py")
+    shutil.copy2(update_completion.__file__, root / "aither_cli/update_completion.py")
     if never_built == "dependencies":
         (root / "pm/__init__.py").write_text("def sync_venv(*a, **kw): raise RuntimeError('dependency refused')\n",
                                             encoding="utf-8")
     elif never_built == "refused":
-        (root / "hermes_cli/source_completion.py").write_text(
+        (root / "aither_cli/source_completion.py").write_text(
             "def complete_source_checkout(*args, **kwargs):\n"
             "    raise RuntimeError('an update is still running (pid 1); wait for it to exit')\n", encoding="utf-8")
     else:
-        (root / "hermes_cli/source_completion.py").write_text(
+        (root / "aither_cli/source_completion.py").write_text(
             "import os\n"
             "def complete_source_checkout(*args, **kwargs): os.kill(os.getpid(), 9)  # posix-only test\n",
             encoding="utf-8")
@@ -394,7 +394,7 @@ def test_desktop_build_that_never_ran_is_named_for_the_handoff(transition, capsy
 def test_unwritable_gateway_status_never_fails_a_settled_commit(tmp_path, monkeypatch):
     """Review P1: the bootstrap's gateway status write is best effort, like
     ``_write_gateway_update_exit_code``; the committed run still answers its result with exit 0."""
-    from hermes_cli import venv_sync
+    from aither_cli import venv_sync
 
     monkeypatch.setattr(venv_sync, "arm_completion", lambda root: None)
     receipt = {"update_id": "u1", "outcome": "success", "finished_at": "now"}
@@ -413,11 +413,11 @@ def test_unwritable_gateway_status_never_fails_a_settled_commit(tmp_path, monkey
 def test_interrupt_after_child_success_demotes_gateway_marker_at_boundary(transition, monkeypatch, cleanup_failure):
     import io
     from types import SimpleNamespace
-    from hermes_cli import main, update_cmd, update_lock, update_receipt
+    from aither_cli import main, update_cmd, update_lock, update_receipt
 
     root, _git, _old, _new, request = transition
     marker = Path(request["home"]) / ".update_exit_code"
-    (root / "hermes_cli/update_completion.py").write_text(
+    (root / "aither_cli/update_completion.py").write_text(
         "import os, pathlib, time\n"
         "(pathlib.Path(os.environ['HERMES_HOME']) / '.update_exit_code').write_text('0\\n')\n"
         "print('SUCCESS_PUBLISHED', flush=True)\n"
@@ -438,7 +438,7 @@ def test_interrupt_after_child_success_demotes_gateway_marker_at_boundary(transi
         proc = popen(*args, **kwargs)
         # Hook the completion child itself: arming the host obligation may probe the checkout
         # identity through git first (#125952), and that probe is not the process under test.
-        if not children and str(root / "hermes_cli/update_completion.py") in args[0]:
+        if not children and str(root / "aither_cli/update_completion.py") in args[0]:
             children.append(proc)
             wait = proc.wait
             kill = proc.kill
@@ -506,11 +506,11 @@ def test_interrupt_after_child_success_demotes_gateway_marker_at_boundary(transi
 
 @pytest.mark.platforms("posix")
 def test_killed_selected_python_returns_signal_exit_status(transition):
-    from hermes_cli import update_completion
+    from aither_cli import update_completion
 
     root, _git, _old, _new, request = transition
-    shutil.copy2(update_completion.__file__, root / "hermes_cli/update_completion.py")
-    (root / "hermes_cli/source_build.py").write_text(
+    shutil.copy2(update_completion.__file__, root / "aither_cli/update_completion.py")
+    (root / "aither_cli/source_build.py").write_text(
         "import os, signal\n"
         "def build_update_products(*a, **kw): os.kill(os.getpid(), signal.SIGKILL)\n"
     )
@@ -526,11 +526,11 @@ def test_killed_selected_python_returns_signal_exit_status(transition):
 
 def test_failed_build_after_commit_is_a_followup_and_later_steps_still_run(transition):
     """Contract C3: the code is committed, so a failed product build cannot fail the update."""
-    from hermes_cli import update_completion
+    from aither_cli import update_completion
 
     root, _git, _old, _new, request = transition
-    shutil.copy2(update_completion.__file__, root / "hermes_cli/update_completion.py")
-    (root / "hermes_cli/source_build.py").write_text(
+    shutil.copy2(update_completion.__file__, root / "aither_cli/update_completion.py")
+    (root / "aither_cli/source_build.py").write_text(
         "import subprocess\n"
         "def build_update_products(*a, **kw): raise subprocess.CalledProcessError(23, ['builder'])\n"
     )
@@ -556,10 +556,10 @@ def test_failed_build_after_commit_is_a_followup_and_later_steps_still_run(trans
 
 
 def test_prepare_failure_preserves_correlated_pm_receipt(transition):
-    from hermes_cli import update_completion
+    from aither_cli import update_completion
 
     root, _git, _old, _new, request = transition
-    shutil.copy2(update_completion.__file__, root / "hermes_cli/update_completion.py")
+    shutil.copy2(update_completion.__file__, root / "aither_cli/update_completion.py")
     (root / "pm/__init__.py").write_text(
         "def sync_venv(*a, **kw): raise RuntimeError('dependency refused')\n"
     )
@@ -579,10 +579,10 @@ def test_prepare_failure_preserves_correlated_pm_receipt(transition):
 
 
 def test_bootstrap_does_not_initialize_old_site_packages(transition, tmp_path, monkeypatch):
-    from hermes_cli import update_completion
+    from aither_cli import update_completion
 
     root, _git, _old, _new, request = transition
-    shutil.copy2(update_completion.__file__, root / "hermes_cli/update_completion.py")
+    shutil.copy2(update_completion.__file__, root / "aither_cli/update_completion.py")
     obsolete = tmp_path / "obsolete-python"
     venv.EnvBuilder(with_pip=False).create(obsolete)
     site = obsolete / ("Lib/site-packages" if os.name == "nt" else
@@ -599,10 +599,10 @@ def test_bootstrap_does_not_initialize_old_site_packages(transition, tmp_path, m
 def test_progress_is_forwarded_before_held_stage_is_released(transition, monkeypatch, stage):
     import io
     import threading
-    from hermes_cli import update_completion
+    from aither_cli import update_completion
 
     root, _git, _old, _new, request = transition
-    shutil.copy2(update_completion.__file__, root / "hermes_cli/update_completion.py")
+    shutil.copy2(update_completion.__file__, root / "aither_cli/update_completion.py")
     release = root / "release"
     released = root / "released"
     held_body = (
@@ -615,7 +615,7 @@ def test_progress_is_forwarded_before_held_stage_is_released(transition, monkeyp
     )
     module, definition = (
         ("pm/__init__.py", "def sync_venv(*a, **kw):\n") if stage == "prepare" else
-        ("hermes_cli/source_build.py", "def build_update_products(*a, **kw):\n")
+        ("aither_cli/source_build.py", "def build_update_products(*a, **kw):\n")
     )
     (root / module).write_text("import time\nfrom pathlib import Path\n" + definition + held_body)
     observed = threading.Event()
@@ -658,12 +658,12 @@ def test_interactive_configuration_keeps_terminal_input(transition):
     import select
     import signal
     import time
-    from hermes_cli import update_completion
+    from aither_cli import update_completion
 
     root, _git, _old, _new, request = transition
-    shutil.copy2(update_completion.__file__, root / "hermes_cli/update_completion.py")
-    (root / "hermes_cli/update_cmd_maint.py").write_text(
-        "import sys\nfrom hermes_cli.probe import event\n"
+    shutil.copy2(update_completion.__file__, root / "aither_cli/update_completion.py")
+    (root / "aither_cli/update_cmd_maint.py").write_text(
+        "import sys\nfrom aither_cli.probe import event\n"
         "def _run_post_update_maintenance(**kw):\n"
         "    assert sys.stdin.isatty() and sys.stdout.isatty()\n"
         "    event('answer', value=input('CONFIG? '))\n"
@@ -700,17 +700,17 @@ def test_windows_completion_child_gets_a_non_interactive_stdin(transition):
     dependency consent, config migration) is displayed but never answerable and the update
     wedges with its lock held. The tail child must get a non-interactive stdin so every prompt
     takes its documented non-interactive path."""
-    from hermes_cli import update_completion
+    from aither_cli import update_completion
 
     root, _git, _old, _new, request = transition
-    shutil.copy2(update_completion.__file__, root / "hermes_cli/update_completion.py")
+    shutil.copy2(update_completion.__file__, root / "aither_cli/update_completion.py")
     # The maintenance step stands in for the tail's prompt sites (the memory-provider consent
     # and the config-migration ask share the sys.stdin/sys.stdout isatty() gate). It records
     # what such a prompt would see and whether a read resolves -- bounded, so that a wedge
     # fails this test instead of hanging it: the watchdog reports the block and exits.
-    (root / "hermes_cli/update_cmd_maint.py").write_text(
+    (root / "aither_cli/update_cmd_maint.py").write_text(
         "import os, sys, threading\n"
-        "from hermes_cli.probe import event\n"
+        "from aither_cli.probe import event\n"
         "\n"
         "def _run_post_update_maintenance(**kwargs):\n"
         "    stdin_isatty = bool(sys.stdin is not None and sys.stdin.isatty())\n"
@@ -796,11 +796,11 @@ def test_windows_completion_child_gets_a_non_interactive_stdin(transition):
 def test_interrupt_reaps_completion_descendants_before_return(transition, monkeypatch):
     import io
     import time
-    from hermes_cli import update_completion
+    from aither_cli import update_completion
     from tests.waiting import kill_if_alive, pid_gone
 
     root, _git, _old, _new, request = transition
-    (root / "hermes_cli/update_completion.py").write_text(
+    (root / "aither_cli/update_completion.py").write_text(
         "import subprocess, sys, time\n"
         "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'])\n"
         "print('READY ' + str(child.pid), flush=True)\n"
@@ -837,9 +837,9 @@ def test_interrupt_reaps_completion_descendants_before_return(transition, monkey
 def test_taskkill_failure_still_reaps_child_and_preserves_interrupt(tmp_path, monkeypatch, failure):
     """Only native Windows exercises taskkill dispatch and retained-handle kill."""
     import io
-    from hermes_cli import update_completion
+    from aither_cli import update_completion
 
-    package = tmp_path / "hermes_cli"
+    package = tmp_path / "aither_cli"
     package.mkdir()
     (package / "update_completion.py").write_text(
         "import time\nprint('READY', flush=True)\ntime.sleep(60)\n"
@@ -906,12 +906,12 @@ def test_taskkill_failure_still_reaps_child_and_preserves_interrupt(tmp_path, mo
 @pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
 @pytest.mark.parametrize("correlated", [False, True])
 def test_only_correlated_terminal_receipt_can_acknowledge_success(transition, encoding, correlated):
-    from hermes_cli.update_completion import run_completion
+    from aither_cli.update_completion import run_completion
 
     root, _git, _old, _new, request = transition
     receipt = {"update_id": request["receipt"]["update_id"] if correlated else "wrong",
                "outcome": "success", "finished_at": "now", "detail": "日本 café"}
-    (root / "hermes_cli/update_completion.py").write_text(
+    (root / "aither_cli/update_completion.py").write_text(
         "import json, pathlib, sys\n"
         "request = json.loads(pathlib.Path(sys.argv[1]).read_text())\n"
         "pathlib.Path(sys.argv[2]).write_text(json.dumps(dict(\n"

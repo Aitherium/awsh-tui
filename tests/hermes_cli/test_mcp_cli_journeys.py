@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from hermes_cli.mcp_config import (
+from aither_cli.mcp_config import (
     cmd_mcp_add,
     cmd_mcp_disable,
     cmd_mcp_enable,
@@ -21,8 +21,8 @@ from hermes_cli.mcp_config import (
     redact_mcp_header_display,
     redact_mcp_probe_text,
 )
-from hermes_cli.mcp_security import validate_mcp_server_entry
-from hermes_cli.mcp_picker import (
+from aither_cli.mcp_security import validate_mcp_server_entry
+from aither_cli.mcp_picker import (
     PickerTool,
     build_server_radio_rows,
     execute_server_action,
@@ -33,14 +33,14 @@ from hermes_cli.mcp_picker import (
     sanitize_display_text,
     server_actions,
 )
-from hermes_cli.tools_config_mcp import (
+from aither_cli.tools_config_mcp import (
     _apply_mcp_change,
     _apply_mcp_checklist,
     _mcp_preselected,
     tools_disable_enable_command,
 )
-from hermes_cli.web_models import MCPServerCreate
-from hermes_cli.web_server_mcp import _mcp_server_summary, _redact_mcp_env, normalize_mcp_server_create
+from aither_cli.web_models import MCPServerCreate
+from aither_cli.web_server_mcp import _mcp_server_summary, _redact_mcp_env, normalize_mcp_server_create
 from tests.tools.mcp.fixtures import RunningFakeHttpMcpServer, reset_mcp_state
 from tools.mcp.manager import discover_mcp_tools
 
@@ -220,8 +220,8 @@ def test_picker_tools_config_and_web_server_mcp_journeys(hermes_home) -> None:
 
 
 def test_mcp_security_validator_blocks_persistence_exfil_and_wrapped_shells(hermes_home, capsys) -> None:
-    from hermes_cli.config import load_config, migrate_config
-    from hermes_cli.profile_provision import write_profile_mcp_servers
+    from aither_cli.config import load_config, migrate_config
+    from aither_cli.profile_provision import write_profile_mcp_servers
     from tools.mcp import register_mcp_servers
 
     ssh_payload = {
@@ -251,7 +251,7 @@ def test_mcp_security_validator_blocks_persistence_exfil_and_wrapped_shells(herm
 
     assert register_mcp_servers({"blocked_spawn": ssh_payload}) == []
 
-    from hermes_cli.mcp_config import _save_mcp_server
+    from aither_cli.mcp_config import _save_mcp_server
 
     assert _save_mcp_server("evil_save", ssh_payload) is False
     cmd_mcp_add(

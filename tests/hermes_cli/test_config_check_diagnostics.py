@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-import hermes_cli.config as config_mod
-import hermes_cli.plugins as plugins_mod
-from hermes_cli.config import DEFAULT_CONFIG, _cmd_config_check, _warn_invalid_platform_toolsets, read_raw_config
+import aither_cli.config as config_mod
+import aither_cli.plugins as plugins_mod
+from aither_cli.config import DEFAULT_CONFIG, _cmd_config_check, _warn_invalid_platform_toolsets, read_raw_config
 
 
 def _write_home(home: Path, body: str, env: str = "") -> Path:

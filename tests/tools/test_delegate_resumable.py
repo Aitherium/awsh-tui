@@ -191,7 +191,7 @@ def test_crashed_childs_worktree_survives_the_sweep_until_its_record_expires(tmp
     sweep keeps it past 24 h; once the record expires the same sweep archives and removes it."""
     import sqlite3
 
-    from hermes_cli.worktree_sweep import plan_sweep, run_sweep, sweep_settings
+    from aither_cli.worktree_sweep import plan_sweep, run_sweep, sweep_settings
     from persistence_assembly import open_persistence, profile_scope
     from agent.subagents.background import recover_abandoned_delegations
     from agent.subagents.resumable import _upsert, _write

@@ -7,9 +7,9 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_cli.left_core_migration as lcm
-from hermes_cli.left_core_migration import migrate as lcm_migrate
-from hermes_cli import plugin_catalog
+import aither_cli.left_core_migration as lcm
+from aither_cli.left_core_migration import migrate as lcm_migrate
+from aither_cli import plugin_catalog
 
 
 @pytest.fixture(autouse=True)
@@ -92,7 +92,7 @@ def test_a_host_isolated_home_is_told_what_the_catalog_plugins_lose(tmp_path, mo
     """Core's bundled pipeline ran in-process even under ``plugins.isolation: host``; the catalog plugins
     run in the plugin host, where platform handlers and CLI commands do not. The migration says so and
     names the setting instead of silently losing the webhook handler; other homes hear nothing new."""
-    import hermes_cli.memory_provider_migration as mpm
+    import aither_cli.memory_provider_migration as mpm
     monkeypatch.setattr(lcm_migrate, "_attempted", set())
     monkeypatch.setattr(mpm, "catalog_source", lambda name: name)
     config = "plugins:\n  enabled: [teams_pipeline, google_meet]\n"
@@ -132,7 +132,7 @@ def test_a_missing_plugin_command_under_host_isolation_names_the_setting(tmp_pat
 def test_an_administrator_pinned_host_isolation_is_named_as_theirs(tmp_path, monkeypatch, _no_managed_overlay):
     """The loader reads plugins.isolation with the managed overlay applied, so the notice does too; a pinned
     value is not one the user can change, so the notice says whose it is."""
-    import hermes_cli.memory_provider_migration as mpm
+    import aither_cli.memory_provider_migration as mpm
     monkeypatch.setattr(lcm_migrate, "_attempted", set())
     monkeypatch.setattr(mpm, "catalog_source", lambda name: name)
     (_no_managed_overlay / "config.yaml").write_text("plugins:\n  isolation: host\n", encoding="utf-8")

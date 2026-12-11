@@ -1,4 +1,4 @@
-"""Tests for the `hermes project` CLI dispatch (hermes_cli/projects_cmd)."""
+"""Tests for the `hermes project` CLI dispatch (aither_cli/projects_cmd)."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ import argparse
 
 import pytest
 
-from hermes_cli import projects_cmd
-from hermes_cli import projects_db as pdb
+from aither_cli import projects_cmd
+from aither_cli import projects_db as pdb
 
 
 def _run(argv):

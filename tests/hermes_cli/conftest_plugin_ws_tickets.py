@@ -12,7 +12,7 @@ import pytest
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from tests.hermes_cli.test_webapp_socket_tickets import _SESSION, serve_webapp
+from tests.aither_cli.test_webapp_socket_tickets import _SESSION, serve_webapp
 
 _PLUGIN_PROTO = "hermes-plugin-v1"
 _PLUGIN_TICKET_PREFIX = "hermes-plugin-ticket."
@@ -34,7 +34,7 @@ async def ping():
 async def events(ws: WebSocket):
     with Path(__file__).with_name("ENTERED").open("a") as entered:
         entered.write("x")
-    from hermes_cli.web_server_chat import _ws_auth_ok
+    from aither_cli.web_server_chat import _ws_auth_ok
     if not _ws_auth_ok(ws):
         await ws.close(code=1008)
         return
@@ -111,9 +111,9 @@ def _write_probe_plugin(bundled_root: Path, name: str) -> Path:
 def plugin_webapp_context(tmp_path, monkeypatch):
     """Loopback Webapp with two bundled probe plugins (``probe`` and ``other``) and two profiles
     (launch ``default`` and secondary ``beta``), mounted via the real ``_mount_plugin_api_routes``."""
-    from hermes_cli import plugins as plugins_mod
-    from hermes_cli import web_server
-    from hermes_cli.dashboard_auth.ws_tickets import _reset_for_tests
+    from aither_cli import plugins as plugins_mod
+    from aither_cli import web_server
+    from aither_cli.dashboard_auth.ws_tickets import _reset_for_tests
 
     _reset_for_tests()
     served = serve_webapp(tmp_path, monkeypatch)

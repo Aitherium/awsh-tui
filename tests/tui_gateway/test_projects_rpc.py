@@ -219,7 +219,7 @@ def test_remote_scan_failure_merges_instead_of_replacing_cache(tmp_path, monkeyp
     state of #81723 (regression for MEDIUM: `replace=True` was wiping on every
     call regardless of success).
     """
-    from hermes_cli import projects_db as pdb
+    from aither_cli import projects_db as pdb
     from tui_gateway import server
 
     def _git_repo(path):
@@ -272,7 +272,7 @@ def test_remote_scan_missing_root_does_not_wipe_cache(tmp_path):
     set and DELETE-replace every cached repo that lived under it. The missing
     root must contribute nothing, and the scan must merge — never wipe.
     """
-    from hermes_cli import projects_db as pdb
+    from aither_cli import projects_db as pdb
     from tui_gateway import server
 
     def _git_repo(path):
@@ -317,7 +317,7 @@ def test_remote_scan_unreadable_root_does_not_wipe_cache(tmp_path):
     the scan looks like an authoritative empty result and DELETE-replaces the cache. An
     unreadable directory the policy excludes stays out of the verdict.
     """
-    from hermes_cli import projects_db as pdb
+    from aither_cli import projects_db as pdb
 
     seed = tmp_path / "elsewhere" / "seed-repo"
     seed.mkdir(parents=True)
@@ -356,7 +356,7 @@ def test_remote_scan_does_not_overwrite_a_newer_policy(tmp_path, monkeypatch, la
     request reconciles and records first. The old scan's late write would replace those rows and
     stamp the old policy key, so the next tree read reconciles them away.
     """
-    from hermes_cli import projects_db as pdb
+    from aither_cli import projects_db as pdb
     from tui_gateway import methods_projects
 
     old_repo, new_repo = tmp_path / "old" / "old-repo", tmp_path / "new" / "new-repo"
@@ -393,7 +393,7 @@ def test_remote_scan_does_not_overwrite_a_newer_policy(tmp_path, monkeypatch, la
 
 def test_remote_scan_full_authoritative_replaces_cache(tmp_path):
     """Only a fully-walked scan may replace the stale cache."""
-    from hermes_cli import projects_db as pdb
+    from aither_cli import projects_db as pdb
     from tui_gateway import server
 
     def _git_repo(path):
@@ -428,7 +428,7 @@ def test_remote_scan_full_authoritative_replaces_cache(tmp_path):
 def test_remote_scan_expands_tilde_and_clears_when_authoritative_scan_empty(tmp_path, monkeypatch):
     """Remote scan expands ``~`` in roots/exclusions and clears stale cache when an
     authoritative scan of configured roots finds zero repositories."""
-    from hermes_cli import projects_db as pdb
+    from aither_cli import projects_db as pdb
     from tui_gateway import server
 
     fake_home = tmp_path / "home"
@@ -657,7 +657,7 @@ def _bind_profiles(monkeypatch, tmp_path: Path, homes: dict[str, Path]) -> None:
     gateway detects "not a real profile on this host" and stays on launch.
     """
     monkeypatch.setattr(
-        "hermes_cli.profiles.get_profile_dir",
+        "aither_cli.profiles.get_profile_dir",
         lambda name: homes.get(name, tmp_path / "homes" / "missing" / name),
     )
 
@@ -707,7 +707,7 @@ def _serving_launch_profile(launch_home: Path):
 
 def _cached_repo_labels(home: Path) -> list[str]:
     """Labels in ``home``'s discovered-repo cache, read straight off disk."""
-    from hermes_cli import projects_db as pdb
+    from aither_cli import projects_db as pdb
 
     with pdb.connect_closing(home / "projects.db") as conn:
         return sorted(str(entry.get("label") or "") for entry in pdb.list_discovered_repos(conn))

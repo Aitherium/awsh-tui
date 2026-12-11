@@ -6,9 +6,9 @@ import pytest
 
 pytest.importorskip("pwd")
 
-import hermes_cli.gateway as gateway_cli
-from hermes_cli.gateway_bundled_env import BUNDLED_RESOURCE_ENV_VARS
-from hermes_cli.gateway_launchd import generate_launchd_plist
+import aither_cli.gateway as gateway_cli
+from aither_cli.gateway_bundled_env import BUNDLED_RESOURCE_ENV_VARS
+from aither_cli.gateway_launchd import generate_launchd_plist
 
 
 class TestBundledResourceEnvPropagation:

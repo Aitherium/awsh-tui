@@ -9,8 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_cli.model_picker_usage as mpu
-import hermes_cli.nous_account as na
+import aither_cli.model_picker_usage as mpu
+import aither_cli.nous_account as na
 from tests.usage_window_fixtures import usage_window
 from tui_gateway import billing_view as srv
 

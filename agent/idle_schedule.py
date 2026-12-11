@@ -1,5 +1,5 @@
 """Idle-job scheduling shared by the skill curator (``agent/curator.py``) and plugin idle tasks
-(``hermes_cli/plugins_idle_tasks.py``): the interval gate, whose first observation seeds
+(``aither_cli/plugins_idle_tasks.py``): the interval gate, whose first observation seeds
 ``last_run_at`` and defers one interval, and the cross-process run claim."""
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from typing import Any, Callable, Optional
 logger = logging.getLogger(__name__)
 
 CLAIM_STALE_SECONDS = 3600.0
-# This process image: ``os.execvp`` (hermes_cli/relaunch.py) keeps the pid and its start time, so a
+# This process image: ``os.execvp`` (aither_cli/relaunch.py) keeps the pid and its start time, so a
 # claim the image before the exec took would otherwise look held by a live owner until this exits.
 _IMAGE = uuid.uuid4().hex
 

@@ -37,7 +37,7 @@ from gateway.run_inbound_unauthorized import (
 )
 from gateway.session import SessionSource, build_session_context, label_shared_sender
 from gateway.turn_lease import TurnLeaseTimeoutError
-from hermes_cli.observability.shared_metrics_busy import (
+from aither_cli.observability.shared_metrics_busy import (
     note_busy_admitting, note_busy_outcome, settle_busy_arrival, stamp_busy_arrival)
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -264,7 +264,7 @@ class GatewayInboundMixin(
         with suppress(Exception):
             _estop_cmd = event.get_command()
             if _estop_cmd:
-                from hermes_cli.commands import resolve_command as _resolve_estop_cmd
+                from aither_cli.commands import resolve_command as _resolve_estop_cmd
                 if _resolve_estop_cmd(_estop_cmd) is not None:
                     return True
         with suppress(Exception):
@@ -353,7 +353,7 @@ class GatewayInboundMixin(
         else:
             if cmd:
                 with suppress(Exception):
-                    from hermes_cli.commands import resolve_command as _resolve_update_cmd, retired_command
+                    from aither_cli.commands import resolve_command as _resolve_update_cmd, retired_command
                     _cmd_def = _resolve_update_cmd(cmd)
                     _recognized_cmd = _cmd_def.name if _cmd_def else retired_command(cmd)  # retired: not an answer
             response_text = "" if _recognized_cmd else (event.text or "").strip()
@@ -646,7 +646,7 @@ class GatewayInboundMixin(
     ) -> tuple[bool, Optional[str]]:
         """Slash-command / photo-burst handling on the busy fast-path → ``(handled, result)``. Each
         command's mid-run behavior is declared on its CommandDef (busy_policy / busy_handler)."""
-        from hermes_cli.commands import resolve_command as _resolve_cmd_inner, retired_command_notice
+        from aither_cli.commands import resolve_command as _resolve_cmd_inner, retired_command_notice
         _evt_cmd = event.get_command()
         _cmd_def_inner = _resolve_cmd_inner(_evt_cmd) if _evt_cmd else None
         if _cmd_def_inner is None and (retired := retired_command_notice(_evt_cmd)):
@@ -906,7 +906,7 @@ class GatewayInboundMixin(
     ) -> tuple[bool, Optional[str], Optional[str], Optional[str]]:
         """Resolve the slash command (aliases, access gate, hooks) → ``(handled, result, command,
         canonical)``; when ``handled`` the caller returns ``result`` as-is (may be None)."""
-        from hermes_cli.commands import (is_gateway_known_command, is_interrupt_then_dispatch,
+        from aither_cli.commands import (is_gateway_known_command, is_interrupt_then_dispatch,
                                          resolve_command as _resolve_cmd, retired_command_notice)
 
         def _canon(cmd):
@@ -1004,7 +1004,7 @@ class GatewayInboundMixin(
 
     async def _hm_cmd_init(self, event, source, _quick_key):
         # /init builds the prompt first: the ack wording depends on whether AGENTS.md exists.
-        from hermes_cli.init_command import build_init_prompt_for_cwd
+        from aither_cli.init_command import build_init_prompt_for_cwd
 
         try:
             # The SESSION's active directory, not this process's launch dir: the desktop app
@@ -1128,7 +1128,7 @@ class GatewayInboundMixin(
     def _hm_unknown_slash_reply(command: str, source: SessionSource) -> Optional[str]:
         """Reply for a /command that is not built-in/plugin/skill; None when it is known."""
         from gateway.run import _check_unavailable_skill
-        from hermes_cli.commands import GATEWAY_KNOWN_COMMANDS
+        from aither_cli.commands import GATEWAY_KNOWN_COMMANDS
         # Known: no unavailable-skill hint (a cold scan). Re-normalized: an alias target can leave the def stale.
         if command.replace("_", "-") in GATEWAY_KNOWN_COMMANDS:
             return None
@@ -1366,7 +1366,7 @@ class GatewayInboundMixin(
             return None
         event, source, is_internal = _admitted
         if not is_internal:
-            from hermes_cli.observability.shared_metrics_events import record_gateway_slash_command
+            from aither_cli.observability.shared_metrics_events import record_gateway_slash_command
             record_gateway_slash_command(event)
         # TERMINAL-DECLINE LATCH TEARDOWN. Deliberately placed AFTER admission,
         # not on the adapter's raw inbound: profile routing, the ignored-channel
@@ -1432,7 +1432,7 @@ class GatewayInboundMixin(
         _claim_state.turn.agent = _AGENT_PENDING_SENTINEL
         _claim_state.turn.event = event
         _claim_state.turn.started_ts = time.time()
-        from hermes_cli.observability.shared_metrics_gateway import start_reply_clock
+        from aither_cli.observability.shared_metrics_gateway import start_reply_clock
         start_reply_clock(source, internal=is_internal)
         self._persist_active_agents()
         _run_generation = self._begin_session_run_generation(_quick_key)
@@ -1730,7 +1730,7 @@ class GatewayInboundMixin(
                 if _msg_raw_ctx is not None:
                     _msg_config_ctx = int(_msg_raw_ctx)
             try:
-                from hermes_cli.config import get_compatible_custom_providers
+                from aither_cli.config import get_compatible_custom_providers
 
                 _msg_custom_providers = get_compatible_custom_providers(_msg_cfg)
             except Exception:
@@ -1748,7 +1748,7 @@ class GatewayInboundMixin(
             _msg_config_ctx = None
         if _msg_config_ctx is not None:
             try:
-                from hermes_cli.route_identity import should_clear_context_pin_async
+                from aither_cli.route_identity import should_clear_context_pin_async
 
                 if await should_clear_context_pin_async(
                     None, None,  # model match already checked above
@@ -1760,7 +1760,7 @@ class GatewayInboundMixin(
                 _msg_config_ctx = None
         if _msg_custom_providers and _msg_base_url:
             with suppress(Exception):
-                from hermes_cli.config import get_custom_provider_context_length
+                from aither_cli.config import get_custom_provider_context_length
 
                 _msg_config_ctx = get_custom_provider_context_length(
                     model=_msg_model, base_url=_msg_base_url, custom_providers=_msg_custom_providers,
@@ -1901,7 +1901,7 @@ class GatewayInboundMixin(
         try:
             from agent.image_routing import decide_image_input_mode
             from agent.auxiliary_client import _read_main_model, _read_main_provider
-            from hermes_cli.config import load_config
+            from aither_cli.config import load_config
 
             cfg = user_config if isinstance(user_config, dict) else load_config()
             resolved_provider = (provider or "").strip()

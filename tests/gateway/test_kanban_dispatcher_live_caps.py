@@ -15,8 +15,8 @@ from unittest.mock import MagicMock
 from gateway import kanban_watchers as kw
 from gateway import kanban_watchers_dispatcher as kwd
 from gateway.run import GatewayRunner
-from hermes_cli import kanban_db as kb
-from hermes_cli.config import load_config
+from aither_cli import kanban_db as kb
+from aither_cli.config import load_config
 
 
 def _write(cfg_path, text):
@@ -84,7 +84,7 @@ def test_a_paused_board_stays_paused_through_a_half_saved_or_typod_config(tmp_pa
     # The restored file can carry the signature it had before the save (same bytes, and the
     # kernel's coarse timestamp clock gives both writes one mtime/ctime), so the read itself
     # must notice it paired a truncated load with the whole file.
-    from hermes_cli import config_backend
+    from aither_cli import config_backend
     with monkeypatch.context() as same_tick:
         same_tick.setattr(config_backend, "config_cache_version_or_none", lambda _path: ("same-tick",))
         dispatcher.refresh_caps(load_during_a_save)

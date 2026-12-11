@@ -13,9 +13,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from hermes_cli import gateway_connections as store
-from hermes_cli import gateway_connections_oauth as oauth
-from hermes_cli import gateway_connections_reach as reach
+from aither_cli import gateway_connections as store
+from aither_cli import gateway_connections_oauth as oauth
+from aither_cli import gateway_connections_reach as reach
 
 
 @pytest.fixture

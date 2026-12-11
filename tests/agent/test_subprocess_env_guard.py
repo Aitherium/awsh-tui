@@ -26,7 +26,7 @@ from hermes_agent.compat.paths import current_path, original_path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # Directories that make up the shipped source tree.
-SCAN_DIRS = ("agent", "hermes_cli", "tools", "browser", "speech", "approval", "bots", "terminal_backends", "gateway", "cron", "tui_gateway", "plugins")
+SCAN_DIRS = ("agent", "aither_cli", "tools", "browser", "speech", "approval", "bots", "terminal_backends", "gateway", "cron", "tui_gateway", "plugins")
 SCAN_ROOT_FILES = ("cli.py", "hermes_constants.py")
 
 # How many lines around an `os.environ.copy()` we look for a spawn call.
@@ -51,13 +51,13 @@ ALLOWED_RAW_SPAWN_ENV_FILES = {
     # Bang-shell (`!cmd` in the CLI) goes through build_subprocess_env(); the
     # only raw copy is the except-fallback for when the tools package itself
     # cannot be imported, so the user's typed command still runs.
-    "hermes_cli/bang_shell.py",
+    "aither_cli/bang_shell.py",
     # These children are Hermes itself and need its full environment: the gateway respawn
     # watcher (generated script source), the launchd stderr-timestamp wrapper around the
     # gateway command, and the skills sync that seeds a new profile.
-    "hermes_cli/gateway_restart_watcher.py",
-    "hermes_cli/stderr_timestamp.py",
-    "hermes_cli/profiles.py",
+    "aither_cli/gateway_restart_watcher.py",
+    "aither_cli/stderr_timestamp.py",
+    "aither_cli/profiles.py",
     # The compute host runs agent turns for the dashboard: Home Assistant tools, Modal/Daytona
     # backends and platform sends read keys that exist only in the process env (#65895).
     "tui_gateway/host_supervisor.py",

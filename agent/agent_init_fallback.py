@@ -59,7 +59,7 @@ def walk_init_fallback_chain(agent, fallback_model) -> InitFallbackPick:
     for fb in _fallback_entries(fallback_model):
         fb_provider = str(fb["provider"])
         try:
-            from hermes_cli.fallback_config import resolve_entry_api_key
+            from aither_cli.fallback_config import resolve_entry_api_key
             fb_client, fb_model = resolve_provider_client(
                 fb["provider"], model=fb["model"], raw_codex=True,
                 explicit_base_url=fb.get("base_url"), explicit_api_key=resolve_entry_api_key(fb),

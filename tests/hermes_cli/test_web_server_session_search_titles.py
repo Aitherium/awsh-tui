@@ -20,8 +20,8 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_cli.web_server_sessions as _web_server_sessions
-import hermes_cli.web_routers.sessions as _rt_sessions
+import aither_cli.web_server_sessions as _web_server_sessions
+import aither_cli.web_routers.sessions as _rt_sessions
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_messages, seed_session
 

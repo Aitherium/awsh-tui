@@ -134,7 +134,7 @@ def builtin_pool_address(pool_key: Optional[str]) -> Optional[str]:
     if key == "openrouter":
         from hermes_constants import OPENROUTER_BASE_URL
         return OPENROUTER_BASE_URL
-    from hermes_cli.auth import PROVIDER_REGISTRY
+    from aither_cli.auth import PROVIDER_REGISTRY
     pconfig = PROVIDER_REGISTRY.get(key)
     return str(pconfig.inference_base_url or "") if pconfig else None
 
@@ -251,7 +251,7 @@ def _entry_holds_credential(entry: dict[str, Any], literal: str, key_env: str) -
     ``key_env`` (``hermes model`` writes ``model.api_key: ${VAR}`` beside ``key_env: VAR``). A
     ``key_cmd`` mints its own token, so it is another account's."""
     from agent.credential_pool import get_env_prefer_dotenv
-    from hermes_cli.auth import has_usable_secret
+    from aither_cli.auth import has_usable_secret
     if str(entry.get("key_cmd") or "").strip():
         return False
     # The entry's raw ``api_key`` is what its ``config:<name>`` pool row carries, unresolved or not;
@@ -327,7 +327,7 @@ def custom_entry_for_identity(provider: Optional[str], config: Optional[dict] = 
         config = _load_config_safe() or {}
     if name.startswith(CUSTOM_POOL_PREFIX):
         return named_custom_entry(name, config)
-    from hermes_cli.runtime_provider_custom import named_custom_provider_config_path
+    from aither_cli.runtime_provider_custom import named_custom_provider_config_path
     path = named_custom_provider_config_path(name, config)
     if path is None or path[0] != "providers":
         return None if path is None else named_custom_entry(name, config)
@@ -395,7 +395,7 @@ def custom_header_name(provider: Optional[str], requested_provider: Optional[str
     if not key:
         return "custom"
     from agent import credential_pool as cp
-    from hermes_cli.providers import custom_provider_slug
+    from aither_cli.providers import custom_provider_slug
     config, url = cp._load_config_safe() or {}, cp._norm_url(base_url)
     owner = bare_custom_owner(url, config)
     if owner is not None and _entry_holds_credential(owner[1], key, ""):

@@ -107,7 +107,7 @@ def _no_local_plugins(monkeypatch):
     def no_local_plugin(*_a, **_k):
         pytest.fail('the CLI process loaded or ran plugin code')
     for name in ('get_plugin_command_handler', 'discover_plugins', 'get_plugin_commands'):
-        monkeypatch.setattr(f'hermes_cli.plugins.{name}', no_local_plugin)
+        monkeypatch.setattr(f'aither_cli.plugins.{name}', no_local_plugin)
 
 
 class _Wire:
@@ -134,7 +134,7 @@ class _Wire:
         return self.listeners
 
     def call(self, method, **params):
-        from hermes_cli.gateway_client import GatewayRPCError
+        from aither_cli.gateway_client import GatewayRPCError
         self.calls.append(method)
         reply = self._run(rpc(self.ws, method, **params))
         if 'error' in reply:  # an owner refusal, as gateway_client raises it
@@ -174,7 +174,7 @@ def test_cli_plugin_command_runs_in_the_gateway_and_reaches_its_mcp_registry(tmp
             try:
                 sid = wire.call('session.create', request_id='plugin-cli', source='cli', toolsets=[],
                                 cwd=str(work))['session_id']
-                monkeypatch.setattr('hermes_cli.gateway_side.connection_for', lambda _cli: wire)
+                monkeypatch.setattr('aither_cli.gateway_side.connection_for', lambda _cli: wire)
                 c = HermesCLI.__new__(HermesCLI)
                 c.config, c.session_id = {}, sid
                 capsys.readouterr()
@@ -216,8 +216,8 @@ def test_cli_plugin_command_runs_in_the_gateway_and_reaches_its_mcp_registry(tmp
 def _dial_running(home):
     """The production dial pinned to an owner already running (``connect_gateway(endpoint)``), so a
     redial while none is up fails instead of starting one the test does not own."""
-    from hermes_cli.gateway_client import GatewayClientError, connect_gateway
-    from hermes_cli.gateway_runtime import discover_gateway_endpoint
+    from aither_cli.gateway_client import GatewayClientError, connect_gateway
+    from aither_cli.gateway_runtime import discover_gateway_endpoint
 
     @asynccontextmanager
     async def dial():
@@ -237,8 +237,8 @@ def test_a_redial_to_a_restarted_gateway_and_slash_new_reread_the_plugin_command
     command. /new through the gateway session store re-reads B's catalog for the new session."""
     import cli as cli_mod
     from cli import HermesCLI
-    from hermes_cli.gateway_connection import GatewayConnection
-    from hermes_cli.gateway_session_store import GatewaySessionStore
+    from aither_cli.gateway_connection import GatewayConnection
+    from aither_cli.gateway_session_store import GatewaySessionStore
     _no_local_plugins(monkeypatch)
     skills, ran_skill = {'/alpha': {'name': 'alpha'}}, []
     monkeypatch.setattr(cli_mod, '_ensure_skill_commands', lambda: dict(skills))
@@ -341,7 +341,7 @@ def test_a_command_a_plugin_reload_removed_is_dispatched_again(tmp_path, monkeyp
             try:
                 sid = wire.call('session.create', request_id='plugin-reload', source='cli', toolsets=[],
                                 cwd=str(work))['session_id']
-                monkeypatch.setattr('hermes_cli.gateway_side.connection_for', lambda _cli: wire)
+                monkeypatch.setattr('aither_cli.gateway_side.connection_for', lambda _cli: wire)
                 c = HermesCLI.__new__(HermesCLI)
                 c.config, c.session_id = {}, sid
 
@@ -412,7 +412,7 @@ def test_a_plugin_whose_register_fails_leaves_its_name_to_a_same_named_skill(tmp
                 sid = wire.call('session.create', request_id='plugin-broken', source='cli', toolsets=[],
                                 cwd=str(work))['session_id']
                 catalog = wire.call('commands.catalog', session_id=sid)
-                monkeypatch.setattr('hermes_cli.gateway_side.connection_for', lambda _cli: wire)
+                monkeypatch.setattr('aither_cli.gateway_side.connection_for', lambda _cli: wire)
                 c = HermesCLI.__new__(HermesCLI)
                 c.config, c.session_id = {}, sid
                 capsys.readouterr()
@@ -468,9 +468,9 @@ def test_a_plugin_command_outliving_the_rpc_limit_prints_its_reply_and_ctrl_c_st
     from types import SimpleNamespace
     from prompt_toolkit.buffer import Buffer
     from cli import HermesCLI
-    from hermes_cli import gateway_plugin_commands
-    from hermes_cli.gateway_connection import GatewayConnection
-    from hermes_cli.gateway_session_store import GatewaySessionStore
+    from aither_cli import gateway_plugin_commands
+    from aither_cli.gateway_connection import GatewayConnection
+    from aither_cli.gateway_session_store import GatewaySessionStore
     _no_local_plugins(monkeypatch)
     monkeypatch.setattr(cli_mod, '_ensure_skill_commands', dict)
     monkeypatch.setattr(cli_mod, 'get_skill_bundles', dict)
@@ -487,7 +487,7 @@ def test_a_plugin_command_outliving_the_rpc_limit_prints_its_reply_and_ctrl_c_st
             with daemon(root, home, env, barrier=True, fixture='plugin_mcp_daemon.py') as (proc, _desc):
                 c._ensure_gateway_session()
                 assert 'ppslow' in (gateway_plugin_commands.names(c) or {})  # cached: no catalog read below
-                monkeypatch.setattr('hermes_cli.gateway_connection.DEFAULT_RPC_TIMEOUT', 0)
+                monkeypatch.setattr('aither_cli.gateway_connection.DEFAULT_RPC_TIMEOUT', 0)
                 capsys.readouterr()
                 waiting = _typed_in_thread(c, '/ppslow long')
                 wait_until(lambda: (marks / 'started-long').exists(), timeout=30, what='the handler to start')

@@ -15,8 +15,8 @@ import time
 
 import pytest
 
-import hermes_cli.auth as auth_mod
-from hermes_cli.auth import AuthError
+import aither_cli.auth as auth_mod
+from aither_cli.auth import AuthError
 
 
 def _jwt(expires_in: float) -> str:

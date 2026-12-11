@@ -20,7 +20,7 @@ from pathlib import Path
 import psutil
 import pytest
 
-from hermes_cli import desktop_release_holders, main_desktop
+from aither_cli import desktop_release_holders, main_desktop
 from tests.waiting import wait_until
 
 pytestmark = pytest.mark.platforms("windows")

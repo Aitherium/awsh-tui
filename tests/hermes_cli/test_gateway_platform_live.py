@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import gateway_platform_live
+from aither_cli import gateway_platform_live
 
 
 def _note(monkeypatch, tmp_path, answer):

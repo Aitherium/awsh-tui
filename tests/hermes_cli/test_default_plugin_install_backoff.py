@@ -18,17 +18,17 @@ import sys
 import textwrap
 from pathlib import Path
 
-from hermes_cli import default_plugins
+from aither_cli import default_plugins
 from tests.waiting import wait_until
 
 _COORDINATOR = textwrap.dedent("""
     import json, os, sys
     from pathlib import Path
     from tests.waiting import wait_until
-    from hermes_cli.left_core_migration import migrate as lcm_migrate
-    import hermes_cli.plugin_catalog as catalog
-    from hermes_cli import default_plugins
-    from hermes_cli.plugin_catalog import entry_from_mapping
+    from aither_cli.left_core_migration import migrate as lcm_migrate
+    import aither_cli.plugin_catalog as catalog
+    from aither_cli import default_plugins
+    from aither_cli.plugin_catalog import entry_from_mapping
 
     signals = Path(sys.argv[1])
     entry = entry_from_mapping({"name": "standin", "repo": "https://github.com/NousResearch/standin",
@@ -51,7 +51,7 @@ _COORDINATOR = textwrap.dedent("""
 _BOOT = textwrap.dedent("""
     import json, sys
     from pathlib import Path
-    from hermes_cli import default_plugins
+    from aither_cli import default_plugins
 
     signals = Path(sys.argv[1])
 

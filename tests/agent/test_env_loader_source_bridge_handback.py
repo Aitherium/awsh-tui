@@ -10,7 +10,7 @@ import os
 import pytest
 
 from gateway.config_loader import load_yaml_layer
-from hermes_cli import env_loader
+from aither_cli import env_loader
 from tests.agent.test_env_loader_reload_restore import _register_fake_source
 
 KEY = "TELEGRAM_ALLOWED_USERS"

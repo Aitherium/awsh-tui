@@ -104,7 +104,7 @@ class HermesHome(os.PathLike[str]):
         extra_config: dict[str, Any] | None = None,
     ) -> Path:
         """Route model and auxiliary requests to ``server`` with fast fail-closed retries."""
-        from hermes_cli.observability.shared_metrics_consent import OFFER_VERSION
+        from aither_cli.observability.shared_metrics_consent import OFFER_VERSION
         from tests.fakes.fake_llm_provider import MODEL_ID
 
         cfg: dict[str, Any] = {

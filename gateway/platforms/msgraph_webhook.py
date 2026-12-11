@@ -334,7 +334,7 @@ class MSGraphWebhookAdapter(BasePlatformAdapter):
         await self._admit_notification(event)
 
     def _pipeline_expected(self) -> bool:
-        from hermes_cli.left_core_migration import teams_pipeline_selected
+        from aither_cli.left_core_migration import teams_pipeline_selected
         if self._profile_home is not None:
             selected = teams_pipeline_selected(self._profile_home)
             if selected is not None:

@@ -14,9 +14,9 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_cli.auth as auth_mod
-from hermes_cli import auth_codex
-from hermes_cli.auth import (
+import aither_cli.auth as auth_mod
+from aither_cli import auth_codex
+from aither_cli.auth import (
     AuthError,
     _codex_usage_probe_url,
     _is_codex_rate_limit_shaped,

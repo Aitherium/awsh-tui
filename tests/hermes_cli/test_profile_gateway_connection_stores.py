@@ -22,7 +22,7 @@ REPO = Path(__file__).resolve().parents[2]
 def _hermes(home: Path, *args: str) -> subprocess.CompletedProcess:
     env = hermes_child_env(lambda k: not k.startswith("HERMES_"))
     env.update(HOME=str(home), PYTHONPATH=str(REPO))
-    return subprocess.run([sys.executable, "-m", "hermes_cli.main", *args], env=env, cwd=home,
+    return subprocess.run([sys.executable, "-m", "aither_cli.main", *args], env=env, cwd=home,
                           capture_output=True, text=True, timeout=120, check=False)
 
 
@@ -32,7 +32,7 @@ def _seed_root(home: Path) -> Path:
     (root / "config.yaml").write_text("model: test\n", encoding="utf-8")
     env = hermes_child_env(lambda k: not k.startswith("HERMES_"))
     env.update(HOME=str(home), HERMES_HOME=str(root), PYTHONPATH=str(REPO))
-    script = ("from hermes_cli import gateway_connections as g\n"
+    script = ("from aither_cli import gateway_connections as g\n"
               f"g.save_connection({{'kind': 'remote', 'label': 'Box', 'url': 'http://10.0.0.5:9119', 'token': '{SECRET}'}})\n"
               "c, _ = g.save_connection({'kind': 'remote', 'label': 'Gw', 'url': 'https://gw.example', 'authMode': 'oauth'})\n"
               "g.write_tokens(c['id'], {'accessToken': 'AT-123456789012345', 'refreshToken': 'RT-123456789012345'})\n")

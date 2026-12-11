@@ -13,8 +13,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.subcommands import peer as peer_cmd
-from tests.hermes_cli.test_peer_cmd import _ProfilePeer
+from aither_cli.subcommands import peer as peer_cmd
+from tests.aither_cli.test_peer_cmd import _ProfilePeer
 
 _SENTENCE = "Unknown or unconfigured profile"
 _AMBIGUOUS = "box/default"

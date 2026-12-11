@@ -283,8 +283,8 @@ def test_real_db_openers_honor_configured_delete(monkeypatch, tmp_path):
     from cron import executions
     from gateway import delivery_ledger
     from gateway.platforms.api_server import ResponseStore
-    from hermes_cli import projects_db
-    from hermes_cli import kanban_db_connect as kbc
+    from aither_cli import projects_db
+    from aither_cli import kanban_db_connect as kbc
     from persistence.sqlite._holder import StoreHolder
     from persistence_assembly import open_persistence_reader
     from plugins.platforms.discord.recovery import DiscordRecoveryStore

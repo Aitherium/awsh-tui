@@ -19,8 +19,8 @@ from tests.gateway.fixtures.storage_handles import close_storage_handles, storag
 
 @pytest.mark.asyncio
 async def test_http_and_ws_clients_compete_for_one_revision(tmp_path, monkeypatch):
-    from hermes_cli.web_routers.sessions import manage_router
-    from hermes_cli import web_server as web
+    from aither_cli.web_routers.sessions import manage_router
+    from aither_cli import web_server as web
     monkeypatch.setattr(web, '_SESSION_TOKEN', 'fixture-token')
     monkeypatch.setenv('HERMES_HOME', str(tmp_path))
     app = FastAPI()
@@ -86,8 +86,8 @@ async def test_http_and_ws_clients_compete_for_one_revision(tmp_path, monkeypatc
 
 @pytest.mark.asyncio
 async def test_http_import_and_delete_keep_atomic_receipts(tmp_path, monkeypatch):
-    from hermes_cli.web_routers.sessions import manage_router
-    from hermes_cli import web_server as web
+    from aither_cli.web_routers.sessions import manage_router
+    from aither_cli import web_server as web
     monkeypatch.setattr(web, '_SESSION_TOKEN', 'fixture-token')
     monkeypatch.setenv('HERMES_HOME', str(tmp_path))
     app = FastAPI()
@@ -125,9 +125,9 @@ async def test_delete_reports_already_absent_only_for_rows_that_are_gone(tmp_pat
     idempotent success — Desktop would drop the row and it reappears on reload. Only a genuinely
     absent id is ``already_absent``."""
     from gateway.session_contract import SessionActor
-    from hermes_cli.web_routers.sessions import manage_router
-    from hermes_cli import web_server as web
-    import hermes_cli.web_server_sessions as web_sessions
+    from aither_cli.web_routers.sessions import manage_router
+    from aither_cli import web_server as web
+    import aither_cli.web_server_sessions as web_sessions
     monkeypatch.setattr(web, '_SESSION_TOKEN', 'fixture-token')
     monkeypatch.setenv('HERMES_HOME', str(tmp_path))
     app = FastAPI()
@@ -154,8 +154,8 @@ async def test_delete_reports_already_absent_only_for_rows_that_are_gone(tmp_pat
 async def _dashboard(tmp_path, monkeypatch, sid, source='cron', **row):
     """The dashboard router over a composed owner holding one cold routeless row; its actor is the real
     ``_session_mutation_context`` operator, never a native transport."""
-    from hermes_cli.web_routers.sessions import manage_router
-    from hermes_cli import web_server as web
+    from aither_cli.web_routers.sessions import manage_router
+    from aither_cli import web_server as web
     monkeypatch.setattr(web, '_SESSION_TOKEN', 'fixture-token')
     monkeypatch.setenv('HERMES_HOME', str(tmp_path))
     app = FastAPI()

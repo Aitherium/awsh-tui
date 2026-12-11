@@ -24,8 +24,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generator
 from urllib.parse import parse_qs, urlparse
 
-from hermes_cli.auth_device_flow import LoopbackHTTPServer
-from hermes_cli.oauth_callback_page import render_oauth_callback_page, send_callback_html
+from aither_cli.auth_device_flow import LoopbackHTTPServer
+from aither_cli.oauth_callback_page import render_oauth_callback_page, send_callback_html
 from tools.mcp.auth.storage import (
     _OAUTH_AVAILABLE,
     HermesTokenStorage,

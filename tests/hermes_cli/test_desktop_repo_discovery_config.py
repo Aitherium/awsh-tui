@@ -1,4 +1,4 @@
-from hermes_cli.config import DEFAULT_CONFIG
+from aither_cli.config import DEFAULT_CONFIG
 
 
 def test_desktop_repo_discovery_defaults_are_opt_in_by_root():

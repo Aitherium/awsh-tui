@@ -61,7 +61,7 @@ def _resolve_policy_agent_runtime(runner, policy, *, fallback=True, record_notic
     runtime, fallback_entry = route_runtime(policy, frozen, model, route_launch_key(authority, policy, frozen),
                                             fallback=fallback)
     if fallback_entry is not None:
-        from hermes_cli.fallback_config import pre_agent_fallback_notice
+        from aither_cli.fallback_config import pre_agent_fallback_notice
         from agent.primary_auth_fallback import RUNTIME_KEY, set_pending_fallback, set_pending_primary_auth_failure
         set_pending_primary_auth_failure(runtime.get(RUNTIME_KEY))
         notice = pre_agent_fallback_notice(
@@ -82,7 +82,7 @@ def _default_model_if_unset(model, runtime_kwargs: dict):
     if model or not provider:
         return model
     with suppress(Exception):
-        from hermes_cli.models import get_default_model_for_provider
+        from aither_cli.models import get_default_model_for_provider
         if default := get_default_model_for_provider(provider):
             logger.info("No model configured — defaulting to %s for provider %s", default, provider)
             return default
@@ -119,7 +119,7 @@ def _managed_oauth_env_host(provider: str) -> str:
     """The profile's documented host override for a managed OAuth provider, read through the
     secret scope like the resolver reads it: the process env holds the launch profile's value."""
     from agent.secret_scope import get_secret_str
-    from hermes_cli.auth_xai import DEFAULT_XAI_OAUTH_BASE_URL, _xai_validate_inference_base_url
+    from aither_cli.auth_xai import DEFAULT_XAI_OAUTH_BASE_URL, _xai_validate_inference_base_url
 
     if provider == "openai-codex":
         return get_secret_str("HERMES_CODEX_BASE_URL", "").strip()
@@ -134,7 +134,7 @@ def _session_override_uses_managed_oauth(override: Optional[dict]) -> bool:
     custom host's credential from the official provider's store (or the reverse).
     """
     from agent.anthropic_credentials import is_native_anthropic_host
-    from hermes_cli.auth import PROVIDER_REGISTRY
+    from aither_cli.auth import PROVIDER_REGISTRY
 
     if not override or override.get("owns_credentials"):
         return False
@@ -158,7 +158,7 @@ def resolve_override_runtime_kwargs(provider: str, model: Optional[str], base_ur
     order) when it serves the saved endpoint; a bare ``custom`` override at another endpoint (a model
     alias) is resolved for that endpoint, never handed the profile route's key (#161848)."""
     from gateway.run import _resolve_runtime_agent_kwargs_for_provider as resolve
-    from hermes_cli.runtime_provider_custom import _route_key
+    from aither_cli.runtime_provider_custom import _route_key
     pinnable = str(provider).strip().lower() == "custom" and bool(_route_key(base_url))
     try:
         runtime = resolve(provider, target_model=model or None)
@@ -167,8 +167,8 @@ def resolve_override_runtime_kwargs(provider: str, model: Optional[str], base_ur
             raise
         runtime = {}  # the profile route has no credential; the saved endpoint may still have its own
     if not pinnable:
-        from hermes_cli.local_runtime.endpoint import LLAMACPP_ALIASES
-        from hermes_cli.runtime_provider_missing_key import NO_KEY_PLACEHOLDER
+        from aither_cli.local_runtime.endpoint import LLAMACPP_ALIASES
+        from aither_cli.runtime_provider_missing_key import NO_KEY_PLACEHOLDER
         from utils import same_base_url_origin
         resolved = str(runtime.get("base_url") or "")
         if base_url and resolved and str(provider).strip().lower() not in LLAMACPP_ALIASES \
@@ -266,7 +266,7 @@ class GatewayTurnPrepareMixin:
         from gateway.run import (
             _credential_pool_for_provider, _resolve_gateway_model, _resolve_runtime_agent_kwargs,
         )
-        from hermes_cli.runtime_provider import _get_model_config
+        from aither_cli.runtime_provider import _get_model_config
         from gateway.session_policy import policy_for_source
         # Every exit path starts clean: a stale notice must never attach to another session's next
         # turn (#74349). Set again below only when THIS resolution fell back.
@@ -348,7 +348,7 @@ class GatewayTurnPrepareMixin:
             logger.info("Runtime provider supplied explicit model override: %s -> %s", model, runtime_model)
             model = runtime_model
         if unavailable_override and not notice:
-            from hermes_cli.fallback_config import pre_agent_fallback_notice
+            from aither_cli.fallback_config import pre_agent_fallback_notice
             notice = pre_agent_fallback_notice(
                 unavailable_override["provider"], unavailable_override.get("model"), runtime_kwargs.get("provider"), model)
         replaced = bool(ch and ch.provider)  # the channel's own provider selected the route, whatever it resolved to
@@ -371,7 +371,7 @@ class GatewayTurnPrepareMixin:
         ``/review``) passes the session's own instead of writing that shared slot."""
         from gateway.run import _deep_merge_request_overrides
         from agent.fast_mode import STATIC_TIERS
-        from hermes_cli.models import resolve_fast_mode_overrides
+        from aither_cli.models import resolve_fast_mode_overrides
         # Tests bind this method onto bare namespaces, so no class-level tables here.
         runtime = {
             k: runtime_kwargs.get(k) for k in (
@@ -417,7 +417,7 @@ class GatewayTurnPrepareMixin:
         model = getattr(agent, "model", None)
         if not model:
             return
-        from hermes_cli.runtime_provider_custom import session_provider_identity
+        from aither_cli.runtime_provider_custom import session_provider_identity
         from persistence.conversation.sessions import ReplaceSessionConfig
         # A fallback serves this turn only: the column records it, the session's route stays the primary (#167360).
         pre = getattr(agent, "_pre_agent_fallback", False) is True

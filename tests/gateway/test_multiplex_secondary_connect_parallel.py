@@ -100,8 +100,8 @@ def _make_runner(tmp_path: Path, monkeypatch, *, multiplex: bool = True) -> tupl
     (home / "profiles").mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setattr("hermes_cli.profiles.get_active_profile_name", lambda: "default")
-    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
+    monkeypatch.setattr("aither_cli.profiles.get_active_profile_name", lambda: "default")
+    monkeypatch.setattr("aither_cli.plugins.discover_plugins", lambda: None)
     monkeypatch.setattr("gateway.run_startup.recover_left_core_in", lambda *a, **kw: None)
     set_multiplex_active(multiplex)
 
@@ -418,7 +418,7 @@ async def test_multiplex_config_error_raises_and_releases_staged_claims(tmp_path
 async def test_transient_profile_failure_omitted_while_siblings_connect_concurrently(tmp_path, monkeypatch):
     """A transient failure loading one profile omits it from _served_profile_signatures and
     _profile_configs while healthy siblings still connect concurrently."""
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
 
     runner, home = _make_runner(tmp_path, monkeypatch)
     _mkprofile(home, "alpha", "TELEGRAM_BOT_TOKEN=tok-alpha\n")

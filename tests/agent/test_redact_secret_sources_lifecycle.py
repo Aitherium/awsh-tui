@@ -19,7 +19,7 @@ from agent.redact import redact_sensitive_text, register_vault_redaction_value
 from agent.secret_sources import registry as reg_module
 from agent.secret_sources.base import FetchResult
 from agent.secret_sources.registry import AppliedVar, ApplyReport, SourceReport
-from hermes_cli import env_loader
+from aither_cli import env_loader
 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 OPAQUE = "mxq7Tpl2vRw9Kd"
@@ -133,7 +133,7 @@ def test_removed_routed_source_releases_mask(tmp_path, monkeypatch, config):
 
 
 def test_startup_publish_leaves_the_redact_secrets_bridge_in_charge(tmp_path):
-    # load_hermes_dotenv publishes source values BEFORE hermes_cli/main.py bridges security.redact_secrets
+    # load_hermes_dotenv publishes source values BEFORE aither_cli/main.py bridges security.redact_secrets
     # into HERMES_REDACT_SECRETS, and agent.redact snapshots that variable when it is first imported.
     key = "sk-proj-" + "abcdefghijklmnopqrstuvwx1234"
     script = "\n".join([

@@ -18,7 +18,7 @@ def _store_exhausted_opencode_pool():
     """A real auth store whose opencode-go pool holds one entry, spent until an hour from now.
 
     Real state, not a patched ``load_pool``: a module first imported while such a patch is live
-    (``hermes_cli.runtime_provider`` binds ``load_pool`` by name at import) keeps the fake for
+    (``aither_cli.runtime_provider`` binds ``load_pool`` by name at import) keeps the fake for
     the rest of the process, so a later file's runtime resolution got this file's pool.
     """
     from hermes_constants import get_hermes_home
@@ -44,7 +44,7 @@ def _strip_provider_env(monkeypatch):
 def test_exhausted_pool_provider_is_not_authenticated():
     """The fix: an exhausted pool is NOT authenticated. Fails on main, where
     the gate accepted any stored pool entry regardless of usability."""
-    from hermes_cli.model_switch import get_authenticated_provider_slugs
+    from aither_cli.model_switch import get_authenticated_provider_slugs
 
     _store_exhausted_opencode_pool()
     slugs = get_authenticated_provider_slugs(current_provider="alibaba")
@@ -53,7 +53,7 @@ def test_exhausted_pool_provider_is_not_authenticated():
 
 def test_opaque_legacy_pool_value_stays_visible():
     """Legacy token-style auth-store values have no parsed pool entries."""
-    from hermes_cli.model_switch_providers import _credential_pool_is_usable
+    from aither_cli.model_switch_providers import _credential_pool_is_usable
     from hermes_constants import get_hermes_home
 
     (get_hermes_home() / "auth.json").write_text(
@@ -65,7 +65,7 @@ def test_picker_shows_exhausted_pool_provider():
     """The interactive picker must include providers whose credential pool
     entries are all exhausted, so the user can still switch to a different
     model under the same provider."""
-    from hermes_cli.model_switch_providers import list_picker_providers
+    from aither_cli.model_switch_providers import list_picker_providers
 
     _store_exhausted_opencode_pool()
     providers = list_picker_providers(

@@ -12,8 +12,8 @@ from types import SimpleNamespace
 
 import pytest
 import hermes_yaml as yaml
-import hermes_cli.web_server_gateway as _web_server_gateway
-import hermes_cli.web_server_profiles as _web_server_profiles
+import aither_cli.web_server_gateway as _web_server_gateway
+import aither_cli.web_server_profiles as _web_server_profiles
 
 
 def _write_skill(skills_dir, name, description="test skill"):
@@ -29,7 +29,7 @@ def _write_skill(skills_dir, name, description="test skill"):
 def isolated_profiles(tmp_path, monkeypatch, _isolate_hermes_home):
     """Isolated default home + one named profile, each with its own skills."""
     from hermes_constants import get_hermes_home
-    from hermes_cli import profiles
+    from aither_cli import profiles
 
     default_home = get_hermes_home()
     profiles_root = default_home / "profiles"
@@ -53,7 +53,7 @@ def client(monkeypatch, isolated_profiles):
     except ImportError:
         pytest.skip("fastapi/starlette not installed")
 
-    from hermes_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
+    from aither_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
 
     c = TestClient(app)
     c.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN
@@ -166,7 +166,7 @@ class TestProfileScopedHubActions:
     ):
         """Preview scans must stage and inspect under their requested profile too."""
         from hermes_constants import get_hermes_home
-        from hermes_cli.web_routers import skills as skills_router
+        from aither_cli.web_routers import skills as skills_router
         from tools.skills_hub_models import SkillBundle
 
         seen_homes = []
@@ -215,7 +215,7 @@ class TestProfileScopedHubActions:
         """Hub installs must go through a fresh ``hermes -p <profile>``
         subprocess — the in-process scope can't reach skills_hub's
         import-time SKILLS_DIR binding."""
-        from hermes_cli import web_server
+        from aither_cli import web_server
 
         calls = []
 

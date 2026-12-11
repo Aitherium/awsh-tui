@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import plugins.aither_mobile as aither_mobile
-from hermes_cli import default_plugins
+from aither_cli import default_plugins
 
 
 def test_aither_mobile_registers_six_sovereign_tools():

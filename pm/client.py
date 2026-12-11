@@ -351,7 +351,7 @@ def sync_venv(extras=None, *, explicit=False, plugins: PluginInput | None = None
         if data["expected_config"] == "missing" and "created_config" not in data:
             notice_home = Path(data["home"])
             created_config: dict = {}
-            from hermes_cli.config_version_stamp import stamp_new_config
+            from aither_cli.config_version_stamp import stamp_new_config
             stamp_new_config(notice_home, created_config, pinned_out=pinned_notices)
             data["created_config"] = created_config
         plugins = Selection(data)
@@ -367,7 +367,7 @@ def sync_venv(extras=None, *, explicit=False, plugins: PluginInput | None = None
                                "carried": carried},
                  project_root=project_root)
     if pinned_notices and notice_home is not None:
-        from hermes_cli.left_core_migration import defer_startup_notice
+        from aither_cli.left_core_migration import defer_startup_notice
         for note in pinned_notices:
             defer_startup_notice(note, home=notice_home)
 

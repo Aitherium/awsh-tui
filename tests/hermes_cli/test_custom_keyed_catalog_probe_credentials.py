@@ -16,8 +16,8 @@ from unittest.mock import patch
 import hermes_yaml as yaml
 import pytest
 
-from hermes_cli import models as models_mod
-from hermes_cli import models_pricing
+from aither_cli import models as models_mod
+from aither_cli import models_pricing
 
 ROUTE_KEY = "route-key-secret"
 OPENAI_KEY = "sk-proj-ambient-openai"
@@ -76,7 +76,7 @@ def test_titling_fast_model_reads_the_declared_entrys_catalog(issue_config):
     """The runtime is ``custom`` with ``requested_provider: litellm``; titling must read the
     owning entry's catalog with its key instead of a ``custom`` lookup that never probes."""
     from agent.auxiliary_client import _main_route_target
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     _url, seen = issue_config
     runtime = resolve_runtime_provider()
@@ -95,7 +95,7 @@ def test_titling_fast_model_reads_the_declared_entrys_catalog(issue_config):
 def test_titling_reads_the_owning_entry_by_its_own_name(
         tmp_path, monkeypatch, catalog_server, name, provider, expected, probes):
     from agent.auxiliary_client import _main_route_target
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     url, seen = catalog_server
     home = tmp_path / ".hermes"
@@ -121,7 +121,7 @@ def test_titling_skips_the_named_entry_when_the_runtime_runs_on_another_url(issu
     """A ``--base-url`` override keeps ``requested_provider: litellm`` on a URL the entry does not
     own; the entry's fast model would be sent to that URL, so titling stays on the main model."""
     from agent.auxiliary_client import _main_route_target
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     _url, seen = issue_config
     runtime = resolve_runtime_provider(requested="litellm", explicit_base_url="http://127.0.0.1:9/v1")
@@ -155,7 +155,7 @@ def test_custom_catalog_probe_with_no_credential_is_keyless(issue_config, monkey
 def test_picker_bare_custom_row_probes_with_the_entrys_key(issue_config):
     """The ``/model`` picker's bare custom row probes the current custom endpoint with the
     owning entry's key, not keyless (the issue's ``hermes-cli`` no-auth fingerprint)."""
-    from hermes_cli.model_switch_providers import list_authenticated_providers
+    from aither_cli.model_switch_providers import list_authenticated_providers
 
     url, seen = issue_config
     with patch("agent.models_dev.fetch_models_dev", return_value={}):
@@ -174,7 +174,7 @@ def test_custom_probe_with_no_declared_entry_gates_the_openai_key_on_its_host(
         tmp_path, monkeypatch, base_url, expected):
     """A bare ``custom`` endpoint no ``providers:`` entry declares falls back to the host-gated env
     keys only, so the ambient OpenAI key reaches api.openai.com and nothing else."""
-    from hermes_cli.auth_declared_providers import custom_catalog_probe_api_key
+    from aither_cli.auth_declared_providers import custom_catalog_probe_api_key
 
     home = tmp_path / ".hermes"
     home.mkdir()
@@ -193,7 +193,7 @@ def test_picker_bare_row_runs_a_key_cmd_helper_only_when_it_probes(tmp_path, mon
     helper; a probing build mints it and sends the token."""
     import sys
 
-    from hermes_cli.model_switch_providers import list_authenticated_providers
+    from aither_cli.model_switch_providers import list_authenticated_providers
 
     url, seen = catalog_server
     runs = tmp_path / "runs.txt"

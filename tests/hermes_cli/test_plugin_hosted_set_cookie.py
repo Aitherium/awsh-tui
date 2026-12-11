@@ -10,15 +10,15 @@ import logging
 
 import pytest
 
-from hermes_cli.plugin_host import PluginHost
+from aither_cli.plugin_host import PluginHost
 from hermes_constants import hermes_home_key
-from tests.hermes_cli import test_plugin_secondary_profile_host as secondary
+from tests.aither_cli import test_plugin_secondary_profile_host as secondary
 
 daemon = secondary.daemon
 
 
 def _answers_with_cookies(monkeypatch):
-    from hermes_cli import web_server_plugin_profiles
+    from aither_cli import web_server_plugin_profiles
     monkeypatch.setattr(web_server_plugin_profiles, "_cookie_droppers", set(), raising=False)
 
     def asgi_request(host, *args, **kwargs):
@@ -45,7 +45,7 @@ def test_hosted_plugin_answer_reaches_the_browser_without_set_cookie(daemon, mon
     _answers_with_cookies(monkeypatch)
     url, credentials, home = setup(daemon)
 
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.web_server"):
+    with caplog.at_level(logging.WARNING, logger="aither_cli.web_server"):
         first = daemon.client.get(url, headers=credentials())
         second = daemon.client.get(url, headers=credentials())
 

@@ -269,12 +269,12 @@ def test_enable_and_authorize_need_a_configured_server():
 
 
 def test_enable_and_authorize_work_for_a_configured_server_without_the_catalog_module(monkeypatch, backend):
-    from hermes_cli.config import load_config, save_config
+    from aither_cli.config import load_config, save_config
 
     cfg = load_config()
     cfg["mcp_servers"] = {"mine": {"url": "https://mcp.example.test/mcp", "enabled": False}}
     save_config(cfg)
-    monkeypatch.setitem(sys.modules, "hermes_cli.mcp_catalog", None)
+    monkeypatch.setitem(sys.modules, "aither_cli.mcp_catalog", None)
     monkeypatch.setattr("tools.connectors.mcp._configured_names", _real_configured_names)
 
     class RealEnable(_McpBackend, FakeBackend):

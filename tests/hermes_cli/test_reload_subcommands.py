@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 
 from cli import HermesCLI
-from tests.hermes_cli.test_retired_commands import _make_cli
+from tests.aither_cli.test_retired_commands import _make_cli
 
 
 @pytest.mark.parametrize("typed, method, passed", [
@@ -14,13 +14,13 @@ from tests.hermes_cli.test_retired_commands import _make_cli
     ("/reload skills", "_cmd_reload_skills", "/reload skills")])
 def test_reload_subcommand_runs_its_handler(typed, method, passed):
     with patch.object(HermesCLI, method) as handler, \
-            patch("hermes_cli.config.reload_env", side_effect=AssertionError(".env reloaded")):
+            patch("aither_cli.config.reload_env", side_effect=AssertionError(".env reloaded")):
         _make_cli().process_command(typed)
     handler.assert_called_once_with(passed)
 
 
 def test_bare_reload_still_reloads_env(capsys):
-    with patch("hermes_cli.config.reload_env", return_value=2) as reload_env, \
+    with patch("aither_cli.config.reload_env", return_value=2) as reload_env, \
             patch.object(HermesCLI, "_confirm_and_reload_mcp", side_effect=AssertionError("mcp ran")):
         _make_cli().process_command("/reload")
     reload_env.assert_called_once_with()

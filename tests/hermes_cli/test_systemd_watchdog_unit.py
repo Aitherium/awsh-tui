@@ -11,7 +11,7 @@ import pytest
 
 from gateway import config_loader
 from gateway.config import load_gateway_config
-from hermes_cli import gateway as gateway_cli
+from aither_cli import gateway as gateway_cli
 
 
 
@@ -180,7 +180,7 @@ def test_another_accounts_unit_reads_the_bridged_settings_without_exporting_them
 _ADOPTED_HOME_WATCHDOG_READ = r'''
 import json, os, sys
 from pathlib import Path
-from hermes_cli import gateway
+from aither_cli import gateway
 print(json.dumps(gateway._systemd_watchdog_seconds(Path(sys.argv[1]), os.geteuid() + 1)))
 '''
 

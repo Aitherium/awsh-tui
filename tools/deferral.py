@@ -27,8 +27,8 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from hermes_cli import config as hermes_config
-from hermes_cli.config_defaults import DEFAULT_CONFIG
+from aither_cli import config as hermes_config
+from aither_cli.config_defaults import DEFAULT_CONFIG
 from tools.registry import tool_error
 from tools.toolsets import _HERMES_CORE_TOOLS, CLIENT_SURFACE_TOOLSETS, TOOLSET_SESSION_PLATFORMS
 from tools.tool_search_catalog import (
@@ -416,9 +416,9 @@ def _safe_float(value: Any, fallback: float) -> float:
 
 
 def _config_from_loader(loader_name: str) -> ToolSearchConfig:
-    """Tool-search config via ``hermes_cli.config.<loader_name>`` (defaults on any failure)."""
+    """Tool-search config via ``aither_cli.config.<loader_name>`` (defaults on any failure)."""
     try:
-        import hermes_cli.config as _cfg_mod
+        import aither_cli.config as _cfg_mod
         tools_cfg = (getattr(_cfg_mod, loader_name)() or {}).get("tools")
         tools_cfg = tools_cfg if isinstance(tools_cfg, dict) else {}
         return ToolSearchConfig.from_raw(tools_cfg.get("tool_search"))
@@ -781,7 +781,7 @@ def dispatch_tool_search(args: dict[str, Any], *, current_tool_defs: list[dict[s
 def _record_search_metric(current_tool_defs: list[dict[str, Any]], *, hits: int, outcome: str,
                           catalog: Optional[list[CatalogEntry]] = None) -> None:
     """One ``hermes.tool_search.count`` row: which corpora the search read, never the query."""
-    from hermes_cli.observability.shared_metrics_events import record_tool_search
+    from aither_cli.observability.shared_metrics_events import record_tool_search
 
     local = bool(catalog if catalog is not None else _deferrable_in(current_tool_defs))
     hosted = connections_in_scope(current_tool_defs)
@@ -994,7 +994,7 @@ def _resolve_active_context_length() -> int:
             # provider+base_url-only lookup so static fallbacks still apply.
             try:
                 # health: allow PLC0415 -- at module top it adds 61 modules (0.10 s) to every importer of tools.deferral
-                from hermes_cli.runtime_provider import resolve_runtime_provider
+                from aither_cli.runtime_provider import resolve_runtime_provider
                 rt = resolve_runtime_provider(requested=provider, target_model=model_id) or {}
                 base_url = str(rt.get("base_url") or base_url or "").strip()
                 api_key = str(rt.get("api_key") or "").strip()

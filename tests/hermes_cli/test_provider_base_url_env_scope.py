@@ -26,7 +26,7 @@ def _profile(tmp_path: Path) -> Path:
 
 
 def test_multiplexed_profile_credentials_use_its_scoped_base_url(tmp_path, monkeypatch):
-    from hermes_cli.auth import resolve_api_key_provider_credentials
+    from aither_cli.auth import resolve_api_key_provider_credentials
 
     monkeypatch.delenv("XIAOMI_API_KEY", raising=False)
     monkeypatch.delenv("XIAOMI_BASE_URL", raising=False)
@@ -46,7 +46,7 @@ def test_multiplexed_profile_credentials_use_its_scoped_base_url(tmp_path, monke
 
 
 def test_runtime_with_explicit_key_uses_dotenv_base_url(tmp_path, monkeypatch):
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     monkeypatch.delenv("XIAOMI_API_KEY", raising=False)
     monkeypatch.delenv("XIAOMI_BASE_URL", raising=False)

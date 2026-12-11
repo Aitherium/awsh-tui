@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from hermes_cli import gateway
+from aither_cli import gateway
 
 pytestmark = pytest.mark.platforms("linux")
 

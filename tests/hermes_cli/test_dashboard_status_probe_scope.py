@@ -10,8 +10,8 @@ import socket
 
 import pytest
 
-from hermes_cli import dashboard_procs, web_server_port_holder
-from hermes_cli.main_dashboard import _report_dashboard_status
+from aither_cli import dashboard_procs, web_server_port_holder
+from aither_cli.main_dashboard import _report_dashboard_status
 
 NONE_RUNNING = "No hermes dashboard or serve processes running.\n"
 
@@ -54,14 +54,14 @@ def test_another_machines_address_gets_no_connection_attempt(monkeypatch, capsys
 
 @pytest.mark.parametrize("host", ["127.0.0.1", "127.0.0.2", "::1", "[::1]", "0.0.0.0", "::", "localhost"])
 def test_loopback_wildcard_and_localhost_are_probed(host):
-    from hermes_cli.main_dashboard import _status_host_is_local
+    from aither_cli.main_dashboard import _status_host_is_local
     assert _status_host_is_local(host)
 
 
 def test_an_address_this_machine_holds_is_probed():
     import psutil
 
-    from hermes_cli.main_dashboard import _status_host_is_local
+    from aither_cli.main_dashboard import _status_host_is_local
     held = [row.address.partition("%")[0] for rows in psutil.net_if_addrs().values() for row in rows
             if row.family == socket.AF_INET and not row.address.startswith("127.")]
     if not held:

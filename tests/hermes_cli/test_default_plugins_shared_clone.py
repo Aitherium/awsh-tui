@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 import hermes_yaml as yaml
-from tests.hermes_cli.plugin_worker_support import (
+from tests.aither_cli.plugin_worker_support import (
     isolated_python as isolated_python,  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
     plugin_world as plugin_world,  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
 )
@@ -37,8 +37,8 @@ def _plugins(home: Path) -> dict:
 def world(plugin_world, tmp_path, monkeypatch):
     """``(homes, entries, clones)``: five homes, catalog entries ``alpha``/``beta`` served from local repos
     and ``gamma`` whose remote is unreachable; *clones* lists every clone that reached a remote."""
-    from hermes_cli import default_plugins, plugins_cmd, plugins_cmd_catalog
-    from hermes_cli.plugin_catalog import PluginCatalogEntry
+    from aither_cli import default_plugins, plugins_cmd, plugins_cmd_catalog
+    from aither_cli.plugin_catalog import PluginCatalogEntry
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     monkeypatch.setattr(default_plugins, "_live_catalog_unreachable", lambda: False)
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "systmp"))
@@ -77,7 +77,7 @@ def world(plugin_world, tmp_path, monkeypatch):
 
 
 def test_one_pass_clones_each_pin_once_and_every_home_gets_the_same_install(world, tmp_path):
-    from hermes_cli import default_plugins
+    from aither_cli import default_plugins
     homes, entries, clones = world
     kept_off = homes[2]
     config = yaml.safe_load((kept_off / "config.yaml").read_text(encoding="utf-8"))
@@ -113,7 +113,7 @@ def test_one_pass_clones_each_pin_once_and_every_home_gets_the_same_install(worl
     assert all(len(variants) == 1 for variants in by_name.values()), by_name
     alpha = json.loads(next(iter(by_name["alpha"])))
     assert alpha["catalog"]["sha"] == alpha["catalog"]["pin"] == entries[0].sha
-    from hermes_cli.plugins_cmd_install import _shared_clones
+    from aither_cli.plugins_cmd_install import _shared_clones
     assert _shared_clones.get() is None
     assert not list((tmp_path / "systmp").glob("hermes-plugin-clones-*")), "the shared clones outlived the pass"
 
@@ -129,7 +129,7 @@ def _refuse_mkdtemp(monkeypatch, refused=lambda prefix: True):
 
 
 def test_a_read_only_temp_dir_never_fails_a_pass_with_nothing_to_clone(world, monkeypatch):
-    from hermes_cli import default_plugins
+    from aither_cli import default_plugins
     homes, entries, clones = world
     default_plugins._install_defaults_for_homes(homes, say=lambda _line: None, lock=nullcontext,
                                                 entries=entries[:2])
@@ -144,8 +144,8 @@ def test_a_read_only_temp_dir_never_fails_a_pass_with_nothing_to_clone(world, mo
 
 
 def test_no_room_for_shared_clones_falls_back_to_one_clone_per_home(world, monkeypatch):
-    from hermes_cli import default_plugins
-    from hermes_cli.plugins_cmd_install import _shared_clones
+    from aither_cli import default_plugins
+    from aither_cli.plugins_cmd_install import _shared_clones
     homes, entries, clones = world
     _refuse_mkdtemp(monkeypatch, lambda prefix: str(prefix or "").startswith("hermes-plugin-clones-"))
 
@@ -161,7 +161,7 @@ def test_no_room_for_shared_clones_falls_back_to_one_clone_per_home(world, monke
 
 
 def test_a_single_home_pass_clones_as_before(world, monkeypatch):
-    from hermes_cli import default_plugins, plugins_cmd_install
+    from aither_cli import default_plugins, plugins_cmd_install
     homes, entries, clones = world
     monkeypatch.setattr(plugins_cmd_install, "shared_clones", lambda: pytest.fail("one home needs no sharing"))
 
@@ -177,9 +177,9 @@ def test_one_pass_starts_one_pm_worker_however_many_homes(world, plugin_world, t
     160), and each request still lands in its own home: its receipt under that home's logs."""
     import shutil
     import sys
-    from hermes_cli import default_plugins
+    from aither_cli import default_plugins
     from pm import client
-    from tests.hermes_cli.plugin_worker_support import worker_command
+    from tests.aither_cli.plugin_worker_support import worker_command
     homes, entries, _clones = world
     starts = tmp_path / "worker-starts"
     monkeypatch.setattr(client, "runtime_command", lambda worker, **kwargs: worker_command(

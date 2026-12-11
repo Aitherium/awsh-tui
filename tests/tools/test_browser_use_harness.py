@@ -40,7 +40,7 @@ def test_browser_exec_child_environment(tmp_path, monkeypatch):
                      "print('ok')\n",
                      encoding="utf-8")
     monkeypatch.setattr(bu, "_find_cli", lambda: [sys.executable, str(probe)])
-    monkeypatch.setattr("hermes_cli.config_effective.load_user_config_effective", lambda: {"browser": {}})
+    monkeypatch.setattr("aither_cli.config_effective.load_user_config_effective", lambda: {"browser": {}})
     monkeypatch.setattr("browser.session_cdp.get_cdp_override", lambda: "")
     monkeypatch.setattr("browser.session_cdp.resolve_cdp_override", lambda url: url)
     monkeypatch.setattr("browser.session_cloud.get_cloud_provider", lambda: None)

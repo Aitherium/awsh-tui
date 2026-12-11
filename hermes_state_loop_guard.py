@@ -45,7 +45,7 @@ def _on_event_loop():
 
 def _caller(stack):
     """The innermost frame outside the store and this guard: the code that made the call."""
-    from hermes_cli._startup_fast import project_root_str
+    from aither_cli._startup_fast import project_root_str
     here = os.path.normcase(project_root_str())
     backend = os.path.join(here, 'persistence', 'sqlite')
     for frame in reversed(stack):

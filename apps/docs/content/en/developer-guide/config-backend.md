@@ -7,7 +7,7 @@ description: "Where an agent's user config.yaml is read and written: the ConfigB
 # Config Backend Seam
 
 Every read, stat, existence check and write of an agent's user `config.yaml` goes through
-`hermes_cli/config_backend.py`. The backend is chosen once per process from
+`aither_cli/config_backend.py`. The backend is chosen once per process from
 `HERMES_CONFIG_BACKEND`, never from a config value: `file` is the default, and `remote` is
 [Remote Config](../user-guide/remote-config.md) (`plugins/config_backends/remote/`).
 

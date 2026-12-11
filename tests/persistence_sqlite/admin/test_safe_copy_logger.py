@@ -1,5 +1,5 @@
-"""A failed snapshot copy logs its warning under main's logger name, ``hermes_cli.backup_sqlite``, the name main's
-``hermes_cli/backup_sqlite.py`` logs under (``logging.getLogger(__name__)``), so ``hermes logs`` selects the record
+"""A failed snapshot copy logs its warning under main's logger name, ``aither_cli.backup_sqlite``, the name main's
+``aither_cli/backup_sqlite.py`` logs under (``logging.getLogger(__name__)``), so ``hermes logs`` selects the record
 where it selected main's."""
 
 from __future__ import annotations
@@ -8,10 +8,10 @@ import logging
 
 import pytest
 
-from hermes_cli import backup_sqlite
+from aither_cli import backup_sqlite
 from persistence.sqlite.admin import _backup
 
-_MAIN_LOGGER = "hermes_cli.backup_sqlite"
+_MAIN_LOGGER = "aither_cli.backup_sqlite"
 
 
 @pytest.mark.parametrize("copy", [backup_sqlite._safe_copy_db, _backup._safe_copy_db], ids=["main", "backend"])

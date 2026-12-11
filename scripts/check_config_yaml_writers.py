@@ -2,7 +2,7 @@
 """Fail when a ``config.yaml`` is written by anything but the comment-preserving writer.
 
 Every writer of ``~/.hermes/config.yaml`` (and ``profiles/*/config.yaml``) must go through
-``hermes_cli.config.atomic_config_write`` (safe) or ``atomic_config_replace`` (explicit full-state)
+``aither_cli.config.atomic_config_write`` (safe) or ``atomic_config_replace`` (explicit full-state)
 → ``utils.atomic_roundtrip_yaml_save`` (ruamel
 round-trip). A PyYAML dump (``yaml.dump`` / ``yaml.safe_dump`` / ``utils.atomic_yaml_write``)
 of a config path re-serialises the parsed dict and destroys every user comment — the #92554
@@ -14,8 +14,8 @@ Flags, in the scanned trees:
   first argument names a config path (``config_path``, ``cfg_path``, ``config.yaml``,
   ``get_config_path()``, ``_active_config_path()``, ``live_path``);
 * ``<config path>.write_text(... dump(...) ...)``;
-* any ``yaml.dump`` / ``yaml.safe_dump`` / ``atomic_yaml_write`` call inside ``hermes_cli/config.py``
-  or ``hermes_cli/config_*.py`` (the config system has exactly one on-disk primitive).
+* any ``yaml.dump`` / ``yaml.safe_dump`` / ``atomic_yaml_write`` call inside ``aither_cli/config.py``
+  or ``aither_cli/config_*.py`` (the config system has exactly one on-disk primitive).
 
 Suppress a true false positive with ``# config-writer: ok — <why>`` on the call's line.
 
@@ -32,14 +32,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
 from hermes_agent.compat.paths import current_path, original_path
-DEFAULT_TREES = ("hermes_cli", "agent", "gateway", "tui_gateway", "cron", "plugins", "tools", "browser", "speech", "approval", "bots", "terminal_backends", "cli.py", "utils")
+DEFAULT_TREES = ("aither_cli", "agent", "gateway", "tui_gateway", "cron", "plugins", "tools", "browser", "speech", "approval", "bots", "terminal_backends", "cli.py", "utils")
 # The config writer module and the on-disk primitive it wraps.
 ALLOWED_FILES = {ROOT / current_path("utils/files.py")}
 DUMPERS = {"atomic_yaml_write", "safe_dump", "dump"}
 CONFIG_PATH_RE = re.compile(
     r"config_path|cfg_path|config\.yaml|get_config_path\(\)|_active_config_path\(\)|\blive_path\b")
 _CONFIG_PATH_NEEDLES = ("config_path", "cfg_path", "config.yaml", "live_path")
-CONFIG_MODULE_RE = re.compile(r"^hermes_cli/config(_[a-z_]+)?\.py$")
+CONFIG_MODULE_RE = re.compile(r"^aither_cli/config(_[a-z_]+)?\.py$")
 SUPPRESS = "# config-writer: ok"
 
 
@@ -89,7 +89,7 @@ def scan_file(path: Path, *, src: str | None = None, tree: ast.Module | None = N
         if SUPPRESS in line:
             return
         problems.append(
-            f"{rel}:{node.lineno}: {why} — route it through the hermes_cli.config writer seam")
+            f"{rel}:{node.lineno}: {why} — route it through the aither_cli.config writer seam")
 
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):

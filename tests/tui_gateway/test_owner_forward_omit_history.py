@@ -15,7 +15,7 @@ from gateway.session_authority import LiveSession, SessionAuthority, admission_r
 from gateway.session_contract import SessionRef
 from gateway.session_controls import AuthorityConnection
 from gateway.session_settlement_recovery import commit_and_publish
-from hermes_cli import gateway_client
+from aither_cli import gateway_client
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_session, seed_messages
 from tui_gateway import owner_forward

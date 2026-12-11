@@ -8,14 +8,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import gateway as gw
-from hermes_cli import gateway_migrate_backends_host as host_mod
-from hermes_cli.gateway_command_errors import SystemctlUnavailableError
-from hermes_cli.gateway_migrate_backends_host import SystemHost
+from aither_cli import gateway as gw
+from aither_cli import gateway_migrate_backends_host as host_mod
+from aither_cli.gateway_command_errors import SystemctlUnavailableError
+from aither_cli.gateway_migrate_backends_host import SystemHost
 
 _LEGACY_UNIT = (
     "[Unit]\nDescription=Hermes Gateway\n[Service]\n"
-    "ExecStart=/usr/bin/python -m hermes_cli.main gateway run --replace\n"
+    "ExecStart=/usr/bin/python -m aither_cli.main gateway run --replace\n"
 )
 
 
@@ -153,7 +153,7 @@ def test_migrate_legacy_retains_unit_when_stop_fails(tmp_path, monkeypatch, caps
 def test_systemd_install_and_setup_abort_when_legacy_removal_fails(
     tmp_path, monkeypatch, capsys, failed_action, failure
 ):
-    from hermes_cli import gateway_setup_service as setup
+    from aither_cli import gateway_setup_service as setup
     import hermes_constants
 
     unit_path = _seed_legacy_unit(tmp_path, monkeypatch)

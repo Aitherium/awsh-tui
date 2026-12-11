@@ -23,7 +23,7 @@ import pytest
 from gateway.runtime_bootstrap import TicketStore
 from tests.gateway.test_native_http_auth import daemon, headers
 from tests.gateway.test_normal_runtime_boot import control
-from tests.hermes_cli.test_gateway_attach import REPO, _serve
+from tests.aither_cli.test_gateway_attach import REPO, _serve
 from tests.fixtures.child_env import hermes_child_env
 
 
@@ -39,7 +39,7 @@ def home(request):
 
 def _command(home, mode):
     env = {**os.environ, "HERMES_HOME": str(home), "PYTHONPATH": str(REPO)}
-    return [sys.executable, "-m", "hermes_cli.main", "gateway", "tickets", mode, "--json"], env
+    return [sys.executable, "-m", "aither_cli.main", "gateway", "tickets", mode, "--json"], env
 
 
 def _run(home, mode, stdin=""):

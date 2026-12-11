@@ -22,7 +22,7 @@ class _SessionsCompressionEndpoints:
         except ImportError:
             pytest.skip("fastapi/starlette not installed")
 
-        from hermes_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
+        from aither_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
 
         self.client = TestClient(app)
         self.auth_client = TestClient(app)
@@ -81,7 +81,7 @@ class TestDeleteSessionCompressionChain(_SessionsCompressionEndpoints):
         from types import SimpleNamespace
 
         from gateway.session_authority import LiveSession, SessionAuthority
-        from hermes_cli.web_server import app
+        from aither_cli.web_server import app
         from hermes_constants import get_hermes_home
         from persistence_assembly import open_persistence, profile_scope
 

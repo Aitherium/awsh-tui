@@ -39,8 +39,8 @@ async def probe():
     from gateway.run import GatewayRunner
     from gateway.session_authority import initialize_session_authority
     from gateway.run_api import start_gateway_api, stop_gateway_api
-    from hermes_cli import web_server
-    from hermes_cli.dashboard_auth.ws_tickets import mint_ticket
+    from aither_cli import web_server
+    from aither_cli.dashboard_auth.ws_tickets import mint_ticket
     import run_agent
     from agent.credits_tracker import AgentNotice
 
@@ -82,7 +82,7 @@ async def probe():
         # The classic `hermes chat` view renders what reached it on stderr.
         import contextlib
         import io
-        from hermes_cli.gateway_chat_view import GatewayChatView
+        from aither_cli.gateway_chat_view import GatewayChatView
         view, printed = GatewayChatView(None, {'stored_session_id': sid}), io.StringIO()
         with contextlib.redirect_stderr(printed), contextlib.redirect_stdout(io.StringIO()):
             for params in events:

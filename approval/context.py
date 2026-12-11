@@ -15,9 +15,9 @@ from agent.i18n import t
 from agent.turn_lineage import launched_by_hermes_turn
 from gateway.session_context import bound_turn_origin
 from gateway.session_finite import finite_turn_required, hermes_launched_turn
-from hermes_cli.config import cfg_get, get_config_path
-from hermes_cli.config_backend import get_config_backend
-from hermes_cli.config_read_errors import FailedConfigRead
+from aither_cli.config import cfg_get, get_config_path
+from aither_cli.config_backend import get_config_backend
+from aither_cli.config_read_errors import FailedConfigRead
 from utils import env_var_enabled, is_truthy_value
 
 logger = logging.getLogger("approval.gate")
@@ -67,7 +67,7 @@ def _fire_approval_hook(hook_name: str, **kwargs) -> None:
     observability is not.
     """
     try:
-        from hermes_cli.lifecycle import invoke_hook
+        from aither_cli.lifecycle import invoke_hook
     except Exception:
         return  # plugin system unavailable (bare tool-only imports, minimal tests)
     try:
@@ -84,7 +84,7 @@ def _fire_approval_hook(hook_name: str, **kwargs) -> None:
 def gateway_approval_surface() -> str:
     """Surface a gateway-rendered approval reports: ``cli`` for a classic CLI session's turn (main
     prompted those in the CLI process), else ``gateway``."""
-    from hermes_cli.plugin_session import session_surface
+    from aither_cli.plugin_session import session_surface
     return "cli" if session_surface() == "cli" else "gateway"
 
 
@@ -371,7 +371,7 @@ def _get_approval_config() -> dict:
     (:func:`_deny_rules_unverifiable`) or failed outright: the deny floor blocks on it, and every
     reader gets its answer from this one read (#165098)."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from aither_cli.config import load_config_readonly
         config = load_config_readonly()
         approvals = config.get("approvals", {}) or {}
         if _deny_rules_unverifiable(config):
@@ -472,7 +472,7 @@ def approval_timeout_notice_kwargs() -> dict:
 def _binary_approval_mode(key: str) -> str:
     """Read ``approvals.<key>`` as 'approve' or 'deny' (default deny)."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from aither_cli.config import load_config_readonly
         mode = str(cfg_get(load_config_readonly(), "approvals", key, default="deny")).lower().strip()
         return "approve" if mode in {"approve", "off", "allow", "yes"} else "deny"
     except Exception:
@@ -499,7 +499,7 @@ def _get_unattended_approval_mode() -> str:
 def _get_approval_transport_config() -> tuple[str, str | None]:
     """Return explicitly selected transport and fail-closed fallback mode."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from aither_cli.config import load_config_readonly
         cfg = ((load_config_readonly() or {}).get("security") or {}).get("approval") or {}
         selected = str(cfg.get("transport") or "builtin").strip().lower()
         fallback = str(cfg.get("transport_fallback") or "").strip().lower()

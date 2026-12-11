@@ -17,8 +17,8 @@ from __future__ import annotations
 import struct
 from dataclasses import replace
 
-from hermes_cli.local_runtime import catalog, presets
-from hermes_cli.local_runtime.estimator import HardwareBudget, footprint_bytes, kv_dtype_factor
+from aither_cli.local_runtime import catalog, presets
+from aither_cli.local_runtime.estimator import HardwareBudget, footprint_bytes, kv_dtype_factor
 
 GIB = 1 << 30
 MIB = 1 << 20

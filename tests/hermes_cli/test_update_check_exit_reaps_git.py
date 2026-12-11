@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli._subprocess_compat import pid_exists_stdlib
+from aither_cli._subprocess_compat import pid_exists_stdlib
 from tests.waiting import wait_until
 
 pytestmark = [
@@ -34,7 +34,7 @@ SHA = "a" * 40
 
 _CHILD = textwrap.dedent('''
     import sys, threading
-    from hermes_cli import source_releases
+    from aither_cli import source_releases
 
     fake_git, cwd, marker = sys.argv[1:4]
     answers = {
@@ -50,7 +50,7 @@ _CHILD = textwrap.dedent('''
     # waiting on them (its group handed to the owner-death supervisor): the marker lands from the
     # fake git before the spawning thread registers, so exiting on the marker alone races that.
     import pathlib
-    from hermes_cli import process_identity
+    from aither_cli import process_identity
     from tests.waiting import wait_until
     pids = wait_until(lambda: (lambda p: len(p) >= 2 and p)(pathlib.Path(marker).read_text().split()),
                       timeout=30, what="the fake git and its helper to start")

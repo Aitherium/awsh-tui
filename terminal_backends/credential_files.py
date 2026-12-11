@@ -16,8 +16,8 @@ from contextvars import ContextVar
 from pathlib import Path
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
-from hermes_cli.config import cfg_get
-from hermes_cli.home_data_layout import SKILL_UNMOUNTABLE_SUBPATHS
+from aither_cli.config import cfg_get
+from aither_cli.home_data_layout import SKILL_UNMOUNTABLE_SUBPATHS
 from hermes_constants import get_hermes_dir, get_hermes_home
 
 from agent.provider_media import GENERATED_SUBDIR, MEDIA_CACHE_MAX_AGE_HOURS
@@ -194,7 +194,7 @@ def _load_config_files() -> list[dict[str, str]]:
     try:
         # Effective user config: an administrator may pin the mount list in the managed
         # scope (/etc/hermes/config.yaml), which read_raw_config() does not see.
-        from hermes_cli.config_effective import load_user_config_effective
+        from aither_cli.config_effective import load_user_config_effective
         hermes_home = get_hermes_home()
         cred_files = cfg_get(load_user_config_effective(), "terminal", "credential_files")
         for item in cred_files if isinstance(cred_files, list) else []:

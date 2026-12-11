@@ -12,7 +12,7 @@ import pytest
 
 from gateway import dependency_generation_exit as dge
 from gateway.restart import GATEWAY_SERVICE_RESTART_EXIT_CODE
-from hermes_cli.runtime_state import collect_generations
+from aither_cli.runtime_state import collect_generations
 from tests._fixtures.dependency_generations import make_generations, read_line, select, spawn_reader, stop_reader
 
 GATEWAY = '''
@@ -134,9 +134,9 @@ def test_a_browser_or_webapp_session_socket_holds_the_gateway():
 def test_a_terminal_in_the_mounted_dashboard_holds_the_gateway():
     """The gateway serves the dashboard and Webapp, whose terminals outlive their sockets for a
     reattach: a retained one is still running the user's shell, so it holds the restart."""
-    from hermes_cli import web_server
-    from hermes_cli.pty_bridge import PtyBridge
-    from hermes_cli.pty_session import PtySessionRegistry
+    from aither_cli import web_server
+    from aither_cli.pty_bridge import PtyBridge
+    from aither_cli.pty_session import PtySessionRegistry
 
     registry = PtySessionRegistry(ttl=60, max_sessions=2, buffer_cap=1024, read_timeout=0.2)
     web_server.app.state._host_terminal_registries = [registry]

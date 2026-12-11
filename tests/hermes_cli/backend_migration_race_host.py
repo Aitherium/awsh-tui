@@ -1,6 +1,6 @@
 """Run the real ``hermes`` CLI entry point in a real process against the engine tests' fake host.
 
-``python -m tests.hermes_cli.backend_migration_race_host gateway migrate --backends ...`` is ``hermes
+``python -m tests.aither_cli.backend_migration_race_host gateway migrate --backends ...`` is ``hermes
 gateway migrate --backends ...`` with ``SystemHost`` replaced by ``FakeHost`` from
 ``test_gateway_migrate_backends_apply`` (service manager, process table and network faked; the home's files,
 the manifest and the run lock are real). Used by the lock tests to race two real processes.
@@ -24,11 +24,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli import gateway_migrate_backends_host as host_module
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli import gateway_migrate_backends_host as host_module
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost
 
-MODULE = "tests.hermes_cli.backend_migration_race_host"
+MODULE = "tests.aither_cli.backend_migration_race_host"
 
 
 class RaceHost(FakeHost):
@@ -79,7 +79,7 @@ def main() -> None:
     if name := os.environ.get("KILL_BEFORE_PUBLISH"):
         _pause_at_publish(name, before=True)
     sys.argv = ["hermes", *sys.argv[1:]]
-    from hermes_cli.main import main as hermes_main
+    from aither_cli.main import main as hermes_main
     hermes_main()
 
 

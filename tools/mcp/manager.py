@@ -36,7 +36,7 @@ from tools.mcp.models import (
 )
 from tools.mcp.policy import _check_circuit_breaker
 from tools.mcp.schema import MCP_TOOL_NAME_PREFIX
-from hermes_cli.profile_env import is_process_home
+from aither_cli.profile_env import is_process_home
 
 logger = logging.getLogger("tools.mcp.client")
 _store = get_runtime_store()
@@ -49,7 +49,7 @@ def _discovery_connect_concurrency() -> int:
     """``mcp.discovery_concurrency`` from config (0 = unlimited); a non-integer or negative value
     warns and falls back to the default rather than silently running unbounded."""
     try:
-        from hermes_cli.config import load_config
+        from aither_cli.config import load_config
         raw = (load_config().get("mcp") or {}).get("discovery_concurrency", _DISCOVERY_CONNECT_CONCURRENCY)
     except Exception:
         return _DISCOVERY_CONNECT_CONCURRENCY
@@ -126,7 +126,7 @@ def _owner_secret_mapping(home: Path) -> dict[str, str]:
     header literal ``${VAR}`` and parked a server that worked. A served profile gets its own ``.env``
     + external sources only. A source that did not fully hydrate is retried at most once per
     interval per home: every retry is a helper subprocess, and connect/reconnect loops are tight."""
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
     from hermes_constants import hermes_home_key
     key = hermes_home_key(home)
     if time.monotonic() >= _hydrate_retry_after.get(key, 0.0):

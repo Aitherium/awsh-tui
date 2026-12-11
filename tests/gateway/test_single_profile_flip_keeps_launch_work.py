@@ -13,8 +13,8 @@ import hermes_constants
 from gateway.config import GatewayConfig
 from gateway.run import GatewayRunner
 from gateway.status import flush_runtime_status, write_runtime_status
-from hermes_cli import gateway_migrate as gm
-from hermes_cli.gateway_multiplex_mode import SINGLE_PROFILE_REASON
+from aither_cli import gateway_migrate as gm
+from aither_cli.gateway_multiplex_mode import SINGLE_PROFILE_REASON
 from tests.fixtures.storage_seed import seed_session
 
 

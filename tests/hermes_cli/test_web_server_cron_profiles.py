@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 from fastapi import HTTPException
-import hermes_cli.web_models as _web_models
-import hermes_cli.web_routers.cron as _rt_cron
-import hermes_cli.web_server_cron as _web_server_cron
+import aither_cli.web_models as _web_models
+import aither_cli.web_routers.cron as _rt_cron
+import aither_cli.web_server_cron as _web_server_cron
 
 
 def _as_store(fake):
@@ -28,7 +28,7 @@ def _as_store(fake):
 @pytest.fixture()
 def isolated_profiles(tmp_path, monkeypatch):
     """Give profile discovery an isolated default home with one named profile."""
-    from hermes_cli import profiles
+    from aither_cli import profiles
 
     default_home = tmp_path / ".hermes"
     profiles_root = default_home / "profiles"
@@ -1587,7 +1587,7 @@ class TestCronRunHistoryFallback:
 
 @pytest.mark.asyncio
 async def test_create_cron_job_scans_prompt(isolated_profiles):
-    from hermes_cli import web_server
+    from aither_cli import web_server
 
     with pytest.raises(HTTPException) as exc:
         await _rt_cron.create_cron_job(
@@ -1606,7 +1606,7 @@ async def test_create_cron_job_scans_prompt(isolated_profiles):
 async def test_create_cron_job_rejects_bare_base_url(isolated_profiles):
     """base_url with no provider would route the default provider's stored
     credential to an arbitrary endpoint."""
-    from hermes_cli import web_server
+    from aither_cli import web_server
 
     with pytest.raises(HTTPException) as exc:
         await _rt_cron.create_cron_job(
@@ -1624,7 +1624,7 @@ async def test_create_cron_job_rejects_bare_base_url(isolated_profiles):
 
 @pytest.mark.asyncio
 async def test_create_cron_job_rejects_unknown_bot_chat_target(isolated_profiles):
-    from hermes_cli import web_server
+    from aither_cli import web_server
 
     with pytest.raises(HTTPException) as exc:
         await _rt_cron.create_cron_job(
@@ -1645,7 +1645,7 @@ async def test_update_cron_job_rechecks_effective_base_url(isolated_profiles):
     """Mirroring the tool path: EVERY update re-validates the effective
     provider+base_url pair, so an unrelated-looking edit can't leave an
     unsafe pair schedulable."""
-    from hermes_cli import web_server
+    from aither_cli import web_server
 
     job = _web_server_cron._call_cron_for_profile(
         "worker_alpha",
@@ -1694,7 +1694,7 @@ async def test_update_cron_job_rechecks_stored_base_url_on_unrelated_edit(isolat
 
 @pytest.mark.asyncio
 async def test_update_cron_job_scans_new_prompt(isolated_profiles):
-    from hermes_cli import web_server
+    from aither_cli import web_server
 
     job = _web_server_cron._call_cron_for_profile(
         "worker_alpha",
@@ -1721,7 +1721,7 @@ async def test_update_cron_job_scans_new_prompt(isolated_profiles):
 async def test_blueprint_instantiate_scans_filled_prompt(isolated_profiles):
     """Blueprint slot values are user text interpolated into the stored
     prompt; a hostile value must trip the same scan the tool path runs."""
-    from hermes_cli import web_server
+    from aither_cli import web_server
 
     with pytest.raises(HTTPException) as exc:
         await _rt_cron.instantiate_blueprint(

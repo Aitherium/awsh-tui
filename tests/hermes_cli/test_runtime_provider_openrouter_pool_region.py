@@ -6,8 +6,8 @@ from types import SimpleNamespace
 import pytest
 
 from agent.agent_runtime_helpers import recover_with_credential_pool
-from hermes_cli import runtime_provider as rp
-from hermes_cli.config import save_config
+from aither_cli import runtime_provider as rp
+from aither_cli.config import save_config
 from hermes_constants import get_hermes_home
 
 _EU = "https://eu.openrouter.ai/api/v1"

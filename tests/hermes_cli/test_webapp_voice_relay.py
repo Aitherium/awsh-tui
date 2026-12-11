@@ -30,12 +30,12 @@ def voice_config(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(home))
-    for name in ("hermes_cli.config", "speech.transcription.transcriber", "tools.tts_tool",
+    for name in ("aither_cli.config", "speech.transcription.transcriber", "tools.tts_tool",
                  "speech.voice.client_config"):
         if name in sys.modules:
             importlib.reload(sys.modules[name])
 
-    from hermes_cli import web_server
+    from aither_cli import web_server
 
     monkeypatch.setattr(web_server.app.state, "bound_host", "localhost", raising=False)
     monkeypatch.setattr(web_server.app.state, "auth_required", False, raising=False)

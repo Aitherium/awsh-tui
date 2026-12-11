@@ -23,7 +23,7 @@ from scripts.releases.darwin import (
 
 
 def _inputs(version="0.28.0", light=False):
-    from hermes_cli.update_channel import artifact_version
+    from aither_cli.update_channel import artifact_version
 
     channel = "canary" if "+canary." in version else "stable"
     file_version = artifact_version(version)

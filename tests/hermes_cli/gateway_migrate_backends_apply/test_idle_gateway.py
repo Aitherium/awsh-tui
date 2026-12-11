@@ -11,8 +11,8 @@ import os
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from tests.hermes_cli.test_gateway_migrate_backends_apply import (
+from aither_cli import gateway_migrate_backends_apply as engine
+from tests.aither_cli.test_gateway_migrate_backends_apply import (
     _BACKEND_PID,
     FakeHost,
     _args,
@@ -254,7 +254,7 @@ _IDLE = {"active_agents": 0, "active_work": []}
         "socket-without-the-verb", "no-socket-busy-record", "answer-from-another-pid", "no-answer-stale-record",
         "no-answer-no-record", "record-of-another-pid"])
 def test_the_host_reads_the_gateways_work_live_and_only_from_that_process(home, monkeypatch, socket, record, expected):
-    from hermes_cli.gateway_migrate_backends_host import SystemHost
+    from aither_cli.gateway_migrate_backends_host import SystemHost
     _socket(monkeypatch, socket)
     if record is not None:
         _record(home, record.pop("pid", _ME), **record)
@@ -328,9 +328,9 @@ def test_a_gateway_that_starts_after_the_last_check_is_never_stopped_even_with_f
 @pytest.mark.parametrize(("now", "owner"), [(_ME + 1, None), (_ME, ("hermes@agent.service", "system"))],
                          ids=["replaced", "system-unit"])
 def test_the_host_stops_only_the_gateway_it_checked(home, monkeypatch, now, owner):
-    from hermes_cli import gateway as gw
-    from hermes_cli import main_dashboard
-    from hermes_cli.gateway_migrate_backends_host import SystemHost
+    from aither_cli import gateway as gw
+    from aither_cli import main_dashboard
+    from aither_cli.gateway_migrate_backends_host import SystemHost
     monkeypatch.setattr(SystemHost, "gateway_state", lambda self: {"running_pid": now, "active": False})
     monkeypatch.setattr(main_dashboard, "_systemd_owner_for_pid", lambda pid: owner)
     monkeypatch.setattr(gw, "stop_profile_gateway", lambda: pytest.fail("stopped a gateway that was not checked"))
@@ -341,9 +341,9 @@ def test_the_host_stops_only_the_gateway_it_checked(home, monkeypatch, now, owne
 
 def test_the_host_never_signals_a_gateway_that_replaced_the_checked_one(home, monkeypatch):
     """#160209 review: the checked pid passes the host's guard, then a replacement owns the PID file."""
-    from hermes_cli import gateway as gw
-    from hermes_cli import main_dashboard
-    from hermes_cli.gateway_migrate_backends_host import SystemHost
+    from aither_cli import gateway as gw
+    from aither_cli import main_dashboard
+    from aither_cli.gateway_migrate_backends_host import SystemHost
     signalled, swept, now = [], [], iter([_ME + 1])
     monkeypatch.setattr(SystemHost, "gateway_state", lambda self: {"running_pid": _ME, "active": False})
     monkeypatch.setattr(SystemHost, "gateway_pid", lambda self: next(now, None))
@@ -369,7 +369,7 @@ def test_a_hybrid_cgroup_host_restarts_a_user_unit_through_its_own_manager(monke
     """#160209 review: ``0::/`` beside a v1 ``name=systemd`` user-unit path is not an unknown scope."""
     from types import SimpleNamespace
 
-    from hermes_cli import main_dashboard
+    from aither_cli import main_dashboard
     unit = "hermes-dashboard.service"
     path = f"/user.slice/user-1000.slice/user@1000.service/app.slice/{unit}"
     calls = []
@@ -390,8 +390,8 @@ def test_a_hybrid_cgroup_host_restarts_a_user_unit_through_its_own_manager(monke
 def test_the_ownership_probe_keeps_the_manager_whose_main_pid_matched(home, monkeypatch, cgroup, manager):
     from types import SimpleNamespace
 
-    from hermes_cli import main_dashboard
-    from hermes_cli.gateway_migrate_backends_host import SystemHost
+    from aither_cli import main_dashboard
+    from aither_cli.gateway_migrate_backends_host import SystemHost
     monkeypatch.setattr(main_dashboard, "_pid_cgroup_text", lambda pid: cgroup if pid == _ME else "")
     monkeypatch.setattr(main_dashboard, "_run_probe", lambda cmd, timeout: SimpleNamespace(
         returncode=0, stdout=str(_ME) if ("--user" in cmd) is (manager == "user") else "0"))
@@ -402,8 +402,8 @@ def test_the_ownership_probe_keeps_the_manager_whose_main_pid_matched(home, monk
 
 
 def test_the_host_names_the_system_unit_whose_main_pid_the_gateway_is(home, monkeypatch):
-    from hermes_cli import main_dashboard
-    from hermes_cli.gateway_migrate_backends_host import SystemHost
+    from aither_cli import main_dashboard
+    from aither_cli.gateway_migrate_backends_host import SystemHost
     owners = {_ME: ("hermes@agent.service", "system"), _ME + 1: ("hermes-gateway.service", "user")}
     monkeypatch.setattr(main_dashboard, "_systemd_owner_for_pid", owners.get)
     monkeypatch.setattr(SystemHost, "_stray_work", lambda self, pid: (0, []))

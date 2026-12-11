@@ -201,7 +201,7 @@ def test_stdio_child_env_scrubs_hermes_secrets_and_vault_withholds_provider_keys
     hermes_home,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
 
     leaked_openai = "sk-proj-canary-never-forward-1234567890"
     leaked_tg = "123456789:AAFakeTelegramBotTokenNeverForward"

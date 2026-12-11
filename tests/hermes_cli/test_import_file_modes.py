@@ -34,7 +34,7 @@ def test_new_file_keeps_archive_exec_bits_but_never_setuid(tmp_path, monkeypatch
             info.external_attr = mode << 16
             zf.writestr(info, "#!/bin/sh\n")
 
-    from hermes_cli.backup import run_import
+    from aither_cli.backup import run_import
     old_umask = os.umask(umask)
     try:
         run_import(Namespace(zipfile=str(zip_path), force=True))

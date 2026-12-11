@@ -9,9 +9,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import config as config_api
-from hermes_cli import gateway
-from hermes_cli import gateway_setup_service as setup_service
+from aither_cli import config as config_api
+from aither_cli import gateway
+from aither_cli import gateway_setup_service as setup_service
 
 
 @pytest.fixture
@@ -86,7 +86,7 @@ def test_import_and_ordinary_setup_never_authorize_install(supervisor, choice, i
     assert setup_service.ensure_gateway_service() is installed
     assert setup_service.ensure_gateway_service(interactive=True) is installed
     assert setup_service.ensure_gateway_service(context="import", install=True) is installed
-    from hermes_cli.backup import _revive_gateway_after_import
+    from aither_cli.backup import _revive_gateway_after_import
     _revive_gateway_after_import(profile)
     assert gateway.get_systemd_unit_path().exists() is installed
     forbidden = {"enable", "enable-linger", "daemon-reload"}
@@ -141,7 +141,7 @@ def test_wizard_service_choice_controls_installation(supervisor, monkeypatch, st
     original_popen = gateway.subprocess.Popen
 
     def popen(argv, *args, **kwargs):
-        if "hermes_cli.main" in argv:
+        if "aither_cli.main" in argv:
             spawned.append((argv, kwargs))
             return SimpleNamespace(pid=1, poll=lambda: None, wait=lambda: 0)
         return original_popen(argv, *args, **kwargs)
@@ -275,7 +275,7 @@ def test_installer_opt_in_degrades_to_exit_zero_where_no_service_can_run(supervi
 @pytest.mark.platforms("linux")
 def test_service_status_json_is_one_read_only_line(supervisor, capsys):
     from argparse import Namespace
-    from hermes_cli.gateway_runtime_cli import cmd_gateway_service_status
+    from aither_cli.gateway_runtime_cli import cmd_gateway_service_status
 
     profile, calls = supervisor
     config_api.save_config({"gateway": {"service_install_choice": None}})
@@ -294,7 +294,7 @@ def test_service_status_json_is_one_read_only_line(supervisor, capsys):
 
 @pytest.mark.platforms("linux")
 def test_service_status_reports_store_alias_unavailable_on_windows(supervisor, monkeypatch):
-    from hermes_cli import gateway_windows_store
+    from aither_cli import gateway_windows_store
 
     monkeypatch.setattr(gateway, "_service_backend", lambda **kw: "windows")
     monkeypatch.setattr(gateway, "_is_service_installed", lambda: False)
@@ -309,7 +309,7 @@ def test_service_status_reports_store_alias_unavailable_on_windows(supervisor, m
 
 def _parse(argv, cmd_gateway):
     import argparse
-    from hermes_cli.subcommands.gateway import build_gateway_parser
+    from aither_cli.subcommands.gateway import build_gateway_parser
 
     parser = argparse.ArgumentParser()
     build_gateway_parser(parser.add_subparsers(dest="command"), cmd_gateway=cmd_gateway,
@@ -422,12 +422,12 @@ def test_launchd_startup_off_then_on_keeps_the_live_gateway(tmp_path, monkeypatc
     whose recovery is a bootout)."""
     import subprocess
 
-    from hermes_cli import gateway_service_owner
+    from aither_cli import gateway_service_owner
 
     label, uid = "ai.hermes.gateway", os.getuid()
     plist = tmp_path / "LaunchAgents" / f"{label}.plist"
     state = SimpleNamespace(pid=4242, disabled={label}, ran=[])
-    monkeypatch.setattr("hermes_cli.config.is_managed", lambda: False)
+    monkeypatch.setattr("aither_cli.config.is_managed", lambda: False)
     monkeypatch.setattr(gateway, "is_managed", lambda: False)
     monkeypatch.setattr(gateway, "_service_mgmt_blocked", lambda: False)
     monkeypatch.setattr(gateway, "_service_backend", lambda *a, **k: "launchd")
@@ -477,7 +477,7 @@ def test_launchd_reinstall_leaves_a_disabled_label_alone_unless_login_start_is_a
     disabled; only the explicit ``--start-on-login`` opt-in runs ``launchctl enable``."""
     import subprocess
 
-    from hermes_cli import gateway_launchd
+    from aither_cli import gateway_launchd
 
     label = "ai.hermes.gateway"
     plist = tmp_path / "LaunchAgents" / f"{label}.plist"
@@ -501,7 +501,7 @@ def test_service_status_fails_loudly_when_the_enabled_probe_times_out(supervisor
     so Desktop offers Retry instead of a false ``installed:false, enabled:false``."""
     import subprocess
     from argparse import Namespace
-    from hermes_cli.gateway_runtime_cli import cmd_gateway_service_status
+    from aither_cli.gateway_runtime_cli import cmd_gateway_service_status
 
     gateway._cmd_install(Namespace(start_now=False, start_on_login=True))
     real = gateway._run_systemctl
@@ -600,7 +600,7 @@ def test_windows_keep_running_removes_launchers_and_saves_decline_only_on_succes
 
 @pytest.mark.platforms("linux")
 def test_recorded_choice_honours_env_refs_and_the_managed_overlay(supervisor, monkeypatch, tmp_path):
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
 
     profile, _calls = supervisor
     (profile / "config.yaml").write_text("gateway:\n  service_install_choice: ${SERVICE_CHOICE}\n", encoding="utf-8")
@@ -637,7 +637,7 @@ def test_service_status_cli_writes_nothing_under_hermes_home(tmp_path, marker):
     env = {k: v for k, v in os.environ.items() if not k.startswith("HERMES_")}
     env.update(HOME=str(tmp_path), HERMES_HOME=str(home), TMPDIR=str(temp))
     result = subprocess.run(
-        [sys.executable, "-m", "hermes_cli.main", "--profile", "default", "gateway", "service-status", "--json"],
+        [sys.executable, "-m", "aither_cli.main", "--profile", "default", "gateway", "service-status", "--json"],
         cwd=Path(__file__).resolve().parents[2], env=env, capture_output=True, text=True, timeout=120, check=False)
     assert result.returncode == 0, result.stderr
     status = json.loads(result.stdout)
@@ -646,7 +646,7 @@ def test_service_status_cli_writes_nothing_under_hermes_home(tmp_path, marker):
 
 
 def _windows_install_stubs(monkeypatch, *, interactive: bool):
-    from hermes_cli import gateway_windows as gw_win
+    from aither_cli import gateway_windows as gw_win
 
     events = []
     monkeypatch.setattr(gw_win, "_assert_windows", lambda: None)
@@ -706,7 +706,7 @@ def test_wizard_start_does_not_spawn_over_reserved_owner(supervisor, monkeypatch
     spawned = []
     original = gateway.subprocess.Popen
     def boundary(argv, *args, **kwargs):
-        if "hermes_cli.main" in argv:
+        if "aither_cli.main" in argv:
             spawned.append(argv)
             return SimpleNamespace(pid=1, poll=lambda: None, wait=lambda: 0)
         return original(argv, *args, **kwargs)
@@ -764,10 +764,10 @@ def test_decline_flags_on_managed_host_report_managed_once(tmp_path, monkeypatch
 
 
 def test_windows_store_alias_enabled_with_stale_launcher_stays_available(monkeypatch):
-    from hermes_cli import gateway_windows_store as store
+    from aither_cli import gateway_windows_store as store
 
     monkeypatch.setattr("hermes_constants.is_container", lambda: False)
-    monkeypatch.setattr("hermes_cli.config.is_managed", lambda: False)
+    monkeypatch.setattr("aither_cli.config.is_managed", lambda: False)
     monkeypatch.setattr(gateway, "_service_mgmt_blocked", lambda: False)
     monkeypatch.setattr(gateway, "_service_backend", lambda: "windows")
     monkeypatch.setattr(store, "_python", lambda: r"C:\Program Files\WindowsApps\Nous.Hermes\python.exe")
@@ -849,7 +849,7 @@ def test_service_status_errors_on_nonzero_systemctl_bus_failure_but_accepts_disa
     errors such as ``Failed to connect to bus`` raise so ``service-status`` exits 1."""
     from argparse import Namespace
     import subprocess
-    from hermes_cli.gateway_runtime_cli import cmd_gateway_service_status
+    from aither_cli.gateway_runtime_cli import cmd_gateway_service_status
 
     gateway._cmd_install(Namespace(start_now=False, start_on_login=False))
     capsys.readouterr()
@@ -891,12 +891,12 @@ def test_service_status_errors_on_nonzero_launchctl_print_disabled(tmp_path, mon
     ``service-status``), never report ``enabled: True``."""
     from argparse import Namespace
     import subprocess
-    from hermes_cli.gateway_runtime_cli import cmd_gateway_service_status
+    from aither_cli.gateway_runtime_cli import cmd_gateway_service_status
 
     plist = tmp_path / "ai.hermes.gateway.plist"
     plist.write_text("<plist/>", encoding="utf-8")
     monkeypatch.setattr("hermes_constants.is_container", lambda: False)
-    monkeypatch.setattr("hermes_cli.config.is_managed", lambda: False)
+    monkeypatch.setattr("aither_cli.config.is_managed", lambda: False)
     monkeypatch.setattr(gateway, "_service_mgmt_blocked", lambda: False)
     monkeypatch.setattr(gateway, "_service_backend", lambda **kw: "launchd")
     monkeypatch.setattr(gateway, "_is_service_installed", lambda: True)
@@ -1017,7 +1017,7 @@ def test_unreadable_config_does_not_silently_drop_saved_decline_or_fake_null_sta
     ignore a saved decline or make Desktop onboarding re-offer)."""
     from argparse import Namespace
     import json
-    from hermes_cli.gateway_runtime_cli import cmd_gateway_service_status
+    from aither_cli.gateway_runtime_cli import cmd_gateway_service_status
 
     _profile, _calls = supervisor
     config_api.get_config_path().write_text("gateway:\n  service_install_choice: [unclosed\n", encoding="utf-8")

@@ -1,6 +1,6 @@
 """``ctx.post_card`` / ``ctx.apost_card`` never raise, including across a gateway shutdown.
 
-The thread side (``hermes_cli/plugin_cards.py``) creates the coroutine, schedules it on the gateway loop
+The thread side (``aither_cli/plugin_cards.py``) creates the coroutine, schedules it on the gateway loop
 and waits as one guarded operation: a loop closed between the lookup and the scheduling, a loop closed
 before the scheduled task ran, a cancelled task and a timeout all come back as the documented result
 shape, and a coroutine that never ran is closed (no ``RuntimeWarning: coroutine ... was never awaited``,
@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import plugin_cards as thread_side
+from aither_cli import plugin_cards as thread_side
 
 pytestmark = pytest.mark.filterwarnings('error::RuntimeWarning')
 
@@ -28,7 +28,7 @@ def _ctx(tmp_path):
 
 def _serve(monkeypatch, loop, runner=None):
     runner = runner or SimpleNamespace(_plugin_injection_context=None)
-    monkeypatch.setattr('hermes_cli.plugin_messages._gateway_loop', lambda: (runner, loop))
+    monkeypatch.setattr('aither_cli.plugin_messages._gateway_loop', lambda: (runner, loop))
     return runner
 
 

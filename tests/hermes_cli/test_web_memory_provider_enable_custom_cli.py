@@ -1,7 +1,7 @@
 """Custom-root and loose-home CLI enable-command tests for parked memory providers."""
 import pytest
 
-from tests.hermes_cli.test_web_memory_provider_storage import (
+from tests.aither_cli.test_web_memory_provider_storage import (
     _CUSTOM,
     _CUSTOM_WORK,
     _LOOSE,

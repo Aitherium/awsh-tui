@@ -1,7 +1,7 @@
 """Chat startup must explain a mixed-version ImportError (#96900).
 
 A half-updated install can ship a newer ``cli.py`` (or launcher) importing
-config helpers that the older ``hermes_cli.config`` does not export. ``cmd_chat``
+config helpers that the older ``aither_cli.config`` does not export. ``cmd_chat``
 (around ``cli.main``) and the ``-z`` transport launch are the load-bearing catches:
 bare ``hermes`` and ``hermes chat`` (including the fast-chat launch path)
 all go through it.
@@ -51,21 +51,21 @@ def _chat_args(**overrides):
 
 def _missing_config_name_error(name: str = "resolve_turn_limit") -> ImportError:
     exc = ImportError(
-        f"cannot import name '{name}' from 'hermes_cli.config'"
+        f"cannot import name '{name}' from 'aither_cli.config'"
     )
-    exc.name = "hermes_cli.config"
+    exc.name = "aither_cli.config"
     return exc
 
 
 def _install_boom(monkeypatch, boom):
     """``hermes chat`` runs main's ``cli.main``; ``-z`` keeps the gateway transport launcher."""
     monkeypatch.setitem(sys.modules, "cli", types.SimpleNamespace(main=lambda **_kw: boom(None)))
-    monkeypatch.setattr("hermes_cli.gateway_chat.launch_from_args", boom)
+    monkeypatch.setattr("aither_cli.gateway_chat.launch_from_args", boom)
 
 
 @pytest.fixture
 def main_mod(monkeypatch):
-    import hermes_cli.main as mod
+    import aither_cli.main as mod
 
     monkeypatch.setattr(mod, "_has_any_provider_configured", lambda: True)
     monkeypatch.setattr(mod, "_sync_bundled_skills_for_startup", lambda: None)

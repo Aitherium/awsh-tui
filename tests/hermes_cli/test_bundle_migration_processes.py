@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.bundle_migration import inspect_source_install, migrate_from_source
-from tests.hermes_cli.bundle_migration_test_support import (
+from aither_cli.bundle_migration import inspect_source_install, migrate_from_source
+from tests.aither_cli.bundle_migration_test_support import (
     _fake_bundle_root,
     _init_source_repo,
     _seed_hermes_home,
@@ -23,7 +23,7 @@ def test_live_work_blocks_migration_until_force_stop(
     source_root = hermes_home / "hermes-agent"
     _init_source_repo(source_root)
 
-    import hermes_cli.bundle_migration.inspect as inspect_mod
+    import aither_cli.bundle_migration.inspect as inspect_mod
 
     monkeypatch.setattr(inspect_mod, "find_running_source_gateway_pids", lambda *a, **kw: [424242])
     monkeypatch.setattr(inspect_mod, "collect_live_work_units", lambda _home: ["active chat turn in session #1"])
@@ -72,7 +72,7 @@ def test_already_exited_pid_counts_as_stopped_after_service_stop(
         encoding="utf-8",
     )
 
-    import hermes_cli.bundle_migration.inspect as inspect_mod
+    import aither_cli.bundle_migration.inspect as inspect_mod
     import gateway.status as status_mod
 
     # Simulate a PID that was alive at inspection time, then exited when systemctl stop ran.
@@ -127,8 +127,8 @@ def test_live_pid_with_unreadable_cmdline_is_not_counted_as_stopped(
     _init_source_repo(source_root)
 
     import gateway.status as status_mod
-    import hermes_cli.bundle_migration.inspect as inspect_mod
-    import hermes_cli.bundle_migration.service_handoff as handoff_mod
+    import aither_cli.bundle_migration.inspect as inspect_mod
+    import aither_cli.bundle_migration.service_handoff as handoff_mod
 
     monkeypatch.setattr(inspect_mod, "find_running_source_gateway_pids", lambda *a, **kw: [777777])
     monkeypatch.setattr(inspect_mod, "collect_live_work_units", lambda _home: [])
@@ -151,7 +151,7 @@ def test_live_pid_with_unreadable_cmdline_is_not_counted_as_stopped(
 def test_quoted_space_sibling_and_absolute_pm_install_key_matching(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hermes_cli.bundle_migration._paths import _text_references_source
+    from aither_cli.bundle_migration._paths import _text_references_source
     from pm.environments import install_key
 
     _, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
@@ -177,8 +177,8 @@ def test_linux_process_argv_preserves_spaces_and_windows_normcase_matches_descen
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import os
-    from hermes_cli.bundle_migration import _paths as paths_mod
-    from hermes_cli.bundle_migration import launchers as launchers_mod
+    from aither_cli.bundle_migration import _paths as paths_mod
+    from aither_cli.bundle_migration import launchers as launchers_mod
     from pm.environments import install_key
 
     _, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
@@ -215,7 +215,7 @@ def test_find_running_source_gateway_pids_excludes_foreign_and_unverifiable_home
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import psutil
-    from hermes_cli.bundle_migration.launchers import (
+    from aither_cli.bundle_migration.launchers import (
         _argv_hermes_home,
         _is_absolute_target_path,
         find_running_source_gateway_pids,
@@ -229,21 +229,21 @@ def test_find_running_source_gateway_pids_excludes_foreign_and_unverifiable_home
     source_root.mkdir()
 
     monkeypatch.setattr(
-        "hermes_cli.bundle_migration.launchers._source_root_from_active_gateways", lambda *_a, **_kw: (None, [])
+        "aither_cli.bundle_migration.launchers._source_root_from_active_gateways", lambda *_a, **_kw: (None, [])
     )
     monkeypatch.setattr(
-        "hermes_cli.gateway.find_gateway_pids", lambda **_kw: [81001, 81002, 81003, 81004, 81005, 81006]
+        "aither_cli.gateway.find_gateway_pids", lambda **_kw: [81001, 81002, 81003, 81004, 81005, 81006]
     )
     argv_map = {
-        81001: [str(source_root / ".venv" / "bin" / "python"), "-m", "hermes_cli.main", "gateway", "run"],
-        81002: [str(source_root / ".venv" / "bin" / "python"), "-m", "hermes_cli.main", "gateway", "run"],
-        81003: [str(source_root / ".venv" / "bin" / "python"), "-m", "hermes_cli.main", "gateway", "run"],
+        81001: [str(source_root / ".venv" / "bin" / "python"), "-m", "aither_cli.main", "gateway", "run"],
+        81002: [str(source_root / ".venv" / "bin" / "python"), "-m", "aither_cli.main", "gateway", "run"],
+        81003: [str(source_root / ".venv" / "bin" / "python"), "-m", "aither_cli.main", "gateway", "run"],
         # A2/A7: Discrete argv token with mixed-case explicit HERMES_HOME= when env probes return None.
         81004: [
             f"HERMES_HOME={active_home}",
             str(source_root / ".venv" / "bin" / "python"),
             "-m",
-            "hermes_cli.main",
+            "aither_cli.main",
             "gateway",
             "run",
         ],
@@ -252,19 +252,19 @@ def test_find_running_source_gateway_pids_excludes_foreign_and_unverifiable_home
             "HERMES_HOME=~/ActiveHermes",
             str(source_root / ".venv" / "bin" / "python"),
             "-m",
-            "hermes_cli.main",
+            "aither_cli.main",
             "gateway",
             "run",
         ],
         # A6: Vanished PID raising psutil.NoSuchProcess must skip cleanly without aborting remaining PIDs.
-        81006: [str(source_root / ".venv" / "bin" / "python"), "-m", "hermes_cli.main", "gateway", "run"],
+        81006: [str(source_root / ".venv" / "bin" / "python"), "-m", "aither_cli.main", "gateway", "run"],
     }
-    monkeypatch.setattr("hermes_cli.bundle_migration.launchers._process_argv", lambda pid, _plat: argv_map[pid])
+    monkeypatch.setattr("aither_cli.bundle_migration.launchers._process_argv", lambda pid, _plat: argv_map[pid])
     monkeypatch.setattr(
-        "hermes_cli.bundle_migration.launchers._process_cmdline",
+        "aither_cli.bundle_migration.launchers._process_cmdline",
         lambda pid, _plat: " ".join(argv_map[pid]),
     )
-    monkeypatch.setattr("hermes_cli.bundle_migration.launchers._linux_pid_hermes_home", lambda _pid: None)
+    monkeypatch.setattr("aither_cli.bundle_migration.launchers._linux_pid_hermes_home", lambda _pid: None)
     require_flags: list[bool] = []
 
     def _fake_home_for_pid(pid: int, *, require_launch_identity: bool = False):
@@ -277,7 +277,7 @@ def test_find_running_source_gateway_pids_excludes_foreign_and_unverifiable_home
             return str(foreign_home)
         return None
 
-    monkeypatch.setattr("hermes_cli.dashboard_procs._hermes_home_for_pid", _fake_home_for_pid)
+    monkeypatch.setattr("aither_cli.dashboard_procs._hermes_home_for_pid", _fake_home_for_pid)
 
     assert find_running_source_gateway_pids(source_root, active_home, platform="darwin") == [81001, 81004]
     assert find_running_source_gateway_pids(source_root, active_home, platform="linux") == [81001, 81004]
@@ -295,13 +295,13 @@ def test_find_running_source_gateway_pids_excludes_foreign_and_unverifiable_home
 
     # Exact _process_argv must be used on Windows/macOS too (not only Linux) so spaced paths match
     # both discovery (_process_matches_source) and stop-time checks (_verify_live_pid_matches_source).
-    import hermes_cli.bundle_migration.launchers as launchers_mod
-    import hermes_cli.bundle_migration.service_handoff as handoff_mod
+    import aither_cli.bundle_migration.launchers as launchers_mod
+    import aither_cli.bundle_migration.service_handoff as handoff_mod
 
     spaced_home = tmp_path / "Users" / "Jane Doe" / "AppData" / "Local" / "hermes"
     spaced_source = spaced_home / "hermes-agent"
     spaced_source.mkdir(parents=True)
-    win_argv = [str(spaced_source / ".venv" / "Scripts" / "python.exe"), "-m", "hermes_cli.main", "gateway", "run"]
+    win_argv = [str(spaced_source / ".venv" / "Scripts" / "python.exe"), "-m", "aither_cli.main", "gateway", "run"]
     monkeypatch.setattr(launchers_mod, "_process_argv", lambda _pid, _plat: win_argv)
     monkeypatch.setattr(launchers_mod, "_process_cmdline", lambda _pid, _plat: " ".join(win_argv))
     monkeypatch.setattr(handoff_mod, "_process_argv", lambda _pid, _plat: win_argv)
@@ -313,19 +313,19 @@ def test_find_running_source_gateway_pids_excludes_foreign_and_unverifiable_home
 def test_active_gateway_discovery_preserves_posix_spaces_without_shim(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import hermes_cli.bundle_migration.launchers as launchers_mod
+    import aither_cli.bundle_migration.launchers as launchers_mod
 
     _fake_home, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     bundle_root = _fake_bundle_root(tmp_path)
     posix_spaced_checkout = tmp_path / "Users" / "Jane Doe" / "my hermes src"
     _init_source_repo(posix_spaced_checkout)
-    posix_argv = [str(posix_spaced_checkout / ".venv" / "bin" / "python"), "-m", "hermes_cli.main", "gateway", "run"]
+    posix_argv = [str(posix_spaced_checkout / ".venv" / "bin" / "python"), "-m", "aither_cli.main", "gateway", "run"]
     monkeypatch.setattr(
-        "hermes_cli.gateway_runtime_discovery.query_identify",
+        "aither_cli.gateway_runtime_discovery.query_identify",
         lambda _h, timeout=1.5: {"pid": 99456},
     )
     monkeypatch.setattr(launchers_mod, "_process_argv", lambda _pid, _plat: posix_argv)
-    monkeypatch.setattr("hermes_cli.gateway.find_gateway_pids", lambda all_profiles=True: [])
+    monkeypatch.setattr("aither_cli.gateway.find_gateway_pids", lambda all_profiles=True: [])
 
     found_root, active_pids = launchers_mod._source_root_from_active_gateways(hermes_home, "darwin")
     assert found_root == posix_spaced_checkout

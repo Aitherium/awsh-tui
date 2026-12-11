@@ -33,7 +33,7 @@ class Block(importlib.abc.MetaPathFinder):
             raise ModuleNotFoundError("No module named " + repr(name), name=name)
 blocker = Block()
 sys.meta_path.insert(0, blocker)
-from hermes_cli.plugins import discover_plugins
+from aither_cli.plugins import discover_plugins
 discover_plugins()
 from gateway.config import Platform, load_gateway_config
 from gateway.platform_registry import platform_registry

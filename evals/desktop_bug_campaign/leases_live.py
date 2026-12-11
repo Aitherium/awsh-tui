@@ -21,7 +21,7 @@ from tests.fixtures.child_env import hermes_child_env
 
 
 def backend(port):
-    from hermes_cli.web_server import app, start_server
+    from aither_cli.web_server import app, start_server
     from tui_gateway import server as gw
 
     work = {}

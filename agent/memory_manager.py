@@ -21,7 +21,7 @@ from agent.redact import redact_for_egress
 
 from agent.memory_caller_scope import bound_scope, caller_scope, claim_instance, in_owner_home, refused_tool_message
 # Moved to agent.memory_context / agent.memory_manager_tools / session_rules.turns; still importable here because agent.memory_manager is a public
-# module for plugins (hermes_cli/data/plugin_api.json).
+# module for plugins (aither_cli/data/plugin_api.json).
 from agent.memory_context import StreamingContextScrubber, build_memory_context_block
 from agent.memory_cron_retention import CronRunRetention
 from session_rules.turns import sanitize_context
@@ -327,7 +327,7 @@ class MemoryManager:
         schemas = list(provider.get_tool_schemas())
 
         if provider.name != "builtin":
-            from hermes_cli.config import load_config
+            from aither_cli.config import load_config
 
             # Recall is provider-ranked: keep it whole unless this profile opts in.
             # Snapshot both gates at registration, never re-read them mid-conversation.
@@ -649,7 +649,7 @@ class MemoryManager:
         if accepted is not None:
             kwargs = {k: v for k, v in kwargs.items() if k in accepted}
         args = _redact_for_provider(args, urls=False)  # the provider may fetch a URL argument
-        from hermes_cli.observability.shared_metrics_loop import record_provider_memory_call
+        from aither_cli.observability.shared_metrics_loop import record_provider_memory_call
         try:
             result = provider.handle_tool_call(tool_name, args, **kwargs)
         except Exception as e:

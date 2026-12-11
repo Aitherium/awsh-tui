@@ -18,9 +18,9 @@ import plugins.dashboard_auth.basic as basic_plugin
 import plugins.dashboard_auth.nous as nous_plugin
 import plugins.dashboard_auth.self_hosted as self_hosted_plugin
 import plugins.dashboard_auth.session_token as session_token_plugin
-from hermes_cli import web_server
-from hermes_cli.dashboard_auth import DashboardAuthProvider, clear_providers, register_provider
-from hermes_cli.dashboard_auth.single_owner import DOCS_URL
+from aither_cli import web_server
+from aither_cli.dashboard_auth import DashboardAuthProvider, clear_providers, register_provider
+from aither_cli.dashboard_auth.single_owner import DOCS_URL
 
 
 class _ThirdPartyProvider(DashboardAuthProvider):

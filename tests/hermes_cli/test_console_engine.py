@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from hermes_cli.console_engine import HermesConsoleEngine, run_console_repl
+from aither_cli.console_engine import HermesConsoleEngine, run_console_repl
 
 
 def _track_maintenance(monkeypatch, name, calls, *, raise_on_call=False):
@@ -13,7 +13,7 @@ def _track_maintenance(monkeypatch, name, calls, *, raise_on_call=False):
     from contextlib import contextmanager
     from types import SimpleNamespace
 
-    from hermes_cli import console_engine
+    from aither_cli import console_engine
 
     real_session_db = console_engine._session_db
 
@@ -67,7 +67,7 @@ def test_sessions_export_rejects_oversized_single_before_touching_output(
     monkeypatch,
     tmp_path,
 ):
-    from hermes_cli import session_export
+    from aither_cli import session_export
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session
 
@@ -106,7 +106,7 @@ def test_sessions_export_all_uses_per_session_budget(
     """
     import json
 
-    from hermes_cli import session_export
+    from aither_cli import session_export
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session
 
@@ -142,7 +142,7 @@ def test_sessions_export_all_rejects_single_oversized_session(
     monkeypatch,
     tmp_path,
 ):
-    from hermes_cli import session_export
+    from aither_cli import session_export
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session
 
@@ -176,7 +176,7 @@ def test_sessions_export_zero_limit_disables_guard(
     monkeypatch,
     tmp_path,
 ):
-    from hermes_cli import session_export
+    from aither_cli import session_export
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session
 
@@ -286,7 +286,7 @@ def test_repl_runs_non_interactive_lines_without_prompts(_isolate_hermes_home):
 
 
 def test_capture_output_surfaces_string_exit_code_as_command_error():
-    from hermes_cli.console_engine import ConsoleCommandError, _capture_output
+    from aither_cli.console_engine import ConsoleCommandError, _capture_output
 
     def _boom():
         sys.exit("No credential matching \"nope\".")

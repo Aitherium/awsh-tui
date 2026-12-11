@@ -29,7 +29,7 @@ from hermes_scope import (
     current_state,
     push_state,
 )
-from hermes_cli.profile_env import is_process_home
+from aither_cli.profile_env import is_process_home
 
 __all__ = [
     "bind_profile_scope", "bind_state", "bind_terminal_policy", "bind_turn", "claim_fence", "legacy_switch",
@@ -132,7 +132,7 @@ def bind_state(
         # name whichever profile is bound now. Only the home moves, for these reads alone.
         with push_state(home=home):
             if hydrate_secrets:
-                from hermes_cli.env_loader import hydrate_profile_secret_sources
+                from aither_cli.env_loader import hydrate_profile_secret_sources
                 hydrate_profile_secret_sources(Path(home))
             secrets = owner_secret_scope(Path(home))
     kept = current_state()

@@ -41,7 +41,7 @@ Add `kind` only when the owner also lists `client-identity-v1` in its capabiliti
 
 The name is stored with the frozen creation request, so it is part of the exact-retry identity
 and survives a restart. `session.info` returns it as `client` (absent when none was sent), and
-plugins read it through `hermes_cli.plugin_session.session_client()` and the `client` /
+plugins read it through `aither_cli.plugin_session.session_client()` and the `client` /
 `client_version` keys of prompt-section session info. It is attribution only: `source` still
 picks the session policy (send `source: "tui"` for terminal-client behaviour), and no toolset,
 approval, permission, prompt text or telemetry reads `client`. Hermes does not verify the name,
@@ -81,7 +81,7 @@ nothing.
 
 Each turn a connection submits is stamped with its label (`surface_v1.client` on the admission,
 never a `prompt.submit` field; a retry from another or no label is the same request). Plugins read
-the turn's label with `hermes_cli.plugin_session.turn_client()`, the Hermes producer of a turn no
+the turn's label with `aither_cli.plugin_session.turn_client()`, the Hermes producer of a turn no
 connection submitted (a process notification or a delegation result) with `turn_origin()`, the
 attached connections for the calling session with `session_viewers()`, and all live client
 connections across the gateway with `active_clients()`.

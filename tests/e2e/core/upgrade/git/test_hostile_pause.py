@@ -54,7 +54,7 @@ from typing import Iterator
 import pytest
 
 import hermes_yaml as yaml
-from hermes_cli.venv_sync import _sync_inputs_digest
+from aither_cli.venv_sync import _sync_inputs_digest
 from tests.e2e.core.upgrade import _helpers as H
 from tests.e2e.core.upgrade.git import _git_world as G
 from tests.e2e.core.upgrade import _install_helpers as I

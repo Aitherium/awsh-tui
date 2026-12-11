@@ -18,7 +18,7 @@ import pytest
 
 from tests.fixtures.dead_profile_home import stale_writer_shell
 
-from hermes_cli import profile_cmd, profiles, profiles_remove
+from aither_cli import profile_cmd, profiles, profiles_remove
 from hermes_constants import named_profile_has_identity
 
 _HOLDER = (
@@ -102,7 +102,7 @@ def test_a_refused_delete_is_shown_as_delete_incomplete_until_retried(profile, m
     """#141466: the refused delete keeps its tombstone over a populated home; every surface names
     that state and the retry instead of hiding the profile or calling it missing/existing."""
     import argparse
-    from hermes_cli import main as hermes_main, profile_cmd
+    from aither_cli import main as hermes_main, profile_cmd
     from hermes_constants import named_profile_delete_incomplete
     monkeypatch.setattr(profiles_remove, "OWNER_RELEASE_WAIT_SECONDS", 1.0)
     holder = _hold(profile)
@@ -311,7 +311,7 @@ def test_a_finished_delete_never_tombstones_a_create_that_cleared_it(profile, mo
 def test_an_interrupted_delete_of_the_active_profile_resets_it(profile, monkeypatch):
     """Ctrl-C skips everything after rmtree. The sticky profile must not keep naming a home whose
     delete did not finish, or every command, the advised retry included, refuses to start."""
-    from hermes_cli import main as hermes_main
+    from aither_cli import main as hermes_main
     profiles.set_active_profile("owned-delete")
 
     def interrupted(_path, _onexc):

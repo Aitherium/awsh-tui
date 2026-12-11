@@ -5,7 +5,7 @@ Drives the real discovery, config writer and ``.env`` credential route against a
 
 import pytest
 
-from hermes_cli.plugins_settings import cli
+from aither_cli.plugins_settings import cli
 
 MANIFEST = """\
 name: demo-plugin
@@ -43,7 +43,7 @@ def test_edits_land_where_the_plugin_reads_them_and_secrets_never_reach_config(p
     with pytest.raises(ValueError):
         cli.save_field("demo-plugin", plugin_dir, fields["mode"], "reckless")
 
-    from hermes_cli.config import load_config_readonly, load_env
+    from aither_cli.config import load_config_readonly, load_env
     assert load_config_readonly()["plugins"]["entries"]["demo-plugin"]["settings"] == {"retries": 7}
     env = load_env()
     assert env["DEMO_API_KEY"] == "sk-demo-not-real" and env["DEMO_SERVICE_TOKEN"] == "tok-demo-not-real"
@@ -83,7 +83,7 @@ REQUIRED_KEY = MANIFEST.replace(
 def test_install_offer_defaults_to_no_unless_a_required_setting_is_empty(
         plugin_home, monkeypatch, capsys, key_value, answer, opens):
     from rich.console import Console
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     plugin_dir = plugin_home / "plugins" / "demo-plugin"
     (plugin_dir / "plugin.yaml").write_text(REQUIRED_KEY, encoding="utf-8")
     if key_value is not None:
@@ -106,7 +106,7 @@ def test_install_offer_defaults_to_no_unless_a_required_setting_is_empty(
 @pytest.mark.parametrize("brief, noninteractive, tty", [(False, False, False), (True, False, True), (False, True, True)])
 def test_install_offer_never_reads_input_without_a_person(plugin_home, monkeypatch, capsys, brief, noninteractive, tty):
     from rich.console import Console
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     if noninteractive:
         monkeypatch.setenv("HERMES_NONINTERACTIVE", "1")
     monkeypatch.setattr(plugins_cmd, "_is_tty", lambda: tty)

@@ -19,7 +19,7 @@ pytest.importorskip("croniter")
 
 import hermes_time
 from cron import jobs
-from hermes_cli.profile_distribution import (
+from aither_cli.profile_distribution import (
     DistributionError, DistributionManifest, install_distribution, update_distribution,
     write_manifest)
 

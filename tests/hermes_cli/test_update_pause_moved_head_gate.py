@@ -16,8 +16,8 @@ import subprocess
 
 import pytest
 
-from hermes_cli import update_cmd
-from hermes_cli import update_pause_record as pause_record
+from aither_cli import update_cmd
+from aither_cli import update_pause_record as pause_record
 
 pytestmark = [
     pytest.mark.platforms("posix"),

@@ -143,7 +143,7 @@ RULES: tuple[Rule, ...] = (
     # Process identity.
     Rule("HX003", "process identity from argv substrings", "use"
          " `gateway.status.looks_like_gateway_command_line` /"
-         " `hermes_cli.update_cmd._hermes_holder_subcommand` and match full cmdlines", "ast",
+         " `aither_cli.update_cmd._hermes_holder_subcommand` and match full cmdlines", "ast",
          blocking=WARN_UNTIL_REPLAYED),
     # Config truthiness.
     Rule("HX010", "bool() of a config/env string", "`bool(\"false\")` is True. Is it set?"
@@ -162,7 +162,7 @@ RULES: tuple[Rule, ...] = (
     # Session store: an fd the lock-safety registry cannot see (closing any raw fd on the file
     # cancels the process's POSIX locks on it; see `_HEADER_PROBE_FDS` in hermes_state_dbfile.py).
     Rule("HX015", "untracked sqlite3.connect on state.db", "open it with"
-         " `hermes_cli.sqlite_safe_read.connect_tracked(..., tracking_path=<the db path>)`"
+         " `aither_cli.sqlite_safe_read.connect_tracked(..., tracking_path=<the db path>)`"
          " so `has_live_connection()` / `offline_file_access()` see the fd; a deliberately offline"
          " file (snapshot, scratch copy, quarantined file) takes `# health: allow HX015 -- <why>`",
          "ast", blocking=WARN_UNTIL_REPLAYED, exclude=TESTS + ("evals/*",)),

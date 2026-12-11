@@ -31,8 +31,8 @@ def _connected() -> dict:
 
 
 def _installed() -> dict:
-    from hermes_cli.plugin_catalog_presence import onboarding_names
-    from hermes_cli.plugins_cmd import _catalog_installed_dir
+    from aither_cli.plugin_catalog_presence import onboarding_names
+    from aither_cli.plugins_cmd import _catalog_installed_dir
 
     return {"installed": [name for name in onboarding_names() if _catalog_installed_dir(name) is not None]}
 
@@ -77,7 +77,7 @@ def _reply_event(beat: str, reply: Mapping[str, Any] | None) -> flow.Event:
 def _skill_resolver() -> Callable[[str], str | None]:
     """A written first-task skill name -> the name skill_view loads it with here, or None. A plugin skill
     (``blender:blender``) resolves through the installed catalog plugin to its registered name."""
-    from hermes_cli.plugins_activation_live import catalog_plugin_skill
+    from aither_cli.plugins_activation_live import catalog_plugin_skill
     from tools.skills_tool import find_all_skills
 
     bundled = {skill["name"] for skill in find_all_skills()}

@@ -36,7 +36,7 @@ def _mode(path):
 
 
 def test_snapshot_restore(home):
-    from hermes_cli.backup import create_quick_snapshot, restore_quick_snapshot
+    from aither_cli.backup import create_quick_snapshot, restore_quick_snapshot
     snap_id = create_quick_snapshot(hermes_home=home)
     snap_config = home / "state-snapshots" / snap_id / "config.yaml"
     os.chmod(snap_config, 0o666)  # a snapshot taken while the file was wide
@@ -47,7 +47,7 @@ def test_snapshot_restore(home):
 
 
 def test_backup_import(home, tmp_path, monkeypatch):
-    from hermes_cli import backup
+    from aither_cli import backup
     monkeypatch.setattr(backup, "_revive_gateway_after_import", lambda _root: None)
     archive = tmp_path / "backup.zip"
     with zipfile.ZipFile(archive, "w") as zf:
@@ -60,8 +60,8 @@ def test_backup_import(home, tmp_path, monkeypatch):
 
 
 def test_profile_clone(home):
-    from hermes_cli.config import DEFAULT_CONFIG
-    from hermes_cli.profiles import create_profile
+    from aither_cli.config import DEFAULT_CONFIG
+    from aither_cli.profiles import create_profile
     # Current version: no migration rewrite (save_config) runs on the clone.
     (home / "config.yaml").write_text(f"_config_version: {DEFAULT_CONFIG['_config_version']}\n", encoding="utf-8")
 
@@ -71,7 +71,7 @@ def test_profile_clone(home):
 
 
 def test_distribution_install(home, tmp_path):
-    from hermes_cli.profile_distribution import DistributionManifest, install_distribution, write_manifest
+    from aither_cli.profile_distribution import DistributionManifest, install_distribution, write_manifest
     staged = tmp_path / "staged"
     staged.mkdir()
     (staged / "config.yaml").write_text("model:\n  default: dist\n", encoding="utf-8")
@@ -84,7 +84,7 @@ def test_distribution_install(home, tmp_path):
 
 
 def test_snapshot_restore_env_is_owner_only(home):
-    from hermes_cli.backup import create_quick_snapshot, restore_quick_snapshot
+    from aither_cli.backup import create_quick_snapshot, restore_quick_snapshot
     (home / ".env").write_text("OPENAI_API_KEY=" + "sk-" + "fake\n", encoding="utf-8")
     snap_id = create_quick_snapshot(hermes_home=home)
     os.chmod(home / "state-snapshots" / snap_id / ".env", 0o666)
@@ -96,7 +96,7 @@ def test_snapshot_restore_env_is_owner_only(home):
 
 def test_profile_import(home, tmp_path):
     import tarfile
-    from hermes_cli.profiles import import_profile
+    from aither_cli.profiles import import_profile
     src = tmp_path / "src" / "evil"
     src.mkdir(parents=True)
     for name, body in (("config.yaml", "model:\n  default: x\n"), (".env", "A=" + "b\n")):

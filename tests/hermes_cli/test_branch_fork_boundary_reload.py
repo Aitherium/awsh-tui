@@ -88,7 +88,7 @@ def test_canonical_branch_persists_fork_after_row_id_and_first_branch_message_ac
 
 
 def test_seeded_branch_persists_fork_after_row_id_and_survives_restamped_timestamps(monkeypatch, tmp_path):
-    monkeypatch.setattr("hermes_cli.banner.prefetch_update_check", lambda: None)
+    monkeypatch.setattr("aither_cli.banner.prefetch_update_check", lambda: None)
     from tui_gateway import server
 
     project = tmp_path / "seeded-project"

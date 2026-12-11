@@ -15,8 +15,8 @@ def client(tmp_path, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from hermes_cli.web_routers import ops
-    from hermes_cli.web_routers import transfer
+    from aither_cli.web_routers import ops
+    from aither_cli.web_routers import transfer
 
     home = tmp_path / "hermes"
     home.mkdir()
@@ -58,7 +58,7 @@ def test_chunks_assemble_the_archive_and_restore_keeps_the_host(client):
 
 def test_a_body_past_one_chunk_is_refused_before_it_is_read(client):
     http, _ = client
-    from hermes_cli.web_routers.transfer import _BODY_MAX
+    from aither_cli.web_routers.transfer import _BODY_MAX
     response = http.post("/api/ops/transfer/chunk", content=b"x" * (_BODY_MAX + 1),
                          headers={"content-type": "application/json"})
     assert response.status_code == 413
@@ -69,7 +69,7 @@ def test_starting_an_upload_reclaims_abandoned_ones(client):
     import os
     import time
 
-    from hermes_cli.web_routers.transfer import _backups
+    from aither_cli.web_routers.transfer import _backups
     http, _ = client
     backups = _backups(None)
     backups.mkdir(parents=True, exist_ok=True)

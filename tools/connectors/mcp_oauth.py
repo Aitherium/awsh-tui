@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 from urllib.parse import urlparse
 
-from hermes_cli.oauth_callback_page import render_oauth_callback_page, send_callback_html
+from aither_cli.oauth_callback_page import render_oauth_callback_page, send_callback_html
 from hermes_constants import get_hermes_home
 from tools.mcp.auth.coordinator import interactive_login
 
@@ -36,7 +36,7 @@ def probe_with_rollback(
 
     ``on_commit`` runs right after the configuration is saved: a card install persists its setup
     values there, so they land with the authorization and never before it."""
-    from hermes_cli.mcp_config import _oauth_tokens_present, _probe_single_server
+    from aither_cli.mcp_config import _oauth_tokens_present, _probe_single_server
     from tools.mcp.auth.flows import exception_message
     from tools.mcp.auth import HermesTokenStorage, login_connect_timeout
     from tools.mcp.auth.coordinator import get_manager
@@ -146,7 +146,7 @@ def fence_server_mutation(server_name: str, hermes_home: str, mutate: Callable[[
 
 
 def _commit(server_name: str, cfg: dict, on_commit: Optional[Callable[[], None]], flow=None) -> None:
-    from hermes_cli.mcp_config import _save_mcp_server
+    from aither_cli.mcp_config import _save_mcp_server
 
     with _COMMIT_GUARD:
         if flow is not None and getattr(flow, "cancelled", False):
@@ -168,7 +168,7 @@ def _reuse_saved_authorization(
     Retrying discovery for a server that is authorized must not ask the user to sign in again, and
     must not delete the working grant first. Any failure here falls through to the interactive
     flow, which replaces the grant."""
-    from hermes_cli.mcp_config import _oauth_tokens_present, _probe_single_server
+    from aither_cli.mcp_config import _oauth_tokens_present, _probe_single_server
     from tools.mcp.auth import suppress_interactive_oauth
 
     if not _oauth_tokens_present(server_name):
@@ -219,7 +219,7 @@ def run_worker(
             if home_token is not None:
                 reset_hermes_home_override(home_token)
     except Exception as exc:
-        from hermes_cli.mcp_config import probe_failure_class
+        from aither_cli.mcp_config import probe_failure_class
         from tools.mcp.auth.flows import exception_message
         msg = exception_message(exc)
         with suppress(Exception):
@@ -378,7 +378,7 @@ def start(
     """Start a card OAuth flow and wait until its authorization URL is published.
 
     ``cfg`` is an install's in-memory configuration; without it the saved one is authorized."""
-    from hermes_cli.mcp_config import _get_mcp_servers
+    from aither_cli.mcp_config import _get_mcp_servers
     from hermes_constants import get_hermes_home
     from tools.mcp.auth.flows import DashboardOAuthFlow
     from tui_gateway import mcp_oauth_sessions

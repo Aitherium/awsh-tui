@@ -5,7 +5,7 @@ import socket
 import time
 from unittest.mock import patch
 import pytest
-from hermes_cli.profile_env import invalidate_env_file_cache
+from aither_cli.profile_env import invalidate_env_file_cache
 
 
 @pytest.fixture(autouse=True)

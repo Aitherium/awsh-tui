@@ -27,7 +27,7 @@ description: >-
   (-Q, -z, --oneshot) and runs with no screen (chat -q) are never blocked. Private Hermes names:
   agent.usage_pricing.normalize_usage (cache token counts), approval.context._is_single_query_approval_context
   (no-screen check; tools.approval_context before Hermes 0.23.6), the provider and model normalizers and fallback
-  chain reader in hermes_cli, and the /model switch note. If one is missing, the plugin says so in /cacheguard and
+  chain reader in aither_cli, and the /model switch note. If one is missing, the plugin says so in /cacheguard and
   does less: no result lines, or that change is not blocked.
 maintainer: AIverflow
 tier: community

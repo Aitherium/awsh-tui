@@ -109,7 +109,7 @@ def _inherited_discontinued_login() -> tuple[str, str]:
     job reads that key before ``model.provider``, and ``hermes model`` writes only the latter."""
     from agent.turn_failure_copy import discontinued_login_remedy
     from cron.scheduler_preflight import cron_default_provider
-    from hermes_cli.config import load_config_readonly
+    from aither_cli.config import load_config_readonly
     from hermes_constants import profile_cli_selector
 
     cfg = load_config_readonly() or {}

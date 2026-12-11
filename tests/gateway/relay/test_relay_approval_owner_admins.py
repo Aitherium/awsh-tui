@@ -17,7 +17,7 @@ def relay(tmp_path, monkeypatch):
     from gateway.relay.adapter import RelayAdapter
     from gateway.relay.descriptor import CONTRACT_VERSION, CapabilityDescriptor
     from gateway.run import GatewayRunner
-    from hermes_cli.profiles import get_profile_dir
+    from aither_cli.profiles import get_profile_dir
     from hermes_constants import get_hermes_home
     from approval import gate as approval
 

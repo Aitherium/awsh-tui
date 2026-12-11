@@ -239,7 +239,7 @@ def _stamp_sandbox_home(env_obj, provider, cwd) -> None:
 
 
 def _refuse_plugin_host_provider(provider, env_type) -> None:
-    from hermes_cli.plugin_host import is_hosted_object
+    from aither_cli.plugin_host import is_hosted_object
     if is_hosted_object(provider):
         # The environment would come back as an opaque placeholder, and its execute() would run outside
         # this process's interrupt, activity and terminal-scope state: refuse before the host starts a
@@ -274,7 +274,7 @@ def _build_plugin_env(*, env_type, image, cwd, timeout, cc, task_id, **_):
     except Exception:
         plugin_names = []
     known = ", ".join(f"'{n}'" for n in [*_ENV_BUILDERS, *plugin_names])
-    from hermes_cli.left_core_migration import terminal_backend_install_hint
+    from aither_cli.left_core_migration import terminal_backend_install_hint
     raise ValueError(f"Unknown environment type: {env_type}. Use {known}{terminal_backend_install_hint(env_type)}")
 
 
@@ -452,7 +452,7 @@ def _check_plugin_requirements(config: dict[str, Any]) -> bool:
     if provider is not None:
         ok = bool(provider.check_requirements(config))
         return ok or _reject(f"the {env_type!r} plugin backend reported its requirements are not met")
-    from hermes_cli.left_core_migration import terminal_backend_install_hint
+    from aither_cli.left_core_migration import terminal_backend_install_hint
     return _reject(f"Unknown TERMINAL_ENV '{env_type}'. Use one of: {', '.join(_ENV_BUILDERS)}, or a plugin-registered "
                    f"backend{terminal_backend_install_hint(env_type)}")
 

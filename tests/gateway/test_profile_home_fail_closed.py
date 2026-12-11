@@ -44,7 +44,7 @@ def _src(profile=None):
 
 
 def test_parked_fixture_is_installed_but_not_served(homes):
-    from hermes_cli.profiles import profile_exists, profiles_to_serve
+    from aither_cli.profiles import profile_exists, profiles_to_serve
     assert profile_exists("parked")
     assert "parked" not in {name for name, _ in profiles_to_serve(True)}
 

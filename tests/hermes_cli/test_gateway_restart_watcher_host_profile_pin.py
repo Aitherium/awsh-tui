@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import gateway
+from aither_cli import gateway
 
-_HOST_ARGV = [sys.executable, "-m", "hermes_cli.main", "gateway", "run", "--replace"]
+_HOST_ARGV = [sys.executable, "-m", "aither_cli.main", "gateway", "run", "--replace"]
 _OLD_PID = 4242
 
 
@@ -70,8 +70,8 @@ def _respawned_home(monkeypatch, root: Path, watcher_argv: list[str], env_home: 
     (``env_home``: the watcher env's ``HERMES_HOME``; the host's default root when omitted)."""
     respawn = watcher_argv[watcher_argv.index(str(_OLD_PID)) + 1:]
     monkeypatch.setenv("HERMES_HOME", env_home or str(root))  # host_gateway_child_env targets the default root
-    monkeypatch.setattr(sys, "argv", ["hermes", *respawn[respawn.index("hermes_cli.main") + 1:]])
-    from hermes_cli.main import _apply_profile_override
+    monkeypatch.setattr(sys, "argv", ["hermes", *respawn[respawn.index("aither_cli.main") + 1:]])
+    from aither_cli.main import _apply_profile_override
 
     _apply_profile_override()
     return Path(os.environ["HERMES_HOME"]).resolve()
@@ -89,9 +89,9 @@ def test_live_single_profile_host_respawns_on_the_default_root(sticky_named_prof
 
 def _windows_pause_fixture(monkeypatch, paused_home: Path):
     """The Windows update pause on one unmapped selector-less gateway (``_OLD_PID``) on *paused_home*."""
-    from hermes_cli import main as cli_main
+    from aither_cli import main as cli_main
     import gateway.status as gateway_status
-    from hermes_cli import update_cmd_windows
+    from aither_cli import update_cmd_windows
 
     monkeypatch.setattr(cli_main, "_is_windows", lambda: True)
     monkeypatch.setattr(update_cmd_windows, "_discover_windows_gateways", lambda: ({}, [], set(), [_OLD_PID]))
@@ -103,14 +103,14 @@ def _windows_pause_fixture(monkeypatch, paused_home: Path):
     monkeypatch.setattr(gateway_status, "get_process_start_time", lambda pid: None)
     monkeypatch.setattr(gateway_status, "terminate_pid", lambda pid, **_kw: None)
     # The pause proves each unmapped gateway's home before any stop.
-    monkeypatch.setattr("hermes_cli.update_fleet_scope.gateway_pid_home", lambda pid: str(paused_home))
+    monkeypatch.setattr("aither_cli.update_fleet_scope.gateway_pid_home", lambda pid: str(paused_home))
 
 
 def _respawn_is_ready(monkeypatch, entry: dict, respawn: list[str], pid: int = _OLD_PID + 1) -> bool:
     """Does the update's readiness check accept a gateway running *respawn* as *entry*'s replacement?"""
     import psutil
     import gateway.status as gateway_status
-    from hermes_cli import update_cmd_windows
+    from aither_cli import update_cmd_windows
 
     monkeypatch.setattr(psutil, "Process", lambda _pid: type("P", (), {"cmdline": lambda self: respawn})())
     monkeypatch.setattr(update_cmd_windows, "_owned_gateway_pids", lambda pids: pids)
@@ -120,7 +120,7 @@ def _respawn_is_ready(monkeypatch, entry: dict, respawn: list[str], pid: int = _
 
 def test_windows_update_relaunch_keeps_the_host_after_its_record_is_gone(sticky_named_profile, monkeypatch):
     """Windows ``hermes update``: pause (classify + kill) an unmapped host, then relaunch it."""
-    from hermes_cli import update_cmd_windows
+    from aither_cli import update_cmd_windows
 
     record = _HostRecord(monkeypatch, ("default", "worker"))
     _windows_pause_fixture(monkeypatch, sticky_named_profile)  # the host runs on the default root
@@ -141,7 +141,7 @@ def test_windows_update_confirms_a_host_whose_discovered_home_follows_the_sticky
     """A selector-less host started before ``profile use worker``: discovery reads its home through today's
     sticky profile (``profiles/worker``), but its own live record names it, so it is replayed as the host on
     the root, and the readiness check takes that root gateway as its replacement."""
-    from hermes_cli import update_cmd_windows
+    from aither_cli import update_cmd_windows
 
     worker_home = sticky_named_profile / "profiles" / "worker"
     record = _HostRecord(monkeypatch, ("default",))
@@ -157,14 +157,14 @@ def test_windows_update_confirms_a_host_whose_discovered_home_follows_the_sticky
     # The replacement runs on the root (the host env): discovery reads it there from its pinned argv, or (no
     # argv reader on Windows) through the same sticky profile it read the paused host through.
     for read_home in (sticky_named_profile, worker_home):
-        monkeypatch.setattr("hermes_cli.update_fleet_scope.gateway_pid_home", lambda pid, h=read_home: str(h))
+        monkeypatch.setattr("aither_cli.update_fleet_scope.gateway_pid_home", lambda pid, h=read_home: str(h))
         assert _respawn_is_ready(monkeypatch, launched_unmapped[0], respawn)
 
 
 def test_windows_update_relaunch_keeps_a_worker_a_worker_while_another_host_is_live(sticky_named_profile, monkeypatch):
     """A selector-less worker gateway paused while a DIFFERENT live host publishes its record is
     classified by its own identity: it comes back as the worker, never as the host."""
-    from hermes_cli import update_cmd_windows
+    from aither_cli import update_cmd_windows
 
     worker_home = sticky_named_profile / "profiles" / "worker"
     _HostRecord(monkeypatch, ("default", "other"), pid=_OLD_PID + 100)  # the live host is another process
@@ -188,8 +188,8 @@ def test_readiness_never_takes_an_unrelated_default_gateway_for_a_legacy_entry(s
     ``--profile default`` form is not its replacement: an unrelated default gateway must not retire it."""
     worker_home = str(sticky_named_profile / "profiles" / "worker")
     legacy = {"pid": _OLD_PID, "argv": list(_HOST_ARGV), "ct": None, **{k: worker_home for k in recorded}}
-    unrelated = [_HOST_ARGV[0], "-m", "hermes_cli.main", "--profile", "default", "gateway", "run", "--replace"]
-    monkeypatch.setattr("hermes_cli.update_fleet_scope.gateway_pid_home", lambda pid: worker_home)
+    unrelated = [_HOST_ARGV[0], "-m", "aither_cli.main", "--profile", "default", "gateway", "run", "--replace"]
+    monkeypatch.setattr("aither_cli.update_fleet_scope.gateway_pid_home", lambda pid: worker_home)
 
     assert not _respawn_is_ready(monkeypatch, legacy, unrelated)
     assert _respawn_is_ready(monkeypatch, legacy, list(_HOST_ARGV))  # its own replay still retires it
@@ -198,7 +198,7 @@ def test_readiness_never_takes_an_unrelated_default_gateway_for_a_legacy_entry(s
 def test_an_older_pause_record_settles_its_host_once_for_relaunch_and_readiness(sticky_named_profile, monkeypatch):
     """A pause record from before the verdict existed (home on the root, no ``host``): the relaunch settles
     it as the host and pins the replay, and readiness accepts exactly that pinned replacement."""
-    from hermes_cli import update_cmd_windows
+    from aither_cli import update_cmd_windows
 
     older = {"pid": _OLD_PID, "argv": list(_HOST_ARGV), "home": str(sticky_named_profile), "ct": None}
     spawned = _capture_spawns(monkeypatch)
@@ -206,14 +206,14 @@ def test_an_older_pause_record_settles_its_host_once_for_relaunch_and_readiness(
     respawn = spawned[0][spawned[0].index(str(_OLD_PID)) + 1:]
 
     assert "--profile" in respawn
-    monkeypatch.setattr("hermes_cli.update_fleet_scope.gateway_pid_home", lambda pid: str(sticky_named_profile))
+    monkeypatch.setattr("aither_cli.update_fleet_scope.gateway_pid_home", lambda pid: str(sticky_named_profile))
     assert _respawn_is_ready(monkeypatch, launched_unmapped[0], respawn)
 
 
 def test_a_pre_home_host_replay_is_confirmed_only_on_the_root(sticky_named_profile, monkeypatch):
     """A pre-home record settled as the host (updater on the root) is replayed pinned; readiness takes a
     pinned gateway on the root as its replacement, never one on another home."""
-    from hermes_cli import update_cmd_windows
+    from aither_cli import update_cmd_windows
 
     monkeypatch.setenv("HERMES_HOME", str(sticky_named_profile))
     pre_home = {"pid": _OLD_PID, "argv": list(_HOST_ARGV), "ct": None}
@@ -223,9 +223,9 @@ def test_a_pre_home_host_replay_is_confirmed_only_on_the_root(sticky_named_profi
 
     assert "--profile" in respawn
     elsewhere = str(sticky_named_profile.parent / "other-install")
-    monkeypatch.setattr("hermes_cli.update_fleet_scope.gateway_pid_home", lambda pid: elsewhere)
+    monkeypatch.setattr("aither_cli.update_fleet_scope.gateway_pid_home", lambda pid: elsewhere)
     assert not _respawn_is_ready(monkeypatch, launched_unmapped[0], respawn)
-    monkeypatch.setattr("hermes_cli.update_fleet_scope.gateway_pid_home", lambda pid: str(sticky_named_profile))
+    monkeypatch.setattr("aither_cli.update_fleet_scope.gateway_pid_home", lambda pid: str(sticky_named_profile))
     assert _respawn_is_ready(monkeypatch, launched_unmapped[0], respawn)
 
 
@@ -257,7 +257,7 @@ def test_host_restart_helper_restarts_the_host(sticky_named_profile, monkeypatch
     for key, value in helper_env.items():
         monkeypatch.setenv(key, value)
     monkeypatch.setattr(sys, "argv", ["hermes", "gateway", "restart"])
-    from hermes_cli.main import _apply_profile_override
+    from aither_cli.main import _apply_profile_override
 
     _apply_profile_override()
     assert Path(os.environ["HERMES_HOME"]).resolve() == sticky_named_profile.resolve()

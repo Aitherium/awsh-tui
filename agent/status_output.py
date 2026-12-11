@@ -31,7 +31,7 @@ def deliver_kept_startup_notices(agent) -> None:
     warn_dependency_blocked_plugins(say=(lambda message: agent._emit_startup_warning(message)) if watched else None)
     if not watched:
         return
-    from hermes_cli.left_core_migration import claim_kept_notices
+    from aither_cli.left_core_migration import claim_kept_notices
     for message in claim_kept_notices():
         agent._emit_startup_warning(message)
 

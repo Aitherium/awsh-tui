@@ -11,7 +11,7 @@ import sys
 
 import pytest
 
-from hermes_cli.sessions_cmd import cmd_sessions
+from aither_cli.sessions_cmd import cmd_sessions
 from persistence.sqlite.admin._doctor import _refusal
 
 

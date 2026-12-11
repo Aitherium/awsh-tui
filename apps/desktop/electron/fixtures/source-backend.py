@@ -24,7 +24,7 @@ def main() -> None:
     root = Path(os.environ["HERMES_HOME"]) / "hermes-agent"
     root.mkdir(parents=True)
     for name in (
-        "hermes_agent", "hermes_cli", "hermes_platform", "pm", "agent", "tools", "gateway", "tui_gateway", "cron",
+        "hermes_agent", "aither_cli", "hermes_platform", "pm", "agent", "tools", "gateway", "tui_gateway", "cron",
         "plugins", "utils", "persistence", "session_rules", "browser", "speech", "approval", "bots",
         "terminal_backends",
     ):
@@ -63,7 +63,7 @@ def main() -> None:
     from pm.lock import Facts
     from pm.store import current_target, tree_digest
     from pm.environments import selected_venv
-    from hermes_cli._launchers import ensure_install_launchers
+    from aither_cli._launchers import ensure_install_launchers
 
     # PM's worker runs on PM's own staged runtime (truststore, ruamel), never on
     # the application interpreter; only the tool acquisition is substituted.

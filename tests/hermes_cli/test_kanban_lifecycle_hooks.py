@@ -13,9 +13,9 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import kanban_db as kb
-from hermes_cli import kanban_db_connect as kbc
-from hermes_cli.plugins import VALID_HOOKS, get_plugin_manager
+from aither_cli import kanban_db as kb
+from aither_cli import kanban_db_connect as kbc
+from aither_cli.plugins import VALID_HOOKS, get_plugin_manager
 
 
 @pytest.fixture

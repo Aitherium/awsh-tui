@@ -41,7 +41,7 @@ def _env_value(name: str) -> str:
     and ``check_web_api_key()`` blind to it. See #34290.
     """
     try:
-        from hermes_cli.config import get_env_value
+        from aither_cli.config import get_env_value
         val = get_env_value(name)
     except Exception:
         val = None
@@ -55,7 +55,7 @@ def _has_env(name: str) -> bool:
 def _load_web_config() -> dict:
     """Load the ``web:`` section from config.yaml; always a dict (a null section yields ``{}``)."""
     try:
-        from hermes_cli.config import load_config
+        from aither_cli.config import load_config
         return load_config().get("web") or {}
     except Exception:
         return {}
@@ -203,7 +203,7 @@ def _ddgs_package_importable() -> bool:
 def _xai_available() -> bool:
     # Cheap probe only (env var OR auth.json OAuth): resolve_xai_http_credentials() may hit the network.
     try:
-        from hermes_cli.auth_xai import has_xai_credentials  # health: allow PLC0415 -- inside the try: an auth failure reads as xAI unavailable
+        from aither_cli.auth_xai import has_xai_credentials  # health: allow PLC0415 -- inside the try: an auth failure reads as xAI unavailable
         return has_xai_credentials()
     except Exception:
         return False
@@ -282,7 +282,7 @@ def _ensure_web_plugins_loaded() -> None:
     configured and ``FIRECRAWL_API_KEY`` set. See #27580.
     """
     try:
-        from hermes_cli.plugins import _ensure_plugins_discovered
+        from aither_cli.plugins import _ensure_plugins_discovered
         _ensure_plugins_discovered()
     except Exception as exc:
         # Warning, not debug: a broken plugin import is otherwise invisible.

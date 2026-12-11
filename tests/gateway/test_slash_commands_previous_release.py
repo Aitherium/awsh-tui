@@ -7,17 +7,17 @@ import subprocess
 import sys
 import types
 
-import hermes_cli
+import aither_cli
 
 
 def test_gateway_slash_commands_spawn_update_survives_v0236_subprocess_compat(tmp_path, monkeypatch):
-    real_compat = importlib.import_module("hermes_cli._subprocess_compat")
-    legacy = types.ModuleType("hermes_cli._subprocess_compat")
+    real_compat = importlib.import_module("aither_cli._subprocess_compat")
+    legacy = types.ModuleType("aither_cli._subprocess_compat")
     for name, value in vars(real_compat).items():
         if name != "reap_in_background":
             setattr(legacy, name, value)
-    monkeypatch.setitem(sys.modules, "hermes_cli._subprocess_compat", legacy)
-    monkeypatch.setattr(hermes_cli, "_subprocess_compat", legacy)
+    monkeypatch.setitem(sys.modules, "aither_cli._subprocess_compat", legacy)
+    monkeypatch.setattr(aither_cli, "_subprocess_compat", legacy)
 
     spawned: list[list[str]] = []
 

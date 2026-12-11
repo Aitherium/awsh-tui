@@ -19,10 +19,10 @@ from unittest.mock import MagicMock, patch
 import hermes_yaml as yaml
 import pytest
 
-import hermes_cli.plugins as plugins_mod
+import aither_cli.plugins as plugins_mod
 from agent import background_review, plugin_session_fork, review_idle_queue, side_question_lease
 from agent.side_question_lease import issue_side_question_token
-from hermes_cli.plugins import PluginContext
+from aither_cli.plugins import PluginContext
 
 CAP = "llm.session_fork"
 PLUGIN = "wisdom"
@@ -301,7 +301,7 @@ _HELD = ("cw_offer", "delegate_task", "a2a_call", "meet_join", "mcp_srv_lookup",
 def test_the_fork_dispatch_guard_holds_only_the_allowlist_however_the_job_was_built(forks, consented, mcp_tool):
     """Second fence: a job naming tools outside the allowlist still cannot dispatch them from the
     fork thread; its plugin's own tool still can."""
-    from hermes_cli.plugins import get_pre_tool_call_directive
+    from aither_cli.plugins import get_pre_tool_call_directive
 
     parent = _agent(tools=[_tool(name) for name in _HELD])
     forks.script = lambda fork: {"final_response": json.dumps({
@@ -316,7 +316,7 @@ def test_the_fork_dispatch_guard_holds_only_the_allowlist_however_the_job_was_bu
 def test_the_fork_dispatch_guard_reads_the_allowlist_again_when_the_fork_starts(forks, consented):
     """A tool that stopped being the plugin's own between the request and the fork's start (the
     plugin was unloaded, or another plugin took the name) is refused at dispatch."""
-    from hermes_cli.plugins import get_pre_tool_call_directive
+    from aither_cli.plugins import get_pre_tool_call_directive
 
     parent = _agent()
     reads: list = []
@@ -412,7 +412,7 @@ def test_the_fork_leaves_the_auxiliary_mark_on_every_exit(forks, consented, monk
     """The run and error hook see the same single fork identity; the auxiliary mark clears."""
     from contextvars import copy_context
 
-    from hermes_cli.plugin_session import fork_origin
+    from aither_cli.plugin_session import fork_origin
 
     origin = f"plugin_fork:{PLUGIN}"
     parent = _agent()
@@ -743,7 +743,7 @@ def test_real_fork_never_reaches_a_delegate_worker(monkeypatch):
     delegate worker's copied context holds neither the whitelist nor the auto-deny)."""
     import contextvars
 
-    from hermes_cli.plugins import get_pre_tool_call_directive
+    from aither_cli.plugins import get_pre_tool_call_directive
     from run_agent import AIAgent
     from tools.terminal_tool import _get_approval_callback, set_approval_callback
 

@@ -110,7 +110,7 @@ cd "$work"
 /usr/bin/codesign --verify --deep --strict --verbose=2 "${apps[0]}" || fail 'The app modified its own signed bundle while it ran'
 # The chat's processes keep their bytecode out of the app; the backend's detached actions (gateway
 # start/stop/restart, update, skill and MCP installs) run `python -I -c <bootstrap>`
-# (hermes_cli/_launchers.py runtime_command), where -I ignores PYTHONPYCACHEPREFIX. Run the
+# (aither_cli/_launchers.py runtime_command), where -I ignores PYTHONPYCACHEPREFIX. Run the
 # cheapest command of that shape: only bytecode baked fresh into the payload keeps it out.
 pythons=("$root"/tools/python-*/bin/python3)
 ((${#pythons[@]} == 1)) || fail 'Expected exactly one bundled interpreter'
@@ -118,7 +118,7 @@ pythons=("$root"/tools/python-*/bin/python3)
   "${pythons[0]}" -I -B -c 'import os, sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
-from hermes_cli._launchers import runtime_command
+from aither_cli._launchers import runtime_command
 command = runtime_command(Path(sys.argv[1]), sys.argv[2:])
 os.execv(command[0], command)' "$root/hermes-agent" --version
 /usr/bin/codesign --verify --deep --strict --verbose=2 "${apps[0]}" || fail 'A backend action wrote into the signed bundle'

@@ -64,7 +64,7 @@ def _path() -> Path:
 def route_key(provider: str, base_url: str, model: str, explicit: bool) -> str:
     """The endpoint is the normalized base URL (scheme, host, port, path): two local servers on one host
     (llama.cpp on :8080, Ollama on :11434) serving the same model name are different caches."""
-    from hermes_cli.route_identity import normalize_route_base_url
+    from aither_cli.route_identity import normalize_route_base_url
 
     endpoint = normalize_route_base_url(base_url or "")
     return "|".join((str(provider or ""), endpoint, str(model or ""), "explicit" if explicit else "implicit"))

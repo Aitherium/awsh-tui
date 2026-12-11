@@ -863,7 +863,7 @@ class TestLoadGatewayConfig:
 
     def test_thread_require_mention_yaml_does_not_overwrite_env(self, tmp_path, monkeypatch):
         """A ``.env`` value wins over config.yaml (#109032)."""
-        from hermes_cli import env_loader
+        from aither_cli import env_loader
         monkeypatch.setattr(env_loader, "_LOADED_DOTENV_KEYS", {"DISCORD_THREAD_REQUIRE_MENTION"})
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
@@ -932,7 +932,7 @@ class TestLoadGatewayConfig:
         and the restart/dashboard child envs never carry the bridged value (a sticky env var would make
         the restarted gateway ignore the flipped config and stay open)."""
         from gateway.run_shutdown import GatewayShutdownMixin
-        from hermes_cli.web_server_gateway import _profile_action_environment
+        from aither_cli.web_server_gateway import _profile_action_environment
 
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
@@ -1094,7 +1094,7 @@ class TestLoadGatewayConfig:
         )
 
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-        from hermes_cli import env_loader
+        from aither_cli import env_loader
         monkeypatch.setattr(env_loader, "_LOADED_DOTENV_KEYS", {"TELEGRAM_PROXY"})  # set in .env
         monkeypatch.setenv("TELEGRAM_PROXY", "socks5://from-env:1080")
 
@@ -1626,7 +1626,7 @@ class TestTopLevelBlockVsAuthoredExtra:
             if key.startswith(platform.upper() + "_"):
                 monkeypatch.delenv(key)
         if operator_env is not None:
-            from hermes_cli import env_loader
+            from aither_cli import env_loader
             monkeypatch.setattr(env_loader, "_LOADED_DOTENV_KEYS", {"TELEGRAM_REQUIRE_MENTION"})  # .env
             monkeypatch.setenv("TELEGRAM_REQUIRE_MENTION", operator_env)
         with caplog.at_level(logging.WARNING, logger="gateway.config"):

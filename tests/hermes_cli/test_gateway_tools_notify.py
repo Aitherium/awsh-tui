@@ -10,10 +10,10 @@ import queue
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from hermes_cli.gateway_agent import GatewayAgent
-from hermes_cli.gateway_connection import GatewayConnection
-from hermes_cli.gateway_session_store import GatewaySessionStore
-from tests.hermes_cli.test_gateway_agent import SID, FakeClient, connect_with, frame
+from aither_cli.gateway_agent import GatewayAgent
+from aither_cli.gateway_connection import GatewayConnection
+from aither_cli.gateway_session_store import GatewaySessionStore
+from tests.aither_cli.test_gateway_agent import SID, FakeClient, connect_with, frame
 from tests.waiting import wait_until
 
 DISPLAY = "Background Process Finished: sleep 6; echo BGDONE"
@@ -294,7 +294,7 @@ def test_idle_cli_paints_a_turn_another_surface_sent_and_never_its_own(capsys):
     try:
         cli = _idle_cli(conn)
         cli.final_response_markdown, cli.tool_progress_mode = "render", "all"
-        from hermes_cli.gateway_queue import submit_queued
+        from aither_cli.gateway_queue import submit_queued
         submit_queued(cli, cli._session_db, "OWN ASK")  # this terminal's own send (its row id below)
         own_sub = dict(client.calls)["prompt.submit"]["submission_id"]
         conn.state(SID).queued_inputs.clear()  # that /queue turn already ran and was painted here

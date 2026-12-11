@@ -2,7 +2,7 @@
 """Report-only import lint for the core/module boundary, in both directions.
 
 * **module -> core internals**: a bundled module imports a Hermes module or name that is not on the
-  published plugin API (``hermes_cli/data/plugin_api.json``), e.g. ``gateway.run``. The rule is the one
+  published plugin API (``aither_cli/data/plugin_api.json``), e.g. ``gateway.run``. The rule is the one
   ``hermes plugins validate`` warns with (``plugin_validate_private_imports.private_import_findings``),
   so the lint and the plugin-author warning cannot drift.
 * **core -> module**: core code imports a specific module (``plugins.platforms.discord.adapter``)
@@ -33,7 +33,7 @@ from typing import NoReturn
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "scripts" / "boundary_lint_baseline.json"
 DIRECTIONS = ("module_to_core", "core_to_module")
-FIX_HINT = ("Import the published plugin API (hermes_cli/data/plugin_api.json) or reach the module through"
+FIX_HINT = ("Import the published plugin API (aither_cli/data/plugin_api.json) or reach the module through"
             " discovery; if the import is intended, run `python scripts/boundary_lint.py --update` and say why"
             " in the PR.")
 _SKIP_PARTS = {"tests", "__pycache__", "node_modules", "dist", ".venv", "venv"}
@@ -42,7 +42,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from hermes_agent.compat.paths import original_module, original_path, tree_moves
-from hermes_cli.plugin_validate_private_imports import (
+from aither_cli.plugin_validate_private_imports import (
     _hermes_packages,
     _imported,
     _type_checking_nodes,

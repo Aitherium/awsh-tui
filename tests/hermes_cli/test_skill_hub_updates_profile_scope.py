@@ -14,7 +14,7 @@ def client(monkeypatch, _isolate_hermes_home):
     from starlette.testclient import TestClient
 
     import hermes_state
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
     from hermes_constants import get_hermes_home
 
     monkeypatch.setitem(hermes_state.__dict__, "DEFAULT_DB_PATH", get_hermes_home() / "state.db")
@@ -57,8 +57,8 @@ def test_a_slow_update_check_does_not_block_a_skills_request(client, monkeypatch
 
 def test_update_requests_share_fetch_after_first_caller_cancels(client, monkeypatch, tmp_path):
     import httpx
-    from hermes_cli import profiles
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli import profiles
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     from tests.waiting import async_wait_until
     from tools.skills_hub_models import SkillBundle

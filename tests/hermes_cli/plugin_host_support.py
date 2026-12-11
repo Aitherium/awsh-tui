@@ -5,7 +5,7 @@ import signal
 
 import hermes_yaml as yaml
 
-from hermes_cli import plugins as plugins_mod
+from aither_cli import plugins as plugins_mod
 
 
 def kill_host_and_wait(host, timeout: float = 15) -> int:

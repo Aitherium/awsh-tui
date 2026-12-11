@@ -1,4 +1,4 @@
-"""Guard: every text-mode subprocess call in hermes_cli pins utf-8 decoding (#55658).
+"""Guard: every text-mode subprocess call in aither_cli pins utf-8 decoding (#55658).
 
 On Windows, ``text=True`` without ``encoding`` decodes child output with the ANSI
 code page (e.g. 'gbk'), and non-ASCII bytes raise UnicodeDecodeError inside
@@ -14,7 +14,7 @@ import pytest
 
 from hermes_agent.compat.paths import current_path
 
-HERMES_CLI = Path(__file__).resolve().parents[2] / current_path("hermes_cli")
+HERMES_CLI = Path(__file__).resolve().parents[2] / current_path("aither_cli")
 
 
 def _iter_call_text_nodes(tree: ast.AST) -> list[ast.Call]:

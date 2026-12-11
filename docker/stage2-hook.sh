@@ -403,7 +403,7 @@ fi
 # sweep so host-owned files in a bind-mounted $HERMES_HOME are never
 # touched — same targeted-ownership contract as the subdir chown above
 # (issue #19788, PR #19795). The list mirrors the top-level *file*
-# entries of hermes_cli.profile_distribution.USER_OWNED_EXCLUDE plus the
+# entries of aither_cli.profile_distribution.USER_OWNED_EXCLUDE plus the
 # runtime lock files; keep them in sync if that set changes.
 for f in \
     auth.json auth.lock .env \
@@ -603,7 +603,7 @@ elif ! grep -q '^API_SERVER_KEY=..*' "$HERMES_HOME/.env" 2>/dev/null; then
 fi
 
 # --- Sync deploy-injected Nous routing overrides into every profile .env ---
-# Under multiplex, hermes_cli.auth_nous reads HERMES_PORTAL_BASE_URL (or its
+# Under multiplex, aither_cli.auth_nous reads HERMES_PORTAL_BASE_URL (or its
 # NOUS_PORTAL_BASE_URL alias) and NOUS_INFERENCE_BASE_URL through the profile
 # secret scope (agent.secret_scope.get_secret, #108319 / #111809), built from
 # <profile>/.env with no os.environ fallback — a value that lives only in the
@@ -723,7 +723,7 @@ fi
 _config_backend=$(drop_to_hermes "$INSTALL_DIR/.venv/bin/python" -c '
 import sys
 from pathlib import Path
-from hermes_cli.env_loader import selected_config_backend_name
+from aither_cli.env_loader import selected_config_backend_name
 print(selected_config_backend_name(Path(sys.argv[1])))
 ' "$HERMES_HOME" 2>/dev/null) || _config_backend=""
 if [ "$_config_backend" = "remote" ]; then
@@ -752,7 +752,7 @@ fi
 # by the next restart instead of a day later.
 drop_to_hermes "$INSTALL_DIR/.venv/bin/python" -c '
 from pathlib import Path
-from hermes_cli.runtime_state import collect_generations
+from aither_cli.runtime_state import collect_generations
 from pm.environments import install_state_dir
 from pm.recovery import refresh_dependencies
 from pm.runtime import collect_runtime_generations
@@ -772,7 +772,7 @@ print("[stage2] collected", len(removed), "unused dependency generations")
 if [ "$_config_backend" = "remote" ]; then
     echo "[stage2] HERMES_CONFIG_BACKEND=remote: skipping default plugins preflight"
 else
-    drop_to_hermes "$INSTALL_DIR/.venv/bin/python" -m hermes_cli.default_plugins ensure \
+    drop_to_hermes "$INSTALL_DIR/.venv/bin/python" -m aither_cli.default_plugins ensure \
         --json --timeout 300 \
         || echo "[stage2] Warning: default plugins not settled; continuing"
 fi
@@ -879,7 +879,7 @@ fi
 # $HERMES_RUNTIME_DIR (/opt/hermes/tools) at BUILD time and bakes the
 # resolved binary path into /etc/hermes/chromium-executable-path (the layout
 # differs per arch, so it is resolved at build time, not hard-coded). Hermes
-# reads that file itself (hermes_cli/browser_runtime.py) when pm's facts are
+# reads that file itself (aither_cli/browser_runtime.py) when pm's facts are
 # hidden, so nothing is exported here: the hook only says, once per boot,
 # when the baked path no longer names a runnable binary (a custom build that
 # stripped the tool store), instead of leaving the first browser_exec call to

@@ -89,7 +89,7 @@ async def _apply(authority, filters, never_active, ids=None, empty=False):
         _run_cleanup(outcome.deleted_ids)
         return outcome
 
-    def delete_named(named_ids):  # the dashboard's bulk delete (``hermes_cli/web_routers/sessions.py``)
+    def delete_named(named_ids):  # the dashboard's bulk delete (``aither_cli/web_routers/sessions.py``)
         outcome = store.sessions.delete_many(named_ids, skip_guarded=True, include_compression_chain=True,
                                              media_root=media_root)
         unique = list(dict.fromkeys(named_ids))

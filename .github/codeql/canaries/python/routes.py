@@ -11,8 +11,8 @@ from pathlib import Path
 import httpx
 from fastapi import APIRouter
 
-from hermes_cli import kanban_db
-from hermes_cli.profiles import get_profile_dir
+from aither_cli import kanban_db
+from aither_cli.profiles import get_profile_dir
 from hermes_constants import get_default_hermes_root
 from utils.files import atomic_write_text
 
@@ -47,7 +47,7 @@ def helper_write(path: str, content: str):
 
 
 def _normalize_board_slug(slug: str) -> str:
-    """Same name as the real validator in hermes_cli/kanban_db.py; validates nothing."""
+    """Same name as the real validator in aither_cli/kanban_db.py; validates nothing."""
     return slug
 
 

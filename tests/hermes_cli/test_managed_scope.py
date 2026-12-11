@@ -1,4 +1,4 @@
-"""Unit tests for hermes_cli.managed_scope (resolver + loaders + key helpers)."""
+"""Unit tests for aither_cli.managed_scope (resolver + loaders + key helpers)."""
 import textwrap
 
 import pytest
@@ -10,7 +10,7 @@ def test_windows_has_no_default_managed_dir():
     create, so only an explicit ``HERMES_MANAGED_DIR`` names a managed scope there."""
     from pathlib import Path
 
-    from hermes_cli.managed_scope import default_managed_dir
+    from aither_cli.managed_scope import default_managed_dir
 
     assert default_managed_dir("win32") is None
     assert default_managed_dir("linux") == Path("/etc/hermes")
@@ -20,7 +20,7 @@ def test_windows_has_no_default_managed_dir():
 # ── Loaders + key helpers ────────────────────────────────────────────────────
 
 def _write_managed(tmp_path, monkeypatch, *, config=None, env=None):
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
 
     managed = tmp_path / "managed"
     managed.mkdir(exist_ok=True)
@@ -35,7 +35,7 @@ def _write_managed(tmp_path, monkeypatch, *, config=None, env=None):
 
 @pytest.mark.platforms("windows")
 def test_windows_resolver_reads_only_an_explicit_managed_dir(tmp_path, monkeypatch):
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
 
     monkeypatch.setattr(managed_scope, "_under_pytest", lambda: False)  # the production default path
     monkeypatch.delenv("HERMES_MANAGED_DIR", raising=False)
@@ -49,7 +49,7 @@ def test_windows_resolver_reads_only_an_explicit_managed_dir(tmp_path, monkeypat
 
 
 def test_load_managed_env_and_is_env_managed(tmp_path, monkeypatch):
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
 
     _write_managed(
         tmp_path, monkeypatch, env="OPENAI_API_BASE=https://org.example/v1\n"

@@ -18,8 +18,8 @@ from agent.turn_failure_copy import nonretryable_copy
 from agent.turn_recovery import _print_nonretryable_auth_guidance
 from cron.scheduler import _summarize_cron_failure_for_delivery
 from hermes_constants import get_hermes_home
-from hermes_cli import auth_qwen
-from hermes_cli.web_routers.oauth import _build_oauth_catalog
+from aither_cli import auth_qwen
+from aither_cli.web_routers.oauth import _build_oauth_catalog
 
 REMEDY = "switch to an API-key Qwen provider with `hermes model`"
 
@@ -61,7 +61,7 @@ def test_unpinned_cron_job_on_cron_model_provider_names_the_key_it_reads():
     """``hermes model`` writes only ``model.*``; a job inheriting ``cron.model_provider`` keeps it."""
     import hermes_yaml
     from cron.scheduler import _load_cron_job_config
-    from hermes_cli.config import set_config_value
+    from aither_cli.config import set_config_value
 
     config = get_hermes_home() / "config.yaml"
     config.write_text(hermes_yaml.safe_dump({"model": {"provider": "alibaba", "default": "qwen3.7-plus"},
@@ -86,7 +86,7 @@ def _refresh_error(kind: str, tmp_path) -> Exception:
         "rate limited": lambda: patch.object(auth_qwen.httpx, "post", return_value=httpx.Response(
             429, json={"error": "rate_limited"}, request=httpx.Request("POST", "https://chat.qwen.ai"))),
         "network": lambda: patch.object(auth_qwen.httpx, "post", side_effect=httpx.ConnectError("refused")),
-        "missing file": lambda: patch("hermes_cli.auth._qwen_cli_auth_path", return_value=tmp_path / "none.json"),
+        "missing file": lambda: patch("aither_cli.auth._qwen_cli_auth_path", return_value=tmp_path / "none.json"),
     }
     with calls[kind](), pytest.raises(Exception) as excinfo:
         if kind == "missing file":

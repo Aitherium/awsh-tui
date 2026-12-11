@@ -54,7 +54,7 @@ def satellite(tmp_path, monkeypatch):
     runner.adapters = dict(primary)
     runner._profile_adapters = {"sec": {}}  # no bot of its own: borrows the primary's
     with patch("gateway.run._gateway_runner_ref", return_value=runner), \
-            patch("hermes_cli.profiles.get_active_profile_name", return_value="sec"):
+            patch("aither_cli.profiles.get_active_profile_name", return_value="sec"):
         yield SimpleNamespace(runner=runner, primary=primary)
 
 

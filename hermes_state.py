@@ -493,7 +493,7 @@ class _SessionDB:
     @_held
     def export_session(self, session_id: "str", include_compacted: "bool" = False,
                        include_inactive: "bool" = False) -> "Optional[dict[str, Any]]":
-        from hermes_cli.session_export import to_legacy_export_dict
+        from aither_cli.session_export import to_legacy_export_dict
 
         export = self._store.maintenance.export_session(session_id, include_compacted, include_inactive)
         return None if export is None else to_legacy_export_dict(export)
@@ -501,7 +501,7 @@ class _SessionDB:
     @_held
     def export_all(self, source: "Optional[str]" = None, include_compacted: "bool" = False,
                    include_inactive: "bool" = False) -> "list[dict[str, Any]]":
-        from hermes_cli.session_export import to_legacy_export_dict
+        from aither_cli.session_export import to_legacy_export_dict
 
         return [to_legacy_export_dict(export)
                 for export in self._store.maintenance.export_all(source, include_compacted, include_inactive)]

@@ -5,7 +5,7 @@ targets; the store list is HERMES_PROTECTED_SUBPATHS, shared with agent.file_saf
 """
 import re
 
-from hermes_cli.home_data_layout import HERMES_PROTECTED_SUBPATHS
+from aither_cli.home_data_layout import HERMES_PROTECTED_SUBPATHS
 
 # The Hermes home itself and the application-owned stores the file tools refuse to write
 # (HERMES_PROTECTED_SUBPATHS: state.db, sessions/, vault/, ...). Destroying them is recoverable only

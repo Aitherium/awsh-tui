@@ -9,7 +9,7 @@ import pytest
 
 def _fake_import(_hermes_home):
     """What an agent import leaves behind: a model in config.yaml and its key in .env."""
-    from hermes_cli.config import load_config, save_config, save_env_value
+    from aither_cli.config import load_config, save_config, save_env_value
     config = load_config()
     config["model"] = {"provider": "openrouter", "default": "anthropic/claude-sonnet-4.5"}
     save_config(config)
@@ -19,7 +19,7 @@ def _fake_import(_hermes_home):
 
 def _fake_nous_flow(config):
     """The real flow logs in and saves provider ``nous`` with a Portal model."""
-    from hermes_cli.config import save_config
+    from aither_cli.config import save_config
     config["model"] = {"provider": "nous", "default": "Hermes-4-405B"}
     save_config(config)
 
@@ -29,8 +29,8 @@ def _fake_nous_flow(config):
     (True, 1, {"provider": "nous", "default": "Hermes-4-405B"}),
 ])
 def test_first_run_keeps_imported_model_unless_user_picks_another(pick_portal, nous_runs, expected_model):
-    from hermes_cli.config import get_env_value, load_config
-    from hermes_cli.setup import run_setup_wizard
+    from aither_cli.config import get_env_value, load_config
+    from aither_cli.setup import run_setup_wizard
 
     menus = []
 
@@ -40,13 +40,13 @@ def test_first_run_keeps_imported_model_unless_user_picks_another(pick_portal, n
             return next(i for i, c in enumerate(choices) if c.startswith("Sign in to Nous Portal"))
         return default
 
-    with patch("hermes_cli.setup.is_interactive_stdin", return_value=True), \
-            patch("hermes_cli.setup.offer_agent_import", side_effect=_fake_import), \
-            patch("hermes_cli.setup.prompt_choice", side_effect=answer), \
-            patch("hermes_cli.model_setup_flows._model_flow_nous", side_effect=_fake_nous_flow) as nous, \
-            patch("hermes_cli.setup.setup_terminal_backend") as terminal, \
-            patch("hermes_cli.setup.setup_gateway") as gateway, \
-            patch("hermes_cli.setup._record_setup_completed"):
+    with patch("aither_cli.setup.is_interactive_stdin", return_value=True), \
+            patch("aither_cli.setup.offer_agent_import", side_effect=_fake_import), \
+            patch("aither_cli.setup.prompt_choice", side_effect=answer), \
+            patch("aither_cli.model_setup_flows._model_flow_nous", side_effect=_fake_nous_flow) as nous, \
+            patch("aither_cli.setup.setup_terminal_backend") as terminal, \
+            patch("aither_cli.setup.setup_gateway") as gateway, \
+            patch("aither_cli.setup._record_setup_completed"):
         run_setup_wizard(Namespace(non_interactive=False, section=None, reset=False,
                                    reconfigure=False, quick=False))
 

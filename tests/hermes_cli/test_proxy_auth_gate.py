@@ -23,9 +23,9 @@ import pytest
 aiohttp = pytest.importorskip("aiohttp")
 from aiohttp import web
 
-from hermes_cli.proxy import cli as proxy_cli
-from hermes_cli.proxy.adapters.base import UpstreamAdapter, UpstreamCredential
-from hermes_cli.proxy.server import PublicationError, create_app, run_server
+from aither_cli.proxy import cli as proxy_cli
+from aither_cli.proxy.adapters.base import UpstreamAdapter, UpstreamCredential
+from aither_cli.proxy.server import PublicationError, create_app, run_server
 
 
 class FakeAdapter(UpstreamAdapter):
@@ -471,7 +471,7 @@ def test_the_keys_page_offers_the_pin_as_a_secret_setting_before_it_is_set():
     """The pin is a .env secret: the dashboard Keys page lists it (unset, masked) so it can be
     added there instead of by hand-editing .env."""
     testclient = pytest.importorskip("starlette.testclient")
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
     client = testclient.TestClient(app)
     client.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN
@@ -488,8 +488,8 @@ def test_published_proxy_token_is_protected_by_credential_file_guards(tmp_path, 
 
     import agent.file_safety as fs
     from gateway.platforms import base as gw_base
-    from hermes_cli.ssh_workspace_fs import _ssh_rename_payload
-    from hermes_cli.web_routers.files import _is_sensitive_path
+    from aither_cli.ssh_workspace_fs import _ssh_rename_payload
+    from aither_cli.web_routers.files import _is_sensitive_path
     from terminal_backends.credential_files import clear_credential_files, register_credential_file
 
     hermes_home = tmp_path / ".hermes"

@@ -25,7 +25,7 @@ def root(tmp_path, monkeypatch):
 
 
 def test_a_backup_skips_a_profile_still_staging(root, tmp_path):
-    from hermes_cli.backup import _iter_backup_files
+    from aither_cli.backup import _iter_backup_files
     for stage in STAGES:
         (root / "profiles" / stage / "memories").mkdir(parents=True)
         (root / "profiles" / stage / "config.yaml").write_text("model: {}\n")
@@ -36,7 +36,7 @@ def test_a_backup_skips_a_profile_still_staging(root, tmp_path):
 
 @pytest.mark.parametrize("keep_host", [False, True])
 def test_a_restore_leaves_out_an_archived_staging_tree(root, tmp_path, monkeypatch, capsys, keep_host):
-    from hermes_cli import backup
+    from aither_cli import backup
     archive = tmp_path / "old.zip"
     with zipfile.ZipFile(archive, "w") as zf:
         zf.writestr("config.yaml", "model: {}\n")
@@ -46,8 +46,8 @@ def test_a_restore_leaves_out_an_archived_staging_tree(root, tmp_path, monkeypat
             zf.writestr(f"profiles/{stage}/config.yaml", "model: {}\n")
             zf.writestr(f"profiles/{stage}/gateway_state.json", "{}")
             zf.writestr(f"profiles/{stage}/{stage[1:].split('.')[0]}/state.db", "")  # an import's nested db
-    import hermes_cli.gateway as gw
-    import hermes_cli.gateway_setup_service as svc
+    import aither_cli.gateway as gw
+    import aither_cli.gateway_setup_service as svc
     with patch.object(svc, "ensure_gateway_service", lambda **_k: False), \
          patch.object(gw, "_is_service_running", lambda: False):
         backup.run_import(Namespace(zipfile=str(archive), force=True, keep_host=keep_host))

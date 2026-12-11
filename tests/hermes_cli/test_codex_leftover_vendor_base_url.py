@@ -52,8 +52,8 @@ def _write_singleton(home: Path) -> None:
 def _routes(monkeypatch, base_url: str) -> dict:
     """The endpoint each Codex route pairs the credential with for this ``model.base_url``."""
     from agent import auxiliary_client as aux
-    from hermes_cli.auth_codex import resolve_codex_runtime_credentials
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.auth_codex import resolve_codex_runtime_credentials
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     home = _home(monkeypatch, base_url)
     _write_pool(home)
@@ -77,7 +77,7 @@ def test_codex_proxy_in_model_base_url_still_routes(monkeypatch, proxy):
 
 def test_setup_written_codex_url_routes_without_a_warning(monkeypatch, caplog):
     """``hermes model`` writes the Codex URL itself into ``model.base_url``: that is not a leftover."""
-    with caplog.at_level("WARNING", logger="hermes_cli.runtime_provider"):
+    with caplog.at_level("WARNING", logger="aither_cli.runtime_provider"):
         assert _routes(monkeypatch, CHATGPT) == {"chat_pool": CHATGPT, "aux_pool": CHATGPT, "singleton": CHATGPT}
     assert "Ignoring model.base_url" not in caplog.text
 
@@ -171,7 +171,7 @@ def test_profile_endpoint_counts_when_its_hostname_names_the_parent_domain(monke
 
 
 def test_ignored_leftover_url_is_logged_by_host_once(monkeypatch, caplog):
-    with caplog.at_level("WARNING", logger="hermes_cli.runtime_provider"):
+    with caplog.at_level("WARNING", logger="aither_cli.runtime_provider"):
         _routes(monkeypatch, "https://openrouter.ai/api/v1?k=sentinel-query")
         _routes(monkeypatch, "https://openrouter.ai/api/v1?k=sentinel-query")
     warnings = [r.getMessage() for r in caplog.records if "Ignoring model.base_url" in r.getMessage()]
@@ -182,7 +182,7 @@ def test_ignored_leftover_url_is_logged_by_host_once(monkeypatch, caplog):
 def auth_registry_rows():
     """Discovering a ``$HERMES_HOME`` profile writes its alias keys into the process-wide auth registry:
     put the stored rows back afterwards so no later test in the worker sees them."""
-    from hermes_cli.auth import PROVIDER_REGISTRY
+    from aither_cli.auth import PROVIDER_REGISTRY
 
     saved = list(dict.items(PROVIDER_REGISTRY))
     yield

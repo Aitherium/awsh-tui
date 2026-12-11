@@ -33,7 +33,7 @@ class _OwnerConnection:
     epoch = 1
 
     def __init__(self, authority, state, info):
-        from hermes_cli.gateway_connection import SessionState
+        from aither_cli.gateway_connection import SessionState
         self.authority, self.policy_state = authority, state
         self._state = SessionState("sid")
         self._state.info = info
@@ -68,9 +68,9 @@ def test_cli_model_round_trip_between_an_entry_and_an_alias_runs_each_route_with
     from gateway.session_local import load_profile_config
     from gateway.session_local_route import resolve_launch_route
     from gateway.session_policy import bind_launch_key, build_policy
-    from hermes_cli.config import get_compatible_custom_providers, load_config
-    from hermes_cli.gateway_agent import GatewayAgent
-    from hermes_cli.model_switch import switch_model
+    from aither_cli.config import get_compatible_custom_providers, load_config
+    from aither_cli.gateway_agent import GatewayAgent
+    from aither_cli.model_switch import switch_model
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("ENTRY_A_SECRET", "sk-key-a")

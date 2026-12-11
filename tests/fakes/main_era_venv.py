@@ -7,7 +7,7 @@ the real input.
 import json
 from pathlib import Path
 
-_TOP_LEVEL = ("agent", "hermes_cli", "tools")
+_TOP_LEVEL = ("agent", "aither_cli", "tools")
 
 
 def site_packages(root: Path, name: str = "venv") -> Path:

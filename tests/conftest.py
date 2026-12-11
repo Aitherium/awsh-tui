@@ -49,7 +49,7 @@ sys.meta_path.insert(0, _CompatFinder(_COMPAT_MOVES, strict=True))
 # get_version_info() shells out to git 7 times (~0.55 s per process in a large local
 # clone; a whole local suite run spent ~48 CPU-minutes there). Seed the shape a shallow
 # CI checkout resolves to; tests of version resolution call _reset_version_info_cache().
-from hermes_cli import version_info as _version_info
+from aither_cli import version_info as _version_info
 
 _SEEDED_VERSION_INFO = _version_info.VersionInfo(
     "unknown", "git.0000000", None, "0" * 40, "main", "git")
@@ -57,7 +57,7 @@ _version_info._cached_version_info = _SEEDED_VERSION_INFO
 
 
 # ── Sandbox HERMES_HOME before ANY test module is imported ──────────────────
-# `hermes_cli/main.py` calls `setup_logging()` at MODULE level, which resolves
+# `aither_cli/main.py` calls `setup_logging()` at MODULE level, which resolves
 # `get_hermes_home()` and attaches rotating file handlers to the ROOT logger.
 # So merely importing it - which many test modules do, directly or
 # transitively - points the whole pytest session's logging at the operator's
@@ -381,13 +381,13 @@ def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
         pass
     # The install probe looks past HERMES_HOME (other roots, gateway services, the launcher on
     # PATH) and writes a marker at a fixed per-user path: confine it to this test's directory.
-    from hermes_cli import install_state
+    from aither_cli import install_state
 
     isolated_places = install_state.Places(markers=(tmp_path / "machine-marker",),
                                            sources=(install_state._active_root,))
     monkeypatch.setattr(install_state, "machine_places", lambda: isolated_places)
     install_state.probe.cache_clear()
-    from hermes_cli import onboarding_due
+    from aither_cli import onboarding_due
 
     onboarding_due.reset_for_tests()
     # Per-TEST host-rendezvous dir (see the session-level block at the top): the
@@ -471,7 +471,7 @@ def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
     #    ~/.hermes/plugins/ (which, per step 3, is now empty — but the
     #    singleton might still be cached from a previous test).
     try:
-        import hermes_cli.plugins as _plugins_mod
+        import aither_cli.plugins as _plugins_mod
         monkeypatch.setattr(_plugins_mod, "_plugin_manager", None)
         # Also clear the keyed per-home manager cache (and any plugin
         # submodules it left in sys.modules) so a manager built for a
@@ -496,7 +496,7 @@ def _standalone_serve_keeps_legacy_sessions(request, monkeypatch):
     ``real_sessions_mode`` marker, and relay tests patch ``sessions_mode`` themselves."""
     if request.node.get_closest_marker("real_sessions_mode"):
         return
-    from hermes_cli import web_server_session_relay
+    from aither_cli import web_server_session_relay
 
     monkeypatch.setattr(web_server_session_relay, "sessions_mode", lambda load=None: web_server_session_relay.LEGACY)
 
@@ -546,7 +546,7 @@ def _neutralize_kanban_memory_guard(request, monkeypatch):
     if request.node.get_closest_marker("real_memory_guard"):
         return
     try:
-        from hermes_cli import kanban_db_dispatch as _kbd_mod
+        from aither_cli import kanban_db_dispatch as _kbd_mod
     except Exception:
         return
     monkeypatch.setattr(_kbd_mod, "_system_memory_sample", dict, raising=False)
@@ -563,7 +563,7 @@ def _neutralize_git_safe_directory_read(request, monkeypatch):
     if request.node.get_closest_marker("real_safe_directory"):
         return
     try:
-        from hermes_cli import _subprocess_compat
+        from aither_cli import _subprocess_compat
     except Exception:
         return
     monkeypatch.setattr(_subprocess_compat, "_user_safe_directories", lambda base_env: [], raising=False)
@@ -573,14 +573,14 @@ def _neutralize_git_safe_directory_read(request, monkeypatch):
 def _close_leaked_session_dbs():
     """Close every store holder a test constructed but forgot to close.
 
-    Root cause of OOM incident 20260816: ~40 files under tests/hermes_cli/
+    Root cause of OOM incident 20260816: ~40 files under tests/aither_cli/
     built store handles directly and never called ``close()``. Each open
     instance holds the writer connection (state.db + -wal fds), up to
     ``_READ_POOL_MAX`` pooled read connections, per-connection SQLite page
     caches, and — once token accounting has run — an ``atexit`` registration
     that pins the instance alive until interpreter exit. Under the sanctioned
     per-file-process runner this is invisible, but a raw single-process
-    ``pytest tests/hermes_cli/`` accumulated 16-25 GB RSS and had to be
+    ``pytest tests/aither_cli/`` accumulated 16-25 GB RSS and had to be
     OOM-killed three times in one day.
 
     Rather than editing every test file, ``StoreHolder.__init__`` registers each
@@ -743,20 +743,20 @@ def _kanban_write_guard(_hermetic_environment, monkeypatch):
     ``~/.hermes`` captured at import time. Hermetic tests that legitimately
     move HERMES_HOME to sibling tempdirs are unaffected.
 
-    Only patches when ``hermes_cli.kanban_db_connect`` is *already imported*
+    Only patches when ``aither_cli.kanban_db_connect`` is *already imported*
     — a ``sys.modules`` probe, not an import — so the guard never drags the
     kanban module into unrelated test processes.
 
     Uses ``monkeypatch.setattr`` so pytest restores ``connect`` automatically
     after each test (no stacked wrappers or state leakage across tests).
     """
-    _kdb = sys.modules.get("hermes_cli.kanban_db")
-    _kdbc = sys.modules.get("hermes_cli.kanban_db_connect")
+    _kdb = sys.modules.get("aither_cli.kanban_db")
+    _kdbc = sys.modules.get("aither_cli.kanban_db_connect")
     if _kdb is None or _kdbc is None:
         return
 
     # The sys.modules probe can observe the module MID-IMPORT: a fixture
-    # boundary firing while another test's lazy `import hermes_cli.kanban_db`
+    # boundary firing while another test's lazy `import aither_cli.kanban_db`
     # is still executing sees a partially initialized module whose `connect`
     # doesn't exist yet (AttributeError flake, caught in a full-suite run).
     # A half-imported module has no callers yet either — nothing to guard
@@ -994,7 +994,7 @@ def _checkout_home_guard(monkeypatch):
     ``<cwd>/<id>/SOUL.md`` into the checkout, and such files got committed. The seed is skipped
     (nothing lands in the tree) and the test fails at teardown, since the scoped reads that hit
     this swallow their own errors. Fix: ``usefixtures('authority_cwd_in_tmp')``."""
-    from hermes_cli import config_home
+    from aither_cli import config_home
     original, root, hits = config_home.initialize_home, PROJECT_ROOT.resolve(), []
 
     def guarded(home, *args, **kwargs):
@@ -1134,7 +1134,7 @@ def _wal_is_usable() -> bool:
 #   2. Any later test in that process that drives a turn to completion hits
 #      the TTS dispatch in ``prompt.submit``, which checks
 #      ``_voice_tts_enabled()`` — now true — and fires
-#      ``hermes_cli.voice.speak_text(final_response)`` on a daemon thread.
+#      ``aither_cli.voice.speak_text(final_response)`` on a daemon thread.
 #   3. ``speak_text`` needs no API key to be audible: ``tools/tts_tool.py``
 #      defaults to the ``edge`` provider, which is keyless.
 #
@@ -1145,12 +1145,12 @@ def _wal_is_usable() -> bool:
 # live-system guard intercepts ``os.kill`` rather than trusting every caller
 # to mock it:
 #
-#  • ``hermes_cli.voice.speak_text`` — the synth+playback entry point both
+#  • ``aither_cli.voice.speak_text`` — the synth+playback entry point both
 #    gateway call sites late-import, so patching the module attribute catches
 #    them wherever they import it from.
-#  • ``hermes_cli.voice.play_audio_file`` — the module-level binding
+#  • ``aither_cli.voice.play_audio_file`` — the module-level binding
 #    ``speak_text`` actually plays through. Patching the binding inside
-#    ``hermes_cli.voice`` (not ``speech.voice.mode``) keeps the real function
+#    ``aither_cli.voice`` (not ``speech.voice.mode``) keeps the real function
 #    available to the tests that legitimately exercise it with a mocked
 #    audio backend (``tests/speech/test_voice_mode.py``).
 #
@@ -1531,7 +1531,7 @@ def _audio_playback_guard(request, monkeypatch):
         return
 
     try:
-        import hermes_cli.voice as _voice
+        import aither_cli.voice as _voice
     except Exception:
         # Optional audio deps missing — nothing importable to speak with.
         yield
@@ -1564,7 +1564,7 @@ def _audio_playback_guard(request, monkeypatch):
 # verdicts followed whatever those services (or a filtering DNS resolver) answered that day.
 #
 # Serve what a test needs from a fixture instead: a server on 127.0.0.1, a stubbed
-# transport (tests/hermes_cli/anon_portal.py routes httpx at a fake Portal), a seeded
+# transport (tests/aither_cli/anon_portal.py routes httpx at a fake Portal), a seeded
 # cache, or a patched resolver seam (``utils.url_safety._getaddrinfo`` for the SSRF
 # guards). Address literals resolve without a lookup and stay allowed. Live canaries opt
 # in with ``@pytest.mark.live``, the PM tests that download real toolchains and wheels on
@@ -1767,7 +1767,7 @@ _REAL_HERMES_ROOT_CANDIDATES = _capture_real_hermes_root()
 # Captured before any test can patch sys.platform, HOME or XDG_*: a test that runs the real
 # GUI uninstall or update swap would otherwise delete the developer's own Hermes app. Only the
 # ones present (none on CI runners, so the guard costs nothing there), each literal and resolved.
-from hermes_cli.gui_uninstall import packaged_gui_app_paths
+from aither_cli.gui_uninstall import packaged_gui_app_paths
 
 _REAL_INSTALLED_GUI_APPS = sorted({
     os.path.normcase(form) for app in packaged_gui_app_paths() if os.path.lexists(app)
@@ -1788,8 +1788,8 @@ def _forbid_real_user_path_writes(monkeypatch):
     def refuse(*_args, **_kwargs):
         raise AssertionError("TEST BUG: write to the real Windows User PATH (HKCU\\Environment)")
 
-    monkeypatch.setattr("hermes_cli._launchers._register_windows_user_path", refuse)
-    monkeypatch.setattr("hermes_cli._install_repair._write_user_path_raw", refuse)
+    monkeypatch.setattr("aither_cli._launchers._register_windows_user_path", refuse)
+    monkeypatch.setattr("aither_cli._install_repair._write_user_path_raw", refuse)
 
 
 @pytest.fixture(autouse=True)

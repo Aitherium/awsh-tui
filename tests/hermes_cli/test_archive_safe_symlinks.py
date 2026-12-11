@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.archive_safe import safe_extract_targz
+from aither_cli.archive_safe import safe_extract_targz
 
 D, F, L, H = tarfile.DIRTYPE, tarfile.REGTYPE, tarfile.SYMTYPE, tarfile.LNKTYPE
 
@@ -35,7 +35,7 @@ def _write_archive(path: Path, entries: list[tuple[str, int, object]]) -> Path:
 
 @pytest.mark.require_symlinks
 def test_exported_profile_with_symlinks_imports_with_the_links_kept(tmp_path, monkeypatch):
-    from hermes_cli.profiles import export_profile, import_profile
+    from aither_cli.profiles import export_profile, import_profile
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     home = tmp_path / ".hermes"
@@ -99,7 +99,7 @@ def test_a_link_that_could_reach_outside_the_root_is_refused(tmp_path, entries):
 @pytest.mark.require_symlinks
 @pytest.mark.platforms("posix")  # file modes
 def test_imported_env_link_becomes_an_owner_only_file(tmp_path, monkeypatch):
-    from hermes_cli.profiles import import_profile
+    from aither_cli.profiles import import_profile
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))

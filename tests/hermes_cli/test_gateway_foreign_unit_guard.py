@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.gateway as gateway_cli
-from hermes_cli import gateway_service_owner
+import aither_cli.gateway as gateway_cli
+from aither_cli import gateway_service_owner
 
 
 @pytest.fixture

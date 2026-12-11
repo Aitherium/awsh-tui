@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.left_core_migration as lcm
-from hermes_cli.left_core_migration import homes as lcm_homes
-from hermes_cli.left_core_migration import migrate as lcm_migrate
-from hermes_cli.left_core_migration import platform_use as lcm_platform_use
+import aither_cli.left_core_migration as lcm
+from aither_cli.left_core_migration import homes as lcm_homes
+from aither_cli.left_core_migration import migrate as lcm_migrate
+from aither_cli.left_core_migration import platform_use as lcm_platform_use
 
 
 @pytest.fixture(autouse=True)
@@ -21,7 +21,7 @@ def _fresh(monkeypatch):
     monkeypatch.setattr(lcm_migrate, "_attempted", set())
     for name in ("FEISHU_APP_ID", "FEISHU_APP_SECRET"):
         monkeypatch.delenv(name, raising=False)
-    import hermes_cli.memory_provider_migration as mpm
+    import aither_cli.memory_provider_migration as mpm
     monkeypatch.setattr(mpm, "catalog_source", lambda name: name)
 
 
@@ -83,7 +83,7 @@ def test_a_feishu_home_gets_the_plugin_once_with_no_placement_notice(tmp_path):
     # An official plugin: the outcome line carries no "not supported" placement sentence.
     assert len(said) == 1 and "not supported" not in said[0] and "Labs" not in said[0]
     assert lcm_platform_use._feishu_notice(home) == ""
-    from hermes_cli.config import read_user_config_raw
+    from aither_cli.config import read_user_config_raw
     config = read_user_config_raw(home / "config.yaml")
     # The feishu_* tools lived only in hermes-feishu: every other platform keeps them off.
     assert config["known_plugin_toolsets"]["telegram"] == ["feishu_doc", "feishu_drive"]
@@ -97,7 +97,7 @@ def test_a_feishu_disable_survives_the_automatic_install(tmp_path, monkeypatch):
     gets the plugin through the real install and enable path, yet the entry stays and Feishu stays off; the
     outcome line names the enable that turns it on."""
     from types import SimpleNamespace
-    import hermes_cli.plugins_cmd_install as pci
+    import aither_cli.plugins_cmd_install as pci
     monkeypatch.setattr(pci, "_resolve_source", lambda identifier, catalog_name: (
         SimpleNamespace(name=catalog_name, known_issues=()), catalog_name, [], None))
 
@@ -107,13 +107,13 @@ def test_a_feishu_disable_survives_the_automatic_install(tmp_path, monkeypatch):
         (target / "plugin.yaml").write_text(f"name: {entry.name}\nversion: 1.0.0\nkind: platform\n", encoding="utf-8")
         return target, {"name": entry.name}, entry.name
     monkeypatch.setattr(pci, "_place_tree", place)
-    monkeypatch.setattr("hermes_cli.plugins_admission.admit_plugin_set_change",
+    monkeypatch.setattr("aither_cli.plugins_admission.admit_plugin_set_change",
                         lambda *a, **k: pytest.fail("the automatic install enabled a plugin the home disabled"))
     home = _home(tmp_path, env=_CREDS, config="plugins:\n  disabled: [feishu]\n")
     said = []
 
     assert lcm.migrate_home(home, install=lcm_migrate._install_into(home, consent=True), say=said.append) == ["feishu"]
-    from hermes_cli.config import read_user_config_raw
+    from aither_cli.config import read_user_config_raw
     plugins = read_user_config_raw(home / "config.yaml")["plugins"]
     assert plugins["disabled"] == ["feishu"] and "feishu" not in (plugins.get("enabled") or [])
     assert "so it is installed but off: run `hermes plugins enable feishu` to turn it on" in said[0]
@@ -211,7 +211,7 @@ def test_a_feishu_home_the_default_installer_reached_first_keeps_its_scope_and_i
 
 
 def test_the_default_installer_skips_feishu_the_left_core_migration_placed(tmp_path):
-    from hermes_cli import default_plugins
+    from aither_cli import default_plugins
     home = _home(tmp_path, config="_left_core_installed: [feishu]\n")
     assert "feishu" in default_plugins._recorded(home)
     assert default_plugins._recorded(home, own_only=True) == set()
@@ -225,8 +225,8 @@ def test_feishu_credentials_never_name_the_hermes_tag_override(tmp_path, monkeyp
     Feishu's: a home whose feishu plugin is not there yet is not told 'hermes-tag' is missing (the left-core
     install serves them and reports its own outcome, as core's bundled Feishu served them), and neither is one
     that turned Feishu off under any of its names (hermes-tag extends the Feishu adapter, so it is no substitute)."""
-    import hermes_cli.plugin_catalog as catalog
-    from hermes_cli import catalog_platforms
+    import aither_cli.plugin_catalog as catalog
+    from aither_cli import catalog_platforms
     home = _home(tmp_path, env=_CREDS, config=config)
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr(catalog, "fetch_live_catalog", lambda **kwargs: None)
@@ -279,7 +279,7 @@ def test_a_present_feishu_the_home_disables_is_said_off_once_and_stays_disabled(
     assert lcm.migrate_home(home, install=install, say=said.append) == []
     assert lcm.migrate_home(home, install=install, say=said.append) == []
     assert calls == []
-    from hermes_cli.config import read_user_config_raw
+    from aither_cli.config import read_user_config_raw
     assert read_user_config_raw(home / "config.yaml")["plugins"]["disabled"] == ["feishu"]
     off = [line for line in said if "plugins.disabled lists 'feishu'" in line]
     assert len(off) == 1 and "so it is installed but off: run `hermes plugins enable feishu`" in off[0], said
@@ -321,8 +321,8 @@ def test_a_feishu_tree_the_default_installer_left_unfinished_is_installed_by_the
     """The default installer placed feishu in a home core ran Feishu for, then its enable was refused (its own
     failure stamp and placed marker) or it was killed mid-install (its installing marker): that tree is owed,
     not installed, so the upgrade installs and enables it instead of recording it as the home's."""
-    from hermes_cli import default_plugins
-    from hermes_cli.plugin_catalog import entry_from_mapping
+    from aither_cli import default_plugins
+    from aither_cli.plugin_catalog import entry_from_mapping
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     home = _home(tmp_path, env=_CREDS)
 

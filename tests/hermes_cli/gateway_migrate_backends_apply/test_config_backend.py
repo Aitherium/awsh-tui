@@ -9,11 +9,11 @@ from __future__ import annotations
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
+from aither_cli import gateway_migrate_backends_apply as engine
 from plugins.config_backends import remote as remote_pkg
 from plugins.config_backends.remote import backend as backend_mod
 from plugins.config_backends.remote import credentials as cred_mod
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost, _args, _config_files, _nothing_applied
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost, _args, _config_files, _nothing_applied
 from tests.plugins.config_backends.stub_plane import StubPlane, remote_env
 
 
@@ -31,8 +31,8 @@ def remote(home, monkeypatch):
 
 
 def _remote_webapp():
-    from hermes_cli.config_backend import get_config_backend
-    from hermes_cli.config import get_hermes_home
+    from aither_cli.config_backend import get_config_backend
+    from aither_cli.config import get_hermes_home
     doc = get_config_backend().read_user_doc(get_hermes_home()) or {}
     return (doc.get("webapp") if isinstance(doc, dict) else None) or {}
 

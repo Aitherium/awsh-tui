@@ -21,11 +21,11 @@ from unittest.mock import patch, MagicMock
 
 import pytest
 
-from hermes_cli.main_dashboard import _find_stale_dashboard_pids
-from hermes_cli.dashboard_procs import _kill_stale_dashboard_processes
-from hermes_cli import dashboard_procs
-from hermes_cli import main_dashboard
-from hermes_cli import update_cmd_maint
+from aither_cli.main_dashboard import _find_stale_dashboard_pids
+from aither_cli.dashboard_procs import _kill_stale_dashboard_processes
+from aither_cli import dashboard_procs
+from aither_cli import main_dashboard
+from aither_cli import update_cmd_maint
 
 
 @pytest.fixture(autouse=True)
@@ -119,7 +119,7 @@ def test_update_cleanup_spares_backend_owned_by_valid_ssh_lock(tmp_path, monkeyp
         return MagicMock(returncode=0, stdout="", stderr="")
 
     with patch("subprocess.run", side_effect=fake_run), patch(
-        "hermes_cli.main_dashboard._find_stale_dashboard_pids",
+        "aither_cli.main_dashboard._find_stale_dashboard_pids",
         side_effect=assert_owned_pid_is_excluded,
     ):
         result = _kill_stale_dashboard_processes(restart_managed=True)
@@ -141,7 +141,7 @@ def test_explicit_stop_does_not_spare_backend_owned_by_valid_ssh_lock(
         return []
 
     with patch(
-        "hermes_cli.main_dashboard._find_stale_dashboard_pids",
+        "aither_cli.main_dashboard._find_stale_dashboard_pids",
         side_effect=assert_owned_pid_is_not_excluded,
     ):
         result = _kill_stale_dashboard_processes(restart_managed=False)
@@ -160,7 +160,7 @@ class TestFindStaleDashboardPids:
             mock_run.return_value = MagicMock(
                 returncode=0,
                 stdout="\n".join([
-                    _ps_line(os.getpid(), "python3 -m hermes_cli.main dashboard"),
+                    _ps_line(os.getpid(), "python3 -m aither_cli.main dashboard"),
                     _ps_line(12345, "hermes dashboard --port 9119"),
                 ]) + "\n",
                 stderr="",
@@ -205,7 +205,7 @@ class TestKillStaleDashboardPosix:
                 raise ProcessLookupError
             # SIGTERM itself: succeed silently.
 
-        with patch("hermes_cli.main_dashboard._find_stale_dashboard_pids",
+        with patch("aither_cli.main_dashboard._find_stale_dashboard_pids",
                    return_value=[12345, 12346]), \
              patch("os.kill", side_effect=fake_kill), \
              patch("time.sleep"):
@@ -249,7 +249,7 @@ class TestKillStaleDashboardPosix:
             raise AssertionError(f"unexpected subprocess.run call: {args}")
 
         with patch("subprocess.run", side_effect=fake_run), \
-             patch("hermes_cli.main_dashboard._find_stale_dashboard_pids", return_value=[]), \
+             patch("aither_cli.main_dashboard._find_stale_dashboard_pids", return_value=[]), \
              patch("os.kill") as kill:
             _kill_stale_dashboard_processes(restart_managed=True)
 
@@ -274,10 +274,10 @@ class TestKillStaleDashboardWindows:
             # taskkill returns 0 on success
             return MagicMock(returncode=0, stdout="", stderr="")
 
-        with patch("hermes_cli.main_dashboard._find_stale_dashboard_pids",
+        with patch("aither_cli.main_dashboard._find_stale_dashboard_pids",
                    return_value=[12345, 12346]), \
              patch("gateway.status.get_process_start_time", return_value=123), \
-             patch("hermes_cli._subprocess_compat.pid_is_hermes", return_value=True), \
+             patch("aither_cli._subprocess_compat.pid_is_hermes", return_value=True), \
              patch("subprocess.run", side_effect=fake_run) as mock_run:
             _kill_stale_dashboard_processes()
 
@@ -300,7 +300,7 @@ class TestDashboardUpdateCleanup:
         own_home = tmp_path / "profiles" / "work"
         monkeypatch.setenv("HERMES_HOME", str(own_home))
         with patch(
-            "hermes_cli.main._kill_stale_dashboard_processes",
+            "aither_cli.main._kill_stale_dashboard_processes",
             return_value={"matched": [12345], "killed": [], "failed": [(12345, "denied")],
                           "unrecovered": []},
         ) as kill:
@@ -397,7 +397,7 @@ class TestSupervisedBackendRestart:
              patch.object(main_dashboard, "_pid_unified_cgroup_entries", lambda pid: iter([unit_cgroup])), \
              patch.object(main_dashboard, "_run_probe", side_effect=fake_probe), \
              patch.object(main_dashboard, "_dashboard_cmdline_for_pid", return_value=argv), \
-             patch("hermes_cli.dashboard_procs._hermes_home_for_pid", return_value=None), \
+             patch("aither_cli.dashboard_procs._hermes_home_for_pid", return_value=None), \
              patch.object(live, "_respawn_dashboard_processes", return_value=[]) as respawn, \
              patch("os.kill", side_effect=fake_kill), \
              patch("time.sleep"):
@@ -457,7 +457,7 @@ class TestManualBackendRespawn:
              patch.object(main_dashboard, "_get_pid_cgroup_path", return_value=None), \
              patch.object(main_dashboard, "_get_systemd_service_for_pid", return_value=None), \
              patch.object(main_dashboard, "_dashboard_cmdline_for_pid", return_value=argv), \
-             patch("hermes_cli.dashboard_procs._hermes_home_for_pid", return_value=None), \
+             patch("aither_cli.dashboard_procs._hermes_home_for_pid", return_value=None), \
              patch.object(live, "_respawn_dashboard_processes", return_value=[]) as respawn, \
              patch("os.kill", side_effect=fake_kill), \
              patch("time.sleep"):
@@ -471,7 +471,7 @@ class TestManualBackendRespawn:
         """``serve --port 0`` backends are stopped but not resurrected (#78821)."""
         live = self._live()
         argv = [
-            "python", "-m", "hermes_cli.main",
+            "python", "-m", "aither_cli.main",
             "serve", "--host", "127.0.0.1", "--port", "0",
         ]
 
@@ -485,7 +485,7 @@ class TestManualBackendRespawn:
              patch.object(main_dashboard, "_get_pid_cgroup_path", return_value=None), \
              patch.object(main_dashboard, "_get_systemd_service_for_pid", return_value=None), \
              patch.object(main_dashboard, "_dashboard_cmdline_for_pid", return_value=argv), \
-             patch("hermes_cli.dashboard_procs._hermes_home_for_pid", return_value=None), \
+             patch("aither_cli.dashboard_procs._hermes_home_for_pid", return_value=None), \
              patch.object(live, "_respawn_dashboard_processes") as respawn, \
              patch("os.kill", side_effect=fake_kill), \
              patch("time.sleep"):
@@ -551,8 +551,8 @@ class TestManualBackendRespawn:
             "/old/venv/bin/python", "/home/u/.local/bin/hermes",
             "dashboard", "--no-open", "--host", "127.0.0.1", "--port", "34553",
         ]
-        from hermes_cli import _launchers
-        from hermes_cli._launchers import runtime_command
+        from aither_cli import _launchers
+        from aither_cli._launchers import runtime_command
 
         with patch.object(live.subprocess, "Popen", _FakePopen), \
              patch.object(live.time, "sleep"), \
@@ -594,10 +594,10 @@ class TestFilterDashboardRespawnCandidates:
     """Unit tests for respawn filtering / dedupe / orphan skip (#78821)."""
 
     def test_skips_serve_port_zero(self):
-        from hermes_cli.dashboard_procs import _filter_dashboard_respawn_candidates
+        from aither_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
         argv = [
-            "python", "-m", "hermes_cli.main",
+            "python", "-m", "aither_cli.main",
             "--profile", "mini-cat",
             "serve", "--host", "127.0.0.1", "--port", "0",
         ]
@@ -606,7 +606,7 @@ class TestFilterDashboardRespawnCandidates:
         ]) == []
 
     def test_skips_legacy_dashboard_port_zero(self):
-        from hermes_cli.dashboard_procs import _filter_dashboard_respawn_candidates
+        from aither_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
         argv = [
             "hermes", "--profile", "coder",
@@ -615,17 +615,17 @@ class TestFilterDashboardRespawnCandidates:
         assert _filter_dashboard_respawn_candidates([(7, argv, None)]) == []
 
     def test_skips_serve_port_equals_zero(self):
-        from hermes_cli.dashboard_procs import _filter_dashboard_respawn_candidates
+        from aither_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
         argv = ["hermes", "serve", "--port=0"]
         assert _filter_dashboard_respawn_candidates([(1, argv, None)]) == []
 
 
     def test_dedupes_identical_normalized_cmdlines(self):
-        from hermes_cli.dashboard_procs import _filter_dashboard_respawn_candidates
+        from aither_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
-        a = ["/usr/bin/python3", "-m", "hermes_cli.main", "dashboard", "--port", "8300"]
-        b = ["/other/python", "-m", "hermes_cli.main", "dashboard", "--port", "8300"]
+        a = ["/usr/bin/python3", "-m", "aither_cli.main", "dashboard", "--port", "8300"]
+        b = ["/other/python", "-m", "aither_cli.main", "dashboard", "--port", "8300"]
         out = _filter_dashboard_respawn_candidates([
             (1, a, None),
             (2, b, None),
@@ -633,7 +633,7 @@ class TestFilterDashboardRespawnCandidates:
         assert out == [a]
 
     def test_caps_one_per_profile(self):
-        from hermes_cli.dashboard_procs import _filter_dashboard_respawn_candidates
+        from aither_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
         a = ["hermes", "--profile", "coder", "dashboard", "--port", "8300"]
         b = ["hermes", "--profile", "coder", "dashboard", "--port", "8301"]
@@ -646,7 +646,7 @@ class TestFilterDashboardRespawnCandidates:
         assert out == [a, c]
 
     def test_caps_one_per_hermes_home(self):
-        from hermes_cli.dashboard_procs import _filter_dashboard_respawn_candidates
+        from aither_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
         home = "/tmp/hermes-home-a"
         a = ["hermes", "dashboard", "--port", "8300"]
@@ -661,7 +661,7 @@ class TestFilterDashboardRespawnCandidates:
         assert out == [a]
 
     def test_profile_flag_and_profiles_home_share_cap(self):
-        from hermes_cli.dashboard_procs import _filter_dashboard_respawn_candidates
+        from aither_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
         a = ["hermes", "--profile", "coder", "dashboard", "--port", "8300"]
         b = ["hermes", "dashboard", "--port", "8301"]
@@ -672,7 +672,7 @@ class TestFilterDashboardRespawnCandidates:
         assert out == [a]
 
     def test_default_profile_same_root_home_caps(self):
-        from hermes_cli.dashboard_procs import _filter_dashboard_respawn_candidates
+        from aither_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
         a = ["hermes", "--profile", "default", "dashboard", "--port", "8300"]
         b = ["hermes", "dashboard", "--port", "8301"]
@@ -694,7 +694,7 @@ class TestFilterDashboardRespawnCandidates:
         fixed port.  Supersedes the old "distinct homes don't share a cap"
         pin — a foreign home is no longer replayed at all.
         """
-        from hermes_cli.dashboard_procs import _filter_dashboard_respawn_candidates
+        from aither_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
         a = ["hermes", "dashboard", "--port", "8300"]
         b = ["hermes", "dashboard", "--port", "8301"]
@@ -709,11 +709,11 @@ class TestFilterDashboardRespawnCandidates:
 
     def test_skips_sidecar_fixed_port_serve_on_foreign_home(self):
         """The reported case: launchd-supervised sidecar serve, fixed port."""
-        from hermes_cli.dashboard_procs import _filter_dashboard_respawn_candidates
+        from aither_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
         argv = [
             "/Users/u/.hermes-sidecar/hermes-agent/venv/bin/python",
-            "-m", "hermes_cli.main",
+            "-m", "aither_cli.main",
             "serve", "--host", "127.0.0.1", "--port", "9118", "--skip-build",
         ]
         out = _filter_dashboard_respawn_candidates(
@@ -723,7 +723,7 @@ class TestFilterDashboardRespawnCandidates:
         assert out == []
 
     def test_matching_hermes_home_is_kept(self):
-        from hermes_cli.dashboard_procs import _filter_dashboard_respawn_candidates
+        from aither_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
         argv = ["hermes", "serve", "--host", "127.0.0.1", "--port", "9118"]
         out = _filter_dashboard_respawn_candidates(
@@ -733,7 +733,7 @@ class TestFilterDashboardRespawnCandidates:
         assert out == [argv]
 
     def test_symlinked_hermes_home_compares_equal(self, tmp_path):
-        from hermes_cli.dashboard_procs import _filter_dashboard_respawn_candidates
+        from aither_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
         real = tmp_path / "real-home"
         real.mkdir()
@@ -752,7 +752,7 @@ class TestFilterDashboardRespawnCandidates:
 
     def test_unknown_home_stays_eligible(self):
         """Unreadable HERMES_HOME (env probe failed) keeps pre-#94030 behaviour."""
-        from hermes_cli.dashboard_procs import _filter_dashboard_respawn_candidates
+        from aither_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
         argv = ["hermes", "dashboard", "--port", "8300"]
         out = _filter_dashboard_respawn_candidates(
@@ -765,7 +765,7 @@ class TestFilterDashboardRespawnCandidates:
         from pathlib import Path
 
         import hermes_constants
-        from hermes_cli.dashboard_procs import _filter_dashboard_respawn_candidates
+        from aither_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
         monkeypatch.setattr(
             hermes_constants, "get_hermes_home", lambda: Path("/home/u/.hermes")
@@ -813,7 +813,7 @@ class TestCmdlineCapture:
              patch("builtins.open", fake_open):
             argv = main_dashboard._dashboard_cmdline_for_pid(777)
 
-        assert argv == ["/usr/bin/python3", "-m", "hermes_cli.main", "serve"]
+        assert argv == ["/usr/bin/python3", "-m", "aither_cli.main", "serve"]
 
     @pytest.mark.skipif(sys.platform == "win32", reason="POSIX ps cmdline fallback")
     def test_falls_back_to_ps_without_proc(self, monkeypatch):
@@ -845,15 +845,15 @@ class TestPostUpdateDashboardCleanupIsolation:
         """A failure inside the dashboard scan (#112604) must not abort the fleet-verification
         tail (matrix, reconciliation, inner receipt finalize): contained, visible, recorded as
         a failed step on the open receipt."""
-        import hermes_cli.update_receipt as ur
+        import aither_cli.update_receipt as ur
 
         ur._current.set(None)
         try:
             ur.begin_update_receipt()
             with patch(
-                "hermes_cli.main._kill_stale_dashboard_processes",
+                "aither_cli.main._kill_stale_dashboard_processes",
                 side_effect=AttributeError(
-                    "module 'hermes_cli.main_dashboard' has no attribute '_loaded_launchd_backend_jobs'"
+                    "module 'aither_cli.main_dashboard' has no attribute '_loaded_launchd_backend_jobs'"
                 ),
             ):
                 update_cmd_maint._refresh_dashboard_after_update()  # must not raise
@@ -873,7 +873,7 @@ class TestLaunchdSupervisedBackends:
     fails with "port already in use" and the backend that IS running is no longer supervised."""
 
     ARGV = [
-        "/opt/hermes/venv/bin/python", "-m", "hermes_cli.main",
+        "/opt/hermes/venv/bin/python", "-m", "aither_cli.main",
         "dashboard", "--host", "0.0.0.0", "--port", "9119", "--no-open", "--skip-build",
     ]
 
@@ -891,8 +891,8 @@ class TestLaunchdSupervisedBackends:
              patch.object(main_dashboard, "_dashboard_cmdline_for_pid", return_value=list(self.ARGV)), \
              patch.object(main_dashboard, "_loaded_launchd_backend_jobs", return_value=jobs), \
              patch.object(main_dashboard, "_restart_launchd_job", return_value=restart_ok) as restart, \
-             patch("hermes_cli.dashboard_procs._process_ancestors", return_value=[]), \
-             patch("hermes_cli.dashboard_procs._hermes_home_for_pid", return_value=None), \
+             patch("aither_cli.dashboard_procs._process_ancestors", return_value=[]), \
+             patch("aither_cli.dashboard_procs._hermes_home_for_pid", return_value=None), \
              patch.object(live, "_respawn_dashboard_processes", return_value=[]) as respawn, \
              patch("os.kill", side_effect=self._fake_kill), \
              patch("time.sleep"):
@@ -920,7 +920,7 @@ class TestLaunchdSupervisedBackends:
         assert "run: launchctl kickstart -k gui/501/ai.hermes.dashboard" in capsys.readouterr().out
 
         # A LaunchDaemon lives in the system domain: kickstart needs root, so a non-root hint says sudo.
-        with patch("hermes_cli.dashboard_procs.os.geteuid", return_value=501, create=True):  # windows-footgun: ok — patch target string, create=True
+        with patch("aither_cli.dashboard_procs.os.geteuid", return_value=501, create=True):  # windows-footgun: ok — patch target string, create=True
             self._run(9105, [("system", "ai.hermes.serve", list(self.ARGV), None)], restart_ok=False)
         assert "run: sudo launchctl kickstart -k system/ai.hermes.serve" in capsys.readouterr().out
 
@@ -935,8 +935,8 @@ class TestLaunchdSupervisedBackends:
         ancestor (exec-less ``/bin/sh -c`` wrapper plist) or by exact argv (the detached copy),
         never otherwise."""
         uid = 501
-        backend_argv = ["/opt/hermes/venv/bin/python", "-m", "hermes_cli.main", "dashboard", "--port", "9119"]
-        serve_argv = ["/opt/hermes/venv/bin/python", "-m", "hermes_cli.main", "serve", "--port", "8642"]
+        backend_argv = ["/opt/hermes/venv/bin/python", "-m", "aither_cli.main", "dashboard", "--port", "9119"]
+        serve_argv = ["/opt/hermes/venv/bin/python", "-m", "aither_cli.main", "serve", "--port", "8642"]
         jobs = [
             (f"user/{uid}", "ai.hermes.dashboard", backend_argv, 4242),
             ("system", "ai.hermes.serve", serve_argv, None),

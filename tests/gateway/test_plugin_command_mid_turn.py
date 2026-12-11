@@ -13,7 +13,7 @@ import hermes_yaml as yaml
 import pytest
 
 import gateway.run as gateway_run
-import hermes_cli.plugins as plugins_mod
+import aither_cli.plugins as plugins_mod
 from gateway.config import Platform
 from gateway.platforms.event import MessageEvent
 from gateway.session import SessionSource

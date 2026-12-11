@@ -14,7 +14,7 @@ import stat
 
 import pytest
 
-import hermes_cli.browser_connect as bc
+import aither_cli.browser_connect as bc
 import tools.computer_use.tool as cu
 import tools.vision_tools as vt
 

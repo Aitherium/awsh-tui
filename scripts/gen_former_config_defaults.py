@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate hermes_cli/data/former_config_defaults.json.
+"""Regenerate aither_cli/data/former_config_defaults.json.
 
 ``hermes.config.off_default`` reports the shipped settings a profile's config.yaml holds at a
 non-default value. Two kinds of value land in config.yaml without the user choosing them:
@@ -31,7 +31,7 @@ from pathlib import Path
 import hermes_yaml as yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "hermes_cli" / "data" / "former_config_defaults.json"
+OUTPUT = ROOT / "aither_cli" / "data" / "former_config_defaults.json"
 FIX_COMMIT = "98488c4be49e"
 TEMPLATE = "cli-config.yaml.example"
 # Older trees import PyYAML, which is not a dependency any more: give them a ruamel-backed stand-in
@@ -48,7 +48,7 @@ _YAML_STUB = (
 )
 _DUMP = (
     "import json, sys\n"
-    "from hermes_cli.config import DEFAULT_CONFIG\n"
+    "from aither_cli.config import DEFAULT_CONFIG\n"
     "json.dump(DEFAULT_CONFIG, sys.stdout, default=str)\n"
 )
 
@@ -98,7 +98,7 @@ _MISSING = object()
 
 
 def build() -> dict[str, list]:
-    from hermes_cli.observability.shared_metrics_config_off_default import _default_leaves
+    from aither_cli.observability.shared_metrics_config_off_default import _default_leaves
 
     leaves = _default_leaves()
     sources: list[dict] = [_template_at(None)]

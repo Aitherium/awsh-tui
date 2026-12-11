@@ -6,7 +6,7 @@ Automation gates on the exit status; printing the reason and exiting 0 read as "
 import argparse
 from pathlib import Path
 
-from hermes_cli import sessions_cmd
+from aither_cli import sessions_cmd
 from persistence_assembly import open_persistence, profile_scope
 
 

@@ -1,8 +1,8 @@
 """A profile a plugin runs elsewhere: this host takes no env value from its home on demand.
 
 ``load_hermes_dotenv`` already loads nothing from a marked home. The readers that open the home's
-``.env`` later, one value at a time, all parse it with ``hermes_cli.profile_env.load_env_file``:
-``hermes_cli.config.load_env`` / ``get_env_value`` / ``get_env_value_prefer_dotenv`` /
+``.env`` later, one value at a time, all parse it with ``aither_cli.profile_env.load_env_file``:
+``aither_cli.config.load_env`` / ``get_env_value`` / ``get_env_value_prefer_dotenv`` /
 ``reload_env``, the credential pool's seeding from ``.env`` (which writes ``auth.json``), and the
 secret scope a multi-profile host builds for a profile. The backend the plugin runs writes that
 file, so for a marked home the tokenizer answers with nothing and does not open it. Writes of the
@@ -21,9 +21,9 @@ from pathlib import Path
 import pytest
 
 from agent import secret_scope
-from hermes_cli import config as cfg
-from hermes_cli import profiles_run_elsewhere as pre
-from hermes_cli import profile_env
+from aither_cli import config as cfg
+from aither_cli import profiles_run_elsewhere as pre
+from aither_cli import profile_env
 
 PLUGIN = "sandbox-plugin"
 _KEYS = ("MH2_KEY", "MH2_OTHER", "MH2_SAVED", "OPENROUTER_API_KEY", "HERMES_REDACT_SECRETS")
@@ -350,7 +350,7 @@ def _lmstudio_probes(root: Path, monkeypatch) -> list:
     the addresses probed."""
     from types import SimpleNamespace
 
-    from hermes_cli import models_local, status_auth
+    from aither_cli import models_local, status_auth
 
     (_ops(root) / "config.yaml").write_text(json.dumps(
         {"model": {"provider": "lmstudio", "default": "m", "base_url": "http://127.0.0.1:9/v1"}}), encoding="utf-8")
@@ -405,7 +405,7 @@ def test_the_launch_keys_are_not_copied_over_the_keys_of_a_clone_made_under_a_ma
     """Creating a profile mirrors the launch profile's ``.env`` into it, but only over the seeded stub,
     never over the keys a clone brought. That check reads the new file itself: for a marked home the
     tokenizer answers with nothing, which is not the same as a file that holds nothing."""
-    from hermes_cli import profile_provision
+    from aither_cli import profile_provision
 
     fresh = _marked_new_profile(root, "MH2_KEY=the-clones-own-key\n")
     mirrored: dict = {}
@@ -416,8 +416,8 @@ def test_the_launch_keys_are_not_copied_over_the_keys_of_a_clone_made_under_a_ma
 
 def test_the_launch_keys_are_still_copied_over_the_stub_of_a_new_profile_under_a_marked_name(root):
     """The stub is what every new profile starts with; a marker on the name changes nothing about it."""
-    from hermes_cli import profile_provision
-    from hermes_cli.profiles import _PLACEHOLDER_ENV
+    from aither_cli import profile_provision
+    from aither_cli.profiles import _PLACEHOLDER_ENV
 
     fresh = _marked_new_profile(root, _PLACEHOLDER_ENV)
     mirrored: dict = {}
@@ -431,7 +431,7 @@ def test_the_launch_keys_are_still_copied_over_the_stub_of_a_new_profile_under_a
 def _status(capsys, **flags) -> str:
     from types import SimpleNamespace
 
-    from hermes_cli import status
+    from aither_cli import status
 
     status.show_status(SimpleNamespace(full=False, deep=False, **flags))
     return capsys.readouterr().out
@@ -448,7 +448,7 @@ def test_status_says_once_that_a_marked_profiles_keys_are_not_read_here(root, ca
 
 
 def test_config_show_says_once_that_a_marked_profiles_keys_are_not_read_here(root, capsys, monkeypatch):
-    from hermes_cli import config_show
+    from aither_cli import config_show
 
     monkeypatch.setenv("NO_COLOR", "1")
     config_show.show_config()

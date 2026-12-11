@@ -67,7 +67,7 @@ def test_a_process_with_a_named_state_folder_starts_on_the_interpreter_it_was_gi
 def test_a_process_with_a_named_state_folder_does_not_repair_the_install(tmp_path, monkeypatch):
     """The install's own state records an environment that is gone, which a process of that install repairs at
     start. A process given another state folder leaves the repair, and the install's state, alone."""
-    from hermes_cli import _early_recovery
+    from aither_cli import _early_recovery
     from pm import environments, recovery
 
     root = tmp_path / "repo"
@@ -97,7 +97,7 @@ def test_a_process_with_a_named_state_folder_is_not_restarted_and_completes_no_s
     import hermes_constants
     import pm
     import pm.client
-    from hermes_cli import _launchers, update_custody, venv_sync
+    from aither_cli import _launchers, update_custody, venv_sync
 
     monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: tmp_path / ".hermes")
     monkeypatch.delenv("HERMES_HOME", raising=False)
@@ -128,7 +128,7 @@ def test_a_process_with_a_named_state_folder_leaves_an_unfinished_update_to_the_
     """An update that stopped half way leaves a marker in the checkout, and the next process of the install
     repairs its dependencies. A process given another state folder is not that process: it repairs nothing and
     leaves the marker as it is."""
-    from hermes_cli import _early_recovery
+    from aither_cli import _early_recovery
     from pm import recovery
 
     root = tmp_path / "repo"
@@ -205,7 +205,7 @@ def test_a_sealed_install_with_a_named_state_folder_still_runs_on_the_environmen
 def test_an_env_file_cannot_move_the_named_state_folder(tmp_path, monkeypatch):
     """The launcher's value holds for the life of the process. A ``.env`` the process can write, read after
     start-up took its first lock, would send every later lock and marker somewhere else."""
-    from hermes_cli.env_loader import load_hermes_dotenv
+    from aither_cli.env_loader import load_hermes_dotenv
 
     home = tmp_path / "home"
     home.mkdir()
@@ -225,8 +225,8 @@ def test_an_env_file_cannot_move_the_named_state_folder(tmp_path, monkeypatch):
 def test_a_worker_for_another_profile_keeps_the_folder_an_env_file_also_names(tmp_path, monkeypatch):
     """A worker started for another profile is not handed what the launch profile's ``.env`` defines. The named
     folder is the launcher's, so a line in that file does not take it from the worker."""
-    from hermes_cli.env_loader import load_hermes_dotenv
-    from hermes_cli.kanban_worker_env import worker_client_env
+    from aither_cli.env_loader import load_hermes_dotenv
+    from aither_cli.kanban_worker_env import worker_client_env
 
     home = tmp_path / "home"
     other = home / "profiles" / "other"
@@ -266,7 +266,7 @@ def test_a_dependency_change_is_refused_before_anything_is_built(tmp_path, monke
 def test_a_repair_command_is_refused_and_leaves_the_installs_markers_alone(tmp_path, monkeypatch):
     """`hermes pm repair` counts a failed attempt in the marker an update left; three of them stop the install's
     own repair at start. A process with a named state folder refuses the command without touching the marker."""
-    from hermes_cli import _early_recovery
+    from aither_cli import _early_recovery
     from pm.package import InstallError
 
     root = tmp_path / "repo"
@@ -287,7 +287,7 @@ def test_a_repair_command_is_refused_and_leaves_the_installs_markers_alone(tmp_p
 
 def test_a_kanban_worker_keeps_the_named_state_folder(tmp_path):
     """The worker client is started from an allowlisted environment, inside the same sandbox as its parent."""
-    from hermes_cli.kanban_worker_env import worker_client_env
+    from aither_cli.kanban_worker_env import worker_client_env
 
     env = {"PATH": "/bin", "HERMES_INSTALL_STATE_DIR": str(tmp_path / "named")}
     assert worker_client_env(env, tmp_path / "assignee") == env

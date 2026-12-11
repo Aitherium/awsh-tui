@@ -27,9 +27,9 @@ async def owner(tmp_path, monkeypatch):
     from gateway.session import SessionStore
     from gateway.session_authority import initialize_session_authority
     from gateway.session_controls import AuthorityConnection
-    from hermes_cli import gateway_runtime
-    from hermes_cli.active_sessions import release_active_session
-    from hermes_cli.gateway_client import rpc_error
+    from aither_cli import gateway_runtime
+    from aither_cli.active_sessions import release_active_session
+    from aither_cli.gateway_client import rpc_error
     from tests.fixtures.storage_seed import seed_session
     from bots import dm_delivery as bot_mode_dm, live_delivery as bot_live_delivery
 
@@ -165,7 +165,7 @@ async def test_a_dm_during_that_panes_turn_is_a_definite_no_send_then_adopts(own
 
 @pytest.mark.asyncio
 async def test_a_live_classic_cli_lease_refuses_and_is_named(owner):
-    from hermes_cli.active_sessions import try_acquire_active_session
+    from aither_cli.active_sessions import try_acquire_active_session
     # cli.py HermesCLI._claim_active_session: untracked, no authority marker.
     lease, refusal = try_acquire_active_session(session_id=CHAT, surface='cli', config={},
         registry_home=owner.home, metadata={'live_session_id': CHAT})

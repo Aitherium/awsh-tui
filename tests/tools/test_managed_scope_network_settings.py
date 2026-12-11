@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import pytest
 
-from hermes_cli import managed_scope
+from aither_cli import managed_scope
 from terminal_backends import env_passthrough
 from utils import url_safety
 

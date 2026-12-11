@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import config as cfg
+from aither_cli import config as cfg
 
 
 def _read(tmp_path, *path):
@@ -97,7 +97,7 @@ class TestLegacyBooleanConfigValues:
         saved = _read(tmp_path, "updates", "pre_update_backup")
         assert saved is expected
 
-        from hermes_cli.update_cmd_maint import _resolve_pre_update_backup_mode
+        from aither_cli.update_cmd_maint import _resolve_pre_update_backup_mode
         assert _resolve_pre_update_backup_mode(SimpleNamespace(backup=False, no_backup=False)) == mode
 
     @pytest.mark.parametrize("token", ["null", "~", "quick", "full", "off", "on", "yes", "no"])

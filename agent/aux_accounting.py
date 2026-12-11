@@ -93,11 +93,11 @@ def main_endpoint_pricing_key(base_url: Optional[str]) -> Optional[str]:
     endpoint, and None when config cannot be read (a down config backend included). Published for
     plugins that price a main-endpoint call themselves, such as an observability exporter.
     """
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from aither_cli.config_backend import ConfigBackendUnavailable
     try:
         from agent.auxiliary_client import _runtime_main_value
-        from hermes_cli.config import load_config
-        from hermes_cli.runtime_provider_custom import main_endpoint_key_for
+        from aither_cli.config import load_config
+        from aither_cli.runtime_provider_custom import main_endpoint_key_for
         if callable(_runtime_main_value("api_key")):
             return None
         return main_endpoint_key_for(load_config().get("model"), base_url or "") or None

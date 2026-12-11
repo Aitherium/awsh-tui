@@ -50,7 +50,7 @@ def test_prebuilt_tui_env_resolves_node_with_lazy_installs_off(tmp_path):
     )
     probe = (
         "import json, sys; from pathlib import Path; "
-        "from hermes_cli.main_tui_launch import _make_tui_argv; "
+        "from aither_cli.main_tui_launch import _make_tui_argv; "
         "argv, cwd = _make_tui_argv(Path(sys.argv[1]), tui_dev=False); "
         "print(json.dumps({'argv': argv, 'cwd': str(cwd)}))"
     )

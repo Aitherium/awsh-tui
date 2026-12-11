@@ -8,7 +8,7 @@ import pytest
 
 from agent import onboarding_record
 from session_rules.onboarding_flow import End, Facts
-from hermes_cli.config import read_user_config_raw
+from aither_cli.config import read_user_config_raw
 from persistence.conversation.lineage import CompressionChild
 from persistence.conversation.messages import NewMessage
 from persistence.conversation.sessions import NewSession
@@ -68,7 +68,7 @@ def test_deleting_the_newest_copy_ends_the_run_on_every_copy(db, ended):
 
 
 def _failing_flag_write(monkeypatch):
-    from hermes_cli import onboarding_run
+    from aither_cli import onboarding_run
 
     def disk_full(value, **kw):
         raise OSError("disk full")

@@ -13,7 +13,7 @@ from persistence import RowVisibility
 from persistence.conversation.messages import TranscriptRead, TranscriptView
 from tests.fixtures.gateway_owner import GatewayOwner
 from tests.fixtures.storage_seed import seed_messages
-from tests.hermes_cli.test_cli_init import _make_cli
+from tests.aither_cli.test_cli_init import _make_cli
 
 
 def _active(owner, session_id):

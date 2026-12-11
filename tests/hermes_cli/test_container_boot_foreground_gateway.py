@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from hermes_cli.container_boot import reconcile_profile_gateways
+from aither_cli.container_boot import reconcile_profile_gateways
 
 _WRAPPER = ["/init", "/opt/hermes/docker/main-wrapper.sh"]
 
@@ -22,8 +22,8 @@ _WRAPPER = ["/init", "/opt/hermes/docker/main-wrapper.sh"]
         (["-p", "solo", "gateway", "run", "--no-supervise"], False, True),  # standalone: serves only solo
         (["gateway", "-p", "coder", "run", "--no-supervise"], False, False),  # -p after `gateway`
         (["gateway", "--accept-hooks", "run", "--no-supervise"], False, False),  # gateway-level flag first
-        (["python", "-m", "hermes_cli.main", "gateway", "run", "--no-supervise"], False, False),  # wrapper exec path
-        (["/opt/hermes/.venv/bin/python3", "-u", "/opt/hermes/hermes_cli/main.py", "gateway", "run", "--no-supervise"],
+        (["python", "-m", "aither_cli.main", "gateway", "run", "--no-supervise"], False, False),  # wrapper exec path
+        (["/opt/hermes/.venv/bin/python3", "-u", "/opt/hermes/aither_cli/main.py", "gateway", "run", "--no-supervise"],
          False, False),  # script launcher
         (["gateway", "run", "--no-supervis"], False, False),  # argparse accepts the abbreviation
         (["gateway", "--no-supervise"], False, True),  # argparse rejects it: no foreground gateway
@@ -85,7 +85,7 @@ def test_invalid_profile_in_foreground_cmd_does_not_exit_the_boot_reconciler(tmp
     (home / "gateway_state.json").write_text(
         json.dumps({"gateway_state": "stopped", "desired_state": "running"}), encoding="utf-8")
     monkeypatch.delenv("HERMES_GATEWAY_NO_SUPERVISE", raising=False)
-    monkeypatch.setattr("sys.argv", ["/opt/hermes/hermes_cli/container_boot.py"])
+    monkeypatch.setattr("sys.argv", ["/opt/hermes/aither_cli/container_boot.py"])
 
     actions = reconcile_profile_gateways(
         hermes_home=home, scandir=tmp_path / "scan",

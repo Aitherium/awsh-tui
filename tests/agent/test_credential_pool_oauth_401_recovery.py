@@ -307,7 +307,7 @@ def test_a_truncated_reply_ends_the_episode_before_its_continuation(endpoint, fa
     monkeypatch.setattr(trc, "stop_thinking_spinner", lambda agent, spinner: None)
     monkeypatch.setattr("agent.turn_recovery.validate_response_shape", lambda agent, response: (False, None))
     monkeypatch.setattr("agent.turn_usage.note_response_reasoning_tokens", lambda agent, response: None)
-    monkeypatch.setattr("hermes_cli.observability.shared_metrics_harness.record_reply_finish", lambda *a: None)
+    monkeypatch.setattr("aither_cli.observability.shared_metrics_harness.record_reply_finish", lambda *a: None)
     monkeypatch.setattr(trc, "_derive_finish_reason", lambda agent, response, messages: "length")
     monkeypatch.setattr(trc, "recover_from_truncation", lambda *a, **k: types.SimpleNamespace(
         action="continue", result=None, messages=[], length_continue_retries=1, truncated_response_parts=[],
@@ -370,8 +370,8 @@ class _CodexEndpoint(list):
 def codex_endpoint(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     server = _CodexEndpoint()
-    monkeypatch.setattr("hermes_cli.auth.refresh_codex_oauth_pure", server.refresh)
-    monkeypatch.setattr("hermes_cli.auth_codex.refresh_codex_oauth_pure", server.refresh)
+    monkeypatch.setattr("aither_cli.auth.refresh_codex_oauth_pure", server.refresh)
+    monkeypatch.setattr("aither_cli.auth_codex.refresh_codex_oauth_pure", server.refresh)
     return server
 
 
@@ -387,11 +387,11 @@ def _codex_child(pool):
 
 
 def test_a_capped_codex_401_mentioning_a_usage_limit_never_lets_the_quota_probe_post(codex_endpoint, monkeypatch):
-    from hermes_cli.auth import read_credential_pool
-    from hermes_cli.auth_codex import _entry_is_rate_limit_exhausted
+    from aither_cli.auth import read_credential_pool
+    from aither_cli.auth_codex import _entry_is_rate_limit_exhausted
 
     codex_endpoint.ttl_s = -60
-    monkeypatch.setattr("hermes_cli.auth._probe_codex_quota_restored", lambda *a, **k: False)
+    monkeypatch.setattr("aither_cli.auth._probe_codex_quota_restored", lambda *a, **k: False)
     pool = CredentialPool("openai-codex", [_codex_row(-60)])
     child = _codex_child(pool)
     error = {"message": "Token could not be verified (usage limit check)"}

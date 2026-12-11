@@ -17,7 +17,7 @@ _BOOT = """
 import json, os, sys
 from pathlib import Path
 sys.path[:] = json.loads(sys.argv[2])
-from hermes_cli.env_loader import load_hermes_dotenv
+from aither_cli.env_loader import load_hermes_dotenv
 from gateway.platforms import _shared
 from gateway.config_loader import load_yaml_layer
 home = Path(sys.argv[1])
@@ -33,7 +33,7 @@ _CHAIN = """
 import json, os, subprocess, sys
 from pathlib import Path
 sys.path[:] = json.loads(sys.argv[2])
-from hermes_cli.env_loader import load_hermes_dotenv
+from aither_cli.env_loader import load_hermes_dotenv
 from gateway.config_loader import load_yaml_layer
 from terminal_backends.local import served_profile_child_env
 home = Path(sys.argv[1])

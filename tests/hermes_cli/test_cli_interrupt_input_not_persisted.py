@@ -11,7 +11,7 @@ import queue
 from unittest.mock import patch
 
 from agent.onboarding import BUSY_INPUT_FLAG
-from tests.hermes_cli.test_cli_interrupt_ack_race import _make_cli, _StubAgent
+from tests.aither_cli.test_cli_interrupt_ack_race import _make_cli, _StubAgent
 
 SECRET = "1234567890:" + "A" * 35  # Telegram bot-token shape, synthetic
 
@@ -64,7 +64,7 @@ def test_no_tip_points_users_at_the_removed_debug_file():
     """The startup tips must not send users to ``interrupt_debug.log``: nothing writes it now."""
     from agent import i18n
     from agent.i18n import t
-    from hermes_cli import tips
+    from aither_cli import tips
 
     stale = [(lang, key) for lang in i18n.supported_languages() for key in tips.tip_keys()
              if "interrupt_debug.log" in t(key, lang=lang)]

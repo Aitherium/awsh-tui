@@ -735,7 +735,7 @@ async def do_action(body: dict):
 
 ```python
 from fastapi import APIRouter
-from hermes_cli.config import load_config
+from aither_cli.config import load_config
 from persistence_assembly import open_persistence_reader, profile_scope
 
 router = APIRouter()

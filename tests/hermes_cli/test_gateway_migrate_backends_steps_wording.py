@@ -18,15 +18,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_plan as plan
-from hermes_cli import gateway_migrate_backends_windows as win
+from aither_cli import gateway_migrate_backends_plan as plan
+from aither_cli import gateway_migrate_backends_windows as win
 
 
 @pytest.fixture(autouse=True)
 def _standard_root(monkeypatch):
     """The homes here stand for the user's standard Hermes root, so steps say `hermes -p NAME`; the root
     pin for any other root is tested in test_gateway_migrate_backends_root_pin.py."""
-    monkeypatch.setattr("hermes_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
+    monkeypatch.setattr("aither_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
 
 _H = "hermes -p work"
 
@@ -65,7 +65,7 @@ def _printed(capsys, call) -> str:
 
 
 def _systemd(monkeypatch, tmp_path, active: bool):
-    from hermes_cli import gateway as gw
+    from aither_cli import gateway as gw
     unit = tmp_path / "hermes-gateway.service"
     unit.write_text("[Service]\n", encoding="utf-8")
     monkeypatch.setattr(gw, "_select_systemd_scope", lambda system=False: system)
@@ -73,14 +73,14 @@ def _systemd(monkeypatch, tmp_path, active: bool):
     monkeypatch.setattr(gw, "has_conflicting_systemd_units", lambda: False)
     monkeypatch.setattr(gw, "has_legacy_hermes_units", lambda: False)
     monkeypatch.setattr(gw, "systemd_unit_is_current", lambda system=False: True)
-    monkeypatch.setattr("hermes_cli.gateway_status_notes.print_scrubbed_output", lambda *a, **k: None)
+    monkeypatch.setattr("aither_cli.gateway_status_notes.print_scrubbed_output", lambda *a, **k: None)
     monkeypatch.setattr(gw, "_run_systemctl", lambda args, **k: SimpleNamespace(
         returncode=0, stdout="active" if active else "inactive", stderr=""))
     return gw.systemd_status
 
 
 def _launchd(monkeypatch, state: str):
-    from hermes_cli import gateway_launchd as ld
+    from aither_cli import gateway_launchd as ld
     listed = {"not-loaded": (1, ""), "registered": (0, '{\n\t"Label" = "ai.hermes.gateway";\n};'),
               "supervised": (0, '{\n\t"PID" = 4321;\n\t"Label" = "ai.hermes.gateway";\n};')}
     code, out = listed[state]
@@ -95,11 +95,11 @@ def _launchd(monkeypatch, state: str):
 
 
 def _no_service(monkeypatch, pids: list[int]):
-    from hermes_cli import gateway as gw
+    from aither_cli import gateway as gw
     snapshot = SimpleNamespace(running=bool(pids), gateway_pids=pids, service_running=False, manager=None)
     monkeypatch.setattr(gw, "get_gateway_runtime_snapshot", lambda system=False: snapshot)
-    monkeypatch.setattr("hermes_cli.gateway_profile_lifecycle.print_parked_status", lambda: False)
-    monkeypatch.setattr("hermes_cli.gateway_status_notes.report_incompatible_owner", lambda pids: False)
+    monkeypatch.setattr("aither_cli.gateway_profile_lifecycle.print_parked_status", lambda: False)
+    monkeypatch.setattr("aither_cli.gateway_status_notes.report_incompatible_owner", lambda pids: False)
     monkeypatch.setattr(gw, "named_profile_served_by_running_multiplexer", lambda: False)
     monkeypatch.setattr(gw, "_installed_service_kind_for", lambda probe: None)
     monkeypatch.setattr(gw, "_print_runtime_health", lambda *a, **k: None)
@@ -110,8 +110,8 @@ def _windows(monkeypatch, tmp_path, installed: str | None, pids: list[int]):
     """The whole of `hermes gateway status` on Windows: the service ladder in ``_cmd_status`` picks
     ``gateway_windows.status()`` only when a Scheduled Task or Startup entry exists. Only the machine's
     state is set here (task, Startup entry, gateway pids); the host checks are the real ones."""
-    from hermes_cli import gateway as gw
-    from hermes_cli import gateway_windows as gwin
+    from aither_cli import gateway as gw
+    from aither_cli import gateway_windows as gwin
     entry = tmp_path / "Hermes Gateway.lnk"
     entry.write_text("", encoding="utf-8")
     for name in ("_print_start_attestation_warning", "_print_scheduled_task_drift"):
@@ -122,11 +122,11 @@ def _windows(monkeypatch, tmp_path, installed: str | None, pids: list[int]):
     monkeypatch.setattr(gwin, "get_startup_entry_path", lambda: entry)
     monkeypatch.setattr(gwin, "_gateway_pids", lambda: list(pids))
     monkeypatch.setattr(gwin, "query_task_status", dict)
-    monkeypatch.setattr("hermes_cli.gateway_windows_legacy.warn_legacy_launchers", lambda: None)
+    monkeypatch.setattr("aither_cli.gateway_windows_legacy.warn_legacy_launchers", lambda: None)
     snapshot = SimpleNamespace(running=bool(pids), gateway_pids=pids, service_running=False, manager=None)
     monkeypatch.setattr(gw, "get_gateway_runtime_snapshot", lambda system=False: snapshot)
-    monkeypatch.setattr("hermes_cli.gateway_profile_lifecycle.print_parked_status", lambda: False)
-    monkeypatch.setattr("hermes_cli.gateway_status_notes.report_incompatible_owner", lambda pids: False)
+    monkeypatch.setattr("aither_cli.gateway_profile_lifecycle.print_parked_status", lambda: False)
+    monkeypatch.setattr("aither_cli.gateway_status_notes.report_incompatible_owner", lambda pids: False)
     monkeypatch.setattr(gw, "named_profile_served_by_running_multiplexer", lambda: False)
     monkeypatch.setattr(gw, "_print_runtime_health", lambda *a, **k: None)
     return lambda: gw._cmd_status(SimpleNamespace(deep=False, full=False, system=False))
@@ -180,7 +180,7 @@ def test_the_windows_branch_names_the_right_command_for_what_status_prints(insta
 def test_the_closing_check_quotes_what_webapp_status_prints_while_the_gateway_starts(steps, monkeypatch,
                                                                                      tmp_path, capsys):
     from gateway import webapp_listener
-    from hermes_cli import webapp_launcher
+    from aither_cli import webapp_launcher
 
     def unreachable(*a, **k):
         raise webapp_launcher.GatewayUnreachable("not up yet")

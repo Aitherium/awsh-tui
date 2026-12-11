@@ -103,7 +103,7 @@ sys.path[:0] = [repo, site_dir]
 site.addsitedir(site_dir)
 import pm
 from pm import paths as pm_paths
-from hermes_cli.local_runtime.binaries import BACKEND_PACKAGES, installed_engine
+from aither_cli.local_runtime.binaries import BACKEND_PACKAGES, installed_engine
 if pm_paths.repo_root() != Path(repo) or pm_paths.store_root() != Path(tools) or pm.current_target() != 'linux-x64':
     raise SystemExit('PM did not resolve the packaged linux-x64 runtime')
 for backend in ('auto', *BACKEND_PACKAGES):

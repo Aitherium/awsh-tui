@@ -12,7 +12,7 @@ import time
 
 import pytest
 
-from hermes_cli import gateway
+from aither_cli import gateway
 from tests.waiting import wait_until
 
 
@@ -61,7 +61,7 @@ def test_watcher_judges_the_old_gateway_by_pid_and_start_time(tmp_path, monkeypa
     own (pid, start time) keeps it waiting. A reused PID is simulated by arming the watcher with a
     start time the live process does not have."""
     from gateway import status as gateway_status
-    from hermes_cli import gateway_restart_watcher
+    from aither_cli import gateway_restart_watcher
 
     home = tmp_path / "home"
     home.mkdir()

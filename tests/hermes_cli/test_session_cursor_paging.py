@@ -48,7 +48,7 @@ def cursor_client(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
-    from hermes_cli.web_routers.sessions import manage_router
+    from aither_cli.web_routers.sessions import manage_router
 
     app = FastAPI()
     app.include_router(manage_router)
@@ -305,7 +305,7 @@ def test_profile_scoped_cursor_reads_isolate_secondary_profile(tmp_path, monkeyp
     (work_home / "profile.yaml").write_text("name: work\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(default_home))
 
-    from hermes_cli.web_routers.sessions import manage_router
+    from aither_cli.web_routers.sessions import manage_router
 
     app = FastAPI()
     app.include_router(manage_router)
@@ -385,7 +385,7 @@ def test_legacy_readonly_store_without_display_order_supports_before_cursor(tmp_
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
-    from hermes_cli.web_routers.sessions import manage_router
+    from aither_cli.web_routers.sessions import manage_router
 
     app = FastAPI()
     app.include_router(manage_router)

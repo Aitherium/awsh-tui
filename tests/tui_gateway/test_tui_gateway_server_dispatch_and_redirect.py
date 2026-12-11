@@ -950,7 +950,7 @@ def test_commands_catalog_includes_desktop_meta_without_skills():
 
 def test_commands_catalog_includes_plugin_commands(monkeypatch):
     monkeypatch.setattr(
-        "hermes_cli.plugins.get_plugin_commands",
+        "aither_cli.plugins.get_plugin_commands",
         lambda: {
             "lcm": {
                 "description": "Latent consistency",
@@ -988,7 +988,7 @@ def test_plugin_slash_command_runs_under_the_session_env(monkeypatch):
         seen["key"] = get_session_env("HERMES_SESSION_KEY")
         return f"ok:{arg}"
 
-    monkeypatch.setattr("hermes_cli.plugins.get_plugin_command_handler",
+    monkeypatch.setattr("aither_cli.plugins.get_plugin_command_handler",
                         lambda name: handler if name == "whoami" else None)
     monkeypatch.setattr(server, "_sessions", {"sid-p": {"session_key": "agent:tui:key-p", "cwd": ""}})
 

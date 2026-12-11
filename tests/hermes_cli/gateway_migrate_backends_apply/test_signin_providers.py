@@ -4,8 +4,8 @@ change (exit 3) instead of stopping the old backend and failing its own check af
 
 from __future__ import annotations
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost, _args, _config_files, _nothing_applied
+from aither_cli import gateway_migrate_backends_apply as engine
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost, _args, _config_files, _nothing_applied
 
 
 def test_an_unreadable_provider_list_is_refused_before_the_old_backend_stops(home, capsys, monkeypatch):

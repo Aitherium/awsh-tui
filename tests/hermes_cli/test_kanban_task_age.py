@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hermes_cli.kanban_db import Task, task_age
+from aither_cli.kanban_db import Task, task_age
 
 
 def test_kanban_task_age_handles_missing_start_and_created_timestamps() -> None:

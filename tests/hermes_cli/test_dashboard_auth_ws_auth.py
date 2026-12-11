@@ -20,16 +20,16 @@ import pytest
 
 from fastapi.testclient import TestClient
 
-from hermes_cli import web_server
-import hermes_cli.web_server_chat as _web_server_chat
-from hermes_cli.dashboard_auth import clear_providers, register_provider
-from hermes_cli.dashboard_auth.ws_tickets import (
+from aither_cli import web_server
+import aither_cli.web_server_chat as _web_server_chat
+from aither_cli.dashboard_auth import clear_providers, register_provider
+from aither_cli.dashboard_auth.ws_tickets import (
     _reset_for_tests,
     consume_internal_credential,
     internal_ws_credential,
     mint_ticket,
 )
-from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider, _sign
+from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider, _sign
 
 
 # ---------------------------------------------------------------------------
@@ -260,7 +260,7 @@ class TestWsAuthOkLoopback:
         """The standalone dashboard and ``hermes serve`` mint no socket tickets, so their loopback
         gate judges ``?token=`` alone, as on main: a ticket opens nothing there and is not spent, and
         one riding beside the session token does not refuse it."""
-        from hermes_cli.dashboard_auth.ws_tickets import consume_ticket
+        from aither_cli.dashboard_auth.ws_tickets import consume_ticket
 
         monkeypatch.setattr(web_server.app.state, "ui_surface", surface, raising=False)
         ticket = mint_ticket(user_id="legacy-token-owner", provider="session-token")

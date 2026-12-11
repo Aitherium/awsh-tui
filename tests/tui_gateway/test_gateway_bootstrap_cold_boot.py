@@ -14,8 +14,8 @@ import time
 
 import pytest
 
-from hermes_cli import gateway_runtime, gateway_runtime_attach
-from hermes_cli.gateway_runtime_service import remaining
+from aither_cli import gateway_runtime, gateway_runtime_attach
+from aither_cli.gateway_runtime_service import remaining
 import hermes_constants
 
 

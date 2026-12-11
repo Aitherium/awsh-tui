@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from hermes_cli import _launchers, doctor, doctor_platform, env_loader
+from aither_cli import _launchers, doctor, doctor_platform, env_loader
 from pm import environments
 from pm.environments import install_state_dir, site_packages
 
@@ -47,17 +47,17 @@ def _generation(project):
 def _pm_source(project, home):
     root = Path(__file__).resolve().parents[2]
     for relative in (
-        "hermes", "hermes_bootstrap.py", "hermes_constants.py", "hermes_cli/__init__.py",
+        "hermes", "hermes_bootstrap.py", "hermes_constants.py", "aither_cli/__init__.py",
         "hermes_agent/__init__.py", "hermes_agent/compat/__init__.py", "hermes_agent/compat/finder.py",
         "hermes_agent/compat/moves.py",
-        "pm/environments.py", "pm/filesystem.py", "hermes_cli/runtime_state.py",
-        "hermes_cli/_early_recovery.py", "hermes_cli/_parser.py",
-        "hermes_cli/venv_sync.py", "hermes_cli/steward.py", "hermes_cli/stderr_timestamp.py",
+        "pm/environments.py", "pm/filesystem.py", "aither_cli/runtime_state.py",
+        "aither_cli/_early_recovery.py", "aither_cli/_parser.py",
+        "aither_cli/venv_sync.py", "aither_cli/steward.py", "aither_cli/stderr_timestamp.py",
     ):
         target = project / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(root / relative, target)
-    (project / "hermes_cli/main.py").write_text(
+    (project / "aither_cli/main.py").write_text(
         "def main():\n    import selected_probe\n    print(selected_probe.VALUE)\n    return 0\n",
         encoding="utf-8",
     )
@@ -401,7 +401,7 @@ import pm.install
 pm.install._store_path_dirs = lambda: [sys.argv[2]]
 os.environ["PATH"] = pm.install.store_first_path(os.environ["PATH"])
 print("startup PATH=" + os.environ["PATH"], file=sys.stderr)
-from hermes_cli import doctor, doctor_platform
+from aither_cli import doctor, doctor_platform
 doctor.PROJECT_ROOT = project
 doctor.HERMES_HOME = Path(os.environ["HERMES_HOME"])
 doctor.DOCTOR_CHECKS = ((None, doctor_platform._check_command_installation),)

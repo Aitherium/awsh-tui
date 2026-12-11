@@ -34,7 +34,7 @@ async def probe(peer):
     from gateway.run_api import start_gateway_api, stop_gateway_api
     from gateway.session_authority import admission_row, initialize_session_authority
     from gateway.session_contract import SessionRef
-    from hermes_cli import web_server
+    from aither_cli import web_server
 
     runner = GatewayRunner()
     await initialize_session_authority(runner, profile_id='default', instance_id='api-peer')

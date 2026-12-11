@@ -13,8 +13,8 @@ from types import SimpleNamespace
 import pytest
 
 import hermes_constants
-from hermes_cli import doctor_state, gateway_migrate, profile_cmd
-from hermes_cli.profiles import create_wrapper_script
+from aither_cli import doctor_state, gateway_migrate, profile_cmd
+from aither_cli.profiles import create_wrapper_script
 
 
 @pytest.fixture

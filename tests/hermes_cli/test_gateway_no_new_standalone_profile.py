@@ -22,7 +22,7 @@ import pytest
 @pytest.fixture
 def quiet_host(tmp_path, monkeypatch):
     """Two named profiles under one root, no gateway running anywhere, systemd units under tmp."""
-    import hermes_cli.gateway as gw
+    import aither_cli.gateway as gw
     import hermes_constants
 
     root = tmp_path / "hermes"
@@ -59,8 +59,8 @@ def _run(fn, **ns):
 
 
 def test_named_profile_install_and_start_refuse_without_force_when_no_multiplexer_runs(quiet_host):
-    import hermes_cli.gateway as gw
-    from hermes_cli.web_server_gateway import multiplexed_profile_refusal
+    import aither_cli.gateway as gw
+    from aither_cli.web_server_gateway import multiplexed_profile_refusal
     root, calls, use = quiet_host
 
     # A -> B -> A: the refusal names the right profile from each home and installs nothing.
@@ -95,7 +95,7 @@ def test_named_profile_install_and_start_refuse_without_force_when_no_multiplexe
     from gateway import status
     real_cmdline = status._read_process_cmdline
     status._read_process_cmdline = lambda pid: (
-        "python -m hermes_cli.main gateway run" if pid == os.getpid() else real_cmdline(pid))
+        "python -m aither_cli.main gateway run" if pid == os.getpid() else real_cmdline(pid))
     try:
         code, out = _run(gw._cmd_install, force=False)
     finally:
@@ -105,8 +105,8 @@ def test_named_profile_install_and_start_refuse_without_force_when_no_multiplexe
 
 
 def test_force_installs_a_separate_profile_gateway_and_its_service_stays_startable(quiet_host):
-    import hermes_cli.gateway as gw
-    from hermes_cli.web_server_gateway import multiplexed_profile_refusal
+    import aither_cli.gateway as gw
+    from aither_cli.web_server_gateway import multiplexed_profile_refusal
     _root, calls, use = quiet_host
     use("coder")
 

@@ -400,7 +400,7 @@ def _resolve_identity_header(server_name: str, config: dict):
         return _ignore("requires a non-empty 'name'")
     value_from = (raw.get("value_from") or "static").strip().lower()
     if value_from == "profile":
-        from hermes_cli.profiles import get_active_profile_name
+        from aither_cli.profiles import get_active_profile_name
         return (name.strip(), get_active_profile_name())
     if value_from != "static":
         return _ignore("value_from must be 'static' or 'profile' (got %r)", value_from)
@@ -785,7 +785,7 @@ def parse_liveness(raw: Any) -> Liveness:
 def liveness_for(server_name: str) -> Liveness:
     """Return a server's registered liveness declaration, defaulting to static."""
     try:
-        from hermes_cli.agent_plugins import liveness_for as registered_liveness
+        from aither_cli.agent_plugins import liveness_for as registered_liveness
     except ImportError:
         return Liveness("static")
     raw = registered_liveness(server_name)

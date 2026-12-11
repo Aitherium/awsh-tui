@@ -9,8 +9,8 @@ import time
 
 import pytest
 
-from hermes_cli import source_check as sc
-from hermes_cli import update_downgrade_guard as guard
+from aither_cli import source_check as sc
+from aither_cli import update_downgrade_guard as guard
 
 
 @pytest.mark.platforms("posix")

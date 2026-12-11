@@ -5,7 +5,7 @@ import json
 import pytest
 
 from cli import HermesCLI
-from hermes_cli import terminal_notify
+from aither_cli import terminal_notify
 
 _WARP_OK = {
     "TERM_PROGRAM": "WarpTerminal",
@@ -52,7 +52,7 @@ def test_program_status_rejects_invalid_state_and_drops_a_stray_kind():
 
 def test_turn_outcome_matches_the_tui():
     """done never carries the reply; a failure that kept answer text is done, as in the TUI."""
-    from hermes_cli.cli_chat_turn_mixin import _program_outcome
+    from aither_cli.cli_chat_turn_mixin import _program_outcome
 
     assert _program_outcome(None) is None
     assert _program_outcome({"final_response": "the whole answer"}) == ("done", "")
@@ -156,7 +156,7 @@ def test_quit_clear_respects_display_program_status_false(monkeypatch):
 
 
 def test_display_program_status_false_from_config_writes_nothing(monkeypatch):
-    from tests.hermes_cli.test_cli_init import _make_cli
+    from tests.aither_cli.test_cli_init import _make_cli
 
     cli = _make_cli(config_overrides={"display": {"compact": False, "program_status": False}})
     assert cli.program_status_enabled is False

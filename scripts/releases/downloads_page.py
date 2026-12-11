@@ -157,7 +157,7 @@ def filter_names_for_version(names: list[str], version: str) -> list[str]:
     Accepts both the canonical filename-safe form (``+`` -> ``_``) and legacy
     ``+`` filenames so historical canary/commit archives render cleanly.
     """
-    from hermes_cli.update_channel import artifact_version
+    from aither_cli.update_channel import artifact_version
 
     accepted = {version, artifact_version(version)}
     out = []
@@ -333,7 +333,7 @@ def render_page(tag: str, assets_by_app: dict, base_url: str,
                 windows_appinstaller_key: str | None = None,
                 channel_page: bool = False) -> str:
     """The tag/channel page: the release-body download table as HTML."""
-    from hermes_cli.update_channel import is_commit_tag
+    from aither_cli.update_channel import is_commit_tag
 
     commit_page = is_commit_tag(tag)
     attempt = versioning.parse_attempt_ref(tag)
@@ -405,7 +405,7 @@ def render_channel_page_from_manifest(
     vm_proofs: object = None,
 ) -> str:
     """Render a channel downloads page purely from receipt-backed candidate manifest files."""
-    from hermes_cli.update_channel import release_version
+    from aither_cli.update_channel import release_version
     from scripts.bundles.msix_autoupdate import has_verified_windows_autoupdate
 
     tag = manifest["tag"]
@@ -449,7 +449,7 @@ def supersedes(existing_page: str | None, tag: str) -> bool:
     recorded = recorded_build(existing_page)
     if not recorded:
         return True
-    from hermes_cli.update_channel import canary_timestamp, published_canary_timestamp
+    from aither_cli.update_channel import canary_timestamp, published_canary_timestamp
 
     recorded_stamp = published_canary_timestamp(recorded)
     tag_stamp = canary_timestamp(tag)
@@ -475,7 +475,7 @@ def _validated_linux_rows(
     tag: str,
     base_url: str,
 ) -> list[tuple[str, str]] | None:
-    from hermes_cli.update_channel import release_version
+    from aither_cli.update_channel import release_version
 
     version = release_version(tag)
     if not version:

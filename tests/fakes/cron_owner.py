@@ -1,6 +1,6 @@
 """A real profile gateway authority that admits cron fires without running an agent turn.
 
-Shared by the cron run-history suites (tests/hermes_state, tests/hermes_cli): fires go through
+Shared by the cron run-history suites (tests/hermes_state, tests/aither_cli): fires go through
 the real producer (``gateway/session_cron.py``) over SQLite, so run history reads exactly what a
 scheduler fire writes.
 """

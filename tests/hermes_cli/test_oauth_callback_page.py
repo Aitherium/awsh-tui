@@ -8,10 +8,10 @@ import threading
 
 import pytest
 
-from hermes_cli.auth import AuthError
-from hermes_cli.auth_device_flow import _bind_loopback_callback_server, _make_loopback_callback_handler
-from hermes_cli.auth_oauth_pkce_plugin import _make_pkce_callback_handler
-from hermes_cli.oauth_callback_page import (
+from aither_cli.auth import AuthError
+from aither_cli.auth_device_flow import _bind_loopback_callback_server, _make_loopback_callback_handler
+from aither_cli.auth_oauth_pkce_plugin import _make_pkce_callback_handler
+from aither_cli.oauth_callback_page import (
     CALLBACK_SECURITY_HEADERS,
     _load_brand_data_uris,
     render_oauth_callback_page,
@@ -78,7 +78,7 @@ def test_render_oauth_callback_page_escapes_untrusted_inputs_and_normalizes_stat
 
 def test_render_oauth_callback_page_gracefully_omits_mark_when_assets_missing(monkeypatch):
     _load_brand_data_uris.cache_clear()
-    monkeypatch.setattr("hermes_cli.oauth_callback_page._ASSETS_DIR", Path("/nonexistent"))
+    monkeypatch.setattr("aither_cli.oauth_callback_page._ASSETS_DIR", Path("/nonexistent"))
     try:
         html_text = render_oauth_callback_page(heading="Connected.")
     finally:

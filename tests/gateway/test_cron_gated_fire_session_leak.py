@@ -44,7 +44,7 @@ def owner(tmp_path, monkeypatch):
     from cron import jobs
     import cron.scheduler as sched
     from cron import executions
-    from hermes_cli import runtime_provider
+    from aither_cli import runtime_provider
 
     home = tmp_path / 'home'
     for sub in ('cron', 'scripts', 'sessions'):

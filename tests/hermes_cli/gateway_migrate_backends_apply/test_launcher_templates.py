@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from tests.hermes_cli.test_gateway_migrate_backends_apply import (
+from aither_cli import gateway_migrate_backends_apply as engine
+from tests.aither_cli.test_gateway_migrate_backends_apply import (
     _BACKEND_PID,
     FakeHost,
     _args,

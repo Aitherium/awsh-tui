@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 
-from hermes_cli import sessions_cmd
+from aither_cli import sessions_cmd
 from persistence.sqlite._holder import StoreHolder
 from persistence.sqlite._schema import _has_fts_trash
 from persistence.sqlite.admin._maintenance import _FtsStorageOptimizer

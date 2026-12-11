@@ -8,7 +8,7 @@ import pytest
 from cron.scheduler import _deliver_result
 from gateway.config import Platform, PlatformConfig
 from gateway.platform_registry import PlatformEntry, platform_registry
-from hermes_cli.left_core_migration import LEFT_CORE
+from aither_cli.left_core_migration import LEFT_CORE
 
 # Platforms that left core with no static ``Platform`` member: only the plugin can register them.
 _MOVED = [f for f in LEFT_CORE if f.platform and f.platform not in Platform._value2member_map_]
@@ -17,7 +17,7 @@ _MOVED = [f for f in LEFT_CORE if f.platform and f.platform not in Platform._val
 @pytest.fixture(autouse=True)
 def _no_discovery(monkeypatch):
     # The test home has no plugins; discovery must not register (or drop) the stand-in entry below.
-    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda *a, **k: None)
+    monkeypatch.setattr("aither_cli.plugins.discover_plugins", lambda *a, **k: None)
 
 
 def _config(name=None):

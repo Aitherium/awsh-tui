@@ -168,7 +168,7 @@ def test_saves_matching_process_snapshot_with_full_identity(tmp_path):
 function Get-CimInstance {{ [CmdletBinding()] param([string]$ClassName)
     if ($ClassName -eq 'Win32_Process') {{
         @(
-            [pscustomobject]@{{ ProcessId = 101; ParentProcessId = 50; Name = 'python.exe'; CreationDate = $at; ExecutablePath = '{old_loc}\app\resources\agent-payload\tools\python\python.exe'; CommandLine = 'python.exe -m hermes_cli.main gateway run' }}
+            [pscustomobject]@{{ ProcessId = 101; ParentProcessId = 50; Name = 'python.exe'; CreationDate = $at; ExecutablePath = '{old_loc}\app\resources\agent-payload\tools\python\python.exe'; CommandLine = 'python.exe -m aither_cli.main gateway run' }}
             [pscustomobject]@{{ ProcessId = 202; ParentProcessId = 1; Name = 'Hermes Agent.exe'; CreationDate = $at.AddMinutes(4); ExecutablePath = 'C:\Program Files\WindowsApps\{IDENTITY}\app\Hermes Agent.exe'; CommandLine = '"Hermes Agent.exe"' }}
             [pscustomobject]@{{ ProcessId = 303; ParentProcessId = 1; Name = 'notepad.exe'; CreationDate = $at; ExecutablePath = 'C:\Windows\System32\notepad.exe'; CommandLine = 'notepad.exe notes.txt' }}
         )

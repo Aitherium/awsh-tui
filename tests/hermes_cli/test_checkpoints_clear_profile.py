@@ -22,7 +22,7 @@ def test_clear_reads_the_active_profile_not_the_one_the_module_loaded_under(tmp_
     importlib.reload(checkpoint_manager)
     monkeypatch.setenv("HERMES_HOME", str(active))
 
-    from hermes_cli.checkpoints import cmd_clear
+    from aither_cli.checkpoints import cmd_clear
 
     assert cmd_clear(argparse.Namespace(force=True)) == 0
     assert "Nothing to clear" in capsys.readouterr().out

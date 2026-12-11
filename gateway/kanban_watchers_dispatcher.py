@@ -18,12 +18,12 @@ from gateway.kanban_watchers_common import _board_slugs, _cap_int, _positive_int
 
 
 def _kbc():
-    from hermes_cli import kanban_db_connect
+    from aither_cli import kanban_db_connect
     return kanban_db_connect
 
 
 def _kbd():
-    from hermes_cli import kanban_db_dispatch
+    from aither_cli import kanban_db_dispatch
     return kanban_db_dispatch
 
 _CORRUPT_DB_MARKERS = ("file is not a database", "database disk image is malformed")
@@ -149,9 +149,9 @@ _LIVE_CAP_PARSERS = {
 
 def _live_caps(load_config) -> dict:
     """The three caps from a fresh config read; raises ``_UntrustedCapRead`` instead of guessing."""
-    from hermes_cli.config import get_config_path, read_raw_config
-    from hermes_cli.config_backend import config_cache_version_or_none
-    from hermes_cli.config_read_errors import FailedConfigRead
+    from aither_cli.config import get_config_path, read_raw_config
+    from aither_cli.config_backend import config_cache_version_or_none
+    from aither_cli.config_read_errors import FailedConfigRead
     path = get_config_path()
     try:
         before = config_cache_version_or_none(path)
@@ -175,7 +175,7 @@ def _live_caps(load_config) -> dict:
     # unchanged, so the file the checks read must also vouch for the load: the loader never drops
     # a cap the file sets, and a load that did came from the truncated file. A key the managed
     # overlay sets (``null`` included) legitimately replaces the file's value, so it is exempt.
-    from hermes_cli.managed_scope import load_managed_config
+    from aither_cli.managed_scope import load_managed_config
     managed_kanban = (load_managed_config() or {}).get("kanban")
     managed_keys = managed_kanban.keys() if isinstance(managed_kanban, dict) else ()
     raw_kanban = raw.get("kanban") or {}
@@ -235,7 +235,7 @@ class _KanbanDispatcher:
         return _board_slugs(self.kb)
 
     def board_db_fingerprint(self, slug: str) -> tuple[str, int | None, int | None]:
-        from hermes_cli import kanban_db as _kb
+        from aither_cli import kanban_db as _kb
         with _kb.pin_first_board_resolution():
             path = self.kb.kanban_db_path(slug)
         try:
@@ -287,7 +287,7 @@ class _KanbanDispatcher:
             # Pin-first: the tick is machine flow — on a box whose env pins
             # HERMES_KANBAN_DB every enumerated slug must resolve to the pinned
             # file, or the dispatcher reads per-slug DBs nobody writes.
-            from hermes_cli import kanban_db as _kb
+            from aither_cli import kanban_db as _kb
             # Same scope the auto-decompose tick installs: the hook fired by
             # dispatch_once runs off-turn, where get_secret fails closed (#151126).
             with _default_profile_secret_scope(), _kb.pin_first_board_resolution():
@@ -327,7 +327,7 @@ class _KanbanDispatcher:
         """
         kbd = _kbd()
         _review_probe = kbd.review_dispatch_enabled()
-        from hermes_cli import kanban_db as _kb
+        from aither_cli import kanban_db as _kb
         with _kb.pin_first_board_resolution():
             for slug in self._board_slugs():
                 conn = None
@@ -350,14 +350,14 @@ class _KanbanDispatcher:
         load from burst-spending the aux LLM. Returns the number decomposed.
         """
         try:
-            from hermes_cli import kanban_decompose as _decomp
-            from hermes_cli.kanban_db import scoped_current_board
+            from aither_cli import kanban_decompose as _decomp
+            from aither_cli.kanban_db import scoped_current_board
         except Exception as exc:  # pragma: no cover
             logger.warning("kanban auto-decompose: import failed (%s); skipping", exc)
             return 0
         attempted = 0
         successes = 0
-        from hermes_cli import kanban_db as _kb
+        from aither_cli import kanban_db as _kb
         with _default_profile_secret_scope(), _kb.pin_first_board_resolution():
             for slug in self._board_slugs():
                 if attempted >= auto_decompose_per_tick:

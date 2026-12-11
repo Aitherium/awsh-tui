@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.gateway_session_store import SurfaceLabelReader
+from aither_cli.gateway_session_store import SurfaceLabelReader
 from persistence.core.errors import PersistenceError
 from persistence_assembly import open_persistence, open_persistence_reader, profile_scope
 from tests.fixtures.storage_holder import raw_holder
@@ -42,16 +42,16 @@ def _newer_locals(count: int, *, start: float, prefix: str) -> list[tuple[str, s
 
 def _resolve_cli(monkeypatch, home) -> str | None:
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setattr("hermes_cli.main._resolve_workspace_key", lambda: None)
-    from hermes_cli.main import _resolve_last_session
+    monkeypatch.setattr("aither_cli.main._resolve_workspace_key", lambda: None)
+    from aither_cli.main import _resolve_last_session
 
     return _resolve_last_session("cli")
 
 
 def _recent_cli_ids(path) -> tuple[list[str], list[str]]:
     """Ids from the shared listing helper and from ``/sessions`` / ``/resume`` (limit 10)."""
-    from hermes_cli.cli_session_mixin import CLISessionMixin
-    from hermes_cli.session_listing import query_session_listing
+    from aither_cli.cli_session_mixin import CLISessionMixin
+    from aither_cli.session_listing import query_session_listing
     from persistence.conversation.sessions import INTERNAL_LISTING_SOURCES
 
     with open_persistence_reader(path) as store:

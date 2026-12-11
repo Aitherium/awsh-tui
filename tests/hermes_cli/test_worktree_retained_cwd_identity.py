@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from hermes_cli.worktree_ops import _retained_tree_is_live
+from aither_cli.worktree_ops import _retained_tree_is_live
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_messages, seed_session
 

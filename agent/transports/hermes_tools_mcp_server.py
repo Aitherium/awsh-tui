@@ -84,7 +84,7 @@ def _build_server() -> Any:
         raise ImportError(f"hermes-tools MCP server requires the 'mcp' package: {exc}") from exc
 
     from agent.skill_utils import parse_config_string_list
-    from hermes_cli.config import load_config_readonly
+    from aither_cli.config import load_config_readonly
     from tools.schemas import get_tool_definitions
     from tools.calls import handle_function_call
 

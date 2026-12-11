@@ -89,7 +89,7 @@ class Board:
         self.hermes_bin = self.root / "hermes-bin"
         self.hermes_bin.write_text(
             "#!/bin/sh\n"
-            f"PYTHONPATH={REPO} exec {PY} -m hermes_cli.main \"$@\"\n", encoding="utf-8")
+            f"PYTHONPATH={REPO} exec {PY} -m aither_cli.main \"$@\"\n", encoding="utf-8")
         self.hermes_bin.chmod(0o755)
 
     # env / processes -------------------------------------------------------
@@ -111,7 +111,7 @@ class Board:
 
     def cli(self, *args: str, timeout: float = 90.0, check: bool = True) -> subprocess.CompletedProcess:
         proc = subprocess.run(
-            [PY, "-m", "hermes_cli.main", "kanban", *args], cwd=str(self.root), env=self.env(),
+            [PY, "-m", "aither_cli.main", "kanban", *args], cwd=str(self.root), env=self.env(),
             capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL,
             check=False,
         )

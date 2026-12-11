@@ -11,7 +11,7 @@ from contextlib import redirect_stderr
 
 import pytest
 
-from hermes_cli._parser import build_top_level_parser, scan_profile_flag
+from aither_cli._parser import build_top_level_parser, scan_profile_flag
 
 def _parse_error(argv: list[str]) -> str:
     parser, subparsers, _chat = build_top_level_parser()
@@ -40,7 +40,7 @@ def test_nested_group_typo_names_the_group_and_suggests():
     assert "Did you mean:" in text and "status" in text
 
 def test_resolve_cli_prog_uses_invoked_binary_or_awsh():
-    from hermes_cli._parser import resolve_cli_prog
+    from aither_cli._parser import resolve_cli_prog
     assert resolve_cli_prog("/usr/local/bin/aither") == "aither"
     assert resolve_cli_prog("/usr/local/bin/awsh") == "awsh"
     assert resolve_cli_prog("/usr/local/bin/aither-tui") == "aither-tui"
@@ -49,7 +49,7 @@ def test_resolve_cli_prog_uses_invoked_binary_or_awsh():
     assert resolve_cli_prog("python") == "awsh"
 
 def test_invalid_profile_flag_value_explains_rule_and_exits(monkeypatch):
-    from hermes_cli import main as _main
+    from aither_cli import main as _main
 
     monkeypatch.setattr(sys, "argv", ["hermes", "-p", "Work Bot", "status"])
     err = io.StringIO()

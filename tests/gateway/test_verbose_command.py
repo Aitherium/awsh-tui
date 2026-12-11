@@ -108,7 +108,7 @@ class TestVerboseCommand:
         """With the gate on, every mode `/help` lists for /verbose sets that mode (no usage reply)."""
         import re
 
-        from hermes_cli import commands
+        from aither_cli import commands
         hermes_home = tmp_path / "hermes"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("display:\n  tool_progress_command: true\n", encoding="utf-8")

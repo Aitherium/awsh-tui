@@ -62,9 +62,9 @@ def _gateway_store(loop, authority, tmp_path):
     """A ``GatewaySessionStore`` whose verbs run on the real authority (no socket) and whose reads use
     the real read-only state.db reader, as the classic CLI's does."""
     from gateway.session_controls import AuthorityConnection
-    from hermes_cli.gateway_client import GatewayClientError
-    from hermes_cli.gateway_connection import GatewayConnection, SessionState
-    from hermes_cli.gateway_session_store import GatewaySessionStore
+    from aither_cli.gateway_client import GatewayClientError
+    from aither_cli.gateway_connection import GatewayConnection, SessionState
+    from aither_cli.gateway_session_store import GatewaySessionStore
     states = {}
     connection = types.SimpleNamespace(final=False, launch_api_key=None, launch_api_key_typed=False,
                                        state=lambda sid: states.setdefault(sid, SessionState(sid)))

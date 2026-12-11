@@ -12,14 +12,14 @@ from threading import Event, Thread
 
 import pytest
 
-from hermes_cli import config
+from aither_cli import config
 from sqlite_support import apply_wal_with_fallback
 from utils import atomic_yaml_write
 import sqlite_support
 
 
 def test_config_import_and_provider_env_catalog_never_read_config(tmp_path):
-    """Importing hermes_cli.config and building the provider part of OPTIONAL_ENV_VARS list no
+    """Importing aither_cli.config and building the provider part of OPTIONAL_ENV_VARS list no
     providers through discovery (which reads config), so neither can take part in a config/WAL
     lock-order cycle with a thread opening a database."""
     script = textwrap.dedent(
@@ -43,9 +43,9 @@ def test_config_import_and_provider_env_catalog_never_read_config(tmp_path):
         outcomes = []
 
         def importer():
-            import hermes_cli.config
+            import aither_cli.config
             outcomes.append("import-returned")
-            assert "ANTHROPIC_API_KEY" in hermes_cli.config.OPTIONAL_ENV_VARS
+            assert "ANTHROPIC_API_KEY" in aither_cli.config.OPTIONAL_ENV_VARS
             outcomes.append("fill-returned")
 
         def opener():

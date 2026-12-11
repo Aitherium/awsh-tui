@@ -12,7 +12,7 @@ import time
 
 import pytest
 
-from hermes_cli.web_routers import analytics as web_server
+from aither_cli.web_routers import analytics as web_server
 from persistence.conversation.usage import TokenCounts
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_holder import raw_holder
@@ -28,7 +28,7 @@ def db(tmp_path):
 @pytest.fixture
 def analytics(monkeypatch, db, tmp_path):
     """Run _get_models_analytics against the test DB."""
-    from hermes_cli.web_server_sessions import _open_session_db_at_path
+    from aither_cli.web_server_sessions import _open_session_db_at_path
 
     monkeypatch.setattr(
         web_server,

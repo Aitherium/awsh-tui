@@ -34,7 +34,7 @@ class _HomeRecorder(Recorder):
 
 @pytest.fixture()
 def profiles(tmp_path):
-    from hermes_cli.plugins import get_plugin_manager
+    from aither_cli.plugins import get_plugin_manager
     runner = SimpleNamespace(config=SimpleNamespace(multiplex_profiles=True), _draining=False)
     served = {}
     for name in ("alpha", "beta"):

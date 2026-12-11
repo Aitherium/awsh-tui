@@ -19,7 +19,7 @@ from pathlib import Path
 import hermes_yaml as yaml
 import pytest
 
-from hermes_cli import plugins as plugins_mod
+from aither_cli import plugins as plugins_mod
 
 _MARK = textwrap.dedent("""
     import os
@@ -170,7 +170,7 @@ def test_the_refused_profiles_sibling_keeps_running_in_the_plugin_host(home, cap
         local = providers.get_provider_profile("pairprov-local")
     assert str(os.getpid()) not in _pids(marker), "the plugin's module ran in the calling process"
     assert local is None
-    assert hosted is not None and type(hosted).__module__ == "hermes_cli.plugin_host_profiles"
+    assert hosted is not None and type(hosted).__module__ == "aither_cli.plugin_host_profiles"
     assert hosted.build_extra_body(session_id="s")["pid"] != os.getpid()
     error = providers.plugin_load_error("pairprov")
     assert "'pairprov-local'" in error and "pairprov-hosted" not in error
@@ -202,7 +202,7 @@ def test_a_cached_answer_that_marks_a_profile_in_process_is_refused_without_an_i
 def test_a_config_edit_during_extraction_does_not_turn_the_refusal_into_an_import(home, caplog, monkeypatch):
     """The load took the plugin-host path on one read of plugins.isolation; config.yaml switching to
     in_process while the extraction child runs does not import the refused profile here."""
-    import hermes_cli.plugin_host_profiles as host_profiles
+    import aither_cli.plugin_host_profiles as host_profiles
 
     real = host_profiles.load_hosted_profiles
 
@@ -248,7 +248,7 @@ def test_an_update_serves_the_hosted_sibling_new_version_and_keeps_refusing_the_
 
 
 def test_plugins_doctor_checks_a_provider_plugin_in_process_by_default(home, capsys):
-    from hermes_cli.plugins_cmd import cmd_plugin_doctor
+    from aither_cli.plugins_cmd import cmd_plugin_doctor
 
     checkout = home.parent / "checkout"
     marker = _plugin(checkout, "plainprov", _PLAIN)
@@ -285,7 +285,7 @@ def test_an_ordinary_provider_plugin_stays_in_the_plugin_host(home):
     marker = _plugin(home, "plainprov", _PLAIN)
     _config(home, isolation="host")
     profile = providers.get_provider_profile("plainprov")
-    assert profile is not None and type(profile).__module__ == "hermes_cli.plugin_host_profiles"
+    assert profile is not None and type(profile).__module__ == "aither_cli.plugin_host_profiles"
     assert profile.build_extra_body(session_id="s")["pid"] != os.getpid()
     assert _pids(marker) and str(os.getpid()) not in _pids(marker)
     assert providers.plugin_load_error("plainprov") == ""
@@ -308,7 +308,7 @@ def test_a_hosted_plugin_loads_without_a_writable_snapshot_dir(home, monkeypatch
     finally:
         runtime.chmod(0o755)
     assert providers.plugin_load_error("plainprov") == ""
-    assert profile is not None and type(profile).__module__ == "hermes_cli.plugin_host_profiles"
+    assert profile is not None and type(profile).__module__ == "aither_cli.plugin_host_profiles"
     assert profile.build_extra_body(session_id="s")["pid"] != os.getpid()
     assert str(os.getpid()) not in _pids(marker)
     assert plugin_reload._snapshot_root is None, "a hosted plugin made a frozen copy in this process"

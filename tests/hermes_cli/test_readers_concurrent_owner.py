@@ -27,7 +27,7 @@ class RollBack(Exception):
 def readers(conn):
     conn.execute("UPDATE sessions SET title='UNCOMMITTED_SENTINEL' WHERE id='committed-fixture'")
     for command in (['sessions','list'], ['sessions','stats'], ['sessions','pinned','--json'], ['insights']):
-        result = subprocess.run([sys.executable, '-m', 'hermes_cli.main', *command],
+        result = subprocess.run([sys.executable, '-m', 'aither_cli.main', *command],
                                 stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10)
         assert result.returncode == 0, result.stdout + result.stderr
         assert 'Error:' not in result.stdout and 'Error generating' not in result.stdout, result.stdout

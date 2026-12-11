@@ -236,7 +236,7 @@ def _install_names(names: list[str], target: str | None = None, *, verify: bool 
                 else:
                     ensure(name, explicit=True, verify=verify, progress=progress, _operation=operation)
                     if name == "python":
-                        from hermes_cli.venv_sync import publish_launchers
+                        from aither_cli.venv_sync import publish_launchers
 
                         publish_launchers(repo_root(), create=False)
                     progress.finish()
@@ -636,7 +636,7 @@ def cmd_gc(args) -> int:
     # Orphans first: a deleted checkout's tool pins are released in this same pass.
     orphans = collect_orphan_install_states(installs_root())
     removed, kept = _gc_store(store, facts)
-    from hermes_cli.runtime_state import collect_generations
+    from aither_cli.runtime_state import collect_generations
     from pm.environments import install_state_dir
     from pm.paths import repo_root
     from pm.runtime import collect_runtime_generations
@@ -941,7 +941,7 @@ def cmd_status(args) -> int:
 
 
 def cmd_repair(args) -> int:
-    from hermes_cli._early_recovery import recover_if_needed
+    from aither_cli._early_recovery import recover_if_needed
     from pm.nix_admission import nix_package
     from pm.paths import repo_root
 

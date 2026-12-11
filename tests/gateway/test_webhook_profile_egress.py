@@ -15,7 +15,7 @@ from gateway.config import GatewayConfig, HomeChannel, Platform, PlatformConfig
 from gateway.platforms.api_server import APIServerAdapter, _api_request_profile
 from gateway.platforms.base import SendResult
 from gateway.platforms.webhook import WebhookAdapter
-from hermes_cli.left_core_migration import LEFT_CORE
+from aither_cli.left_core_migration import LEFT_CORE
 
 
 class _Runner(GatewayAuthorizationMixin):
@@ -45,8 +45,8 @@ def profile_homes(tmp_path, monkeypatch):
     sec = home / "profiles" / "sec"
     sec.mkdir(parents=True)
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setattr("hermes_cli.profiles._get_default_hermes_home", lambda: home)
-    monkeypatch.setattr("hermes_cli.profiles._get_profiles_root", lambda: home / "profiles")
+    monkeypatch.setattr("aither_cli.profiles._get_default_hermes_home", lambda: home)
+    monkeypatch.setattr("aither_cli.profiles._get_profiles_root", lambda: home / "profiles")
     (sec / "config.yaml").write_text(
         "gateway:\n  multiplex_profiles: true\nplatforms:\n  slack:\n    enabled: true\n"
         "    home_channel:\n      platform: slack\n      chat_id: SEC-HOME\n")

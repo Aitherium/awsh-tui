@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from hermes_constants import get_hermes_home
 from tools.registry import registry, tool_error
-from hermes_cli.config import cfg_get
+from aither_cli.config import cfg_get
 from agent.skill_utils import (
     EXCLUDED_SKILL_DIRS as _EXCLUDED_SKILL_DIRS,
     SKILL_SUPPORT_DIRS as _SKILL_SUPPORT_DIRS,
@@ -30,7 +30,7 @@ from tools.skills_tool_plugin import (
     _serve_plugin_skill, _serve_skill_file, _truncate_description)
 from tools.skills_tool_dedup import dedup_skill_view, reset_skill_view_dedup
 from tools.skill_provenance import is_background_review
-from hermes_cli.profile_env import load_env_file
+from aither_cli.profile_env import load_env_file
 
 logger = logging.getLogger(__name__)
 
@@ -218,7 +218,7 @@ def skill_lookup_path_error(name: str) -> Optional[str]:
 def load_env() -> dict[str, str]:
     """Snapshot of HERMES_HOME/.env for the post-skill secret-capture diff (same tokenizer that
     installs the profile scope, so a captured value never differs from the served one). A frozen-policy
-    worker never opens the profile ``.env``: ``hermes_cli.config.load_env`` owns that short-circuit."""
+    worker never opens the profile ``.env``: ``aither_cli.config.load_env`` owns that short-circuit."""
     from agent.safe_worker_policy import worker_config_snapshot
 
     if worker_config_snapshot() is not None:
@@ -299,7 +299,7 @@ def _is_skill_disabled(*names: str, platform: str | None = None) -> bool:
     ``HERMES_PLATFORM``, session ``HERMES_SESSION_PLATFORM``. A globally-disabled skill stays disabled on every platform
     (keep in sync with agent.skill_utils.get_disabled_skill_names)."""
     try:
-        from hermes_cli.config import load_config
+        from aither_cli.config import load_config
         skills_cfg = load_config().get("skills", {})
         resolved_platform = platform or os.getenv("HERMES_PLATFORM")
         if not resolved_platform:
@@ -432,7 +432,7 @@ def skills_list(category: str | None = None, task_id: str | None = None) -> str:
         _skills_dir().mkdir(parents=True, exist_ok=True)
         all_skills = find_all_skills()
         try:
-            from hermes_cli.plugins import discover_plugins, get_plugin_manager
+            from aither_cli.plugins import discover_plugins, get_plugin_manager
             discover_plugins()
             for plugin_skill in get_plugin_manager().list_plugin_skill_metadata():
                 frontmatter = plugin_skill.pop("frontmatter", {})
@@ -473,7 +473,7 @@ def _resolve_plugin_skill(name, file_path, task_id, preprocess):
     local_category_name)`` to fall through to the flat-tree scan — categorized local skills also use
     ``category:skill`` in config/gateway prompts, so the on-disk ``category/skill`` form returns."""
     from agent.skill_utils import is_valid_namespace, parse_qualified_name
-    from hermes_cli.plugins import discover_plugins, get_plugin_manager
+    from aither_cli.plugins import discover_plugins, get_plugin_manager
     namespace, bare = parse_qualified_name(name)
     if namespace == "plugin" and ":" in bare:
         # The skills index lists plugin skills under a "plugin" heading, and models write that

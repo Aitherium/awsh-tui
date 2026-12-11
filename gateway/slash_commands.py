@@ -33,9 +33,9 @@ from gateway.slash_commands_model import GatewayModelCommandsMixin
 from gateway.slash_commands_session import GatewaySessionCommandsMixin
 from gateway.slash_commands_login import GatewayLoginCommandsMixin
 from gateway.slash_commands_status import GatewayStatusCommandsMixin, history_unreadable
-from hermes_cli.config import atomic_config_write, cfg_get
+from aither_cli.config import atomic_config_write, cfg_get
 from utils import atomic_json_write, is_truthy_value
-from hermes_cli._startup_fast import project_root_str
+from aither_cli._startup_fast import project_root_str
 
 logger = logging.getLogger("gateway.run")
 
@@ -96,7 +96,7 @@ def _nested_dict(root: dict, *keys: str) -> dict:
 def _write_raw_config_leaf(config_path: Path, keys: tuple, value) -> None:
     """Set one leaf through a strict raw round-trip. The behavioral read is fail-open (``{}``) and
     expanded, so writing it back wipes the file after a read error and persists ``${VAR}`` values."""
-    from hermes_cli.config import read_user_config_raw
+    from aither_cli.config import read_user_config_raw
     raw = read_user_config_raw(config_path)
     *parents, leaf = keys
     _nested_dict(raw, *parents)[leaf] = value
@@ -109,7 +109,7 @@ def _preview(text: str, limit: int = 60) -> str:
 
 def _execute(command: str, **ctx_kwargs):
     """Run *command* through the shared slash executor on the gateway surface."""
-    from hermes_cli.slash_exec import CommandContext, execute_command
+    from aither_cli.slash_exec import CommandContext, execute_command
     return execute_command(command, CommandContext(surface="gateway", **ctx_kwargs))
 
 
@@ -138,14 +138,14 @@ def _spawn_detached_update(hermes_cmd, output_path, exit_code_path) -> None:
     update must replace it), redirects both outputs to one file and writes the exit code."""
     import shutil
     import subprocess
-    # v0.23.6 processes cache hermes_cli._subprocess_compat at boot before reap_in_background existed.
-    reap = getattr(importlib.import_module("hermes_cli._subprocess_compat"), "reap_in_background", None)
+    # v0.23.6 processes cache aither_cli._subprocess_compat at boot before reap_in_background existed.
+    reap = getattr(importlib.import_module("aither_cli._subprocess_compat"), "reap_in_background", None)
     if sys.platform == "win32":
-        from hermes_cli._subprocess_compat import popen_detached
+        from aither_cli._subprocess_compat import popen_detached
         # detached-spawn: ok — /update runs `hermes update`, which must outlive the gateway it restarts
         proc = popen_detached(
             [sys.executable, "-c", _WINDOWS_UPDATE_HELPER, str(output_path), str(exit_code_path),
-             sys.executable, "-m", "hermes_cli.main", "update", "--gateway"],
+             sys.executable, "-m", "aither_cli.main", "update", "--gateway"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if reap is not None:
             reap(proc)
@@ -264,7 +264,7 @@ class GatewaySlashCommandsMixin(
         from gateway.run import _gateway_config_home
         # Persist to config (default) unless --session opted out, mirroring the text /model command path
         # above so a picked model survives across sessions like a typed one (#49066).
-        from hermes_cli.config import read_user_config_raw
+        from aither_cli.config import read_user_config_raw
         config_path = _gateway_config_home() / "config.yaml"
         session_key = self._session_key_for_source(event.source)
 
@@ -362,8 +362,8 @@ class GatewaySlashCommandsMixin(
     async def _handle_kanban_command(self, event: MessageEvent) -> str:
         """Handle /kanban — delegate to the shared kanban CLI (DB work in a thread pool). Allowed
         while an agent runs: the board is profile-agnostic and never touches agent state."""
-        from hermes_cli.config_backend import ConfigBackendUnavailable
-        from hermes_cli.kanban import run_slash
+        from aither_cli.config_backend import ConfigBackendUnavailable
+        from aither_cli.kanban import run_slash
 
         # Strip the leading "/kanban" (with or without slash), leaving args.
         text = (event.text or "").strip().lstrip("/")
@@ -418,9 +418,9 @@ class GatewaySlashCommandsMixin(
             return False
 
         def _sub():
-            from hermes_cli.config import load_config
-            from hermes_cli import kanban_db_connect as _kbc
-            from hermes_cli import kanban_db_notify as _kbn
+            from aither_cli.config import load_config
+            from aither_cli import kanban_db_connect as _kbc
+            from aither_cli import kanban_db_notify as _kbn
 
             # Match kanban_create's opt-out. Read inside the worker so config
             # I/O stays off-loop; asyncio.to_thread carries the profile scope.
@@ -708,7 +708,7 @@ class GatewaySlashCommandsMixin(
 
     async def _handle_autoprune_command(self, event: MessageEvent) -> str:
         """Handle /autoprune — the low-disk auto-prune decision (same text as the CLI)."""
-        from hermes_cli.prune_advisor import answered
+        from aither_cli.prune_advisor import answered
         reply = _execute("autoprune", args=event.get_command_args()).text
         if event.get_command_args().strip() and answered():  # a failed save or `status` keeps it
             from gateway.run_housekeeping_disk import clear_local_auto_prune_notice
@@ -773,7 +773,7 @@ class GatewaySlashCommandsMixin(
             return t("gateway.set_home.save_failed", error=e)
         # Preserve legacy home env vars for existing cron/setup consumers.
         try:
-            from hermes_cli.config import save_env_value
+            from aither_cli.config import save_env_value
             save_env_value(_home_target_env_var(platform_name), str(chat_id))
             save_env_value(_home_thread_env_var(platform_name), str(thread_id or ""))
         except Exception as e:
@@ -949,7 +949,7 @@ class GatewaySlashCommandsMixin(
                 return reason
             result = await asyncio.to_thread(mgr.session_diff, cwd)
         else:
-            from hermes_cli.working_diff import collect_working_diff
+            from aither_cli.working_diff import collect_working_diff
             result = await asyncio.to_thread(collect_working_diff, cwd, mode)
         if not result.get("success"):
             return t("gateway.diff.failed", error=result.get("error") or t("gateway.diff.err_default"))
@@ -1064,7 +1064,7 @@ class GatewaySlashCommandsMixin(
     async def _handle_memory_command(self, event: MessageEvent) -> str:
         """Handle /memory — review pending memory writes + toggle the approval gate. Entries are small
         enough to review inline, so the full flow works on every platform."""
-        from hermes_cli.write_approval_commands import handle_pending_subcommand
+        from aither_cli.write_approval_commands import handle_pending_subcommand
         from approval import write_approval as wa
         from tools.memory_tool import load_on_disk_store
         # Apply approved writes against a fresh on-disk store (the gateway has no long-lived agent;
@@ -1078,7 +1078,7 @@ class GatewaySlashCommandsMixin(
         """Handle /skills on the gateway — pending skill-write review only (hub stays CLI-only). Gated
         by ``skills.write_approval`` but still answers when staged writes exist after the gate is off
         (never stranded). ``diff`` is truncated for chat."""
-        from hermes_cli.write_approval_commands import handle_pending_subcommand
+        from aither_cli.write_approval_commands import handle_pending_subcommand
         from approval import write_approval as wa
         args = event.get_command_args().strip().split()
         sub = args[0].lower() if args else ""
@@ -1100,7 +1100,7 @@ class GatewaySlashCommandsMixin(
     async def _handle_approvals_command(self, event: MessageEvent) -> str:
         """Show or persist the profile-wide dangerous-command approval mode."""
         from gateway.slash_access import policy_for_runner_source
-        from hermes_cli.approval_mode import run_approval_mode_command
+        from aither_cli.approval_mode import run_approval_mode_command
         requested = event.get_command_args().strip() or None
         # This mutates profile-wide security policy. The central slash gate can allow selected
         # commands to non-admin users, so enforce admin again at this side-effect boundary.
@@ -1455,7 +1455,7 @@ class GatewaySlashCommandsMixin(
         context so the profile's skills tree and curator state are the ones read and written."""
         import io
         from contextlib import redirect_stderr, redirect_stdout
-        from hermes_cli.curator import cli_main
+        from aither_cli.curator import cli_main
         tokens = shlex.split(event.get_command_args() or "") or ["status"]
 
         def _run() -> str:
@@ -1475,10 +1475,10 @@ class GatewaySlashCommandsMixin(
         """Handle /debug — bare: privacy notice only; ``upload``: upload ONLY the allowlisted public
         summary (no log or message text); full logs go to private storage via
         ``hermes debug share --nous`` from the CLI."""
-        from hermes_cli.debug import (_GATEWAY_PRIVACY_NOTICE, _best_effort_sweep_expired_pastes,
+        from aither_cli.debug import (_GATEWAY_PRIVACY_NOTICE, _best_effort_sweep_expired_pastes,
                                       _is_dpaste_url, _schedule_auto_delete, upload_to_pastebin)
-        from hermes_cli.debug_redaction import redact_debug_support_text
-        from hermes_cli.debug_summary import collect_public_summary
+        from aither_cli.debug_redaction import redact_debug_support_text
+        from aither_cli.debug_summary import collect_public_summary
 
         words = {w.lower() for w in (event.get_command_args() or "").split()}
         wants_local = "local" in words
@@ -1496,7 +1496,7 @@ class GatewaySlashCommandsMixin(
             # A local session's `/debug local` (main's CLI form) asks for the report on this machine:
             # return the redacted report for the client to show, with no network call at all (not
             # even the expired-paste sweep). Uploading stays on the explicit `/debug upload` form (T7).
-            from hermes_cli.debug import collect_share_bundle
+            from aither_cli.debug import collect_share_bundle
 
             def _collect_local():
                 return collect_share_bundle(log_lines=200)["report"]
@@ -1536,7 +1536,7 @@ class GatewaySlashCommandsMixin(
         import json
         from gateway.approval_actor import opener_authority
         from gateway.run import _hermes_home, _resolve_hermes_bin
-        from hermes_cli.config import is_managed, format_managed_message
+        from aither_cli.config import is_managed, format_managed_message
         # Block non-messaging platforms (API server, webhooks, ACP); plugin platforms with
         # allow_update_command=True are also allowed.
         src = event.source
@@ -1558,7 +1558,7 @@ class GatewaySlashCommandsMixin(
         # with the steward's own update mechanism instead of git-pulling a
         # tree `hermes update` does not own.
         try:
-            from hermes_cli.config import (
+            from aither_cli.config import (
                 detect_install_method,
                 recommended_update_command_for_method,
             )

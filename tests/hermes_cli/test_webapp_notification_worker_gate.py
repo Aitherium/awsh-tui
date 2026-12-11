@@ -10,9 +10,9 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from hermes_cli import web_server
-from hermes_cli.dashboard_auth import clear_providers, register_provider
-from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
+from aither_cli import web_server
+from aither_cli.dashboard_auth import clear_providers, register_provider
+from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider
 
 WORKER = b"self.addEventListener('notificationclick', () => {})\n"
 
@@ -84,7 +84,7 @@ def test_worker_linked_outside_the_dist_is_a_404(gated_webapp, tmp_path):
 def test_webapp_index_stays_no_store_across_updates(monkeypatch, tmp_path, path):
     """store/new-version.ts polls the Webapp index with cache: no-store to detect rebuilt entries."""
     from fastapi import FastAPI
-    from hermes_cli.web_server_dashboard import mount_spa
+    from aither_cli.web_server_dashboard import mount_spa
 
     dist = tmp_path / "dist-webapp"
     dist.mkdir()

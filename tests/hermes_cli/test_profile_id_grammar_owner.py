@@ -39,26 +39,26 @@ def _session_key_profile(name: str):
 
 
 def _cli_profile_flag(name: str):
-    from hermes_cli._parser import scan_profile_flag_quietly
+    from aither_cli._parser import scan_profile_flag_quietly
 
     scanned = scan_profile_flag_quietly(["-p", name, "chat"])
     return scanned[0] if scanned else None
 
 
 def _ssh_spawn_arg(name: str):
-    from hermes_cli.gateway_connections_ssh_remote import backend_profile_arg
+    from aither_cli.gateway_connections_ssh_remote import backend_profile_arg
 
     return backend_profile_arg(name)
 
 
 def _saved_remote_profile(name: str):
-    from hermes_cli.gateway_connections_normalize import normalize_ssh_config
+    from aither_cli.gateway_connections_normalize import normalize_ssh_config
 
     return (normalize_ssh_config({"mode": "ssh", "host": "h", "remoteProfile": name}) or {}).get("remoteProfile")
 
 
 def _service_profile_name(name: str):
-    from hermes_cli.gateway import _profile_name_from_home
+    from aither_cli.gateway import _profile_name_from_home
 
     # Resolved like production resolves <default>/profiles (Windows adds the drive).
     root = Path("/nonexistent-root").resolve()
@@ -66,7 +66,7 @@ def _service_profile_name(name: str):
 
 
 def _status_key(name: str):
-    from hermes_cli.web_routers.status import _is_profile_platform_status_key
+    from aither_cli.web_routers.status import _is_profile_platform_status_key
 
     return name if _is_profile_platform_status_key(f"{name}:telegram") else None
 
@@ -75,10 +75,10 @@ GATES = {
     "gateway.status._profile_label_for_home": _status_label,
     "gateway.status.scoped_lock_owner_label": _lock_owner,
     "gateway.run._parse_session_key": _session_key_profile,
-    "hermes_cli._parser.scan_profile_flag": _cli_profile_flag,
+    "aither_cli._parser.scan_profile_flag": _cli_profile_flag,
     "gateway_connections_ssh_remote.backend_profile_arg": _ssh_spawn_arg,
     "gateway_connections_normalize.normalize_ssh_config": _saved_remote_profile,
-    "hermes_cli.gateway._profile_name_from_home": _service_profile_name,
+    "aither_cli.gateway._profile_name_from_home": _service_profile_name,
     "web_routers.status._is_profile_platform_status_key": _status_key,
 }
 
@@ -98,12 +98,12 @@ def test_gate_accepts_exactly_what_the_owner_accepts(gate, monkeypatch):
 def test_launchd_fleet_labels_follow_the_owner(monkeypatch):
     from types import SimpleNamespace
 
-    import hermes_cli.profiles
-    from hermes_cli.gateway import launchd_gateway_labels_for_install
+    import aither_cli.profiles
+    from aither_cli.gateway import launchd_gateway_labels_for_install
 
     profiles = [SimpleNamespace(name=name, is_default=name == "default")
                 for name in ("zz.custom", "work", "default", "Bad Name!", "zz.alpha")]
-    monkeypatch.setattr(hermes_cli.profiles, "list_profiles", lambda: profiles)
+    monkeypatch.setattr(aither_cli.profiles, "list_profiles", lambda: profiles)
 
     assert launchd_gateway_labels_for_install() == ["ai.hermes.gateway", "ai.hermes.gateway-work"]
     monkeypatch.setattr(hermes_constants, "PROFILE_ID_RE", SWAPPED)

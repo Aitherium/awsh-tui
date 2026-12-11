@@ -16,8 +16,8 @@ from fastapi import HTTPException
 from gateway.runtime_ownership import ProfileOwnership
 from gateway.session_authority import LiveSession, SessionAuthority
 from gateway.session_controls import AuthorityConnection
-from hermes_cli.web_models import BulkDeleteSessions, SessionPrune
-from hermes_cli.web_routers import sessions as routes
+from aither_cli.web_models import BulkDeleteSessions, SessionPrune
+from aither_cli.web_routers import sessions as routes
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_holder import raw_holder
 from tests.fixtures.storage_read import session_row
@@ -59,7 +59,7 @@ def home(monkeypatch, tmp_path):
         connection = AuthorityConnection(authority, object(), identity, operator=True)
 
         async def rpc(method, _timeout=None, **params):
-            from hermes_cli.gateway_client import rpc_error
+            from aither_cli.gateway_client import rpc_error
             frame = await connection.dispatch({'id': 1, 'method': method, 'params': params})
             if 'error' in frame:
                 raise rpc_error(frame['error'])
@@ -69,7 +69,7 @@ def home(monkeypatch, tmp_path):
         finally:
             await connection.close()
 
-    from hermes_cli import gateway_client, gateway_runtime
+    from aither_cli import gateway_client, gateway_runtime
     monkeypatch.setattr(gateway_client, 'connect_gateway', owner_socket)
     state = SimpleNamespace(endpoint=object(), state=None, reason_code=None)  # an endpoint pinned to its own home
     monkeypatch.setattr(gateway_runtime, 'discover_gateway_endpoint',
@@ -181,7 +181,7 @@ async def test_a_starting_or_draining_owner_answers_retryable_503(owned, caplog,
     owned.state.endpoint = None
     owned.state.state = state
     owned.state.reason_code = reason
-    with caplog.at_level('WARNING', logger='hermes_cli.web_server'), pytest.raises(HTTPException) as unavailable:
+    with caplog.at_level('WARNING', logger='aither_cli.web_server'), pytest.raises(HTTPException) as unavailable:
         await routes.delete_empty_sessions_endpoint(profile=None)
     assert unavailable.value.status_code == 503 and unavailable.value.detail.startswith(expected)
     assert session_row(owned.handle, 'empty') is not None and not owned.calls
@@ -191,11 +191,11 @@ async def test_a_starting_or_draining_owner_answers_retryable_503(owned, caplog,
 
 @pytest.mark.asyncio
 async def test_a_hand_over_logs_a_refusal_only_when_it_is_the_answer(owned, caplog):
-    with caplog.at_level('WARNING', logger='hermes_cli.web_server'):
+    with caplog.at_level('WARNING', logger='aither_cli.web_server'):
         assert (await routes.delete_empty_sessions_endpoint(profile=None))['deleted'] == 1
     assert not [r for r in caplog.records if 'refused' in r.getMessage()]
     owned.state.endpoint = None
-    with caplog.at_level('WARNING', logger='hermes_cli.web_server'), pytest.raises(HTTPException):
+    with caplog.at_level('WARNING', logger='aither_cli.web_server'), pytest.raises(HTTPException):
         await routes.delete_empty_sessions_endpoint(profile=None)
     assert [r for r in caplog.records if 'session write refused' in r.getMessage()]
 
@@ -203,7 +203,7 @@ async def test_a_hand_over_logs_a_refusal_only_when_it_is_the_answer(owned, capl
 @pytest.mark.asyncio
 async def test_a_hermes_cloud_agent_logs_the_refusal_it_answers(owned, monkeypatch, caplog):
     monkeypatch.setenv('HERMES_HOSTING', 'nous_cloud')
-    with caplog.at_level('WARNING', logger='hermes_cli.web_server'), pytest.raises(HTTPException) as refused:
+    with caplog.at_level('WARNING', logger='aither_cli.web_server'), pytest.raises(HTTPException) as refused:
         await routes.delete_empty_sessions_endpoint(profile=None)
     assert refused.value.status_code == 409 and not owned.calls
     assert [r for r in caplog.records if 'session write refused' in r.getMessage()]
@@ -235,7 +235,7 @@ async def test_on_a_hermes_cloud_agent_the_routes_keep_the_refusal_they_always_g
 
 @pytest.mark.asyncio
 async def test_a_hermes_cloud_agent_that_chose_the_gateway_hands_over_like_any_other(owned, monkeypatch):
-    from hermes_cli import web_server_session_relay as relay
+    from aither_cli import web_server_session_relay as relay
     monkeypatch.setenv('HERMES_HOSTING', 'nous_cloud')
     monkeypatch.setattr(relay, 'sessions_mode', lambda: relay.GATEWAY)  # dashboard.sessions: gateway in its config
     result = await routes.bulk_delete_sessions_endpoint(BulkDeleteSessions(ids=['picked'], profile=None))

@@ -2,7 +2,7 @@
 
 import pytest
 
-from hermes_cli import setup_tts
+from aither_cli import setup_tts
 
 
 @pytest.fixture

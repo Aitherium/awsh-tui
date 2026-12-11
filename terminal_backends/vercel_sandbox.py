@@ -24,8 +24,8 @@ import httpx
 from agent.runtime_scope import bind_state, scope_for_profile
 from agent.secret_scope import (build_profile_secret_scope, get_secret_str, reset_multiplex_context, serves_routed_profile,
                                 set_multiplex_context)
-from hermes_cli.config_defaults import DEFAULT_VERCEL_IMAGE
-from hermes_cli.env_loader import hydrate_profile_secret_sources
+from aither_cli.config_defaults import DEFAULT_VERCEL_IMAGE
+from aither_cli.env_loader import hydrate_profile_secret_sources
 from hermes_constants import get_default_hermes_root, get_hermes_home, hermes_home_key
 from terminal_backends.environment import BaseEnvironment, _update_json_store
 from terminal_backends.environment_output import _ThreadedProcessHandle

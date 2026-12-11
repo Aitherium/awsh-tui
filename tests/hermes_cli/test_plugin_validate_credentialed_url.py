@@ -7,7 +7,7 @@ from pathlib import Path
 
 import hermes_yaml as yaml
 
-from hermes_cli.plugin_validate import validate_plugin_dir
+from aither_cli.plugin_validate import validate_plugin_dir
 
 
 def test_open_credentialed_url_import_is_public(tmp_path: Path):
@@ -16,7 +16,7 @@ def test_open_credentialed_url_import_is_public(tmp_path: Path):
     (root / "plugin.yaml").write_text(
         yaml.safe_dump({"name": "fetcher", "version": "1.0.0", "description": "x"}), encoding="utf-8")
     (root / "__init__.py").write_text(
-        "from hermes_cli.urllib_security import open_credentialed_url\n"
+        "from aither_cli.urllib_security import open_credentialed_url\n"
         "def register(ctx):\n"
         "    pass\n", encoding="utf-8")
 

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 import hermes_yaml as yaml
-from hermes_cli.profiles import create_profile
+from aither_cli.profiles import create_profile
 
 
 @pytest.fixture

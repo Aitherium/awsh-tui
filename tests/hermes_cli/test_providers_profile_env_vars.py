@@ -9,7 +9,7 @@ from agent.models_dev import ProviderInfo
 
 @pytest.mark.parametrize("provider", ["deepinfra", "meta-ai"])
 def test_models_dev_entry_adds_names_but_never_drops_the_profiles(monkeypatch, provider):
-    import hermes_cli.providers as providers_mod
+    import aither_cli.providers as providers_mod
 
     profile = providers_mod._plugin_profile_pdef(provider)
     assert profile is not None and profile.api_key_env_vars and profile.base_url_env_var

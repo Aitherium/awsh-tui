@@ -16,9 +16,9 @@ from pathlib import Path
 import pytest
 
 import hermes_constants
-from hermes_cli.profile_env import is_process_home
+from aither_cli.profile_env import is_process_home
 from agent.secret_scope import serves_routed_profile
-from hermes_cli.env_loader import _process_hermes_home
+from aither_cli.env_loader import _process_hermes_home
 from terminal_backends.local import _is_routed_home
 from tools.mcp.models import _server_key
 

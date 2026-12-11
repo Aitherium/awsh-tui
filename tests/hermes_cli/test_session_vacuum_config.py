@@ -11,13 +11,13 @@ from unittest.mock import MagicMock
 def test_explicit_auto_prune_false_is_respected(monkeypatch, tmp_path: Path):
     """Migration guard: an install that explicitly opted out keeps its choice."""
     import cli
-    import hermes_cli.config
+    import aither_cli.config
     import hermes_constants
 
     session_db = MagicMock()
     session_db.get_meta.return_value = "already-done"
     monkeypatch.setattr(
-        hermes_cli.config,
+        aither_cli.config,
         "load_config",
         lambda: {"sessions": {"auto_prune": False, "retention_days": 90}},
     )
@@ -30,13 +30,13 @@ def test_explicit_auto_prune_false_is_respected(monkeypatch, tmp_path: Path):
 
 def test_cli_auto_maintenance_forwards_vacuum_interval(monkeypatch, tmp_path: Path):
     import cli
-    import hermes_cli.config
+    import aither_cli.config
     import hermes_constants
 
     session_db = MagicMock()
     session_db.get_meta.return_value = "already-done"
     monkeypatch.setattr(
-        hermes_cli.config,
+        aither_cli.config,
         "load_config",
         lambda: {
             "sessions": {

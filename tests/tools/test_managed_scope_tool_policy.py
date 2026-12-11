@@ -1,7 +1,7 @@
 """Administrator (managed-scope) policy must reach the tool-layer readers.
 
 ``/etc/hermes/config.yaml`` is the IT-pushed, user-immutable config layer
-(``hermes_cli/managed_scope.py``). It is merged by ``load_config()`` and by
+(``aither_cli/managed_scope.py``). It is merged by ``load_config()`` and by
 ``load_user_config_effective()``, but NOT by ``read_raw_config()``, which parses the
 user's own ``~/.hermes/config.yaml`` only. Three sandbox/network policy readers in
 ``tools/`` used the raw reader, so a value that exists ONLY in the managed scope was
@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import pytest
 
-from hermes_cli import managed_scope
+from aither_cli import managed_scope
 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 from terminal_backends import credential_files, env_passthrough
 from utils import url_safety
@@ -59,8 +59,8 @@ def managed_profile(tmp_path, monkeypatch):
 
 def test_managed_layer_is_the_only_source(managed_profile):
     """Guard for the fixture itself: the policy keys exist ONLY in the managed layer."""
-    from hermes_cli.config import read_raw_config
-    from hermes_cli.config_effective import load_user_config_effective
+    from aither_cli.config import read_raw_config
+    from aither_cli.config_effective import load_user_config_effective
 
     raw = read_raw_config()
     assert raw.get("security") is None and raw.get("terminal") is None

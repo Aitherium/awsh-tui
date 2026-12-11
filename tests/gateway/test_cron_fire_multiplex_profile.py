@@ -98,11 +98,11 @@ def _multiplexed_app(monkeypatch, root: Path, worker: Path) -> web.Application:
     adapter = APIServerAdapter(PlatformConfig(enabled=True, extra={"key": "sk-secret"}))
     adapter.gateway_runner = SimpleNamespace(config=GatewayConfig(multiplex_profiles=True), adapters={})
     monkeypatch.setattr(
-        "hermes_cli.profiles.profiles_to_serve",
+        "aither_cli.profiles.profiles_to_serve",
         lambda multiplex: [("default", root), ("worker", worker)],
     )
     monkeypatch.setattr(
-        "hermes_cli.profiles.get_profile_dir",
+        "aither_cli.profiles.get_profile_dir",
         lambda name: root if name == "default" else worker,
     )
     ss.set_multiplex_active(True)

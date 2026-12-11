@@ -25,8 +25,8 @@ from unittest.mock import patch
 import pytest
 
 from agent import shell_hooks
-from hermes_cli import hooks as hooks_cli
-from hermes_cli import profiles_run_elsewhere as pre
+from aither_cli import hooks as hooks_cli
+from aither_cli import profiles_run_elsewhere as pre
 from tools import context as policy
 
 PLUGIN = "sandbox-plugin"
@@ -85,7 +85,7 @@ def _deny_marker_folder(monkeypatch) -> None:
 def _hooks_test(program: Path) -> str:
     config = {"hooks": {"on_session_start": [{"command": str(program)}]}, "hooks_auto_accept": True}
     out = io.StringIO()
-    with patch("hermes_cli.config.load_config", return_value=config), redirect_stdout(out):
+    with patch("aither_cli.config.load_config", return_value=config), redirect_stdout(out):
         hooks_cli.hooks_command(SimpleNamespace(hooks_action="test", event="on_session_start",
                                                 for_tool=None, payload_file=None))
     return out.getvalue()
@@ -268,7 +268,7 @@ def test_a_marked_profiles_password_manager_binary_is_not_run(home, tmp_path):
 # -- `hermes secrets <source> <verb>` -----------------------------------------------------------------
 
 def _secrets_verb(*argv: str) -> argparse.Namespace:
-    from hermes_cli.subcommands.secrets import build_secrets_parser
+    from aither_cli.subcommands.secrets import build_secrets_parser
 
     parser = argparse.ArgumentParser()
     build_secrets_parser(parser.add_subparsers(dest="command"))
@@ -302,7 +302,7 @@ def test_secrets_verbs_start_no_program_for_a_marked_profile(home, tmp_path, cap
 def test_send_loads_and_sends_nothing_for_a_marked_profile(home, monkeypatch, capsys):
     """``hermes send`` messages a platform with the home's credentials, and has its own loader for
     the home's ``.env``: for a marked profile it is refused before that loader runs."""
-    from hermes_cli import send_cmd
+    from aither_cli import send_cmd
 
     monkeypatch.delenv("MH2_SEND_TOKEN", raising=False)
     (home / "profiles" / "ops" / ".env").write_text("MH2_SEND_TOKEN=from-the-home\n", encoding="utf-8")
@@ -322,7 +322,7 @@ def test_send_loads_and_sends_nothing_for_a_marked_profile(home, monkeypatch, ca
 
 def _probe(config: dict) -> BaseException | None:
     pytest.importorskip("mcp")
-    from hermes_cli.mcp_config import _probe_single_server
+    from aither_cli.mcp_config import _probe_single_server
 
     try:
         _probe_single_server("probe", config, connect_timeout=5)
@@ -360,7 +360,7 @@ def test_mcp_login_clears_no_token_and_calls_no_server_for_a_marked_profile(home
     """``mcp login`` / ``reauth`` drop the stored tokens, and the device flow asks the entry's server
     for a code, before the probe would refuse."""
     pytest.importorskip("mcp")
-    from hermes_cli import mcp_config
+    from aither_cli import mcp_config
     from tools.mcp import auth as mcp_oauth
     from tools.mcp.auth import flows as mcp_oauth_device
 
@@ -385,7 +385,7 @@ def test_mcp_add_asks_and_saves_nothing_for_a_marked_profile(home, tmp_path, mon
     failed connection and ``mcp add`` offers to save the entry anyway; for an HTTP server it has by
     then asked for a token and written it to the home's ``.env``."""
     pytest.importorskip("mcp")
-    from hermes_cli import cli_output, mcp_config
+    from aither_cli import cli_output, mcp_config
 
     program, ran = _program(tmp_path, "mcp-server")
     asked: list = []

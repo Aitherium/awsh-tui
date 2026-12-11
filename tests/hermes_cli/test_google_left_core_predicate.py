@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from hermes_cli.left_core_migration import google_in_use
-from hermes_cli.left_core_migration.provider_use import _GOOGLE_PROVIDERS
+from aither_cli.left_core_migration import google_in_use
+from aither_cli.left_core_migration.provider_use import _GOOGLE_PROVIDERS
 
 
 @pytest.mark.parametrize("alias", _GOOGLE_PROVIDERS)
@@ -103,7 +103,7 @@ def test_custom_loopback_base_url_prevents_gemini_env_key_trigger(tmp_path):
 
 
 def test_google_left_core_row_registered_and_preserves_openai_compat_exclusion(tmp_path):
-    from hermes_cli.left_core_migration import LEFT_CORE, feature_in_use
+    from aither_cli.left_core_migration import LEFT_CORE, feature_in_use
 
     row = next(f for f in LEFT_CORE if f.plugin == "google")
     assert row.plugin_key == "model-providers/google"

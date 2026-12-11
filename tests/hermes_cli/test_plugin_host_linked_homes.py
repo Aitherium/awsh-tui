@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import hermes_yaml as yaml
 import pytest
 
-from hermes_cli import plugins as plugins_mod
-from tests.hermes_cli.plugin_host_support import (
+from aither_cli import plugins as plugins_mod
+from tests.aither_cli.plugin_host_support import (
     MODEL_PROVIDER_PLUGIN,
     _home_with_plugins,
     _hosted_model_provider,
@@ -20,7 +20,7 @@ from tests.hermes_cli.plugin_host_support import (
 def test_a_marked_profile_linked_out_of_the_root_does_not_get_its_own_launcher(tmp_path, monkeypatch):
     """``hermes -p ops`` names the home ``<root>/profiles/ops``, a link to a directory outside the root;
     discovery binds the directory it leads to, where no marker folder is. The marker is asked by the name."""
-    from hermes_cli import profiles_run_elsewhere as pre
+    from aither_cli import profiles_run_elsewhere as pre
 
     outside = _home_with_plugins(tmp_path / "outside", monkeypatch, {"quietprobe": "def register(ctx):\n    pass\n"})
     ran = tmp_path / "launcher.ran"
@@ -48,7 +48,7 @@ def test_a_marked_profile_linked_out_of_the_root_does_not_get_its_own_launcher(t
 
 def _marked_profile_linked_out_of_the_root(tmp_path, monkeypatch, plugins: dict, settings: dict):
     """``<root>/profiles/ops`` links to a directory outside the root and is marked; HERMES_HOME names it."""
-    from hermes_cli import profiles_run_elsewhere as pre
+    from aither_cli import profiles_run_elsewhere as pre
 
     outside = _home_with_plugins(tmp_path / "outside", monkeypatch, plugins)
     (outside / "config.yaml").write_text(yaml.safe_dump({"plugins": {
@@ -69,7 +69,7 @@ def test_plugin_discovery_for_a_marked_linked_profile_runs_under_the_name_its_ma
     model providers and so extracts a hosted one) asks the marker about the home it is bound to."""
     seen = tmp_path / "seen.txt"
     _marked_profile_linked_out_of_the_root(tmp_path, monkeypatch, {"markprobe": (
-        "from hermes_cli.profiles_run_elsewhere import run_elsewhere_refusal\n"
+        "from aither_cli.profiles_run_elsewhere import run_elsewhere_refusal\n"
         f"def register(ctx):\n    open({str(seen)!r}, 'w').write(str(run_elsewhere_refusal() is not None))\n")},
         {"isolation": "in_process"})
     manager = plugins_mod.get_plugin_manager()
@@ -146,7 +146,7 @@ def test_a_marked_linked_profiles_provider_extraction_child_runs_under_the_name_
     plugin_dir.mkdir(parents=True)
     (plugin_dir / "plugin.yaml").write_text("name: hostmodel\nkind: model-provider\n", encoding="utf-8")
     (plugin_dir / "__init__.py").write_text(
-        "from hermes_cli.profiles_run_elsewhere import run_elsewhere_refusal as _refusal\n"
+        "from aither_cli.profiles_run_elsewhere import run_elsewhere_refusal as _refusal\n"
         f"open({str(seen)!r}, 'w').write(str(_refusal() is not None))\n" + MODEL_PROVIDER_PLUGIN, encoding="utf-8")
     try:
         assert providers.get_provider_profile("hostmodel") is not None
@@ -192,7 +192,7 @@ def test_a_marked_linked_profile_opened_by_a_relative_name_finds_its_marker_afte
 
     seen = tmp_path / "seen.txt"
     _marked_profile_linked_out_of_the_root(tmp_path, monkeypatch, {"markprobe": (
-        "from hermes_cli.profiles_run_elsewhere import run_elsewhere_refusal\n"
+        "from aither_cli.profiles_run_elsewhere import run_elsewhere_refusal\n"
         f"def register(ctx):\n    open({str(seen)!r}, 'w').write(str(run_elsewhere_refusal() is not None))\n")},
         {"isolation": "in_process"})
     (tmp_path / "later").mkdir()
@@ -220,8 +220,8 @@ def test_a_linked_profile_marked_under_its_new_name_after_a_rename_is_found_by_t
     entry leading to the same directory that is not a live profile id (sorted ahead of the new name) is not
     taken for it, a name that appears after a lookup found none is still found, and a new name spelled in
     capitals is read as the marker lookup reads it."""
-    from hermes_cli import profiles_run_elsewhere as pre
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli import profiles_run_elsewhere as pre
+    from aither_cli.plugins_loader import PluginHomeMoved
     from hermes_constants import mark_named_profile_deleted
     from tests.waiting import wait_until
     from tools.registry import registry
@@ -277,7 +277,7 @@ def test_a_linked_profile_marked_under_its_new_name_after_a_rename_is_found_by_t
 def test_a_host_whose_new_home_failed_to_bind_binds_it_on_the_next_start(tmp_path, monkeypatch):
     """A start that moves the host to the manager's current home and fails to build that home's context leaves
     the next start to build it again, instead of starting under the context of the home it left."""
-    from hermes_cli.plugin_host import PluginHost
+    from aither_cli.plugin_host import PluginHost
     from hermes_constants import get_hermes_home
 
     target = _home_with_plugins(tmp_path / "outside", monkeypatch, {})
@@ -378,7 +378,7 @@ def test_a_caller_bound_through_a_moving_profile_link_lends_its_values_to_no_hos
     import contextlib
 
     from agent import secret_scope as ss
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli.plugins_loader import PluginHomeMoved
     from hermes_constants import hermes_home_key
     from tui_gateway import server
 
@@ -454,7 +454,7 @@ def test_a_secondary_hosts_child_takes_no_launch_only_value_after_the_launch_lin
     bound to the secondary starts it or not."""
     import contextlib
 
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
     from hermes_constants import hermes_home_key
     from tui_gateway import server
 
@@ -515,7 +515,7 @@ def test_a_launch_body_bound_while_the_process_link_pointed_elsewhere_gives_the_
     """A launch-profile body that bound while the process's own link pointed at another directory holds that
     directory's ``.env``. If the link is back before the launch host starts, the host reads the launch profile's own
     files, not the body's values."""
-    from hermes_cli.web_server_profiles import _config_profile_scope
+    from aither_cli.web_server_profiles import _config_profile_scope
     from hermes_constants import hermes_home_key
     from tui_gateway import server
 
@@ -566,9 +566,9 @@ def test_a_host_start_asks_about_its_launcher_for_the_home_it_starts_in(tmp_path
     """One start, one home: a profile name that moves while the host starts does not give the launcher check a
     different home from the one the host's environment and working directory were built for, and the start is
     refused once that name leads elsewhere (Greptile on #159450: it read the other directory's files)."""
-    from hermes_cli import plugin_isolation
-    from hermes_cli.plugin_host import PluginHost
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli import plugin_isolation
+    from aither_cli.plugin_host import PluginHost
+    from aither_cli.plugins_loader import PluginHomeMoved
 
     target = _home_with_plugins(tmp_path / "outside", monkeypatch, {})
     profiles = tmp_path / "root" / "profiles"
@@ -649,7 +649,7 @@ def test_a_hosted_model_providers_address_names_the_installation_its_profiles_we
     by the plugin's directory. Both name one installation: a profile link repointed while the extraction runs,
     then restored, leaves the provider runnable, never addressed at the other directory's copy of the path."""
     import providers
-    from hermes_cli import plugin_host_profiles
+    from aither_cli import plugin_host_profiles
 
     target = _home_with_plugins(tmp_path / "outside", monkeypatch, {})
     _hosted_model_provider(target)
@@ -720,8 +720,8 @@ def test_a_hosted_model_provider_whose_install_link_was_removed_stays_removed_af
 def test_a_recall_matched_by_the_recorded_repo_refuses_a_linked_profiles_plugin(tmp_path, monkeypatch):
     """Discovery records a linked profile's plugins under its directory while code runs under its name; the
     installer's record is still found, so a kill-list entry matching only the recorded repo refuses the load."""
-    from hermes_cli import plugins_cmd_catalog
-    from hermes_cli.plugin_catalog import RemovedEntry
+    from aither_cli import plugins_cmd_catalog
+    from aither_cli.plugin_catalog import RemovedEntry
 
     target = _home_with_plugins(tmp_path / "outside", monkeypatch, {"recalled": "def register(ctx):\n    pass\n"},
                                 isolation="in_process")
@@ -753,8 +753,8 @@ def test_a_linked_profile_whose_link_moves_while_its_manager_is_kept_gets_its_ho
     runs under. With no name leading to the directory, the crashed host's plugin is unloaded and stays down."""
     import signal
 
-    from hermes_cli.plugins_loader import PluginHomeMoved, _plugin_home_scope
-    from hermes_cli.profiles import get_active_profile_name
+    from aither_cli.plugins_loader import PluginHomeMoved, _plugin_home_scope
+    from aither_cli.profiles import get_active_profile_name
     from tests.waiting import wait_until
     from tools.registry import registry
 

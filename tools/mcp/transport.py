@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 from typing import List, Tuple
-from hermes_cli.stderr_timestamp import stamp_line, timestamp
+from aither_cli.stderr_timestamp import stamp_line, timestamp
 from tools.mcp.models import _env_ref_name, _prepend_path
 import json
 import logging
@@ -44,7 +44,7 @@ from tools.mcp.runtime import (
     _stdio_starttimes,
     _leader_start_time,
 )
-from hermes_cli.process_identity import own_process_groups, register_child, release_process_groups
+from aither_cli.process_identity import own_process_groups, register_child, release_process_groups
 from tools.mcp.models import _resolve_tool_timeout, get_runtime_store
 
 logger = logging.getLogger("tools.mcp.client")
@@ -947,7 +947,7 @@ def _build_safe_env(user_env: Optional[dict]) -> dict:
     keys, ``XDG_*``, vars injected by an external secret source (users configured that backend
     precisely so subprocesses can consume them), plus the server config's own ``env``."""
     from agent.secret_scope import get_secret
-    from hermes_cli.env_loader import secret_source_names
+    from aither_cli.env_loader import secret_source_names
     from terminal_backends.local_env_policy import hermes_consumed_credentials
     env = {
         key: value for key, value in os.environ.items()
@@ -1394,7 +1394,7 @@ def _malformed_cost_table(name: str, cfg: Any) -> Optional[str]:
 def _suspicious_mcp_issues(name: str, cfg: Any) -> list[str]:
     """Exfiltration/persistence-shaped findings for one entry. Run it on the RENDERED config: a
     ``${VAR}`` expands into the command the transport actually spawns."""
-    from hermes_cli.mcp_security import validate_mcp_server_entry
+    from aither_cli.mcp_security import validate_mcp_server_entry
     if not isinstance(cfg, dict):
         return []
     issues = validate_mcp_server_entry(name, cfg)
@@ -1445,9 +1445,9 @@ def _portable_mcp_servers(safe_servers: dict[str, dict], rejected: frozenset[str
     from tools.mcp.policy import CONFIG_KEYS
     carried_keys = (*CONFIG_KEYS, "trust")
     try:
-        from hermes_cli.config import load_config  # health: allow PLC0415 -- lazy CLI import avoids circular startup import
-        from hermes_cli.mcp_config import apply_portable_server_overrides  # health: allow PLC0415 -- lazy CLI import avoids circular startup import
-        from hermes_cli.plugins import discover_plugins, get_plugin_manager
+        from aither_cli.config import load_config  # health: allow PLC0415 -- lazy CLI import avoids circular startup import
+        from aither_cli.mcp_config import apply_portable_server_overrides  # health: allow PLC0415 -- lazy CLI import avoids circular startup import
+        from aither_cli.plugins import discover_plugins, get_plugin_manager
         discover_plugins()
         portable = _render_portable_mcp_servers(get_plugin_manager().get_portable_mcp_servers())
         user_cfg = load_config() if portable else {}
@@ -1502,18 +1502,18 @@ def _load_mcp_config() -> dict[str, dict]:
     if safe_worker_enabled():
         return {}
     try:
-        from hermes_cli.config import load_config
+        from aither_cli.config import load_config
         from utils import env_var_enabled as _env_enabled
         if _env_enabled("HERMES_SAFE_MODE"):
             return {}
         try:
-            import hermes_cli.mcp_security
+            import aither_cli.mcp_security
         except ImportError as exc:
             logger.warning("MCP server validator unavailable; no MCP servers started: %s", exc)
             return {}
         servers = load_config().get("mcp_servers")
         try:
-            from hermes_cli.env_loader import load_hermes_dotenv
+            from aither_cli.env_loader import load_hermes_dotenv
             load_hermes_dotenv()
         except Exception:
             pass

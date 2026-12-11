@@ -18,8 +18,8 @@ LABS = "https://github.com/NousResearch/hermes-labs-plugins"
 @pytest.fixture
 def fixture_catalog(monkeypatch):
     """A small catalog, one entry per rule the list applies, instead of the shipped one."""
-    from hermes_cli import plugin_catalog
-    from hermes_cli.plugin_catalog import PluginCatalogEntry
+    from aither_cli import plugin_catalog
+    from aither_cli.plugin_catalog import PluginCatalogEntry
 
     def entry(name, tier, repo="https://github.com/NousResearch/hermes-official-plugins", category="platform"):
         return PluginCatalogEntry(name=name, repo=repo, sha="1" * 40, description=f"{name} platform. More words.",
@@ -34,7 +34,7 @@ def fixture_catalog(monkeypatch):
 
 
 def test_only_supported_catalog_platforms_are_offered_not_labs_or_community(fixture_catalog):
-    from hermes_cli.catalog_platform_listing import available_catalog_platforms, install_catalog_platform
+    from aither_cli.catalog_platform_listing import available_catalog_platforms, install_catalog_platform
 
     rows = {row.name: row for row in available_catalog_platforms(provided=())}
     # Hermes Labs, community and non-platform entries are not setup picks: the plugin browser has them.
@@ -50,7 +50,7 @@ def test_only_supported_catalog_platforms_are_offered_not_labs_or_community(fixt
 
 
 def test_setup_menu_lists_catalog_platforms_and_lazy_off_says_why(fixture_catalog):
-    from hermes_cli import gateway
+    from aither_cli import gateway
 
     rows = gateway._all_platforms(catalog=True)
     pick = next(p for p in rows if p["key"] == "chatone" and p.get("_catalog_platform"))
@@ -59,15 +59,15 @@ def test_setup_menu_lists_catalog_platforms_and_lazy_off_says_why(fixture_catalo
     assert not any(p.get("_catalog_platform") for p in gateway._all_platforms())  # summaries: no progress
 
     (get_hermes_home() / "config.yaml").write_text("security:\n  allow_lazy_installs: false\n", encoding="utf-8")
-    from hermes_cli.catalog_platform_listing import install_catalog_platform
+    from aither_cli.catalog_platform_listing import install_catalog_platform
     refused = install_catalog_platform("chatone")
     assert refused["ok"] is False and "allow_lazy_installs is off" in refused["error"]
     assert refused["install_command"] == "hermes plugins install chatone"
 
 
 def test_platform_plugin_installed_after_import_is_labelled_and_masked():
-    from hermes_cli.web_routers.messaging import _messaging_env_info
-    from hermes_cli.web_server_messaging import _messaging_platform_catalog
+    from aither_cli.web_routers.messaging import _messaging_env_info
+    from aither_cli.web_server_messaging import _messaging_platform_catalog
 
     plugin_dir = get_hermes_home() / "plugins" / "lateplat"
     plugin_dir.mkdir(parents=True)
@@ -112,7 +112,7 @@ def _install_late_platform(dir_name: str, platform: str, *, catalog_name: str = 
 
 
 def test_channels_page_open_before_an_install_elsewhere_lists_it_on_the_next_read():
-    from hermes_cli.web_server_messaging import _messaging_platform_catalog
+    from aither_cli.web_server_messaging import _messaging_platform_catalog
 
     assert "lateplug" not in {card["id"] for card in _messaging_platform_catalog()}  # discovery ran, cached
     _install_late_platform("lateplug", "lateplug")
@@ -120,8 +120,8 @@ def test_channels_page_open_before_an_install_elsewhere_lists_it_on_the_next_rea
 
 
 def test_install_between_a_backends_start_and_its_first_channels_read_is_listed():
-    from hermes_cli.plugins import discover_plugins
-    from hermes_cli.web_server_messaging import _messaging_platform_catalog
+    from aither_cli.plugins import discover_plugins
+    from aither_cli.web_server_messaging import _messaging_platform_catalog
 
     discover_plugins()  # the backend's start loads the plugins of that moment
     _install_late_platform("lateplug", "lateplug")  # the background default install lands
@@ -135,8 +135,8 @@ def test_first_channels_read_keeps_the_plugins_a_backend_loaded_at_start(home_na
     current and loads nothing again: a second load leaves those objects on one copy of the plugin's
     modules and every later import on another. ``HERMES_HOME=./root`` is supported and names the
     directory the plugin manager holds by its full path: the read compares the tree as the load saw it."""
-    from hermes_cli.plugins import discover_plugins
-    from hermes_cli.web_server_messaging import _messaging_platform_catalog
+    from aither_cli.plugins import discover_plugins
+    from aither_cli.web_server_messaging import _messaging_platform_catalog
 
     if home_named == "relative to the working directory":
         home = get_hermes_home()
@@ -159,7 +159,7 @@ def test_first_channels_read_keeps_the_plugins_a_backend_loaded_at_start(home_na
 
 
 def test_catalog_platform_installed_by_another_process_is_not_offered_and_install_says_already(fixture_catalog):
-    from hermes_cli.catalog_platform_listing import available_catalog_platforms, install_catalog_platform
+    from aither_cli.catalog_platform_listing import available_catalog_platforms, install_catalog_platform
 
     assert "chatone" in {row.name for row in available_catalog_platforms()}  # the page drew it as installable
     _install_late_platform("chatone", "chatone", catalog_name="chatone")  # the background default install lands
@@ -172,8 +172,8 @@ def test_catalog_platform_installed_by_another_process_is_not_offered_and_instal
 def test_an_installed_labs_platform_keeps_its_channel_card(fixture_catalog):
     # A home that already has a Hermes Labs platform (installed by hand or by the left-core migration)
     # configures it like any other: only the not-installed offer leaves out Labs.
-    from hermes_cli.catalog_platform_listing import available_catalog_platforms
-    from hermes_cli.web_server_messaging import _messaging_platform_catalog
+    from aither_cli.catalog_platform_listing import available_catalog_platforms
+    from aither_cli.web_server_messaging import _messaging_platform_catalog
 
     _install_late_platform("labschat", "labschat", catalog_name="labschat", repo=LABS)
     assert "labschat" in {card["id"] for card in _messaging_platform_catalog()}
@@ -183,7 +183,7 @@ def test_an_installed_labs_platform_keeps_its_channel_card(fixture_catalog):
 def test_channels_page_poll_signature_moves_when_a_platform_plugin_lands_elsewhere():
     import asyncio
 
-    from hermes_cli.web_routers.messaging import get_messaging_platforms_signature
+    from aither_cli.web_routers.messaging import get_messaging_platforms_signature
 
     def poll():
         return asyncio.run(get_messaging_platforms_signature())["signature"]

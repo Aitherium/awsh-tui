@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.profile_identity import _migrate_profile_identity, _purge_profile_identity
+from aither_cli.profile_identity import _migrate_profile_identity, _purge_profile_identity
 from persistence.sqlite._backend import translated
 from persistence.sqlite.housekeeping.profile_identity import SQLiteProfileIdentityRepository
 from persistence_assembly import open_persistence, profile_scope

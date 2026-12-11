@@ -6,7 +6,7 @@ not on the published plugin API. A core PR that removes or renames such a module
 plugin on the next release, and nothing in this repository's CI sees it (the plugin's code is not here).
 
 ``catalog_core_imports/*.json`` records, per catalog entry at its pinned sha, every Hermes import the
-plugin makes (``hermes_cli.plugin_validate_private_imports.hermes_import_sites``, the parser
+plugin makes (``aither_cli.plugin_validate_private_imports.hermes_import_sites``, the parser
 ``hermes plugins validate`` uses). Two commands:
 
 ``build [NAME ...]``  fetches the ``.py`` files of each entry at its pin (only the entries whose pin
@@ -54,7 +54,7 @@ if str(ROOT) not in sys.path:
 
 from hermes_agent.compat.finder import current_name
 from hermes_agent.compat.paths import moves_from_source
-from hermes_cli.plugin_validate_private_imports import (
+from aither_cli.plugin_validate_private_imports import (
     CoreImports,
     ImportBranch,
     ImportChoice,
@@ -188,7 +188,7 @@ def index_entry(entry, work: Path) -> Row:
 
 
 def build(names: list[str], rebuild_all: bool, jobs: int) -> int:
-    from hermes_cli.plugin_catalog import load_catalog
+    from aither_cli.plugin_catalog import load_catalog
 
     catalog = {e.name: e for e in load_catalog(CATALOG)}
     old = read_index()
@@ -472,7 +472,7 @@ def report(found: list[Break], catalog: dict, public_api: frozenset) -> str:
              f"that {len(plugins)} pinned catalog plugin{'s' if len(plugins) != 1 else ''} import. Merging it "
              "breaks them for every user on the next release.", "",
              "**Core names the plugins need** (private: needs a public interface; public API: already published in "
-             "hermes_cli/data/plugin_api.json, so removing it breaks the plugin compat contract):", ""]
+             "aither_cli/data/plugin_api.json, so removing it breaks the plugin compat contract):", ""]
     for target in sorted(by_target, key=lambda t: (-len(by_target[t]), t)):
         public = "public API" if is_public_import(sites[target].module, sites[target].name, public_api) else "private"
         users = sorted(by_target[target])
@@ -519,7 +519,7 @@ def _publish_warning(text: str, found: list[Break]) -> None:
 
 def _public_api(tree: Tree) -> frozenset:
     """``plugin_api.json``'s entries as ``tree`` has them (empty when it has none)."""
-    path = "hermes_cli/data/plugin_api.json"
+    path = "aither_cli/data/plugin_api.json"
     if path not in tree.files:
         return frozenset()
     return frozenset(entry for group in json.loads(tree.read(path))["groups"] for entry in group["entries"])
@@ -527,7 +527,7 @@ def _public_api(tree: Tree) -> frozenset:
 
 def check(base_rev: str, head_rev: str) -> int:
     """Always 0: a break is reported as a warning, never a failure."""
-    from hermes_cli.plugin_catalog import load_catalog
+    from aither_cli.plugin_catalog import load_catalog
 
     index = read_index()
     base = Tree(ROOT, base_rev)

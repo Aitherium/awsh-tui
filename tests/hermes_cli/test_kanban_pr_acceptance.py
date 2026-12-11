@@ -7,8 +7,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from hermes_cli import kanban_db as kb
-from hermes_cli.kanban_db_connect import connect
+from aither_cli import kanban_db as kb
+from aither_cli.kanban_db_connect import connect
 
 
 @pytest.fixture
@@ -224,7 +224,7 @@ def test_gh_env_carries_only_gh_credentials_not_the_whole_profile_scope(tmp_path
     """#134669: gh needs only its own login, so the child env must not overlay the assignee
     profile's entire secret scope — provider keys and adapter secrets stay out — while the
     #122689 identity guarantees still hold (the assignee's own GH_TOKEN wins over ambient)."""
-    from hermes_cli.kanban_pr_acceptance import _gh_env
+    from aither_cli.kanban_pr_acceptance import _gh_env
 
     launch_home = tmp_path / "home"
     launch_home.mkdir(parents=True)
@@ -252,7 +252,7 @@ def test_enterprise_only_profile_still_gets_the_fail_closed_pin(tmp_path, monkey
     """Every acceptance call targets github.com, where gh ignores the enterprise token vars and
     GH_HOST. A profile holding only an enterprise login therefore has no github.com login: it
     must get the pin, not fall through to the launcher's ~/.config/gh/hosts.yml (#134669)."""
-    from hermes_cli.kanban_pr_acceptance import _gh_env
+    from aither_cli.kanban_pr_acceptance import _gh_env
 
     launch_home = tmp_path / "home"
     launch_home.mkdir(parents=True)
@@ -274,7 +274,7 @@ def test_gh_env_drops_ambient_enterprise_login_on_loginless_profile(tmp_path, mo
     GHE token (the launcher's) surviving into a routed profile with no gh login of its
     own would satisfy the fail-closed check and run gh as the launcher — the #122689
     identity leak for GitHub Enterprise. The trio must be dropped, and the pin must fire."""
-    from hermes_cli.kanban_pr_acceptance import _gh_env
+    from aither_cli.kanban_pr_acceptance import _gh_env
 
     launch_home = tmp_path / "home"
     launch_home.mkdir(parents=True)
@@ -298,7 +298,7 @@ def test_gh_env_drops_ambient_enterprise_login_on_loginless_profile(tmp_path, mo
 def test_gh_env_keeps_the_assignee_profiles_own_proxy(tmp_path, monkeypatch):
     """A routed child loses the launcher's .env, so a proxy in the assignee's own .env must still
     reach gh or it cannot reach github.com; a proxy is not a login, so the pin still fires."""
-    from hermes_cli.kanban_pr_acceptance import _gh_env
+    from aither_cli.kanban_pr_acceptance import _gh_env
 
     launch_home = tmp_path / "home"
     launch_home.mkdir(parents=True)
@@ -317,7 +317,7 @@ def test_gh_env_keeps_the_assignee_profiles_own_proxy(tmp_path, monkeypatch):
 def test_gh_env_empty_transport_var_in_assignee_env_clears_the_inherited_one(tmp_path, monkeypatch):
     """``NO_PROXY=`` in the assignee's .env clears a shell-wide ``NO_PROXY=*`` (else gh would bypass
     the assignee's proxy); an empty login key still is no login, so the pin fires."""
-    from hermes_cli.kanban_pr_acceptance import _gh_env
+    from aither_cli.kanban_pr_acceptance import _gh_env
 
     launch_home = tmp_path / "home"
     launch_home.mkdir(parents=True)

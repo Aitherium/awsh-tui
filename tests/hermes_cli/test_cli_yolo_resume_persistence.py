@@ -26,7 +26,7 @@ import pytest
 import approval.gate as approval_module
 from approval import context as approval_context
 from cli import HermesCLI
-from hermes_cli.gateway_session_store import GatewaySessionStore
+from aither_cli.gateway_session_store import GatewaySessionStore
 from tests.fixtures.storage_read import session_row
 from tests.fixtures.storage_seed import seed_session
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle

@@ -23,15 +23,15 @@ def _stage(home, *names):
 
 
 def _picker(**kw):
-    from hermes_cli.model_switch_providers import list_picker_providers
+    from aither_cli.model_switch_providers import list_picker_providers
 
     return list_picker_providers(include_moa=True, non_blocking_catalogs=True,
                                  probe_custom_providers=False, **kw)
 
 
 def test_chat_picker_lists_the_same_local_row_as_the_desktop_payload(hermes_home):
-    from hermes_cli.inventory import build_models_payload, load_picker_context
-    from hermes_cli.providers import resolve_provider_full
+    from aither_cli.inventory import build_models_payload, load_picker_context
+    from aither_cli.providers import resolve_provider_full
 
     _stage(hermes_home, "Qwen3-4B-Instruct-2507-UD-Q8_K_XL", "Local-Model-X")
     rows = {r["slug"]: r for r in _picker()}
@@ -59,10 +59,10 @@ def test_excluded_local_provider_stays_hidden_and_the_row_obeys_max_models(herme
 
 def test_a_saved_endpoint_elsewhere_sharing_model_names_keeps_its_row(hermes_home, monkeypatch):
     """Only a custom row AT the managed server is the Local row's duplicate."""
-    from hermes_cli.inventory import ConfigContext, inject_local_runtime_row
+    from aither_cli.inventory import ConfigContext, inject_local_runtime_row
 
     _stage(hermes_home, "M")
-    monkeypatch.setattr("hermes_cli.local_runtime.endpoint._state_endpoint",
+    monkeypatch.setattr("aither_cli.local_runtime.endpoint._state_endpoint",
                         lambda: {"base_url": "http://127.0.0.1:18434/v1", "api_key": "k"})
     ctx = ConfigContext(current_provider="llamacpp", current_model="M", current_base_url="",
                         user_providers={}, custom_providers=[])

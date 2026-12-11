@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from hermes_cli.kanban_workflow import ARCHIVED, DEFAULT_WORKFLOW
+from aither_cli.kanban_workflow import ARCHIVED, DEFAULT_WORKFLOW
 
 KANBAN_LIST_DEFAULT_LIMIT = 50
 KANBAN_LIST_MAX_LIMIT = 200

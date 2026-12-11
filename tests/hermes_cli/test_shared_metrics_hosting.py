@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.observability import shared_metrics_contract as contract
-from hermes_cli.observability.shared_metrics import SharedMetricsStore
-from hermes_cli.observability.shared_metrics_snapshot import collect_install_snapshot
+from aither_cli.observability import shared_metrics_contract as contract
+from aither_cli.observability.shared_metrics import SharedMetricsStore
+from aither_cli.observability.shared_metrics_snapshot import collect_install_snapshot
 
 SCHEMA_PATH = (
-    Path(__file__).resolve().parents[2] / "hermes_cli" / "observability" / "schemas"
+    Path(__file__).resolve().parents[2] / "aither_cli" / "observability" / "schemas"
     / "hermes.shared_metrics.v4.schema.json"
 )
 RESOURCE = {"architecture": "x86_64", "hermes_version": "test", "install_method": "git", "os_family": "linux"}

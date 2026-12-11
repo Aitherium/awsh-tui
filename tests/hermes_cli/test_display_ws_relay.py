@@ -1,4 +1,4 @@
-"""``/api/display/ws`` on a standalone serve that relays ``/api/ws`` (``hermes_cli.web_server_display_relay``).
+"""``/api/display/ws`` on a standalone serve that relays ``/api/ws`` (``aither_cli.web_server_display_relay``).
 
 ``display.observe`` runs on the gateway there, so the gateway holds the viewer's ticket. The viewer
 socket is piped to the gateway's own ``/api/display/ws``, here a real WebSocket server: RFB frames
@@ -20,11 +20,11 @@ from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 from websockets.sync.server import serve
 
-from hermes_cli import web_server_session_relay as relay_mod
-from hermes_cli.dashboard_auth import ws_tickets
-from hermes_cli.gateway_runtime import GatewayDiscovery
-from hermes_cli.web_routers import display
-from tests.hermes_cli.test_webapp_sign_out_sockets import _close_code
+from aither_cli import web_server_session_relay as relay_mod
+from aither_cli.dashboard_auth import ws_tickets
+from aither_cli.gateway_runtime import GatewayDiscovery
+from aither_cli.web_routers import display
+from tests.aither_cli.test_webapp_sign_out_sockets import _close_code
 
 #: Bigger than one ``websockets`` default frame limit (1 MiB): a full-screen framebuffer update.
 _FRAME = os.urandom(3 * 1024 * 1024 + 7)
@@ -86,7 +86,7 @@ def gateway():
 @pytest.fixture
 def boundary(monkeypatch):
     """The dashboard's Host/Origin policy reads ``web_server.app.state``: an open loopback listener."""
-    from hermes_cli import web_server
+    from aither_cli import web_server
     monkeypatch.setattr(web_server.app.state, "auth_required", False, raising=False)
     monkeypatch.setattr(web_server.app.state, "bound_host", None, raising=False)
     monkeypatch.setattr(web_server, "_SESSION_TOKEN", "a" * 43)
@@ -192,7 +192,7 @@ class TestRelayedViewer:
         assert _query(path) == {"display_ticket": [nasty]}
 
     def test_display_ws_url_encodes_the_ticket(self):
-        from hermes_cli.web_server_display_relay import display_ws_url
+        from aither_cli.web_server_display_relay import display_ws_url
         url = display_ws_url("https://gw.example:9119", "a b&c=d")
         assert url == "wss://gw.example:9119/api/display/ws?display_ticket=a+b%26c%3Dd"
 
@@ -209,7 +209,7 @@ class TestRefusals:
                                                                       ticket):
         """A ticket no relayed ``/api/ws`` received from ``display.observe`` dials nothing, starts nothing
         and discovers nothing: an anonymous caller cannot make serve reach for a gateway."""
-        from hermes_cli import gateway_runtime, web_server_display_relay
+        from aither_cli import gateway_runtime, web_server_display_relay
         monkeypatch.setattr(gateway_runtime, "ensure_gateway_runtime",
                             lambda *a, **k: pytest.fail("a viewer socket started a gateway"))
         monkeypatch.setattr(gateway_runtime, "discover_gateway_endpoint",
@@ -227,7 +227,7 @@ class TestRefusals:
         assert gateway.requests == []
 
     def test_an_expired_admission_is_4401_without_dialing(self, monkeypatch, boundary, gateway, tmp_path):
-        from hermes_cli import web_server_display_relay as display_relay
+        from aither_cli import web_server_display_relay as display_relay
         clock = [1000.0]
         monkeypatch.setattr(display_relay.time, "monotonic", lambda: clock[0])
         app, relay = _serve_app(tmp_path)
@@ -290,7 +290,7 @@ def _tab_app(monkeypatch, tmp_path, gateways: dict, *, browser: bool = True):
     dashboard's auth does), relayed to the fake gateway for its profile. ``gateways``: home -> gateway."""
     from websockets.asyncio.client import connect
 
-    from hermes_cli import browser_credential, web_server_profiles, web_session_sockets
+    from aither_cli import browser_credential, web_server_profiles, web_session_sockets
 
     async def dial(home, subject, *, start=True):
         port = gateways[home].port
@@ -331,7 +331,7 @@ class TestSignOut:
         return client
 
     def test_signing_out_closes_a_relayed_viewer_the_tab_opened(self, observed, boundary, gateway, resolves):
-        from hermes_cli import browser_credential
+        from aither_cli import browser_credential
         with observed.websocket_connect(_viewer_url("tab-ticket")) as viewer:
             assert viewer.receive_bytes() == _FRAME
             assert browser_credential.rotate("b" * 43)["sockets"] >= 1
@@ -339,7 +339,7 @@ class TestSignOut:
 
     def test_a_tab_that_signed_out_opens_no_relayed_viewer_on_any_retry(self, observed, boundary, gateway,
                                                                           resolves):
-        from hermes_cli import browser_credential
+        from aither_cli import browser_credential
         browser_credential.rotate("b" * 43)
         for _attempt in range(2):  # the gateway's ticket is still unspent after the first refusal
             with observed.websocket_connect(_viewer_url("tab-ticket")) as viewer:
@@ -347,8 +347,8 @@ class TestSignOut:
         assert not any(path.startswith("/api/display/ws") for path in gateway.requests)
 
     def test_a_retry_after_a_refused_dial_is_still_tracked(self, monkeypatch, observed, boundary, gateway):
-        from hermes_cli import browser_credential
-        from hermes_cli import web_server_display_relay as display_relay
+        from aither_cli import browser_credential
+        from aither_cli import web_server_display_relay as display_relay
         real = display_relay.dial_display
         misses = []
 
@@ -384,8 +384,8 @@ def test_a_pending_observe_answer_after_sign_out_stays_bound_to_the_tab(monkeypa
     gateway's ``display.observe`` answer lands in between. The ticket stays bound to the signed-out tab."""
     import asyncio
 
-    from hermes_cli import browser_credential, web_session_sockets
-    from hermes_cli.web_server_display_relay import relay_display
+    from aither_cli import browser_credential, web_session_sockets
+    from aither_cli.web_server_display_relay import relay_display
 
     dialed: list = []
 
@@ -448,7 +448,7 @@ def test_a_pending_observe_answer_after_sign_out_stays_bound_to_the_tab(monkeypa
         monkeypatch.setattr(relay_mod, "dial_gateway", dial)
         monkeypatch.setattr(relay_mod, "_resolve_gateway", lambda *a, **k: dialed.append(a) or GatewayDiscovery(
             "ready", endpoint=SimpleNamespace(api_origin="http://127.0.0.1:9")))
-        from hermes_cli import web_server_display_relay as display_relay
+        from aither_cli import web_server_display_relay as display_relay
         monkeypatch.setattr(display_relay, "dial_display", no_dial)
         relay = relay_mod.SessionRelay(tmp_path)
         tab = _Socket()
@@ -479,8 +479,8 @@ def test_a_pending_observe_answer_after_sign_out_stays_bound_to_the_tab(monkeypa
 def test_an_admission_outlives_the_gateways_whole_second_ticket(monkeypatch):
     """``ws_tickets`` counts whole seconds and accepts a ticket through its expiry second: up to
     ``TTL_SECONDS + 1`` after minting. The admission must still be there for the last accepted use."""
-    from hermes_cli import web_server_display_relay as display_relay
-    from hermes_cli.web_server_display_relay import DisplayAdmissions
+    from aither_cli import web_server_display_relay as display_relay
+    from aither_cli.web_server_display_relay import DisplayAdmissions
 
     wall, mono = [5000.0], [100.0]
     monkeypatch.setattr(ws_tickets.time, "time", lambda: wall[0])
@@ -502,7 +502,7 @@ def test_an_admission_outlives_the_gateways_whole_second_ticket(monkeypatch):
 
 
 def test_admissions_and_pending_requests_are_bounded():
-    from hermes_cli import web_server_display_relay as display_relay
+    from aither_cli import web_server_display_relay as display_relay
     admissions = display_relay.DisplayAdmissions()
     for n in range(display_relay._MAX_ADMISSIONS + 10):
         admissions.add(f"t{n}", "http://127.0.0.1:9", None)
@@ -545,7 +545,7 @@ def test_a_cancelled_relay_drops_the_gateway_leg_instead_of_closing_it_cleanly(b
     see a clean 1000, which would hand the human's screen back to the agent."""
     import asyncio
 
-    from hermes_cli.web_server_display_relay import relay_display
+    from aither_cli.web_server_display_relay import relay_display
 
     piping = asyncio.Event()
 
@@ -762,7 +762,7 @@ class TestCloseWhileStreaming:
         from websockets.asyncio.client import connect
         from websockets.exceptions import ConnectionClosed
 
-        from hermes_cli.web_server_display_relay import _pipe
+        from aither_cli.web_server_display_relay import _pipe
 
         async def scenario():
             upstream = await connect(f"ws://127.0.0.1:{gateway.port}/api/display/ws?display_ticket=t",
@@ -812,7 +812,7 @@ class TestViewerLeavesDuringSetup:
     def _run(monkeypatch, tmp_path, *, race: bool):
         import asyncio
 
-        from hermes_cli import web_server_display_relay as display_relay
+        from aither_cli import web_server_display_relay as display_relay
 
         events: list = []
 

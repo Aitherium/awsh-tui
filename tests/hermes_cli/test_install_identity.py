@@ -6,8 +6,8 @@ import time
 import pytest
 
 from gateway.hosted_rooms import local_authority_gateway_id
-from hermes_cli import install_identity
-from hermes_cli.install_identity import read_or_create_install_id
+from aither_cli import install_identity
+from aither_cli.install_identity import read_or_create_install_id
 
 
 def _race_first_install_id(

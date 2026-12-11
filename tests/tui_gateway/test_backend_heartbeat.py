@@ -19,7 +19,7 @@ import io
 
 import pytest
 
-from hermes_cli import model_switch_providers
+from aither_cli import model_switch_providers
 from tests.fixtures.storage_holder import raw_holder
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
 

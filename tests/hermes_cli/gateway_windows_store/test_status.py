@@ -1,8 +1,8 @@
 """``hermes gateway status`` never calls a Store install's auto-start healthy when it cannot start (#154335)."""
 import pytest
 
-from hermes_cli import gateway_windows, gateway_windows_legacy, gateway_windows_store
-from tests.hermes_cli.gateway_windows_store.packaged import PER_PACKAGE, SHARED
+from aither_cli import gateway_windows, gateway_windows_legacy, gateway_windows_store
+from tests.aither_cli.gateway_windows_store.packaged import PER_PACKAGE, SHARED
 
 pytestmark = pytest.mark.platforms("any")
 
@@ -37,7 +37,7 @@ def test_status_does_not_call_a_blocked_or_alias_less_auto_start_healthy(broken,
 
 def test_status_judges_the_program_the_installed_launcher_runs(store, monkeypatch, capsys, tmp_path):
     """Alias off, but the launcher in the shared home is a script install's working one: no problem."""
-    from tests.hermes_cli.gateway_windows_store.test_repair import _script_install
+    from tests.aither_cli.gateway_windows_store.test_repair import _script_install
 
     name, _vbs, _python = _script_install(store, monkeypatch, tmp_path)
     monkeypatch.setattr(gateway_windows, "get_task_name", lambda: name)

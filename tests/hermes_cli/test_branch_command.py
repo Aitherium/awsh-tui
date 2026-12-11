@@ -26,10 +26,10 @@ def _mock_cli(store):
     """A minimal HermesCLI-like object for testing _handle_branch_command."""
     cli = MagicMock()
     cli._agent_running = False  # a bare MagicMock attribute is truthy and would trip the mid-turn guard
-    from hermes_cli.cli_init_mixin import CLIInitMixin
+    from aither_cli.cli_init_mixin import CLIInitMixin
     # The id seam: on an open gateway store the new session id is the owner's branch child.
     cli._new_session_id = lambda now, **kw: CLIInitMixin._new_session_id(cli, now, **kw)
-    from hermes_cli.cli_session_mixin import CLISessionMixin
+    from aither_cli.cli_session_mixin import CLISessionMixin
     cli._title_session_id = lambda: CLISessionMixin._title_session_id(cli)
     cli._session_db = store
     cli.session_id = "20260403_120000_abc123"
@@ -98,7 +98,7 @@ class TestBranchCommandCLI:
         """A gateway /branch step that fails (e.g. the child's YOLO could not be set, CLI-20) prints
         main's branch error and keeps the user on the original session, never a traceback."""
         from cli import HermesCLI
-        from hermes_cli.gateway_client import GatewayClientError
+        from aither_cli.gateway_client import GatewayClientError
 
         def refused(now, **kw):
             raise GatewayClientError("Gateway did not answer config.set")

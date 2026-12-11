@@ -186,7 +186,7 @@ async def test_start_gateway_replace_aborts_when_force_killed_pid_still_alive(
         lambda path=None: {
             "pid": 42,
             "kind": "hermes-gateway",
-            "argv": ["python", "-m", "hermes_cli.main", "gateway", "run"],
+            "argv": ["python", "-m", "aither_cli.main", "gateway", "run"],
             "start_time": 0,
             "hermes_home": str(tmp_path),
         },
@@ -285,7 +285,7 @@ async def test_start_gateway_replace_writes_takeover_marker_before_sigterm(
         lambda path=None: {
             "pid": 42,
             "kind": "hermes-gateway",
-            "argv": ["python", "-m", "hermes_cli.main", "gateway", "run"],
+            "argv": ["python", "-m", "aither_cli.main", "gateway", "run"],
             "start_time": 0,
             "hermes_home": str(tmp_path),
         },
@@ -352,7 +352,7 @@ async def test_start_gateway_replace_clears_marker_on_permission_denied(
         lambda path=None: {
             "pid": 42,
             "kind": "hermes-gateway",
-            "argv": ["python", "-m", "hermes_cli.main", "gateway", "run"],
+            "argv": ["python", "-m", "aither_cli.main", "gateway", "run"],
             "start_time": 0,
             "hermes_home": str(tmp_path),
         },

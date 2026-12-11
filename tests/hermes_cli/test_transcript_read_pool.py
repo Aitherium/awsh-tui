@@ -30,7 +30,7 @@ def app(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
-    from hermes_cli.web_routers import sessions
+    from aither_cli.web_routers import sessions
 
     with open_persistence(profile_scope(home=home)) as db:
         seed_session(db, "slow-sess", "desktop")

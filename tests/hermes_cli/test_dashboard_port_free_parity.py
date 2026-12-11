@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.gateway_runtime_discovery import resolve_private_socket_path
-from tests.hermes_cli.live_gateway import (
+from aither_cli.gateway_runtime_discovery import resolve_private_socket_path
+from tests.aither_cli.live_gateway import (
     AUDITED, REPO_ROOT, audited_launcher, free_port, home_env, live_gateway, unix_connects, write_config,
 )
 
@@ -116,7 +116,7 @@ def _held_port_answer(env: dict) -> tuple[int, str, int]:
         holder.bind(("127.0.0.1", 0))
         holder.listen(1)
         port = holder.getsockname()[1]
-        result = subprocess.run([sys.executable, "-m", "hermes_cli.main", "serve", "--port", str(port)],
+        result = subprocess.run([sys.executable, "-m", "aither_cli.main", "serve", "--port", str(port)],
                                 cwd=REPO_ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                                 timeout=120, check=False)
     return result.returncode, result.stdout, port
@@ -139,7 +139,7 @@ def test_a_port_held_by_another_process_beside_this_homes_gateway_keeps_the_old_
 
 
 def test_asking_a_home_with_no_gateway_leaves_its_lock_alone(plain_env):
-    from hermes_cli.web_server_port_holder import gateway_holding_port, running_gateway
+    from aither_cli.web_server_port_holder import gateway_holding_port, running_gateway
     home = Path(plain_env["HERMES_HOME"])
     before = _snapshot(home)
     assert running_gateway(home) is None

@@ -31,7 +31,7 @@ def _selection_readers(config_path: Path):
     backend; a file deployment never asks whether this is PM's runtime (the selector is all it needs)."""
     import os
 
-    from hermes_cli import config_backend
+    from aither_cli import config_backend
 
     if os.environ.get(config_backend.BACKEND_ENV, "").strip().lower() in ("", "file"):
         return config_backend.config_version, config_backend.read_config_doc, True
@@ -129,10 +129,10 @@ def _enabled_from_config(config: dict[str, Any], plugins_dir: Optional[Path] = N
     order. Each entry is resolved to the installed trees discovery loads for it and the dir it names by path in
     *plugins_dir* (``plugin_identity.path_tree``: a manifest-less or staged tree, the home's own ``<entry>``
     before a core-era key's catalog dir), and each tree is kept unless ``plugins.disabled`` names it: all by the
-    loader's own rule (``hermes_cli.plugin_identity``), so a fork, a nested copy or a core-era key gets the
+    loader's own rule (``aither_cli.plugin_identity``), so a fork, a nested copy or a core-era key gets the
     verdict the loader gives it. ``tree`` is ``None`` for an entry nothing in *plugins_dir* answers to (a bundled
     plugin): the caller resolves it (``pm.workspace.selected_plugin_dir``), judged by the identity its name gives."""
-    from hermes_cli.plugin_identity import installed_trees, path_tree, plugin_identity, plugin_listed
+    from aither_cli.plugin_identity import installed_trees, path_tree, plugin_identity, plugin_listed
     plugins_cfg = config.get("plugins")
     if not isinstance(plugins_cfg, dict):
         return []
@@ -150,7 +150,7 @@ def _enabled_from_config(config: dict[str, Any], plugins_dir: Optional[Path] = N
         by_path = path_tree(plugins_dir, name, trees) if plugins_dir is not None else None
         hits += [by_path] if by_path is not None else []
         if not hits:
-            from hermes_cli.left_core_migration import legacy_plugin_alias
+            from aither_cli.left_core_migration import legacy_plugin_alias
             if not plugin_listed(plugin_identity(legacy_plugin_alias(name) or name, name), disabled):
                 out.append((name, None))
             continue
@@ -218,7 +218,7 @@ def enabled_selection(*, proposed_home=None, enabled=None, disabled=None, instal
 
     *staged* is the tree about to replace *installing*: default-on model-provider status is then
     judged on its manifest, so an update that changes ``kind`` is selected as it will be after the swap."""
-    from hermes_cli.plugin_identity import one_bundled_walk
+    from aither_cli.plugin_identity import one_bundled_walk
     out: dict[Path, list[tuple[str, Optional[Path]]]] = {}
     homes = dependency_homes()
     with one_bundled_walk():  # every home's flat trees are judged against one walk of the bundled dir
@@ -278,7 +278,7 @@ def _model_provider_manifest_name(plugin_dir: Path, *, nested: bool = False) -> 
 def _model_provider_disabled(plugin_dir: Path, key: str, manifest_name: str, config: dict[str, Any]) -> bool:
     """Whether ``plugins.disabled`` names this model-provider plugin (union of ``plugin_identity`` and
     ``providers._plugin_disabled`` spellings)."""
-    from hermes_cli.plugin_identity import plugin_identity, plugin_listed
+    from aither_cli.plugin_identity import plugin_identity, plugin_listed
 
     disabled = (config.get("plugins") or {}).get("disabled") or []
     if not disabled:

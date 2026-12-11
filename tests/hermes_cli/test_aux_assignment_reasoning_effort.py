@@ -8,13 +8,13 @@ override is left alone; explicit null → cleared (inherit); a level → set. Ru
 import pytest
 from fastapi import HTTPException
 
-from hermes_cli.web_server_config import _UNSET, _apply_aux_assignment_sync
+from aither_cli.web_server_config import _UNSET, _apply_aux_assignment_sync
 
 
 @pytest.fixture
 def saved(monkeypatch):
     store: dict = {}
-    monkeypatch.setattr("hermes_cli.config.save_config", lambda cfg: store.update(cfg))
+    monkeypatch.setattr("aither_cli.config.save_config", lambda cfg: store.update(cfg))
     return store
 
 
@@ -54,7 +54,7 @@ def test_unknown_level_is_rejected_and_reset_clears_overrides(saved):
 
 def test_voice_chat_effort_inherits_unless_a_level_is_saved():
     """#156822: an unconfigured voice slot inherits the session's thinking; a saved level persists."""
-    from hermes_cli.config import load_config
+    from aither_cli.config import load_config
 
     def voice_effort():
         return load_config()["auxiliary"]["voice_chat"]["reasoning_effort"]

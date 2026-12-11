@@ -35,7 +35,7 @@ def _record_publishes(authority, published):
 def _save_mode_like_a_settings_save(home, edit):
     """The dashboard's ``PUT /api/config`` write: ``load_config`` + ``save_config`` under the profile."""
     from gateway.run import _profile_runtime_scope
-    from hermes_cli.config import load_config, save_config
+    from aither_cli.config import load_config, save_config
     with _profile_runtime_scope(home):
         config = load_config()
         edit(config)

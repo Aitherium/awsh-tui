@@ -12,8 +12,8 @@ from types import ModuleType, SimpleNamespace
 import pytest
 from starlette.testclient import TestClient
 
-from hermes_cli import web_server, web_server_files
-import hermes_cli.web_routers.files as _rt_files
+from aither_cli import web_server, web_server_files
+import aither_cli.web_routers.files as _rt_files
 
 
 def _client_with_app_state():
@@ -326,7 +326,7 @@ def test_browser_file_urls_authenticate_only_with_route_and_path_bound_tickets(
 ):
     """A ticket admits exactly the URL it was minted for: reusable for media
     Range requests, a few retries of that same download, useless for any other file."""
-    from hermes_cli import web_server_file_tickets
+    from aither_cli import web_server_file_tickets
 
     client, root = forced_files_client
     # The Webapp mints file tickets: the browser's file routes exist only there.
@@ -1293,9 +1293,9 @@ def test_managed_writes_allow_a_plain_chain_of_exactly_the_hop_bound(forced_file
 
 @contextlib.contextmanager
 def _without_files_router():
-    from hermes_cli import web_routers
+    from aither_cli import web_routers
 
-    saved_mod = sys.modules.pop("hermes_cli.web_routers.files", None)
+    saved_mod = sys.modules.pop("aither_cli.web_routers.files", None)
     had_attr = hasattr(web_routers, "files")
     saved_attr = getattr(web_routers, "files", None)
     if had_attr:
@@ -1304,9 +1304,9 @@ def _without_files_router():
         yield
     finally:
         if saved_mod is not None:
-            sys.modules["hermes_cli.web_routers.files"] = saved_mod
+            sys.modules["aither_cli.web_routers.files"] = saved_mod
         else:
-            sys.modules.pop("hermes_cli.web_routers.files", None)
+            sys.modules.pop("aither_cli.web_routers.files", None)
         if had_attr:
             web_routers.files = saved_attr
         elif hasattr(web_routers, "files"):
@@ -1340,7 +1340,7 @@ def test_files_router_loads_and_guards_migration_stores_against_n1_file_safety(t
     monkeypatch.setattr(agent, "file_safety", legacy_safety, raising=False)
 
     with _without_files_router():
-        files_mod = importlib.import_module("hermes_cli.web_routers.files")
+        files_mod = importlib.import_module("aither_cli.web_routers.files")
         assert files_mod._is_local_sensitive_path(backup) is True
         assert files_mod._is_local_sensitive_path(record) is True
         assert files_mod._is_local_sensitive_path(readme) is False
@@ -1349,7 +1349,7 @@ def test_files_router_loads_and_guards_migration_stores_against_n1_file_safety(t
 def test_files_router_does_not_swallow_missing_file_safety_module(monkeypatch):
     monkeypatch.setitem(sys.modules, "agent.file_safety", None)
     with _without_files_router(), pytest.raises(ModuleNotFoundError):
-        importlib.import_module("hermes_cli.web_routers.files")
+        importlib.import_module("aither_cli.web_routers.files")
 
 
 @pytest.mark.parametrize(("size", "expected"), [((300, 200), (300, 200)), ((4000, 3000), (2048, 1536))])
@@ -1361,7 +1361,7 @@ def test_a_pasted_heic_photo_is_stored_as_png(size, expected):
 
     from PIL import Image
 
-    from hermes_cli.web_models import ChatImageUpload
+    from aither_cli.web_models import ChatImageUpload
 
     pillow_heif.register_heif_opener()
     heic = BytesIO()
@@ -1382,7 +1382,7 @@ def test_a_heic_paste_over_the_pixel_cap_is_refused_before_decoding(monkeypatch)
     from fastapi import HTTPException
     from PIL import Image
 
-    from hermes_cli.web_models import ChatImageUpload
+    from aither_cli.web_models import ChatImageUpload
 
     pillow_heif.register_heif_opener()
     heic = BytesIO()

@@ -6,7 +6,7 @@ from typing import Any, Callable
 
 from . import r2 as r2_module
 from .semver import compare, is_release_version
-from hermes_cli.update_channel import canary_timestamp, is_canary_tag, published_canary_timestamp
+from aither_cli.update_channel import canary_timestamp, is_canary_tag, published_canary_timestamp
 
 ARCHES = ("arm64",)  # Apple Silicon only: no Intel macOS build ships
 _HASH_PATTERN = re.compile(r"^[A-Za-z0-9+/]{86}==$")
@@ -85,7 +85,7 @@ def merge_mac_feeds(legs: dict[str, str], tag: str, light: bool = False,
     version identity."""
     import hermes_yaml as yaml  # lazy
 
-    from hermes_cli.update_channel import artifact_version, is_commit_tag, release_version
+    from aither_cli.update_channel import artifact_version, is_commit_tag, release_version
 
     version = release_version(tag) or ""
     if not is_release_version(version):

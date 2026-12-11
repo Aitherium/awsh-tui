@@ -37,7 +37,7 @@ def test_the_delegation_ledger_records_and_reads_without_a_store_file(no_store_f
 
 
 def test_a_worktree_lock_names_the_profile_home_of_a_store_without_a_file(no_store_file):
-    from hermes_cli.worktree_ops import _retained_store, _retention_store
+    from aither_cli.worktree_ops import _retained_store, _retention_store
     from hermes_constants import get_hermes_home
     from persistence_assembly import open_persistence, profile_scope
     scope = profile_scope(home=get_hermes_home())
@@ -50,7 +50,7 @@ def test_a_worktree_lock_names_the_profile_home_of_a_store_without_a_file(no_sto
 
 def test_setting_the_journal_mode_refuses_a_store_without_a_file(no_store_file, capsys):
     from types import SimpleNamespace
-    from hermes_cli.sessions_cmd_journal_mode import cmd_set_journal_mode
+    from aither_cli.sessions_cmd_journal_mode import cmd_set_journal_mode
     assert cmd_set_journal_mode(SimpleNamespace(mode="wal", db=None, force=False)) == 1
     assert "needs a file-backed session store" in capsys.readouterr().out
 

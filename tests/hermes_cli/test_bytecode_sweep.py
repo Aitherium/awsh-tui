@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import main as hermes_main
-from hermes_cli import main_web_build
+from aither_cli import main as hermes_main
+from aither_cli import main_web_build
 
 
 def _make_repo(tmp_path: Path, sha: str = "a" * 40) -> Path:
@@ -29,7 +29,7 @@ def _make_repo(tmp_path: Path, sha: str = "a" * 40) -> Path:
     return repo
 
 
-def _make_pycache(repo: Path, subdir: str = "hermes_cli") -> Path:
+def _make_pycache(repo: Path, subdir: str = "aither_cli") -> Path:
     cache = repo / subdir / "__pycache__"
     cache.mkdir(parents=True)
     (cache / "main.cpython-311.pyc").write_bytes(b"stale")
@@ -63,7 +63,7 @@ def test_sweep_clears_pycache_when_checkout_changed(monkeypatch, tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_clear_plugin_bytecode_removes_nested_caches(tmp_path):
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
 
     plugin = tmp_path / "myplugin"
     top = plugin / "__pycache__"
@@ -129,7 +129,7 @@ def test_a_sweep_that_cannot_list_dropped_files_keeps_the_old_fingerprint(monkey
     old commit from every later sweep. The old fingerprint stays, so the next launch retries."""
     import subprocess
 
-    from hermes_cli import main_web_build as build
+    from aither_cli import main_web_build as build
 
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -193,12 +193,12 @@ def test_update_bytecode_sweep_precompiles_runtime_packages_and_skips_tests(monk
     import importlib.util
     import sys
 
-    from hermes_cli import update_cmd_maint
+    from aither_cli import update_cmd_maint
 
     repo = _make_repo(tmp_path, sha="c" * 40)
     stale_cache = _make_pycache(repo)
-    (repo / "hermes_cli" / "__init__.py").write_text("", encoding="utf-8")
-    mod = repo / "hermes_cli" / "sample.py"
+    (repo / "aither_cli" / "__init__.py").write_text("", encoding="utf-8")
+    mod = repo / "aither_cli" / "sample.py"
     mod.write_text("VALUE = 1\n", encoding="utf-8")
     root_mod = repo / "cli.py"
     root_mod.write_text("ENTRY = 2\n", encoding="utf-8")
@@ -234,12 +234,12 @@ def test_update_bytecode_sweep_precompiles_runtime_packages_and_skips_tests(monk
 @pytest.mark.platforms("posix")
 def test_update_bytecode_sweep_best_effort_when_precompile_fails(monkeypatch, tmp_path, capsys):
     """A precompile failure never reverts the fingerprint stamp or records a bytecode_sweep follow-up."""
-    from hermes_cli import update_cmd_maint, update_receipt
+    from aither_cli import update_cmd_maint, update_receipt
 
     repo = _make_repo(tmp_path, sha="d" * 40)
     stale_cache = _make_pycache(repo)
-    (repo / "hermes_cli" / "__init__.py").write_text("", encoding="utf-8")
-    (repo / "hermes_cli" / "broken.py").write_text("def broken(:\n", encoding="utf-8")
+    (repo / "aither_cli" / "__init__.py").write_text("", encoding="utf-8")
+    (repo / "aither_cli" / "broken.py").write_text("def broken(:\n", encoding="utf-8")
 
     followups: list[tuple[str, str]] = []
     monkeypatch.setattr(hermes_main, "PROJECT_ROOT", repo)

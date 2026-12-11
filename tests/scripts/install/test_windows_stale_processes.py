@@ -87,7 +87,7 @@ def test_persistent_stale_process_throws_with_identity_and_writes_proof(tmp_path
     fake_cim = rf"""
 function Get-CimInstance {{ [CmdletBinding()] param([string]$ClassName)
     @(
-        [pscustomobject]@{{ ProcessId = 9001; ParentProcessId = 1; Name = 'python.exe'; CreationDate = $at; ExecutablePath = '{OLD_LOC}\app\resources\agent-payload\tools\python\python.exe'; CommandLine = 'python.exe -m hermes_cli.main gateway run' }}
+        [pscustomobject]@{{ ProcessId = 9001; ParentProcessId = 1; Name = 'python.exe'; CreationDate = $at; ExecutablePath = '{OLD_LOC}\app\resources\agent-payload\tools\python\python.exe'; CommandLine = 'python.exe -m aither_cli.main gateway run' }}
     )
 }}
 """
@@ -111,7 +111,7 @@ $global:stale_calls = 0
 function Get-CimInstance {{ [CmdletBinding()] param([string]$ClassName)
     $global:stale_calls++
     if ($global:stale_calls -gt 1) {{ throw 'WMI query failed' }}
-    @([pscustomobject]@{{ ProcessId = 5150; ParentProcessId = 1044; Name = 'python.exe'; CreationDate = $at; ExecutablePath = '{OLD_LOC}\app\resources\agent-payload\tools\python\python.exe'; CommandLine = 'python.exe -m hermes_cli.main gateway run' }})
+    @([pscustomobject]@{{ ProcessId = 5150; ParentProcessId = 1044; Name = 'python.exe'; CreationDate = $at; ExecutablePath = '{OLD_LOC}\app\resources\agent-payload\tools\python\python.exe'; CommandLine = 'python.exe -m aither_cli.main gateway run' }})
 }}
 """
     result, proof = _run_checker(tmp_path, fake_cim, settle_seconds=3, poll_ms=25)
@@ -124,5 +124,5 @@ function Get-CimInstance {{ [CmdletBinding()] param([string]$ClassName)
     assert report["settled"] is False
     assert report["queryError"] == "WMI query failed"
     assert [p["ProcessId"] for p in report["initial"]] == [5150]
-    assert report["initial"][0]["CommandLine"] == "python.exe -m hermes_cli.main gateway run"
+    assert report["initial"][0]["CommandLine"] == "python.exe -m aither_cli.main gateway run"
     assert [p["ProcessId"] for p in report["remaining"]] == [5150]

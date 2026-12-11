@@ -20,8 +20,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_host as host_module
-from hermes_cli.gateway_migrate_backends_host import SystemHost
+from aither_cli import gateway_migrate_backends_host as host_module
+from aither_cli.gateway_migrate_backends_host import SystemHost
 from tests.waiting import wait_until
 
 
@@ -89,7 +89,7 @@ class _LaunchdGatewayHost(SystemHost):
 
 
 def test_on_macos_the_gateway_agent_is_written_but_not_loaded_before_the_old_job_is_out(tmp_path, monkeypatch):
-    from hermes_cli import gateway as gw
+    from aither_cli import gateway as gw
     installs: list[dict] = []
     monkeypatch.setattr(gw, "launchd_install", lambda **kw: installs.append(kw))
 
@@ -208,7 +208,7 @@ def test_a_detached_run_starts_the_real_located_systemd_run_with_a_string_argv(t
 
 
 def test_existing_env_is_private_before_the_first_secret_is_written(tmp_path, monkeypatch):
-    from hermes_cli import config
+    from aither_cli import config
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     env = tmp_path / ".env"
     env.write_text("OPENAI_API_KEY=x\n", encoding="utf-8")
@@ -233,7 +233,7 @@ def test_the_staged_env_copy_is_private_from_creation_to_rename_over_a_world_rea
     """The migration's checked write of a 0644 .env: the staged copy that receives the new passwords and
     signing key is never readable by group or others, from its first byte to its rename into place."""
     import hashlib
-    from hermes_cli import config
+    from aither_cli import config
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     env = tmp_path / ".env"
     env.write_text("OPENAI_API_KEY=x\n", encoding="utf-8")
@@ -262,7 +262,7 @@ def test_the_staged_env_copy_is_private_from_creation_to_rename_over_a_world_rea
 
 
 def test_a_live_hand_started_backend_is_found_only_by_a_backend_command_line_on_the_port(tmp_path, monkeypatch):
-    from hermes_cli.gateway_migrate_backends import BackendItem
+    from aither_cli.gateway_migrate_backends import BackendItem
 
     def item(pid, argv):
         return BackendItem(supervisor="manual", running=True, pid=pid, argv=argv, this_home=True)
@@ -365,8 +365,8 @@ def test_the_backend_a_rollback_started_again_is_hand_started_for_this_home(tmp_
     """macOS: the respawned backend's parent is launchd (ppid 1), which the scan reports as "unknown"."""
     import json
 
-    from hermes_cli import gateway_migrate_backends as scan
-    from hermes_cli.gateway_migrate_backends import BackendItem
+    from aither_cli import gateway_migrate_backends as scan
+    from aither_cli.gateway_migrate_backends import BackendItem
 
     items = [BackendItem(supervisor="unknown", running=True, pid=5001, argv=["hermes", "dashboard"]),
              BackendItem(supervisor="unknown", running=True, pid=5002, argv=["hermes", "dashboard"])]
@@ -389,8 +389,8 @@ def test_a_respawned_backend_is_never_claimed_for_another_home(tmp_path, monkeyp
     later stop) the source profile's backend; and a backend the scan placed in another home stays there."""
     import json
 
-    from hermes_cli import gateway_migrate_backends as scan
-    from hermes_cli.gateway_migrate_backends import BackendItem
+    from aither_cli import gateway_migrate_backends as scan
+    from aither_cli.gateway_migrate_backends import BackendItem
 
     source, clone = tmp_path / "source", tmp_path / "profiles" / "clone"
     source.mkdir()
@@ -414,7 +414,7 @@ def test_a_respawned_backend_is_never_claimed_for_another_home(tmp_path, monkeyp
 def _foreign_same_named_unit(tmp_path, monkeypatch):
     """A custom root's ``profiles/work`` beside a user unit ``hermes-gateway-work`` that pins the account's
     own ``~/.hermes/profiles/work``: same unit name, another home."""
-    from hermes_cli import gateway as gw
+    from aither_cli import gateway as gw
     account = tmp_path / "account"
     mine = tmp_path / "srv" / "team" / "profiles" / "work"
     other = account / ".hermes" / "profiles" / "work"
@@ -453,7 +453,7 @@ def test_a_same_named_unit_of_another_home_is_found_and_never_driven(tmp_path, m
 
 def test_the_unit_of_this_home_is_driven(tmp_path, monkeypatch):
     host, _other, calls = _foreign_same_named_unit(tmp_path, monkeypatch)
-    from hermes_cli import gateway as gw
+    from aither_cli import gateway as gw
     gw.get_systemd_unit_path().write_text(f"[Service]\nEnvironment=HERMES_HOME={host.home}\n", encoding="utf-8")
 
     assert host.foreign_gateway_home() is None
@@ -462,7 +462,7 @@ def test_the_unit_of_this_home_is_driven(tmp_path, monkeypatch):
 
 
 def test_a_launchagent_of_another_home_is_found_and_never_driven(tmp_path, monkeypatch):
-    from hermes_cli import gateway as gw
+    from aither_cli import gateway as gw
     mine, other = tmp_path / "srv" / "team" / "profiles" / "work", tmp_path / "account" / ".hermes" / "profiles" / "work"
     for d in (mine, other):
         d.mkdir(parents=True)
@@ -489,7 +489,7 @@ def test_a_launchagent_of_another_home_is_found_and_never_driven(tmp_path, monke
 
 
 def test_a_legacy_unit_is_reported_for_a_systemd_gateway_only(tmp_path, monkeypatch):
-    from hermes_cli import gateway as gw
+    from aither_cli import gateway as gw
     monkeypatch.setattr(gw, "has_legacy_hermes_units", lambda: True)
 
     class _Host(SystemHost):

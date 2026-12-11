@@ -133,7 +133,7 @@ def _operator_moves_gamma_first(home, provider: str) -> None:
 @pytest.mark.parametrize("stale_home", ["", "profiles/forge"], ids=["owned", "borrowed-root"])
 def test_contended_refresh_save_keeps_operator_reorder(root, monkeypatch, stale_home):
     """A refresh that finds the pool lock taken saves the rotated pair without it; that save keeps the order too."""
-    import hermes_cli.auth as auth_mod
+    import aither_cli.auth as auth_mod
     from agent.credential_pool import load_pool
 
     store = json.loads((root / "auth.json").read_text())

@@ -84,7 +84,7 @@ def client(monkeypatch, _isolate_hermes_home):
         pytest.skip("fastapi/starlette not installed")
     import hermes_state
     from hermes_constants import get_hermes_home
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
     monkeypatch.setattr(hermes_state, "DEFAULT_DB_PATH", get_hermes_home() / "state.db")
     plugin_dir = get_hermes_home() / "plugins" / "ownprov"
@@ -102,7 +102,7 @@ def _config_path():
 
 
 def test_put_writes_through_the_provider_with_natives_and_saves_the_secret(client):
-    from hermes_cli.config import load_config, load_env
+    from aither_cli.config import load_config, load_env
 
     resp = client.put(_URL, json={"values": {
         "apiKey": "own-test-key", "baseUrl": "https://own.example.dev", "workspace": "myws", "saveMessages": "false",
@@ -146,7 +146,7 @@ def test_a_config_the_provider_cannot_read_is_a_400(client):
 
 
 def test_a_refused_write_is_a_400_with_no_secret_saved_and_no_switch(client):
-    from hermes_cli.config import load_config, load_env
+    from aither_cli.config import load_config, load_env
 
     _config_path().write_text("{not json", encoding="utf-8")
 
@@ -167,7 +167,7 @@ def _install(name, init, schema):
 
 
 def test_storage_provider_without_a_writer_is_a_501_with_no_secret_saved(client):
-    from hermes_cli.config import load_env
+    from aither_cli.config import load_env
 
     init = _INIT.replace("class OwnProv", "class _Unused").replace("def write_config_fields", "def _unused_write")
     init = init.replace("ctx.register_memory_provider(OwnProv())", "ctx.register_memory_provider(_Unused())")
@@ -244,7 +244,7 @@ def test_a_parked_provider_while_another_is_selected_does_not_say_external_memor
 
 
 def test_a_secondary_profile_panel_names_that_profile_and_its_refused_save_changes_nothing(client, monkeypatch):
-    from hermes_cli import profiles
+    from aither_cli import profiles
     from hermes_constants import get_hermes_home
 
     default_home = get_hermes_home()
@@ -319,7 +319,7 @@ def run_enable_command_case(tmp_path, monkeypatch, inspected, launch, shell, sti
     if told:
         env["HERMES_HOME"] = told.group(1)
     command = re.search(r"`hermes (.+?)`", notice).group(1).split()
-    run = subprocess.run([sys.executable, "-m", "hermes_cli.main", *command], cwd=repo, env=env,
+    run = subprocess.run([sys.executable, "-m", "aither_cli.main", *command], cwd=repo, env=env,
                          capture_output=True, text=True, timeout=120, check=False)
 
     assert run.returncode == 0, (notice, run.stdout, run.stderr)

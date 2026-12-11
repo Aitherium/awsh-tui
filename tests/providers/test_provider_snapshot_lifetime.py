@@ -59,7 +59,7 @@ _CHILD = textwrap.dedent("""
     for line in sys.stdin:
         command = json.loads(line)
         if command["op"] == "update":
-            from hermes_cli.plugins import PluginManager
+            from aither_cli.plugins import PluginManager
             PluginManager().discover_and_load(force=True)
             after = get_provider_profile("snapshot-demo")
             result = location(after)

@@ -22,7 +22,7 @@ def isolated_kanban_home_with_profiles(monkeypatch):
         with open(os.path.join(test_home, "profiles", prof, "config.yaml"), "w") as fh:
             fh.write("{}\n")  # identity marker: a bare dir is not a profile
     monkeypatch.setenv("HERMES_HOME", test_home)
-    from hermes_cli import kanban_db
+    from aither_cli import kanban_db
     yield kanban_db
 
 
@@ -36,8 +36,8 @@ def test_cap_2_balances_two_profiles(isolated_kanban_home_with_profiles):
     """With cap=2: 2 alpha + 2 beta dispatched; remaining 3 alpha + 1 beta
     deferred to skipped_per_profile_capped."""
     kb = isolated_kanban_home_with_profiles
-    from hermes_cli import kanban_db_connect as kbc
-    from hermes_cli import kanban_db_dispatch as kbd
+    from aither_cli import kanban_db_connect as kbc
+    from aither_cli import kanban_db_dispatch as kbd
     with kbc.connect_closing() as conn:
         kb.create_board(slug="default", name="Test")
         for i in range(5):
@@ -64,8 +64,8 @@ def test_capped_tasks_dispatched_on_subsequent_tick(isolated_kanban_home_with_pr
     eligible for dispatch on the next tick (after running tasks complete).
     This verifies the cap is per-tick state, not a permanent block."""
     kb = isolated_kanban_home_with_profiles
-    from hermes_cli import kanban_db_connect as kbc
-    from hermes_cli import kanban_db_dispatch as kbd
+    from aither_cli import kanban_db_connect as kbc
+    from aither_cli import kanban_db_dispatch as kbd
     with kbc.connect_closing() as conn:
         kb.create_board(slug="default", name="Test")
         [kb.create_task(conn, title=f"a{i}", assignee="alpha") for i in range(3)]

@@ -6,7 +6,7 @@ import subprocess
 import pytest
 import hermes_yaml as yaml
 
-from hermes_cli import plugins_cmd
+from aither_cli import plugins_cmd
 from tests.pm.test_plugin_survival_contract import admission_env
 
 
@@ -29,7 +29,7 @@ def test_install_only_requests_relevant_python_consent(admission_env, monkeypatc
     for args in [('init', '-q'), ('add', '.'), ('-c', 'user.name=test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'fixture')]:
         subprocess.run(['git', *args], cwd=source, env=env, check=True, capture_output=True, timeout=30)
     monkeypatch.setattr(plugins_cmd.sys.stdin, 'isatty', lambda: False)
-    from hermes_cli import plugins_activation
+    from aither_cli import plugins_activation
     activated = []
     monkeypatch.setattr(plugins_activation, 'report_activation', lambda console, name: activated.append(name))
     config_path = home / 'config.yaml'
@@ -163,7 +163,7 @@ def test_publish_assume_consent_skips_replacement_veto(tmp_path, monkeypatch):
     """The active-replacement veto at publication honors --yes-deps: with the
     explicit answer the PM handoff runs; the default without it stays the
     non-interactive refusal (#122134's 'Reinstall declined' half)."""
-    from hermes_cli import plugins_transaction
+    from aither_cli import plugins_transaction
     from pm import workspace as ws
 
     staged, target = tmp_path / 'staged', tmp_path / 'target'
@@ -189,7 +189,7 @@ def test_publish_assume_consent_skips_replacement_veto(tmp_path, monkeypatch):
 def test_install_parser_offers_yes_deps_exclusive_with_no_deps():
     import argparse
 
-    from hermes_cli.subcommands.plugins import build_plugins_parser
+    from aither_cli.subcommands.plugins import build_plugins_parser
 
     parser = argparse.ArgumentParser(prog='hermes')
     build_plugins_parser(parser.add_subparsers(), cmd_plugins=lambda args: None)

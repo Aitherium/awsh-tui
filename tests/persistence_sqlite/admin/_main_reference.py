@@ -9,16 +9,16 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Optional
 
-from hermes_cli.backup_restore import _restore_db_pages
-from hermes_cli.backup_sqlite import _close_quietly, _safe_copy_db
-from hermes_cli.doctor_report import check_info
+from aither_cli.backup_restore import _restore_db_pages
+from aither_cli.backup_sqlite import _close_quietly, _safe_copy_db
+from aither_cli.doctor_report import check_info
 from persistence.sqlite._state.holders import read_only_db_uri
 
 # The logger of the module the restore functions come from.
-logger = logging.getLogger("hermes_cli.backup_restore")
+logger = logging.getLogger("aither_cli.backup_restore")
 
 
-# hermes_cli/doctor_state.py
+# aither_cli/doctor_state.py
 def _session_count(state_db_path: Path):
     import sqlite3
     # mode=ro: doctor is a reader; a writable open of a gateway-held WAL DB is the second-writer class (#103339).
@@ -60,7 +60,7 @@ def _write_health_reason(state_db_path: Path, *, should_fix: bool):
         return _db_opens_cleanly(snapshot)
 
 
-# hermes_cli/backup.py
+# aither_cli/backup.py
 def _query_ro_sqlite(path: Path, fn):
     """Run ``fn(conn)`` on a read-only connection to *path*; return ``(value, None)`` or ``(None, exc)``."""
     conn = None
@@ -103,7 +103,7 @@ def verify_sqlite_integrity(
     if check_header:
         # Refused when a live connection exists (close() would cancel this process's POSIX locks
         # — see sqlite_safe_read); verification targets offline snapshots/backup artifacts anyway.
-        from hermes_cli.sqlite_safe_read import read_header_bytes_preopen
+        from aither_cli.sqlite_safe_read import read_header_bytes_preopen
         head = read_header_bytes_preopen(path, length=len(_SQLITE_HEADER))
         if head is None:
             return _done("cannot read header", size=size)
@@ -134,7 +134,7 @@ def verify_sqlite_integrity(
     return _done("header check passed", valid=True, size=size)
 
 
-# hermes_cli/backup_restore.py
+# aither_cli/backup_restore.py
 def _restore_epoch(path: Path) -> int:
     if not path.exists():
         return 0
@@ -240,7 +240,7 @@ def _count_session_rows(path: Path) -> Optional[tuple[int, int]]:
         conn.close()
 
 
-# hermes_cli/update_downgrade_guard.py
+# aither_cli/update_downgrade_guard.py
 _LEDGER_PROBE = ("SELECT EXISTS(SELECT 1 FROM session_admissions) "
                  "OR EXISTS(SELECT 1 FROM worker_executions)")
 
@@ -258,7 +258,7 @@ def _has_ledger_rows(db_path: Path) -> bool:
 
 def _pre_runtime_snapshot(home: Path) -> str | None:
     """Newest quick snapshot of ``home`` holding a state.db from before the runtime ledger."""
-    from hermes_cli.backup import _quick_snapshot_root
+    from aither_cli.backup import _quick_snapshot_root
     from persistence.sqlite._state.holders import read_only_db_uri
     root = _quick_snapshot_root(home)
     for snap in sorted(root.iterdir(), reverse=True) if root.is_dir() else ():

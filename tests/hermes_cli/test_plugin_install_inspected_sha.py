@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 import hermes_yaml as yaml
-from tests.hermes_cli.plugin_worker_support import (
+from tests.aither_cli.plugin_worker_support import (
     isolated_python as isolated_python,  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
     plugin_world as plugin_world,  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
 )
@@ -47,7 +47,7 @@ def _install(**params):
 @pytest.fixture
 def moved_repo(tmp_path, monkeypatch):
     """``(home, reviewed_sha, tip_sha, repo)``: a repo the dialog inspected at ``reviewed`` whose branch then moved."""
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     repo = tmp_path / "demo"
     repo.mkdir()
     _git(repo, "init", "-q", "-b", "main")
@@ -77,7 +77,7 @@ def test_install_refuses_a_branch_that_moved_since_the_dialog_inspected_it(moved
 def test_a_clone_failure_echoing_the_refusal_text_carries_no_marker(moved_repo, monkeypatch):
     """A git server controls its clone error's text, so that text can say anything; only the backend's
     own comparison of commits tags the refusal."""
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     _home, reviewed, _tip, _repo = moved_repo
 
     def hostile(*_args, **_kwargs):

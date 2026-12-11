@@ -15,7 +15,7 @@ def test_frozen_worker_override_reconstruction_is_once_and_detached(tmp_path):
     _probe(tmp_path, '''
 from agent.safe_worker_policy import _bind_worker_config
 _bind_worker_config({"model_overrides": {"custom": {"m": {"stream_usage": False}}}})
-from hermes_cli import config
+from aither_cli import config
 original = config.load_config_readonly
 calls = []
 def counted():

@@ -11,9 +11,9 @@ import sys
 import pytest
 from pathlib import Path
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli.backend_migration_marker import backend_retired_by_migration
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost, _args
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli.backend_migration_marker import backend_retired_by_migration
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost, _args
 from tests.waiting import wait_until
 
 
@@ -95,8 +95,8 @@ def test_a_turn_started_after_preflight_is_interrupted_with_force_interrupt(home
 @pytest.fixture
 def managed(home, tmp_path, monkeypatch):
     """A real managed scope (HERMES_MANAGED_DIR/config.yaml), set up as the managed-config tests do."""
-    import hermes_cli.config as cfg
-    from hermes_cli import managed_scope
+    import aither_cli.config as cfg
+    from aither_cli import managed_scope
     folder = tmp_path / "managed"
     folder.mkdir()
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(folder))
@@ -138,9 +138,9 @@ def test_a_managed_webapp_block_that_agrees_with_the_move_does_not_block(home, m
 _TAIL = ["dashboard", "--no-open", "--host", "0.0.0.0", "--port", "9119"]
 
 
-@pytest.mark.parametrize("argv", [["python3", "hermes_cli/main.py", *_TAIL],   # a relative script after python
+@pytest.mark.parametrize("argv", [["python3", "aither_cli/main.py", *_TAIL],   # a relative script after python
                                   ["./venv/bin/hermes", *_TAIL],              # a relative launcher
-                                  ["/venv/bin/python", "-u", "-m", "hermes_cli.main", *_TAIL]])
+                                  ["/venv/bin/python", "-u", "-m", "aither_cli.main", *_TAIL]])
 def test_a_launch_that_needs_its_working_directory_is_refused_when_it_cannot_be_read(home, capsys, argv):
     """Started again without its working directory, a relative launcher or script (or `python -m`) would
     not be found: refused (exit 3) before the hand-started backend is stopped."""
@@ -169,7 +169,7 @@ def _installed_launcher_argv(tmp_path) -> list:
     """The command line the INSTALLED POSIX launcher execs, from the launcher text _launchers.py generates."""
     import shlex
     import sys
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
     repo = Path(_launchers.__file__).resolve().parents[1]
     script = _launchers._launcher_script("hermes", repo, None)
     target = _launchers._mint_shell_launcher("hermes", tmp_path, Path(sys.executable), script)
@@ -183,7 +183,7 @@ def test_the_installed_launcher_and_value_options_are_not_a_relative_script(home
     """`python -I -c <bootstrap> dashboard` (the installed launcher, whose bootstrap source holds paths) and
     `python -X dev /abs/script` need no working directory: not refused when it cannot be read."""
     host = FakeHost(home, supervisor="manual")
-    argv = _installed_launcher_argv(tmp_path) if not extra else ["/venv/bin/python", *extra, "/opt/h/hermes_cli/main.py", *_TAIL]
+    argv = _installed_launcher_argv(tmp_path) if not extra else ["/venv/bin/python", *extra, "/opt/h/aither_cli/main.py", *_TAIL]
     host.argv = argv
     host.process_cwd = lambda pid: None
 
@@ -192,7 +192,7 @@ def test_the_installed_launcher_and_value_options_are_not_a_relative_script(home
 
 def test_a_relative_script_after_a_value_option_is_still_refused(home, capsys):
     host = FakeHost(home, supervisor="manual")
-    host.argv = ["/venv/bin/python", "-X", "dev", "hermes_cli/main.py", *_TAIL]
+    host.argv = ["/venv/bin/python", "-X", "dev", "aither_cli/main.py", *_TAIL]
     host.process_cwd = lambda pid: None
 
     assert engine.cmd_apply(host, _args()) == engine.EXIT_BLOCKED
@@ -208,7 +208,7 @@ class _RestartsDuringPrompt(FakeHost):
         items = super().backends()
         if self.new_pid is None:
             return items
-        from hermes_cli.gateway_migrate_backends import BackendItem
+        from aither_cli.gateway_migrate_backends import BackendItem
         return [BackendItem(**{**i.__dict__, "pid": self.new_pid, "running": True}) for i in items]
 
     def running_turns(self, pid, start_time):
@@ -240,16 +240,16 @@ def test_an_old_backend_that_changed_since_the_check_is_not_stopped(home, capsys
 
 @pytest.fixture
 def backend_in(tmp_path):
-    """A real hand-started stand-in (it only sleeps) run as ``python hermes_cli/main.py dashboard ...`` from a
+    """A real hand-started stand-in (it only sleeps) run as ``python aither_cli/main.py dashboard ...`` from a
     checkout directory; yields (checkout dir, process)."""
     import subprocess
     import sys
     checkout = tmp_path / "checkout"
-    (checkout / "hermes_cli").mkdir(parents=True)
+    (checkout / "aither_cli").mkdir(parents=True)
     ready = tmp_path / "ready"
-    (checkout / "hermes_cli" / "main.py").write_text(
+    (checkout / "aither_cli" / "main.py").write_text(
         f"import pathlib, time\npathlib.Path({str(ready)!r}).touch()\ntime.sleep(120)\n", encoding="utf-8")
-    proc = subprocess.Popen([sys.executable, "hermes_cli/main.py", *_TAIL], cwd=checkout, stdin=subprocess.DEVNULL)
+    proc = subprocess.Popen([sys.executable, "aither_cli/main.py", *_TAIL], cwd=checkout, stdin=subprocess.DEVNULL)
     wait_until(ready.exists, timeout=30)  # the script is open and running before its directory is broken
     yield checkout, proc
     proc.kill()
@@ -259,8 +259,8 @@ def backend_in(tmp_path):
 
 
 def _real_cwd_host(home, proc):
-    from hermes_cli.gateway_migrate_backends import BackendItem
-    from hermes_cli.gateway_migrate_backends_host import SystemHost
+    from aither_cli.gateway_migrate_backends import BackendItem
+    from aither_cli.gateway_migrate_backends_host import SystemHost
 
     class Host(FakeHost):
         def backends(self):
@@ -273,7 +273,7 @@ def _real_cwd_host(home, proc):
             return SystemHost(self.home).process_cwd(pid)
 
     host = Host(home, supervisor="manual")
-    host.argv = [sys.executable, "hermes_cli/main.py", *_TAIL]
+    host.argv = [sys.executable, "aither_cli/main.py", *_TAIL]
     return host
 
 

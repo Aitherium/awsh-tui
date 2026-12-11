@@ -31,7 +31,7 @@ class ConfigGetParams(ProfileParams):
 
 
 class ConfigProviderRef(OpenModel):
-    """``hermes_cli/models.py::list_available_providers`` row."""
+    """``aither_cli/models.py::list_available_providers`` row."""
 
     id: str
     label: str
@@ -179,7 +179,7 @@ method("diagnostics.share_nous", params=DiagnosticsShareNousParams, result=Diagn
 
 
 class FreeTierChallengePayload(OpenModel):
-    """``hermes_cli/anon_challenge.py::BrowserChallenge.as_payload``: the ``free_tier.challenge``
+    """``aither_cli/anon_challenge.py::BrowserChallenge.as_payload``: the ``free_tier.challenge``
     event, and ``free_tier.status``'s ``challenge`` field for a client that connected after it."""
 
     type: Literal["browser"]
@@ -205,7 +205,7 @@ class FreeTierStatusResult(Result):
     error_code: str | None = None
     retryable: bool | None = None
     retry_after: int | None = None
-    # A browser challenge the account service is waiting on (``hermes_cli/anon_challenge.py``).
+    # A browser challenge the account service is waiting on (``aither_cli/anon_challenge.py``).
     challenge: FreeTierChallengePayload | None = None
     # Seconds until the sign-in offer after a finished task is due (0 = due now); absent when none is
     # pending (no finished task since the last offer, or not on the free tier).
@@ -521,7 +521,7 @@ class ModelOptionsParams(ProfileParams):
 # TODO(common): ModelPricing / ModelCapabilities / ModelOptionProvider are also the row shape of
 # ``model.save_key``'s ``provider`` — the parent consolidates into contracts/common.py.
 class ModelPricing(Result):
-    """``hermes_cli/inventory.py::_apply_pricing`` — formatted $/Mtok strings (``""`` unknown,
+    """``aither_cli/inventory.py::_apply_pricing`` — formatted $/Mtok strings (``""`` unknown,
     ``"free"``); the sale fields are Nous Portal-only."""
 
     input: str
@@ -534,7 +534,7 @@ class ModelPricing(Result):
 
 
 class ModelCapabilities(Result):
-    """``hermes_cli/inventory.py::_apply_capabilities``."""
+    """``aither_cli/inventory.py::_apply_capabilities``."""
 
     fast: bool
     ultrafast: bool = False
@@ -550,7 +550,7 @@ class ModelCapabilities(Result):
 
 
 class ProviderLimit(Result):
-    """``hermes_cli/inventory.py::_apply_limits`` — ``account``: the whole login is rate-limited until
+    """``aither_cli/inventory.py::_apply_limits`` — ``account``: the whole login is rate-limited until
     ``resets_at`` (ISO, absent when unknown); ``models``: only these models are, each until its time."""
 
     scope: Literal["account", "models"]
@@ -573,7 +573,7 @@ class ProviderUsageWindow(Result):
 
 
 class ProviderUsageAccount(Result):
-    """One account of a provider's credential pool (``hermes_cli/inventory.py::_pool_usage_accounts``).
+    """One account of a provider's credential pool (``aither_cli/inventory.py::_pool_usage_accounts``).
     ``id`` is a stable non-secret account identity (never a key or URL); ``label`` may be empty (UI
     falls back to a localized "Account N"). ``windows`` is empty while the account's usage is not
     yet known — state carries the meaning, never a fabricated gauge.
@@ -595,7 +595,7 @@ class ProviderUsageAccount(Result):
 
 
 class ProviderUsage(Result):
-    """``hermes_cli/inventory.py::_apply_usage`` — the provider's subscription usage, from cache.
+    """``aither_cli/inventory.py::_apply_usage`` — the provider's subscription usage, from cache.
 
     Multi-entry credential pools carry ``accounts`` (one row per account; the legacy ``windows``
     stays EMPTY there — a provider-wide percentage across different logins would be fabricated).
@@ -606,7 +606,7 @@ class ProviderUsage(Result):
 
 
 class ModelOptionProvider(OpenModel):
-    """One ``hermes_cli/inventory.py::build_models_payload`` provider row (the union of every field
+    """One ``aither_cli/inventory.py::build_models_payload`` provider row (the union of every field
     the builder sets; ``pricing_pending`` / ``free_tier_pending`` mark the cached-only path)."""
 
     slug: str
@@ -712,7 +712,7 @@ method("image.render", params=ImageRenderParams, result=ImageRenderResult,
 
 
 class GoalContractSnapshot(Result):
-    """``hermes_cli/goals.py::GoalContract.to_dict``."""
+    """``aither_cli/goals.py::GoalContract.to_dict``."""
 
     outcome: str = ""
     verification: str = ""

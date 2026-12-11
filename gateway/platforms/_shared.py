@@ -242,7 +242,7 @@ def _supplied_by_operator(name: str) -> bool:
     must not clobber or retract.
     """
     try:
-        from hermes_cli.env_loader import get_secret_source_values, has_nonblank_dotenv_value
+        from aither_cli.env_loader import get_secret_source_values, has_nonblank_dotenv_value
     except ImportError:  # bridging must not fail because the loader is unavailable
         return False
     from hermes_constants import get_routing_process_hermes_home
@@ -449,8 +449,8 @@ def gate_config_version(home: Any = None) -> tuple:
     """Change signature of *home*'s config.yaml (default: the active home) plus the managed overlay's."""
     from pathlib import Path
 
-    from hermes_cli.config_backend import config_cache_version_or_none, config_version_or_none, get_config_backend
-    from hermes_cli.managed_scope import get_managed_dir
+    from aither_cli.config_backend import config_cache_version_or_none, config_version_or_none, get_config_backend
+    from aither_cli.managed_scope import get_managed_dir
     from hermes_constants import get_hermes_home
 
     home = get_hermes_home() if home is None else Path(home)
@@ -711,11 +711,11 @@ def seed_extra_from_env(spec: Iterable[tuple[str, str, Callable[[str], Any] | No
 
 def env_is_connected(*names: str) -> Callable[[Any], bool]:
     """``is_connected`` for platforms whose only configuration is env: True when every ``names`` var is
-    non-blank. Resolves ``hermes_cli.gateway.get_env_value`` at call time (scope-aware, .env-backed) so
+    non-blank. Resolves ``aither_cli.gateway.get_env_value`` at call time (scope-aware, .env-backed) so
     setup-status tests that patch it see the same value."""
 
     def is_connected(config: Any) -> bool:
-        import hermes_cli.gateway as gateway_mod
+        import aither_cli.gateway as gateway_mod
         return all((gateway_mod.get_env_value(name) or "").strip() for name in names)
 
     return is_connected

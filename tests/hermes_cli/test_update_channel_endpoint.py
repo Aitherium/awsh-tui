@@ -26,11 +26,11 @@ def _rest_client(repo: Path, root: Path, worker: Path, monkeypatch):
     from fastapi import FastAPI
     from starlette.testclient import TestClient
 
-    from hermes_cli import web_server_profiles
-    from hermes_cli.web_routers import actions
+    from aither_cli import web_server_profiles
+    from aither_cli.web_routers import actions
 
     monkeypatch.setenv("HERMES_HOME", str(root))
-    monkeypatch.setattr("hermes_cli.config.get_project_root", lambda: repo)
+    monkeypatch.setattr("aither_cli.config.get_project_root", lambda: repo)
     monkeypatch.setattr(actions, "_server_path", lambda _name: repo)
     monkeypatch.setattr(actions, "_dashboard_local_update_managed_externally", lambda: False)
     monkeypatch.setattr(actions, "detect_install_method", lambda _root: "git")
@@ -48,7 +48,7 @@ def _rest_client(repo: Path, root: Path, worker: Path, monkeypatch):
 @pytest.fixture
 def checkout_env(tmp_path, monkeypatch):
     import hermes_constants
-    from hermes_cli import github_api, source_check, source_releases
+    from aither_cli import github_api, source_check, source_releases
 
     fake_home = tmp_path / "userhome"
     root = fake_home / ".hermes"
@@ -178,7 +178,7 @@ def checkout_env(tmp_path, monkeypatch):
 
 
 def test_post_update_channel_persists_to_root_config_and_returns_forced_check(checkout_env, monkeypatch):
-    from hermes_cli.update_channel import install_id
+    from aither_cli.update_channel import install_id
 
     env = checkout_env
     client = _rest_client(env.repo, env.root, env.worker, monkeypatch)
@@ -226,7 +226,7 @@ def test_post_update_channel_persists_to_root_config_and_returns_forced_check(ch
 
 
 def test_update_channel_endpoint_validation_and_fail_closed_guards(checkout_env, monkeypatch):
-    from hermes_cli.web_routers import actions
+    from aither_cli.web_routers import actions
 
     env = checkout_env
     client = _rest_client(env.repo, env.root, env.worker, monkeypatch)
@@ -272,10 +272,10 @@ def test_update_channel_endpoint_validation_and_fail_closed_guards(checkout_env,
     monkeypatch.delenv("HERMES_MANAGED", raising=False)
 
     # Managed config pin on `update` locks channel selection (channel_selectable=False, POST -> 403).
-    monkeypatch.setattr("hermes_cli.managed_scope.managed_config_keys", lambda: frozenset({"update"}))
+    monkeypatch.setattr("aither_cli.managed_scope.managed_config_keys", lambda: frozenset({"update"}))
     assert client.get("/api/hermes/update/check?force=true").json()["channel_selectable"] is False
     assert client.post("/api/hermes/update/channel", json={"channel": "canary"}).status_code == 403
-    monkeypatch.setattr("hermes_cli.managed_scope.managed_config_keys", lambda: frozenset())
+    monkeypatch.setattr("aither_cli.managed_scope.managed_config_keys", lambda: frozenset())
 
     # Packaged desktop install stamp refuses channel mutation with 409 and reports not selectable.
     stamp = env.repo / "install-stamp.json"
@@ -286,7 +286,7 @@ def test_update_channel_endpoint_validation_and_fail_closed_guards(checkout_env,
 
 
 def test_external_update_lock_blocks_channel_switch_with_409(checkout_env, monkeypatch):
-    from hermes_cli import update_channel, update_lock
+    from aither_cli import update_channel, update_lock
 
     env = checkout_env
     client = _rest_client(env.repo, env.root, env.worker, monkeypatch)
@@ -299,7 +299,7 @@ def test_external_update_lock_blocks_channel_switch_with_409(checkout_env, monke
             "-c",
             (
                 "import sys; from pathlib import Path; "
-                "from hermes_cli.update_lock import UpdateLock; "
+                "from aither_cli.update_lock import UpdateLock; "
                 "lock = UpdateLock(install_root=Path(sys.argv[1])); "
                 "assert lock.acquire(), f'failed to acquire: {lock.holder}'; "
                 "print('LOCKED', flush=True); "
@@ -340,7 +340,7 @@ def test_external_update_lock_blocks_channel_switch_with_409(checkout_env, monke
         )
         return real_set(channel, project_root)
 
-    from hermes_cli import source_check
+    from aither_cli import source_check
 
     real_check = source_check.check_for_updates
 
@@ -362,7 +362,7 @@ def test_unreachable_check_preserves_channel_and_selectable_so_user_can_switch_a
     env = checkout_env
     client = _rest_client(env.repo, env.root, env.worker, monkeypatch)
 
-    monkeypatch.setattr("hermes_cli.source_check.check_for_updates", lambda **kw: {
+    monkeypatch.setattr("aither_cli.source_check.check_for_updates", lambda **kw: {
         "behind": None,
         "channel": "canary",
         "branch": None,

@@ -53,7 +53,7 @@ def test_provider_reason_is_appended(caplog):
 def test_parked_provider_is_reported_and_never_reinstalled(monkeypatch):
     """A provider that plugins.disabled parks (by the user, or by an update that could not install it)
     is reported once with how to turn it back on and the update's reason; it is never re-installed."""
-    from hermes_cli import memory_provider_migration
+    from aither_cli import memory_provider_migration
     from hermes_constants import get_hermes_home
 
     home = get_hermes_home()
@@ -78,7 +78,7 @@ def test_parked_provider_is_reported_and_never_reinstalled(monkeypatch):
 def test_provider_that_still_fails_after_recovery_is_reported(monkeypatch):
     """An install notice from startup recovery does not explain a provider that still cannot load:
     the user is told external memory is off."""
-    from hermes_cli import memory_provider_migration
+    from aither_cli import memory_provider_migration
     from hermes_constants import get_hermes_home
 
     plugin = get_hermes_home() / "plugins" / "brokenmem"
@@ -121,7 +121,7 @@ def test_a_provider_missing_its_declared_dependencies_names_them_and_the_repair(
     """#134469: an update or repair rebuilt the environment without a provider's declared Python
     dependency. Startup and `hermes memory status` say which one and how to get it back, instead of
     "the log names the error" and "NOT installed"."""
-    from hermes_cli.memory_setup import cmd_status
+    from aither_cli.memory_setup import cmd_status
     from hermes_constants import get_hermes_home
 
     home = get_hermes_home()
@@ -159,7 +159,7 @@ def _lost_deps_provider(name: str, manifest_extra: str = "") -> None:
 def test_a_provider_pm_leaves_out_for_its_hermes_requirement_is_not_sent_to_pm_repair(monkeypatch):
     """PM's build leaves a provider this Hermes does not fit out (pm.workspace.hermes_fit_error),
     so `hermes pm repair` can never install its dependencies: say why instead."""
-    from hermes_cli import plugins_manifest
+    from aither_cli import plugins_manifest
     monkeypatch.setattr(plugins_manifest, "running_hermes_version", lambda: "1.0.0")  # the test env has none
     _lost_deps_provider("needsnewer", "requires_hermes: \">=999\"\n")
     said: list[str] = []

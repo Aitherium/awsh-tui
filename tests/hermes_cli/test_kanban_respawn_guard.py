@@ -1,4 +1,4 @@
-"""The respawn guard's ``blocker_auth`` evidence (``hermes_cli.kanban_db_respawn_guard``).
+"""The respawn guard's ``blocker_auth`` evidence (``aither_cli.kanban_db_respawn_guard``).
 
 A quota/auth ``tasks.last_failure_error`` stamp left by an older run must not park a card a newer
 run superseded (#119070; live write-up shimpeiws/hermes-setup#545), and clearing the stamp stays
@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import kanban_db as kb
-from hermes_cli import kanban_db_connect as kbc
-from hermes_cli import kanban_db_dispatch as kbd
+from aither_cli import kanban_db as kb
+from aither_cli import kanban_db_connect as kbc
+from aither_cli import kanban_db_dispatch as kbd
 
 
 @pytest.fixture

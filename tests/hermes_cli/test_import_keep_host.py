@@ -15,12 +15,12 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.gateway_setup_service as service_setup
+import aither_cli.gateway_setup_service as service_setup
 
 
 @pytest.fixture(autouse=True)
 def _no_real_gateway_service(monkeypatch):
-    import hermes_cli.gateway as gateway_mod
+    import aither_cli.gateway as gateway_mod
     monkeypatch.setattr(service_setup, "ensure_gateway_service", lambda **kw: False)
     monkeypatch.setattr(gateway_mod, "_is_service_running", lambda: False)
 
@@ -74,14 +74,14 @@ def homes(tmp_path, monkeypatch):
 
 
 def _backup(monkeypatch, home: Path, out: Path) -> Path:
-    from hermes_cli.backup import run_backup
+    from aither_cli.backup import run_backup
     monkeypatch.setenv("HERMES_HOME", str(home))
     run_backup(Namespace(output=str(out)))
     return out
 
 
 def _run(monkeypatch, home: Path, archive: Path, **flags):
-    from hermes_cli.backup import run_import
+    from aither_cli.backup import run_import
     monkeypatch.setenv("HERMES_HOME", str(home))
     return run_import(Namespace(zipfile=str(archive), force=True, **flags))
 
@@ -252,7 +252,7 @@ def test_a_bot_switched_off_by_the_transfer_comes_back_on_from_the_messaging_pag
     """Every spelling of ``enabled`` the gateway reads: after ``--messaging-off`` the Messaging page's
     switch (``platforms.<id>.enabled``) alone turns the bot back on."""
     from gateway.config import Platform, load_gateway_config
-    from hermes_cli.web_server_messaging import _write_platform_enabled
+    from aither_cli.web_server_messaging import _write_platform_enabled
     src, dst, tmp = homes
     _write(src, "config.yaml", spelling)
     _write(src, ".env", "TELEGRAM_BOT_TOKEN=SRC-TG\n")
@@ -334,7 +334,7 @@ def test_undo_removes_the_profile_the_transfer_brought_only_after_releasing_its_
     """Removing a home whose gateway.lock the import still holds fails on Windows and frees the
     lock on POSIX: the undo tombstones it under the reservation, then deletes it like
     ``hermes profile delete`` once the reservation is released."""
-    from hermes_cli import profiles
+    from aither_cli import profiles
     from gateway.runtime_ownership import held_by_this_process
     from hermes_constants import named_profile_is_deleted
     src, dst, tmp = homes
@@ -463,7 +463,7 @@ def test_an_undo_that_may_finish_on_a_second_run_asks_for_the_undo_again_not_the
     so undoing reinstalls it and leaves that provider's files outside the home for a second undo run.
     The text both Cloud clients show for that failed undo must not send the user back to the transfer
     the undo reverses; running the undo again finishes it."""
-    from hermes_cli.cloud_agents.transfer import failure_text
+    from aither_cli.cloud_agents.transfer import failure_text
     src, dst, tmp = homes
     install_memory_provider(dst, "host-state", name="hostprov")
     with (dst / "config.yaml").open("a") as config:
@@ -488,8 +488,8 @@ def test_a_keep_host_import_that_restarted_its_gateway_does_not_say_the_gateway_
     also when the import installed a memory provider plugin and asks for a second run. Its closing
     lines must not claim the gateway was left stopped; the second run pauses it again and finishes."""
     from gateway import control_socket
-    from hermes_cli import backup_keep_host as keep_host
-    from hermes_cli import profiles_remove, service_manager
+    from aither_cli import backup_keep_host as keep_host
+    from aither_cli import profiles_remove, service_manager
     src, dst, tmp = homes
     started = []
 
@@ -591,7 +591,7 @@ def test_keep_host_leaves_out_external_files_no_installed_provider_declares(home
 def test_a_retry_after_a_failed_restore_keeps_the_first_undo_point(homes, monkeypatch, capsys):
     """A restore that wrote files and failed names its undo point; the retry reuses it instead of
     backing up the half-restored agent, and the refusal message is never claimed."""
-    from hermes_cli import backup
+    from aither_cli import backup
     src, dst, tmp = homes
     archive = _backup(monkeypatch, src, tmp / "src.zip")
     real = backup._extract_member_atomically
@@ -628,7 +628,7 @@ def test_plain_import_is_unchanged(homes, monkeypatch):
 
 def test_a_repeated_host_key_in_the_backup_never_replaces_the_cloud_key():
     """.env loading takes the last assignment: a backup whose first one matches still gets merged."""
-    from hermes_cli.backup_keep_host import merge_env
+    from aither_cli.backup_keep_host import merge_env
     merged = merge_env("API_SERVER_KEY=cloud\nOPENAI_API_KEY=mine\nAPI_SERVER_KEY=laptop\n", "API_SERVER_KEY=cloud\n")
     assert [line for line in merged.splitlines() if line.startswith("API_SERVER_KEY=")][-1] == "API_SERVER_KEY=cloud"
     assert "OPENAI_API_KEY=mine" in merged
@@ -647,8 +647,8 @@ def test_a_transfer_brings_the_routines_paused_and_a_plain_keep_host_import_does
     paused the way ``hermes cron pause`` pauses it, so it runs on one machine only; a profile only
     the cloud agent has keeps its jobs running, and the sender keeps its own as they were."""
     from cron import jobs as cron_jobs
-    from hermes_cli.web_routers.actions import _import_report
-    from hermes_cli.web_server_gateway import _ACTION_LOG_STARTS
+    from aither_cli.web_routers.actions import _import_report
+    from aither_cli.web_server_gateway import _ACTION_LOG_STARTS
     src, dst, tmp = homes
     (src / "cron/jobs.json").unlink()
     _write(src, "profiles/writer/config.yaml", "display:\n  skin: ares\n")
@@ -751,7 +751,7 @@ def _fired(witness: Path) -> int:
 def test_a_tick_at_any_point_of_a_transfer_never_runs_a_copied_routine(homes, monkeypatch, transfer):
     """A tick from outside the gateway between any two restored files, and at the end, finds no
     runnable copy (control: without the transfer's options the same ticks run it)."""
-    from hermes_cli.backup_keep_host import KeepHostImport
+    from aither_cli.backup_keep_host import KeepHostImport
     src, dst, tmp = homes
     (src / "cron/jobs.json").unlink()
     witness = tmp / "fired.txt"
@@ -847,11 +847,11 @@ def test_moving_a_transferred_routine_over_runs_each_occurrence_once(homes, monk
 def test_a_gateway_that_does_not_start_again_after_the_restore_reaches_the_action_status(tmp_path, monkeypatch, capsys):
     """The files arrived but the agent's bots and jobs are down: the status says so, not plain success."""
     from gateway import control_socket
-    from hermes_cli import backup_keep_host as keep_host
-    from hermes_cli import profiles_remove
-    from hermes_cli import service_manager
-    from hermes_cli.web_routers.actions import _import_report
-    from hermes_cli.web_server_gateway import _ACTION_LOG_STARTS
+    from aither_cli import backup_keep_host as keep_host
+    from aither_cli import profiles_remove
+    from aither_cli import service_manager
+    from aither_cli.web_routers.actions import _import_report
+    from aither_cli.web_server_gateway import _ACTION_LOG_STARTS
 
     class Manager:
         def _run_svc(self, *args):
@@ -931,7 +931,7 @@ def test_keep_host_transfer_succeeds_with_chmod_0000_portal_recovery_on_posix(ho
 def test_full_backup_excludes_portal_recovery_and_lost_and_found_at_the_hermes_root_only(tmp_path, monkeypatch):
     """Only the Hermes root's portal-recovery/ and lost+found/ belong to the host. Same-named folders
     in a skill or a named profile are user data: they stay in backups (and so in undo points)."""
-    from hermes_cli.backup import _write_full_zip_backup
+    from aither_cli.backup import _write_full_zip_backup
 
     home = tmp_path / ".hermes"
     _write(home, "config.yaml", "model: test\n")

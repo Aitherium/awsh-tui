@@ -13,8 +13,8 @@ import logging
 import pytest
 
 import plugins.dashboard_auth.nous as nous_plugin
-from tests.hermes_cli import test_webapp_gated_sign_out as webapp_gate
-from tests.hermes_cli.test_webapp_gated_sign_out import _bearer, _gateway_socket_with, _refused
+from tests.aither_cli import test_webapp_gated_sign_out as webapp_gate
+from tests.aither_cli.test_webapp_gated_sign_out import _bearer, _gateway_socket_with, _refused
 from tests.plugins.dashboard_auth.test_nous_provider import _mint_token, _patched_jwks
 from tests.plugins.dashboard_auth.test_nous_provider import rsa_keypair as rsa_keypair  # noqa: PLC0414 -- the self-alias
 # is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
@@ -30,7 +30,7 @@ PASSES = {
 
 @pytest.fixture
 def portal(gated, rsa_keypair):
-    from hermes_cli.dashboard_auth import register_provider
+    from aither_cli.dashboard_auth import register_provider
 
     provider = nous_plugin.NousDashboardAuthProvider(client_id="agent:inst123", portal_url="https://portal.example.com")
     _patched_jwks(provider, rsa_keypair)
@@ -73,7 +73,7 @@ def test_a_machine_pass_opens_the_gateway_socket_and_a_browser_logins_token_does
 
 
 def test_a_native_app_answer_counts_only_from_the_provider_that_verifies_the_token(gated, portal, rsa_keypair):
-    from hermes_cli.dashboard_auth import register_provider
+    from aither_cli.dashboard_auth import register_provider
 
     class Vouches(nous_plugin.NousDashboardAuthProvider):
         """Says yes to every token but verifies none: it may not vouch for the Nous provider's tokens."""
@@ -103,7 +103,7 @@ def test_a_native_app_answer_counts_only_from_the_provider_that_verifies_the_tok
 def test_an_unreachable_provider_hides_no_later_provider_and_names_only_itself(gated, rsa_keypair):
     """An IdP outage at one stacked provider is that provider's: a later provider that verifies the
     pass still admits it, and when none does the 503 names the provider, never the error's text."""
-    from hermes_cli.dashboard_auth import ProviderError, register_provider
+    from aither_cli.dashboard_auth import ProviderError, register_provider
 
     class Unreachable(nous_plugin.NousDashboardAuthProvider):
         name = "unreachable-idp"
@@ -132,7 +132,7 @@ def test_an_unreachable_provider_hides_no_later_provider_and_names_only_itself(g
 def test_a_provider_hook_that_raises_an_outage_answers_no(gated, portal, rsa_keypair):
     """The admission hook is a question, not a verify: one that raises ``ProviderError`` answers no
     for its provider (a 401 for a non-pass), never a 503."""
-    from hermes_cli.dashboard_auth import ProviderError, register_provider
+    from aither_cli.dashboard_auth import ProviderError, register_provider
 
     class HookOutage(nous_plugin.NousDashboardAuthProvider):
         name = "hook-outage"

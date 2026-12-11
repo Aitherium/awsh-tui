@@ -8,9 +8,9 @@ from typing import TYPE_CHECKING, Any, Callable, Optional
 import httpx
 
 from agent.anthropic_credentials import _is_oauth_token, resolve_anthropic_token
-from hermes_cli.auth import AuthError, _read_codex_tokens, resolve_codex_runtime_credentials
-from hermes_cli.auth_codex import _codex_pool_route_base_url
-from hermes_cli.runtime_provider import resolve_runtime_provider
+from aither_cli.auth import AuthError, _read_codex_tokens, resolve_codex_runtime_credentials
+from aither_cli.auth_codex import _codex_pool_route_base_url
+from aither_cli.runtime_provider import resolve_runtime_provider
 from hermes_time import safe_strftime
 
 if TYPE_CHECKING:
@@ -105,7 +105,7 @@ def _reset_phrase(dt: Optional[datetime]) -> str:
     if not dt:
         return "resets soon"
     try:
-        from hermes_cli.model_picker_usage import format_resets_in
+        from aither_cli.model_picker_usage import format_resets_in
         return format_resets_in(int(dt.timestamp() * 1000))
     except Exception:
         logger.debug("Reset phrase formatting failed", exc_info=True)
@@ -162,7 +162,7 @@ def _render_usage_window_lines(snapshot: AccountUsageSnapshot) -> list[str]:
         else:
             used = max(0.0, min(100.0, float(window.used_percent))) / 100.0
             try:
-                from hermes_cli.model_picker_usage import format_percent_used, render_bar
+                from aither_cli.model_picker_usage import format_percent_used, render_bar
                 bar, pct = render_bar(used), format_percent_used(used)
             except Exception:
                 logger.debug("Usage bar rendering failed", exc_info=True)
@@ -452,7 +452,7 @@ def _codex_reset_outcome(body: dict, available: int, access_token: str) -> Codex
         # Quota is restored upstream — lift persisted pool cooldowns so the credential isn't frozen behind a
         # stale ``last_error_reset_at``.
         try:
-            from hermes_cli.auth import clear_codex_pool_quota_cooldowns
+            from aither_cli.auth import clear_codex_pool_quota_cooldowns
             clear_codex_pool_quota_cooldowns(access_token)
         except Exception:
             logger.debug("Failed to clear Codex pool cooldowns after reset redemption", exc_info=True)
@@ -731,7 +731,7 @@ def fetch_account_usage(
     return snapshot
 
 
-# Published plugin API (hermes_cli/data/plugin_api.json lists this whole module): names that moved to the Nous
+# Published plugin API (aither_cli/data/plugin_api.json lists this whole module): names that moved to the Nous
 # sibling stay importable here; catalog plugins import build_credits_view and build_nous_credits_snapshot.
 # Bottom of the file because the sibling late-imports this facade.
 from agent.usage_gauges import BP_FULL

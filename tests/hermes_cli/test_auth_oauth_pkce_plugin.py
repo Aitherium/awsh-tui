@@ -17,11 +17,11 @@ from urllib.request import urlopen
 
 import pytest
 
-import hermes_cli.auth
+import aither_cli.auth
 import providers
-from hermes_cli import auth_oauth_pkce_plugin as pkce
-from hermes_cli.auth_constants import AuthError
-from hermes_cli.auth_plugin_providers import PLUGIN_AUTH_ACTIONS
+from aither_cli import auth_oauth_pkce_plugin as pkce
+from aither_cli.auth_constants import AuthError
+from aither_cli.auth_plugin_providers import PLUGIN_AUTH_ACTIONS
 from providers import register_provider
 from providers.base import ProviderProfile
 from tests.providers.fake_pkce_idp import FakeIdP
@@ -41,7 +41,7 @@ def test_default_oauth_timeout_is_ten_minutes_and_disconnect_action_registered()
 
 def test_loopback_timeout_closes_listener_and_frees_port(monkeypatch, tmp_path):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.setattr("hermes_cli.auth_device_flow._can_open_graphical_browser", lambda: False)
+    monkeypatch.setattr("aither_cli.auth_device_flow._can_open_graphical_browser", lambda: False)
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
@@ -93,7 +93,7 @@ def test_access_denied_cancels_neutrally_preserves_existing_accounts_and_never_l
         return True
 
     monkeypatch.setattr(pkce.webbrowser, "open", browser_clicks_cancel)
-    monkeypatch.setattr("hermes_cli.auth_device_flow._can_open_graphical_browser", lambda: True)
+    monkeypatch.setattr("aither_cli.auth_device_flow._can_open_graphical_browser", lambda: True)
 
     cfg = pkce.OAuthPKCEConfig(
         client_id="test-cid",
@@ -114,7 +114,7 @@ def test_access_denied_cancels_neutrally_preserves_existing_accounts_and_never_l
     ))
     request.addfinalizer(lambda: (
         providers._REGISTRY.pop(provider_name, None),
-        hermes_cli.auth.PROVIDER_REGISTRY.pop(provider_name, None),
+        aither_cli.auth.PROVIDER_REGISTRY.pop(provider_name, None),
     ))
 
     # Pre-seed an existing signed-in account in the pool.
@@ -191,7 +191,7 @@ def test_remote_ssh_manual_callback_url_paste_completes_pkce_exchange_and_prints
 ):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     monkeypatch.setenv("SSH_TTY", "/dev/pts/1")
-    monkeypatch.setattr("hermes_cli.auth_device_flow._can_open_graphical_browser", lambda: False)
+    monkeypatch.setattr("aither_cli.auth_device_flow._can_open_graphical_browser", lambda: False)
 
     idp = FakeIdP().start()
     try:
@@ -242,8 +242,8 @@ def test_cli_auth_parser_wires_disconnect_sub_and_force_consent(monkeypatch, tmp
     """`hermes auth disconnect`, `--sub`, and `--force-consent` parse and dispatch cleanly."""
     import argparse
 
-    from hermes_cli.auth_commands import auth_command
-    from hermes_cli.subcommands.auth import build_auth_parser
+    from aither_cli.auth_commands import auth_command
+    from aither_cli.subcommands.auth import build_auth_parser
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     seen: list[tuple[str, Any, Any, bool]] = []
@@ -252,7 +252,7 @@ def test_cli_auth_parser_wires_disconnect_sub_and_force_consent(monkeypatch, tmp
         seen.append((action, provider, getattr(args, "sub", None), getattr(args, "force_consent", False)))
         return True
 
-    monkeypatch.setattr("hermes_cli.auth_commands.dispatch_plugin_auth", fake_dispatch)
+    monkeypatch.setattr("aither_cli.auth_commands.dispatch_plugin_auth", fake_dispatch)
 
     parser = argparse.ArgumentParser(prog="hermes")
     subparsers = parser.add_subparsers(dest="command")
@@ -276,7 +276,7 @@ def test_desktop_oauth_router_generic_pkce_start_poll_submit_active_provider_and
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from hermes_cli.web_routers import oauth as oauth_router
+    from aither_cli.web_routers import oauth as oauth_router
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     monkeypatch.setattr(oauth_router, "_require_token", lambda _req: None)
@@ -339,8 +339,8 @@ def test_desktop_oauth_router_generic_pkce_start_poll_submit_active_provider_and
     ))
     request.addfinalizer(lambda: (
         providers._REGISTRY.pop(provider_name, None),
-        hermes_cli.auth.PROVIDER_REGISTRY.pop(provider_name, None),
-        hermes_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(provider_name),
+        aither_cli.auth.PROVIDER_REGISTRY.pop(provider_name, None),
+        aither_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(provider_name),
     ))
 
     app = FastAPI()
@@ -367,7 +367,7 @@ def test_desktop_oauth_router_generic_pkce_start_poll_submit_active_provider_and
     polled = wait_until(_settled, timeout=5.0, what="loopback PKCE session leaves pending")
     assert polled["status"] == "approved"
     assert polled["account_email"] == "desktop@example.com"
-    assert hermes_cli.auth.get_active_provider() == provider_name
+    assert aither_cli.auth.get_active_provider() == provider_name
 
     # DELETE ?mode=sign_out calls disconnect_account(mode="sign_out").
     out = client.delete(f"/api/providers/oauth/{provider_name}?mode=sign_out")
@@ -400,14 +400,14 @@ def test_refreshable_oauth_session_counts_as_configured_and_default_model_fallba
     oauth_external profiles without changing api_key providers."""
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
     from gateway import run_turn_prepare, session_authorities, session_policy, session_worker_construct
-    from hermes_cli.auth import (
+    from aither_cli.auth import (
         PROVIDER_REGISTRY,
         _logged_in_oauth_active_provider,
         get_auth_status,
         mark_provider_active_if_unset,
     )
-    from hermes_cli.main import _auth_store_logged_in, _has_any_provider_configured
-    from hermes_cli.models import get_default_model_for_provider
+    from aither_cli.main import _auth_store_logged_in, _has_any_provider_configured
+    from aither_cli.models import get_default_model_for_provider
 
     home = tmp_path / "fresh-home"
     home.mkdir()
@@ -439,10 +439,10 @@ def test_refreshable_oauth_session_counts_as_configured_and_default_model_fallba
     request.addfinalizer(lambda: (
         providers._REGISTRY.pop(oauth_slug, None),
         providers._REGISTRY.pop(apikey_slug, None),
-        hermes_cli.auth.PROVIDER_REGISTRY.pop(oauth_slug, None),
-        hermes_cli.auth.PROVIDER_REGISTRY.pop(apikey_slug, None),
-        hermes_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(oauth_slug),
-        hermes_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(apikey_slug),
+        aither_cli.auth.PROVIDER_REGISTRY.pop(oauth_slug, None),
+        aither_cli.auth.PROVIDER_REGISTRY.pop(apikey_slug, None),
+        aither_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(oauth_slug),
+        aither_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(apikey_slug),
     ))
 
     load_pool(oauth_slug).add_entry(PooledCredential(
@@ -525,7 +525,7 @@ def test_manual_pkce_submit_stays_pending_during_exchange_and_honors_cancellatio
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from hermes_cli.web_routers import oauth as oauth_router
+    from aither_cli.web_routers import oauth as oauth_router
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     monkeypatch.setattr(oauth_router, "_require_token", lambda _req: None)
@@ -563,8 +563,8 @@ def test_manual_pkce_submit_stays_pending_during_exchange_and_honors_cancellatio
     ))
     request.addfinalizer(lambda: (
         providers._REGISTRY.pop(provider_name, None),
-        hermes_cli.auth.PROVIDER_REGISTRY.pop(provider_name, None),
-        hermes_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(provider_name),
+        aither_cli.auth.PROVIDER_REGISTRY.pop(provider_name, None),
+        aither_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(provider_name),
     ))
 
     app = FastAPI()
@@ -608,20 +608,20 @@ def test_manual_pkce_submit_stays_pending_during_exchange_and_honors_cancellatio
 
     assert submit_out["body"]["ok"] is False
     assert persisted == []
-    assert hermes_cli.auth.get_active_provider() is None
+    assert aither_cli.auth.get_active_provider() is None
 
 
 def test_builtin_logout_rejects_targeted_sub_before_clearing_credentials(monkeypatch, tmp_path):
     """`hermes auth logout <built-in> --sub X` must fail without reaching the clear-everything path."""
     import argparse
 
-    from hermes_cli.auth_commands import auth_command
-    from hermes_cli.subcommands.auth import build_auth_parser
+    from aither_cli.auth_commands import auth_command
+    from aither_cli.subcommands.auth import build_auth_parser
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     cleared: list[Any] = []
-    monkeypatch.setattr(hermes_cli.auth, "logout_command", lambda a: cleared.append(("logout", a)))
-    monkeypatch.setattr(hermes_cli.auth, "clear_provider_auth", lambda *a, **k: cleared.append(("clear", a)))
+    monkeypatch.setattr(aither_cli.auth, "logout_command", lambda a: cleared.append(("logout", a)))
+    monkeypatch.setattr(aither_cli.auth, "clear_provider_auth", lambda *a, **k: cleared.append(("clear", a)))
 
     parser = argparse.ArgumentParser(prog="hermes")
     build_auth_parser(parser.add_subparsers(dest="command"), cmd_auth=auth_command)
@@ -643,7 +643,7 @@ def test_builtin_logout_rejects_targeted_sub_before_clearing_credentials(monkeyp
 def test_pkce_auth_handler_force_consent_adds_prompt_consent(monkeypatch, tmp_path):
     """The real pkce_auth_handler forwards --force-consent as prompt=consent on the authorize URL."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.setattr("hermes_cli.auth_device_flow._can_open_graphical_browser", lambda: True)
+    monkeypatch.setattr("aither_cli.auth_device_flow._can_open_graphical_browser", lambda: True)
     monkeypatch.setattr(pkce, "_pool_provider", lambda args: "test-force-consent")
     opened: list[str] = []
 
@@ -707,7 +707,7 @@ def test_paste_hint_is_not_advertised_when_stdin_is_not_a_tty(monkeypatch, tmp_p
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     monkeypatch.setattr(sys, "stdin", None)
     assert pkce._stdin_supports_poll() is False
-    monkeypatch.setattr("hermes_cli.auth_device_flow._can_open_graphical_browser", lambda: False)
+    monkeypatch.setattr("aither_cli.auth_device_flow._can_open_graphical_browser", lambda: False)
     cfg = pkce.OAuthPKCEConfig(
         client_id="no-tty-cid",
         authorize_url="https://accounts.example.invalid/authorize",

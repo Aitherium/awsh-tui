@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from hermes_cli import models
+from aither_cli import models
 from hermes_constants import get_hermes_home
 
 WORKSPACE = {"anthropic-workspace-id": "workspace-test"}

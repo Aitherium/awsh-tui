@@ -19,14 +19,14 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.runtime_state import collect_generations
+from aither_cli.runtime_state import collect_generations
 from tests._fixtures.dependency_generations import make_generations, read_line, spawn_reader, stop_reader
 
 REPO = Path(__file__).resolve().parents[2]
 STAGE2_HOOK = REPO / "docker" / "stage2-hook.sh"
 
 LEASE = '''
-from hermes_cli.runtime_state import lease_generation
+from aither_cli.runtime_state import lease_generation
 from pm.environments import install_state_dir
 lease_generation(install_state_dir(Path(sys.argv[1])) / "environments" / sys.argv[2] / "venv")
 say("leased")

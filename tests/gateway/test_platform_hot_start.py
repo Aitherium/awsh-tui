@@ -16,7 +16,7 @@ from gateway.config import Platform, PlatformConfig
 from tests.gateway.test_multiplex_hot_serve_live import control, start_daemon, stop, tail
 from tests.waiting import wait_until
 from tests.fixtures.child_env import hermes_child_env
-from hermes_cli.profile_env import invalidate_env_file_cache
+from aither_cli.profile_env import invalidate_env_file_cache
 
 
 def _free_port():
@@ -235,7 +235,7 @@ class _RunnerState:
 
 
 def test_disabled_platform_finishes_its_in_flight_turn_before_it_goes_down(monkeypatch):
-    import hermes_cli.gateway as gateway_cli
+    import aither_cli.gateway as gateway_cli
     monkeypatch.setattr(gateway_cli, "_get_restart_drain_timeout", lambda: 30.0)
     runner = _runner(types.SimpleNamespace())
 
@@ -254,7 +254,7 @@ def test_disabled_platform_finishes_its_in_flight_turn_before_it_goes_down(monke
 
 def test_drain_waits_for_a_turn_this_bot_received_for_another_profile(monkeypatch):
     """A routed turn runs in another profile's namespace, yet this bot answers it: retiring waits."""
-    import hermes_cli.gateway as gateway_cli
+    import aither_cli.gateway as gateway_cli
     monkeypatch.setattr(gateway_cli, "_get_restart_drain_timeout", lambda: 30.0)
     bot = types.SimpleNamespace()
     runner = _runner(bot)
@@ -304,7 +304,7 @@ def test_only_adapters_a_build_attempt_owns_are_stopped():
 def test_secondary_restart_is_not_refused_as_a_duplicate_of_itself(monkeypatch):
     """A settings-only restart keeps the same token: the retired adapter's claim must leave the rescan's
     ``claimed`` map, or the rebuild is parked as a duplicate of the adapter it replaces."""
-    import hermes_cli.gateway as gateway_cli
+    import aither_cli.gateway as gateway_cli
     monkeypatch.setattr(gateway_cli, "_get_restart_drain_timeout", lambda: 0.0)
     adapter = types.SimpleNamespace()
     runner = _runner(adapter)
@@ -430,7 +430,7 @@ class _FileDrivenPrimary:
         (self.named / ".env").write_text("", encoding="utf-8")
         self.named_built = {}
         runner, homes = self.runner, [("default", self.home), ("b", self.named)]
-        monkeypatch.setattr("hermes_cli.profiles.profiles_to_serve", lambda *a, **k: list(homes))
+        monkeypatch.setattr("aither_cli.profiles.profiles_to_serve", lambda *a, **k: list(homes))
         runner._primary_profile_name = "default"
         runner._multiplex_on = lambda: True
         runner._profile_adapters, runner._profile_failed_platforms = {"b": {}}, {}

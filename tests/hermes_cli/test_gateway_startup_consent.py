@@ -7,10 +7,10 @@ import pytest
 
 
 def test_gateway_launch_honors_interactive_consent_without_policy_environment_mutation(monkeypatch):
-    from hermes_cli import main
-    from tests.hermes_cli.test_cli_startup_model_cost_guard import _chat_args
+    from aither_cli import main
+    from tests.aither_cli.test_cli_startup_model_cost_guard import _chat_args
     captured = []
-    monkeypatch.setattr('hermes_cli.config.load_config', lambda: {
+    monkeypatch.setattr('aither_cli.config.load_config', lambda: {
         'model': {'provider': 'openai-codex', 'default': 'gpt-5.5'}})
     monkeypatch.setattr(main, '_has_any_provider_configured', lambda: True)
     monkeypatch.setattr(main, '_pin_kanban_board_env', lambda: None)

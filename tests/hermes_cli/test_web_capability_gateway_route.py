@@ -14,7 +14,7 @@ import pytest
 @pytest.fixture()
 def client(monkeypatch, _isolate_hermes_home):
     starlette = pytest.importorskip("starlette.testclient")
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
     test_client = starlette.TestClient(app)
     test_client.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN
@@ -24,7 +24,7 @@ def client(monkeypatch, _isolate_hermes_home):
 def test_web_capability_picks_choose_own_key_or_nous_gateway(client, monkeypatch):
     import plugins.web.firecrawl.provider as fc
     import tools.web_tools as wt
-    from hermes_cli.config import load_config
+    from aither_cli.config import load_config
 
     monkeypatch.setenv("FIRECRAWL_API_KEY", "fc-own-key")
     monkeypatch.setattr(fc._gateway, "resolve_managed_tool_gateway", lambda *a, **k: types.SimpleNamespace(

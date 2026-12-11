@@ -1,4 +1,4 @@
-"""Invariants for ``hermes_cli.config_effective.load_user_config_effective`` — the one loader every
+"""Invariants for ``aither_cli.config_effective.load_user_config_effective`` — the one loader every
 defaults-free config reader (gateway runtime, TUI gateway, cron, ``hermes send`` bridge, doctor,
 bootstrap modules) goes through."""
 import os
@@ -11,8 +11,8 @@ import pytest
 
 import hermes_yaml as yaml
 from agent.runtime_scope import bind_profile_scope
-from hermes_cli.config import cfg_get
-from hermes_cli.config_effective import load_root_config, load_user_config_effective
+from aither_cli.config import cfg_get
+from aither_cli.config_effective import load_root_config, load_user_config_effective
 
 
 @pytest.fixture
@@ -30,8 +30,8 @@ def homes(tmp_path, monkeypatch):
 
 
 def _reset_caches():
-    import hermes_cli.config as cfg
-    from hermes_cli import config_effective, managed_scope
+    import aither_cli.config as cfg
+    from aither_cli import config_effective, managed_scope
 
     cfg._LOAD_CONFIG_CACHE.clear()
     cfg._RAW_CONFIG_CACHE.clear()
@@ -68,7 +68,7 @@ def test_effective_is_user_plus_managed_plus_env_with_no_defaults(homes):
     root ``provider`` migrated under ``model``, and no DEFAULT_CONFIG key introduced (a missing
     key stays missing). Per-message gateway reads (and the system prompt built from them) are
     pinned by this shape, not by re-running the implementation's primitives."""
-    from hermes_cli.config_effective import load_user_config_effective
+    from aither_cli.config_effective import load_user_config_effective
 
     home, managed = homes
     _write(home / "config.yaml", USER_YAML)
@@ -91,7 +91,7 @@ def test_broken_yaml_serves_last_good_and_fail_closed_raises(homes):
     """A torn mid-edit write must not silently drop user overrides: the fail-open path serves the last
     successfully parsed user file through the same pipeline; ``fail_closed`` surfaces the error to
     callers that keep their own last-good state."""
-    from hermes_cli.config_effective import load_user_config_effective
+    from aither_cli.config_effective import load_user_config_effective
 
     home, _ = homes
     _write(home / "config.yaml", USER_YAML)
@@ -108,7 +108,7 @@ def test_broken_yaml_serves_last_good_and_fail_closed_raises(homes):
 def test_good_backup_is_written_only_for_the_active_home(homes, tmp_path):
     """Reading ANOTHER profile's config (doctor, TUI cwd lookup) is a read: it must not create
     ``backups/config/`` inside that profile. The active home keeps the last-good copy."""
-    from hermes_cli.config_effective import load_user_config_effective
+    from aither_cli.config_effective import load_user_config_effective
 
     home, _ = homes
     other = tmp_path / "other-profile"
@@ -150,7 +150,7 @@ def test_backup_false_does_not_suppress_good_backup_after_env_change(homes, monk
 
 def test_good_backup_runs_once_per_file_version_and_never_for_backup_false(homes, monkeypatch):
     """``backup_config`` runs once per changed active-home file — not on cached reads, env changes, or ``backup=False``."""
-    from hermes_cli import config_backups
+    from aither_cli import config_backups
 
     calls: list[tuple[Path, str]] = []
     real_backup = config_backups.backup_config
@@ -209,7 +209,7 @@ def test_a_warm_hit_does_not_wait_for_the_config_lock(homes):
     ``_CONFIG_LOCK``, so it never waits behind another profile's rebuild or a ``save_config``."""
     import threading
 
-    import hermes_cli.config as cfg
+    import aither_cli.config as cfg
 
     home, _ = homes
     cfg_path = home / "config.yaml"
@@ -238,8 +238,8 @@ def test_a_strict_read_rechecks_a_root_a_lenient_read_cached(homes):
 
 
 def _reset_caches_keep_last_good():
-    import hermes_cli.config as cfg
-    from hermes_cli import config_effective
+    import aither_cli.config as cfg
+    from aither_cli import config_effective
 
     cfg._RAW_CONFIG_CACHE.clear()
     config_effective._EFFECTIVE_CACHE.clear()
@@ -273,7 +273,7 @@ watched = {os.path.join(root, "config.yaml"), os.path.join(root, ".env")}
 opened = []
 from agent.safe_worker_policy import _bind_worker_config
 _bind_worker_config({"myplugin": {"callback_url": "https://session-snapshot.example.test/cb"}})
-from hermes_cli.config_effective import RootConfigUnavailable, load_root_config
+from aither_cli.config_effective import RootConfigUnavailable, load_root_config
 sys.addaudithook(lambda event, args: opened.append(1) if event == "open" and isinstance(args[0], (str, bytes))
                  and os.path.realpath(os.fsdecode(args[0])) in watched else None)
 try:
@@ -308,7 +308,7 @@ def test_a_managed_worker_reads_its_snapshot_as_root_only_when_the_session_runs_
 def test_raw_last_good_prefers_newest_raw_parse_over_older_effective_copy(homes):
     """Effective load at v1 -> edit to v2 -> raw-only read -> torn write must recover v2 from the
     raw cache even though ``_LAST_GOOD_USER_RAW`` still holds v1."""
-    from hermes_cli.config_effective import load_user_config_raw_last_good
+    from aither_cli.config_effective import load_user_config_raw_last_good
 
     home, _ = homes
     cfg_path = home / "config.yaml"
@@ -325,8 +325,8 @@ def test_raw_last_good_prefers_newest_raw_parse_over_older_effective_copy(homes)
 def test_effective_raw_cache_hit_refreshes_last_good_after_raw_slot_eviction(homes):
     """An effective hit on a newer raw-cache entry must overwrite ``_LAST_GOOD_USER_RAW`` so
     recovery still returns v2 if ``save_config`` later pops ``_RAW_CONFIG_CACHE``."""
-    import hermes_cli.config as cfg
-    from hermes_cli.config_effective import load_user_config_raw_last_good
+    import aither_cli.config as cfg
+    from aither_cli.config_effective import load_user_config_raw_last_good
 
     home, _ = homes
     cfg_path = home / "config.yaml"
@@ -346,8 +346,8 @@ def test_raw_last_good_does_not_pin_stale_recovery_when_file_heals_mid_recovery(
     """If the writer finishes fixing config.yaml between a failed parse and storing the recovery
     cache slot, the recovery entry must stay keyed on the failed pre-read signature so the next
     read sees the fixed file immediately."""
-    from hermes_cli import config_effective
-    from hermes_cli.config_effective import load_user_config_raw_last_good
+    from aither_cli import config_effective
+    from aither_cli.config_effective import load_user_config_raw_last_good
 
     home, _ = homes
     cfg_path = home / "config.yaml"
@@ -374,9 +374,9 @@ def test_raw_last_good_does_not_pin_stale_recovery_when_file_heals_mid_recovery(
 def test_raw_last_good_caches_parse_failure_recovery_until_file_changes(homes, monkeypatch):
     """Repeated raw-last-good reads of an unchanged broken config.yaml must recover once, not
     re-parse the broken file and re-glob good backups on every call."""
-    import hermes_cli.config as cfg
-    from hermes_cli import config_backups, config_effective
-    from hermes_cli.config_effective import load_user_config_raw_last_good
+    import aither_cli.config as cfg
+    from aither_cli import config_backups, config_effective
+    from aither_cli.config_effective import load_user_config_raw_last_good
 
     home, _ = homes
     cfg_path = home / "config.yaml"
@@ -409,7 +409,7 @@ def test_raw_last_good_caches_parse_failure_recovery_until_file_changes(homes, m
 def test_raw_last_good_warns_defaults_once_when_no_last_good_exists(homes, capsys):
     """A first-ever corrupt config.yaml with no in-process parse and no backup returns ``{}`` and
     warns once with default-settings wording."""
-    from hermes_cli.config_effective import load_user_config_raw_last_good
+    from aither_cli.config_effective import load_user_config_raw_last_good
 
     home, _ = homes
     (home / "config.yaml").write_text("skills:\n  disabled: [broken\n", encoding="utf-8")

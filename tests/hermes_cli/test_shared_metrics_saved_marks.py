@@ -21,10 +21,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from agent import relay_runtime
-from hermes_cli import plugins
-from hermes_cli.observability import relay_shared_metrics
-from hermes_cli.observability.shared_metrics import SharedMetricsStore
-from hermes_cli.plugins import PluginManager
+from aither_cli import plugins
+from aither_cli.observability import relay_shared_metrics
+from aither_cli.observability.shared_metrics import SharedMetricsStore
+from aither_cli.plugins import PluginManager
 
 # Well under the 60s wait bound the tests set: a prompt return, not a timed-out one.
 _PROMPT = 5.0
@@ -33,7 +33,7 @@ _ROW = ("hermes.process.exit", {"crash_class": "none", "exit_kind": "killed", "p
 
 def _enable(monkeypatch, tmp_path, config: dict[str, Any]) -> None:
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes-home"))
-    monkeypatch.setattr("hermes_cli.config.read_raw_config_readonly", lambda: config)
+    monkeypatch.setattr("aither_cli.config.read_raw_config_readonly", lambda: config)
     # A store or delivery that never answers would otherwise end at the timeout and look prompt.
     monkeypatch.setattr(relay_shared_metrics, "_SAVED_WAIT_TIMEOUT", 60.0, raising=False)
     relay_shared_metrics._reset_for_tests()
@@ -129,7 +129,7 @@ def test_disabling_collection_wakes_a_caller_waiting_on_its_marks(real_relay, mo
 
     threading.Thread(target=record, daemon=True).start()
     assert emitted.wait(_PROMPT)
-    monkeypatch.setattr("hermes_cli.config.read_raw_config_readonly", dict)
+    monkeypatch.setattr("aither_cli.config.read_raw_config_readonly", dict)
     assert relay_shared_metrics.enabled() is False  # the opt-out tears the runtime down
     assert done.wait(_PROMPT), "the waiter outlived collection"
     assert result["saved"] == 0
@@ -157,9 +157,9 @@ def test_shutdown_wakes_waiters_and_does_not_stall_late_marks(real_relay, monkey
 
 
 def test_oauth_start_returns_while_another_session_runs_a_long_tool(real_relay, open_tool_call, monkeypatch):
-    import hermes_cli.web_routers.oauth as routes
-    from hermes_cli.observability import shared_metrics_setup
-    from hermes_cli.web_server import _SESSION_TOKEN, app
+    import aither_cli.web_routers.oauth as routes
+    from aither_cli.observability import shared_metrics_setup
+    from aither_cli.web_server import _SESSION_TOKEN, app
 
     monkeypatch.setattr(shared_metrics_setup, "web_setup_surface", lambda: "desktop")
     started: list[str] = []
@@ -187,7 +187,7 @@ def test_oauth_start_returns_while_another_session_runs_a_long_tool(real_relay, 
 
 def test_late_mark_after_timeout_is_dropped_so_receipt_retry_counts_once(real_relay, tmp_path, monkeypatch):
     """A mark delivered after its waiter timed out must not persist: retrying the receipt counts once."""
-    from hermes_cli.observability import shared_metrics_install_run as install_run
+    from aither_cli.observability import shared_metrics_install_run as install_run
 
     home = Path(tmp_path / "hermes-home")
     now = int(time.time())

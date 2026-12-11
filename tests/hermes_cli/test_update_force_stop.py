@@ -8,8 +8,8 @@ import time
 
 import pytest
 
-from hermes_cli import update_cmd_force_stop as force_stop
-from hermes_cli import update_cmd_posix_pause as posix_pause
+from aither_cli import update_cmd_force_stop as force_stop
+from aither_cli import update_cmd_posix_pause as posix_pause
 
 pytestmark = pytest.mark.platforms("posix")
 
@@ -26,7 +26,7 @@ def _child(ignore_term: bool) -> subprocess.Popen:
 
 @pytest.fixture
 def no_record(monkeypatch):
-    from hermes_cli import update_pause_record
+    from aither_cli import update_pause_record
     monkeypatch.setattr(update_pause_record, "mark_stop_sent", lambda token, pid: None)
 
 
@@ -122,7 +122,7 @@ def test_an_unsettled_force_stop_aborts_before_the_checkout_moves(monkeypatch, t
     """The unit's stop job outlives the force deadline and its kill: nothing may be started behind
     it, so the commit point refuses (no swap), nothing is resumed now, and the record stays owed."""
     import threading
-    from hermes_cli import update_pause_record as pause_record
+    from aither_cli import update_pause_record as pause_record
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     released = threading.Event()
     unit = {"kind": "systemd", "scope": "user", "unit": "hermes-gateway.service", "pid": 2 ** 22 + 9,
@@ -201,8 +201,8 @@ def test_a_worker_scope_that_will_not_stop_aborts_the_update(monkeypatch, tmp_pa
 def test_recovery_never_starts_a_unit_whose_force_stop_is_still_running(monkeypatch, tmp_path):
     """An aborted ``--force`` left the unit's stop job running after its gateway PID exited: the
     next launch's recovery holds the unit (still owed) instead of queueing a start behind it."""
-    from hermes_cli import update_cmd_fleet_unit_budget as budget
-    from hermes_cli import update_pause_record as pause_record
+    from aither_cli import update_cmd_fleet_unit_budget as budget
+    from aither_cli import update_pause_record as pause_record
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     unit = {"kind": "systemd", "scope": "user", "unit": "hermes-gateway.service", "pid": 2 ** 22 + 11,
             "home": str(tmp_path), "ct": None}

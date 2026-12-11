@@ -20,9 +20,9 @@ import time
 import pytest
 
 import gateway.run as gateway_run
-from hermes_cli import plugins_idle_tasks
-from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
-from hermes_cli.plugins_idle_tasks import load_state, run_plugin_idle_tasks
+from aither_cli import plugins_idle_tasks
+from aither_cli.plugins import PluginContext, PluginManager, PluginManifest
+from aither_cli.plugins_idle_tasks import load_state, run_plugin_idle_tasks
 from tests.waiting import wait_until
 
 BUDGET = 1.0  # the shutdown join budget, shortened from SHUTDOWN_JOIN_SECONDS for the test
@@ -74,7 +74,7 @@ class _Gateway:
 def gw(tmp_path, monkeypatch):
     """A manager with the ``wisdom`` plugin, the gateway's other chores stubbed, fences captured."""
     import agent.curator
-    import hermes_cli.plugins
+    import aither_cli.plugins
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     manager = PluginManager()
@@ -87,7 +87,7 @@ def gw(tmp_path, monkeypatch):
 
     monkeypatch.setattr(plugins_idle_tasks, "IdleTaskFence", Fence)
     monkeypatch.setattr(plugins_idle_tasks, "SHUTDOWN_JOIN_SECONDS", BUDGET)
-    monkeypatch.setattr(hermes_cli.plugins, "get_plugin_manager", lambda: manager)
+    monkeypatch.setattr(aither_cli.plugins, "get_plugin_manager", lambda: manager)
     monkeypatch.setattr(agent.curator, "maybe_run_curator", lambda **kw: None)
     monkeypatch.setattr(gateway_run, "_write_runtime_status_quiet", lambda **kw: gateway.heartbeats.append(1))
     monkeypatch.setattr(gateway_run, "_housekeeping_state_db_maintenance",

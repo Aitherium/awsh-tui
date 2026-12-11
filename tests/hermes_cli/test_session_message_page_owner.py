@@ -26,7 +26,7 @@ def test_message_pages_identify_the_serving_profile(tmp_path, monkeypatch, servi
                 for index in range(count)
             ])
 
-    from hermes_cli.web_routers.sessions import manage_router
+    from aither_cli.web_routers.sessions import manage_router
 
     app = FastAPI()
     app.include_router(manage_router)
@@ -69,7 +69,7 @@ def test_message_pages_type_untyped_failed_turn_rows(tmp_path, monkeypatch):
             {"role": "assistant", "content": f"Quoting Hermes: {FAILED_TURN_NOTICE}"},
         )])
 
-    from hermes_cli.web_routers.sessions import manage_router
+    from aither_cli.web_routers.sessions import manage_router
 
     app = FastAPI()
     app.include_router(manage_router)

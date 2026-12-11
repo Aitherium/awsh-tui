@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Any, Mapping, Optional
 from urllib.parse import urlparse
 
-from hermes_cli.mcp_config import validate_mcp_server_entry
+from aither_cli.mcp_config import validate_mcp_server_entry
 
 logger = logging.getLogger(__name__)
 

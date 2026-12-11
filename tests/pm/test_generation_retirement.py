@@ -5,7 +5,7 @@ old one cannot be reclaimed while that lease lives. ``superseded_generations`` i
 service finds out it is the holder, so it can restart onto the selection.
 """
 
-from hermes_cli.runtime_state import collect_generations
+from aither_cli.runtime_state import collect_generations
 from pm.environments import install_state_dir
 from tests._fixtures.dependency_generations import make_generations, read_line, select, spawn_reader, stop_reader
 

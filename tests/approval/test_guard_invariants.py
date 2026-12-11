@@ -47,7 +47,7 @@ from gateway.config import Platform
 from gateway.platforms.event import MessageEvent
 from gateway.session import SessionSource
 from gateway.session_context import clear_session_vars, set_session_vars
-from hermes_cli.approvals_test import evaluate_command
+from aither_cli.approvals_test import evaluate_command
 from hermes_constants import get_hermes_home
 from tools import terminal_tool
 

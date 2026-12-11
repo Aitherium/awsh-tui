@@ -17,11 +17,11 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.left_core_migration import migrate as lcm_migrate
-import hermes_cli.plugin_catalog as pc
+from aither_cli.left_core_migration import migrate as lcm_migrate
+import aither_cli.plugin_catalog as pc
 import pm.plugins_state
-from hermes_cli import default_plugins
-from hermes_cli.plugin_catalog import entry_from_mapping
+from aither_cli import default_plugins
+from aither_cli.plugin_catalog import entry_from_mapping
 from tests.waiting import wait_until
 
 REPO = Path(__file__).resolve().parents[2]
@@ -74,7 +74,7 @@ def _child_script(tmp_path: Path, args: tuple[str, ...], *, sleep: float = 0.0, 
         elif {sleep!r} > 0:
             time.sleep({sleep!r})
         if {write!r}:
-            from hermes_cli import default_plugins as d
+            from aither_cli import default_plugins as d
             from pm.environments import dependency_home_root
             d._write_child_result(Path(dependency_home_root()), ns.run_id,
                                   {{"installed": {list(installed)!r}, "owed": {list(owed)!r}}})
@@ -299,8 +299,8 @@ def test_the_profile_child_installs_only_its_home(home, tmp_path, monkeypatch):
 
 
 def test_profile_create_timeout_hands_off_to_one_child_for_that_home(tmp_path, monkeypatch):
-    from hermes_cli import profiles
-    from hermes_cli.profile_provision import ProfileCreateRequest, provision_profile
+    from aither_cli import profiles
+    from aither_cli.profile_provision import ProfileCreateRequest, provision_profile
 
     root = tmp_path / ".hermes"
     root.mkdir()

@@ -16,8 +16,8 @@ import time
 
 import pytest
 
-import hermes_cli.auth as auth_mod
-from hermes_cli import auth_codex
+import aither_cli.auth as auth_mod
+from aither_cli import auth_codex
 from tests.waiting import wait_until
 
 

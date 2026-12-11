@@ -67,7 +67,7 @@ def deferrable_failure(exc: Exception) -> str | None:
     and a ``PreDialError`` never reached it. The door is idempotent per id, so the defer lane's
     later resend admits at most once (#141890). A failure after the dial and every other refusal
     keep the unverified outcome."""
-    from hermes_cli.gateway_client import GatewayRPCError
+    from aither_cli.gateway_client import GatewayRPCError
     from bots.failure_reasons import OWNER_STATE_REFUSALS
     from bots.live_delivery import PreDialError
     if isinstance(exc, PreDialError):
@@ -99,7 +99,7 @@ def _dispose(path: Path, record: dict) -> bool:
     """Decide one queued record in place; False leaves it queued for a later tick."""
     from cron.scheduler_delivery import BOT_CHAT_POLICY_PLATFORM, bot_chat_message
     from gateway.warning_notifications import warning_notifications_enabled
-    from hermes_cli.config_effective import load_user_config_effective
+    from aither_cli.config_effective import load_user_config_effective
     from bots.live_delivery import deliver_to_live_owner, find_canonical_live_owner
 
     if reason := _malformed(record):

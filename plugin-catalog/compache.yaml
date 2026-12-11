@@ -12,7 +12,7 @@ requires_hermes: ">=0.23.0"
 docs_url: https://github.com/BarendPotijk/compache/blob/main/docs/integrations.md#hermes
 known_issues:
   - "It sends no keep-warm pings: Hermes sends the requests. compache's proxy does."
-  - "Uses agent.context_compressor and hermes_cli.config, which are not documented as public."
+  - "Uses agent.context_compressor and aither_cli.config, which are not documented as public."
 capabilities:
   provides_tools: []
   provides_hooks: []

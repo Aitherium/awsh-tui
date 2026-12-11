@@ -48,7 +48,7 @@ def test_usage_slash_shows_account_limits_before_first_turn_inside_session_scope
         patch.object(server, "_session_usage_snapshot", return_value={}),
         patch.object(server, "_session_profile_runtime_scope", lambda sess, **kw: _Scope()),
         patch.object(server, "_load_cfg", lambda: {"model": {"provider": "openrouter", "default": "openai/gpt-5-mini"}}),
-        patch("hermes_cli.runtime_provider.resolve_runtime_provider",
+        patch("aither_cli.runtime_provider.resolve_runtime_provider",
               lambda *, requested=None, **kw: {"provider": requested or "openrouter", "base_url": "", "api_key": "k"}),
         patch("agent.account_usage.fetch_account_usage", _fetch),
         patch("agent.account_usage_nous.nous_credits_lines", _credits),

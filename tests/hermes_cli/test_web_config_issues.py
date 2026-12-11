@@ -12,7 +12,7 @@ def client(_isolate_hermes_home):
     pytest.importorskip("starlette")
     from starlette.testclient import TestClient
 
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
     c = TestClient(app)
     c.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN
@@ -20,7 +20,7 @@ def client(_isolate_hermes_home):
 
 
 def test_config_issues_route_reports_what_startup_prints_and_nothing_when_healthy(client, _isolate_hermes_home):
-    from hermes_cli.config import get_config_path
+    from aither_cli.config import get_config_path
 
     path = get_config_path()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -38,8 +38,8 @@ def test_config_issues_route_reports_what_startup_prints_and_nothing_when_health
 
 def test_config_issues_route_answers_503_when_the_config_backend_is_down(client, monkeypatch):
     # Remote Config outage: ConfigBackendUnavailable is a SystemExit, so it must not escape the route.
-    from hermes_cli import config
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from aither_cli import config
+    from aither_cli.config_backend import ConfigBackendUnavailable
 
     def unavailable():
         raise ConfigBackendUnavailable("config server unreachable")

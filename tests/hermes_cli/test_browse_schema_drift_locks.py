@@ -4,14 +4,14 @@ from __future__ import annotations
 import pytest
 from fastapi import HTTPException
 
-from hermes_cli.web_server_sessions import _open_session_db_at_path
+from aither_cli.web_server_sessions import _open_session_db_at_path
 from persistence_assembly import open_store_admin
 from tests.fixtures.storage_holder import (
     browse_budgets,
     browse_integrity_scan,
     forget_slow_scans,
 )
-from tests.hermes_cli.test_browse_schema_drift import (
+from tests.aither_cli.test_browse_schema_drift import (
     _file_state,
     _hold,
     _lagging_store_with_history,
@@ -50,9 +50,9 @@ def test_integrity_scan_runs_before_the_lock_is_taken(tmp_path, monkeypatch):
 _SLOW_SCAN_BROWSE = r'''
 import sys, time
 from pathlib import Path
-import hermes_cli.sqlite_safe_read as ssr
+import aither_cli.sqlite_safe_read as ssr
 from fastapi import HTTPException
-from hermes_cli.web_server_sessions import _open_session_db_at_path
+from aither_cli.web_server_sessions import _open_session_db_at_path
 
 original = ssr.connect_tracked
 
@@ -144,7 +144,7 @@ class _SlowProgress:
 def test_slow_integrity_scan_is_bounded_and_not_repeated_on_every_poll(tmp_path, monkeypatch):
     """The pre-lock scan still has a deadline (retryable 503, nothing written), and a
     sidebar polling the same unchanged store does not rescan the whole file on every request."""
-    import hermes_cli.sqlite_safe_read as ssr
+    import aither_cli.sqlite_safe_read as ssr
 
     path = _lagging_store_with_history(_profile_home(tmp_path), rows=400)
     before = _file_state(path)
@@ -224,7 +224,7 @@ def test_budget_refusal_on_unowned_store_names_repair_not_a_gateway(tmp_path, mo
     """When the 3 s browse budget runs out on a store no gateway owns, the 503 names
     `hermes -p NAME sessions repair` (no time limit), says history is untouched, and never
     tells a user with no gateway to restart one."""
-    import hermes_cli.sqlite_safe_read as ssr
+    import aither_cli.sqlite_safe_read as ssr
 
     integrity_budget, reconcile_budget = browse_budgets()
     assert integrity_budget == reconcile_budget == 3.0

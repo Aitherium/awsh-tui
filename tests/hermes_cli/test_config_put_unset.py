@@ -3,7 +3,7 @@
 import pytest
 import hermes_yaml as yaml
 
-import hermes_cli.config as config_mod
+import aither_cli.config as config_mod
 
 _CONFIG = """# hand-written: keep me
 display:
@@ -23,7 +23,7 @@ agent:
 def client(tmp_path, monkeypatch):
     from starlette.testclient import TestClient
     from tui_gateway import server
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setattr(server, "_hermes_home", tmp_path)
@@ -100,7 +100,7 @@ def _effective(path):
 def test_unset_runs_before_the_merge_so_a_recreated_entry_replaces_the_old_one(client):
     """Delete then re-create under the same name in one save: the new entry must not inherit the
     deleted one's fields (its tone would reach the prompt)."""
-    from hermes_cli.personality import resolve_ephemeral_system_prompt
+    from aither_cli.personality import resolve_ephemeral_system_prompt
 
     c, path = client
     path.write_text("display:\n  personality: poet\npersonalities:\n  poet:\n    description: Old\n"

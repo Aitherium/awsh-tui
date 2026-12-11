@@ -36,8 +36,8 @@ import json, os, site, subprocess, sys, time
 for entry in {path!r}:
     site.addsitedir(entry)
 sys.path.insert(0, {repo!r})
-from hermes_cli import process_identity
-from hermes_cli._subprocess_compat import (
+from aither_cli import process_identity
+from aither_cli._subprocess_compat import (
     windows_detach_flags, windows_detach_flags_without_breakaway, windows_detach_popen_kwargs)
 
 sleeper = [sys.executable, "-c", "import time; time.sleep(120)"]
@@ -77,7 +77,7 @@ def _alive_after_parent_kill(tmp_path: Path, job_flags=(0, 0x1000)) -> tuple[boo
     topology above), kill it, and return (attached, {child: alive})."""
     import psutil
 
-    from hermes_cli.update_lock import new_kill_on_close_job, resume_suspended_child
+    from aither_cli.update_lock import new_kill_on_close_job, resume_suspended_child
     from tests.waiting import wait_until
 
     k = _kernel32()

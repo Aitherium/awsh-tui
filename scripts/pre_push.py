@@ -50,7 +50,7 @@ _EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 _PATH_ARG_LIMIT = 500
 # Mirrors ALL_ROOTS in scripts/check-windows-footguns.py so scoped footguns match `--all` scope.
 _FOOTGUN_ROOTS = (
-    "hermes_cli",
+    "aither_cli",
     "gateway",
     "tools",
     "browser",

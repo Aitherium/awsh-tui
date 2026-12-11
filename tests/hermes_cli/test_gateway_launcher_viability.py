@@ -14,9 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import gateway as gw
-from hermes_cli._launchers import ENTRY_POINTS
-from hermes_cli import gateway_service_owner
+from aither_cli import gateway as gw
+from aither_cli._launchers import ENTRY_POINTS
+from aither_cli import gateway_service_owner
 from pm.environments import site_packages
 
 # Literal launcher text: the refresh's own pytest belt refuses any unit naming a pytest tmp path.
@@ -27,10 +27,10 @@ NEW_UNIT = '[Service]\nExecStart="/srv/hermes-agent/.hermes/bin/hermes" "gateway
 def uncommitted_store_tree(tmp_path, monkeypatch):
     """A tree whose services run the store launcher, with nothing committed for it (real PM read)."""
     tree = tmp_path / "checkout"
-    (tree / "hermes_cli").mkdir(parents=True)
+    (tree / "aither_cli").mkdir(parents=True)
     store_python = tmp_path / "store" / "python" / "bin" / "python3"
     monkeypatch.setattr(gw, "PROJECT_ROOT", tree)
-    monkeypatch.setattr("hermes_cli._launchers.resolve_store_python", lambda root, **_kw: store_python)
+    monkeypatch.setattr("aither_cli._launchers.resolve_store_python", lambda root, **_kw: store_python)
     monkeypatch.setattr(gateway_service_owner, "refuse_temp_home_service_write", lambda *a: False)
     published = []
 
@@ -38,7 +38,7 @@ def uncommitted_store_tree(tmp_path, monkeypatch):
         published.append(root)
         return [str(local / name) for name in ENTRY_POINTS]
 
-    monkeypatch.setattr("hermes_cli._launchers.ensure_install_launchers", publish)
+    monkeypatch.setattr("aither_cli._launchers.ensure_install_launchers", publish)
     return tree, published
 
 
@@ -46,7 +46,7 @@ def test_boot_refresh_keeps_the_installed_unit_when_the_new_launcher_cannot_star
         uncommitted_store_tree, tmp_path, monkeypatch, capsys):
     tree, published = uncommitted_store_tree
     unit = tmp_path / "hermes-gateway.service"
-    hand_fixed = "[Service]\nExecStart=/opt/venv/bin/python -m hermes_cli.main gateway run\n"
+    hand_fixed = "[Service]\nExecStart=/opt/venv/bin/python -m aither_cli.main gateway run\n"
     unit.write_text(hand_fixed, encoding="utf-8")
     systemctl = []
     monkeypatch.setattr(gw, "get_systemd_unit_path", lambda system=False: unit)
@@ -73,7 +73,7 @@ def test_a_named_state_caller_checks_the_install_state_the_service_will_start_wi
     tree, published = uncommitted_store_tree
     monkeypatch.setenv("HERMES_INSTALL_STATE_DIR", str(tmp_path / "launcher-named-state"))
     unit = tmp_path / "hermes-gateway.service"
-    unit.write_text("[Service]\nExecStart=/opt/venv/bin/python -m hermes_cli.main gateway run\n", encoding="utf-8")
+    unit.write_text("[Service]\nExecStart=/opt/venv/bin/python -m aither_cli.main gateway run\n", encoding="utf-8")
     monkeypatch.setattr(gw, "get_systemd_unit_path", lambda system=False: unit)
     monkeypatch.setattr(gw, "systemd_unit_is_current", lambda system=False: False)
     monkeypatch.setattr(gateway_service_owner, "unit_belongs_to_caller", lambda *a, **k: True)
@@ -129,7 +129,7 @@ def test_a_named_state_caller_keeps_the_unit_when_the_install_state_fails_activa
     """The launcher refuses both states at boot, so the check must too, even from a named-state caller."""
     tree, published = uncommitted_store_tree
     monkeypatch.setenv("HERMES_INSTALL_STATE_DIR", str(tmp_path / "launcher-named-state"))
-    working = "[Service]\nExecStart=/opt/venv/bin/python -m hermes_cli.main gateway run\n"
+    working = "[Service]\nExecStart=/opt/venv/bin/python -m aither_cli.main gateway run\n"
     unit = tmp_path / "hermes-gateway.service"
     unit.write_text(working, encoding="utf-8")
     monkeypatch.setattr(gw, "get_systemd_unit_path", lambda system=False: unit)

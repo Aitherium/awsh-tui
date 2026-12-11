@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.sessions_repair_profiles import _EMPTY_STORE
+from aither_cli.sessions_repair_profiles import _EMPTY_STORE
 from persistence import PermanentStoreError, ProfileScope
 from persistence.sqlite import SQLiteBackend
 from persistence.sqlite.admin import SQLiteProfileRepairAdmin

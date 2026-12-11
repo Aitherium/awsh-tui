@@ -31,7 +31,7 @@ def timeline_store(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
-    from hermes_cli.web_routers.sessions import manage_router
+    from aither_cli.web_routers.sessions import manage_router
 
     app = FastAPI()
     app.include_router(manage_router)

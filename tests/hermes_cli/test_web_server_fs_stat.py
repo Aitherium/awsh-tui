@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
-from hermes_cli import web_server
-from hermes_cli.web_routers import files as file_routes
+from aither_cli import web_server
+from aither_cli.web_routers import files as file_routes
 
 pytest.importorskip("starlette.testclient")
 from starlette.testclient import TestClient
@@ -135,7 +135,7 @@ def test_fs_stat_validates_session_ownership_and_translates_docker_workspace(cli
             return {"cwd": str(project), "id": session_id}
         raise HTTPException(status_code=404, detail="Session not found")
 
-    monkeypatch.setattr("hermes_cli.web_routers.sessions.get_session_detail", detail)
+    monkeypatch.setattr("aither_cli.web_routers.sessions.get_session_detail", detail)
 
     owned = client.get("/api/fs/stat", params={"path": "/workspace/report.html", "session_id": "sess-1"})
     assert owned.status_code == 200

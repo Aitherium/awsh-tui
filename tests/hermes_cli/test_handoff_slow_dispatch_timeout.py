@@ -27,7 +27,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from agent.i18n import t
-from hermes_cli.gateway_session_store import GatewaySessionStore, SurfaceLabelReader
+from aither_cli.gateway_session_store import GatewaySessionStore, SurfaceLabelReader
 from persistence.authority.coordination import HandoffStatus
 from tests.fixtures.storage_seed import seed_session
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
@@ -104,7 +104,7 @@ def _run_handoff(session_db, session_id, monkeypatch, time_budget=30.0):
     compressed so a simulated 60s pending deadline elapses in well under a
     second of wall clock.
     """
-    from hermes_cli.cli_commands_mixin import CLICommandsMixin
+    from aither_cli.cli_commands_mixin import CLICommandsMixin
 
     printed: list[str] = []
 

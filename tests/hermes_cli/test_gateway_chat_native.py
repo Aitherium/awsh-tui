@@ -18,7 +18,7 @@ import uuid
 
 import pytest
 
-from hermes_cli.observability.shared_metrics_consent import OFFER_VERSION
+from aither_cli.observability.shared_metrics_consent import OFFER_VERSION
 
 from tests.gateway.test_normal_runtime_boot import control
 from tests.fixtures.child_env import hermes_child_env
@@ -62,7 +62,7 @@ def trace(frame, event, arg):
             owners.append(name)
 sys.setprofile(trace)
 try:
-    module = 'hermes_cli.main'
+    module = 'aither_cli.main'
     if sys.argv[1:2] == ['--fixture-direct']:
         sys.argv.pop(1)
         module = 'cli'

@@ -140,7 +140,7 @@ class GatewayInboundHooksMixin:
         if executing_admission.get():
             return event
         try:
-            from hermes_cli.lifecycle import ainvoke_hook as _ainvoke_hook
+            from aither_cli.lifecycle import ainvoke_hook as _ainvoke_hook
             _hook_results = await _ainvoke_hook(
                 "pre_gateway_dispatch", event=event, gateway=self,
                 # getattr: bare-runner tests build GatewayRunner via object.__new__ without __init__.
@@ -190,7 +190,7 @@ class GatewayInboundHooksMixin:
     def _hm_quick_command(self, command: Optional[str]) -> tuple[Optional[str], Optional[dict]]:
         """The quick command typed as *command* → ``(registered name, entry)``; ``(command, None)``
         when none. The exact spelling wins, so ``/report_now`` never runs a sibling ``report-now``."""
-        from hermes_cli.commands import registered_command_key
+        from aither_cli.commands import registered_command_key
         quick = self._hm_quick_commands()
         key = registered_command_key(quick, command) if command else None
         return (key, quick[key]) if key is not None else (command, None)
@@ -216,7 +216,7 @@ class GatewayInboundHooksMixin:
         raw_args = event.get_command_args().strip()
         platform = source.platform.value if source.platform else ""
         try:
-            from hermes_cli.plugins import fire_pre_command_hook
+            from aither_cli.plugins import fire_pre_command_hook
             fire_pre_command_hook(
                 surface="gateway", command=str(canonical), alias_used=str(command),
                 args_raw=raw_args, session_key=_quick_key, platform=platform,
@@ -270,7 +270,7 @@ class GatewayInboundHooksMixin:
         killed after 30 s or when the awaiting task is cancelled (gateway shutdown).
         ``cwd`` is a local session's folder; None keeps the gateway's own (messaging).
         ``home`` is the home whose config names the command; None is the one bound for the caller."""
-        from hermes_cli.profiles_run_elsewhere import run_elsewhere_refusal
+        from aither_cli.profiles_run_elsewhere import run_elsewhere_refusal
         if refused := run_elsewhere_refusal(home):  # asked per command: this gateway may predate the marker
             return refused
         proc = None
@@ -342,7 +342,7 @@ class GatewayInboundHooksMixin:
         shadows a plugin command of the same name and never dispatches mid-turn), then
         :func:`registered_plugin_command`, whose registered name decides the policy and, in
         :meth:`_hm_dispatch_plugin_command`, the access gate. Any other input → ``(False, None)``."""
-        from hermes_cli.plugins import plugin_command_runs_mid_turn, registered_plugin_command
+        from aither_cli.plugins import plugin_command_runs_mid_turn, registered_plugin_command
         if not command or self._hm_quick_command(command)[1] is not None:
             return False, None
         registered = registered_plugin_command(command)
@@ -360,7 +360,7 @@ class GatewayInboundHooksMixin:
         # form reaches a hyphen-registered plugin command).
         if command:
             try:
-                from hermes_cli.plugins import get_plugin_command_handler, registered_plugin_command
+                from aither_cli.plugins import get_plugin_command_handler, registered_plugin_command
                 registered = registered_plugin_command(command)
                 plugin_handler = get_plugin_command_handler(registered) if registered else None
                 if plugin_handler:
@@ -395,7 +395,7 @@ class GatewayInboundHooksMixin:
         if session_entry is None:
             _plugin_context.session_key = self._session_key_for_source(source)
         user_args = event.get_command_args().strip() if args is None else args
-        from hermes_cli.plugin_command_dispatch import invoke_plugin_command
+        from aither_cli.plugin_command_dispatch import invoke_plugin_command
         from gateway.plugin_messages import bind_live_source
         from gateway.plugin_command_choice import chat_choices
         from gateway.session_detached import running_key

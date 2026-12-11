@@ -25,7 +25,7 @@ import threading
 import uuid
 from typing import Any, Callable, Optional
 
-from hermes_cli.config import DEFAULT_CONFIG
+from aither_cli.config import DEFAULT_CONFIG
 from browser.session_real_profile import real_profile_key
 from hermes_constants import hermes_home_key
 from utils import env_int

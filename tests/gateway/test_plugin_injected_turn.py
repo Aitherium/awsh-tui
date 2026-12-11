@@ -40,7 +40,7 @@ import json
 import sys
 import threading
 
-from hermes_cli.plugins import get_pre_tool_call_directive
+from aither_cli.plugins import get_pre_tool_call_directive
 from tools.terminal_tool import _get_approval_callback
 
 
@@ -70,7 +70,7 @@ LIVE_TURN_VIEW = {"turn_origin": None, "caller_scoped": None, "approval": None, 
 
 
 def _load_plugin():
-    import hermes_cli.plugins as plugins_mod
+    import aither_cli.plugins as plugins_mod
     from hermes_constants import get_hermes_home
 
     home = Path(get_hermes_home())

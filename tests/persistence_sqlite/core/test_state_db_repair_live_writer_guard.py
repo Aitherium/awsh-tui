@@ -194,7 +194,7 @@ def test_uninspectable_watched_descriptor_blocks_repair_before_sqlite(
     ("argv", "should_block"),
     (
         (["python3", "backup.py"], False),
-        (["python3", "-m", "hermes_cli.main", "gateway"], True),
+        (["python3", "-m", "aither_cli.main", "gateway"], True),
     ),
 )
 def test_uninspectable_unknown_descriptor_uses_hermes_identity_at_repair_boundary(
@@ -329,7 +329,7 @@ def test_uninspectable_alias_descriptor_for_hermes_blocks_before_sqlite(
     monkeypatch.setattr(
         holders_module,
         "_read_proc_argv",
-        lambda _pid: ["python3", "-m", "hermes_cli.main", "gateway"],
+        lambda _pid: ["python3", "-m", "aither_cli.main", "gateway"],
     )
 
     def _unexpected_probe(*_args, **_kwargs):

@@ -381,7 +381,7 @@ def r2_object_names(tag: str) -> list[str]:
 
     keys = r2_object_names_under(f"releases/tag/{tag}/")
     parsed = parse_attempt_ref(tag)
-    from hermes_cli.update_channel import release_version
+    from aither_cli.update_channel import release_version
 
     return filter_names_for_version(keys, parsed[0] if parsed else (release_version(tag) or tag.lstrip("v")))
 
@@ -451,7 +451,7 @@ def _write_tag_page(args, archive: str, assets: dict, incomplete: list[str],
                     windows_autoupdate_verified: bool = False) -> None:
     """The archive's own page. A commit build's page links its commit, lists every staged
     downloadable artifact and lists its bundle defaults."""
-    from hermes_cli.update_channel import is_commit_tag
+    from aither_cli.update_channel import is_commit_tag
     from scripts.releases.bundle_env import decode
 
     commit_page = is_commit_tag(archive)
@@ -540,7 +540,7 @@ def main() -> int:
     archive = args.archive or args.tag
 
     if args.channel_build:
-        from hermes_cli.release_channels import ChannelReader
+        from aither_cli.release_channels import ChannelReader
         from scripts.releases.channel_publish import read_request
         if args.tag or args.summary_commit or not args.summary_out or not args.r2_base_url:
             parser.error("Channel summary needs --summary-out and --r2-base-url; no tag/commit mode")
@@ -567,7 +567,7 @@ def main() -> int:
     if not args.tag:
         parser.error("--tag is required (or use --summary-commit for a commit build summary)")
 
-    from hermes_cli.update_channel import is_commit_tag
+    from aither_cli.update_channel import is_commit_tag
 
     commit_claim = is_commit_tag(args.tag)
     incomplete: list[str] = []

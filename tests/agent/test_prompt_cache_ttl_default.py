@@ -14,7 +14,7 @@ _TEMPLATE = Path(__file__).resolve().parents[2] / "cli-config.yaml.example"
 
 
 def test_shipped_default_and_seeded_template_are_auto():
-    from hermes_cli.config_defaults import DEFAULT_CONFIG
+    from aither_cli.config_defaults import DEFAULT_CONFIG
 
     assert DEFAULT_CONFIG["prompt_caching"]["cache_ttl"] == AUTO_CACHE_TTL
     template = yaml.safe_load(_TEMPLATE.read_text(encoding="utf-8"))

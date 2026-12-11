@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import profile_provision, profiles
-from hermes_cli.profile_provision import ProfileCreateRequest, provision_profile
+from aither_cli import profile_provision, profiles
+from aither_cli.profile_provision import ProfileCreateRequest, provision_profile
 
 
 @pytest.fixture()
@@ -121,7 +121,7 @@ def test_a_clone_of_a_named_profile_copies_its_logins_not_the_roots(launch, monk
     assert "src-key" in auth and "rt-src" not in auth
     assert result.mirrored["auth"] is True
     assert any("subscription logins not carried over (anthropic)" in w for w in result.warnings)
-    from hermes_cli.auth import read_credential_pool
+    from aither_cli.auth import read_credential_pool
     monkeypatch.setenv("HERMES_HOME", str(result.path))
     assert [e["id"] for e in read_credential_pool("openrouter")] == ["src-key"]
 
@@ -138,7 +138,7 @@ def test_a_clone_that_keeps_an_api_key_row_says_it_uses_that_key(launch, monkeyp
     (launch / "auth.json").write_text('{"version": 1, "providers": {}, "credential_pool": {"anthropic": [{"id": '
                                       '"root-login", "auth_type": "oauth", "refresh_token": "rt-root"}]}}')
     result = provision_profile(ProfileCreateRequest(name="c", clone_from="src", clone_config=True))
-    from hermes_cli.auth import read_credential_pool
+    from aither_cli.auth import read_credential_pool
     monkeypatch.setenv("HERMES_HOME", str(result.path))
     assert [e["id"] for e in read_credential_pool("anthropic")] == ["k"]
     assert any("(anthropic): the profile uses the credential copied with it" in w for w in result.warnings)
@@ -214,8 +214,8 @@ def test_only_a_fresh_profile_gets_bundled_skills(launch):
 
 
 def test_a_rejected_model_pick_is_reported_and_the_create_still_succeeds(launch, monkeypatch):
-    from hermes_cli.model_switch import ModelSwitchResult
-    monkeypatch.setattr("hermes_cli.model_switch.switch_model",
+    from aither_cli.model_switch import ModelSwitchResult
+    monkeypatch.setattr("aither_cli.model_switch.switch_model",
                         lambda **_kw: ModelSwitchResult(success=False, error_message="Unknown provider 'nope'."))
     result = provision_profile(ProfileCreateRequest(name="work", provider="nope", model="m"))
     assert (result.model_set, result.model_error, result.warnings) == (False, "Unknown provider 'nope'.", [])
@@ -254,13 +254,13 @@ def test_every_surface_creates_through_provision_profile(launch, monkeypatch):
 
     monkeypatch.setattr(profile_provision, "provision_profile", spy)
     from argparse import Namespace
-    from hermes_cli import profile_cmd
+    from aither_cli import profile_cmd
     profile_cmd._profile_create(Namespace(
         profile_name="cli", clone=False, clone_all=False, no_alias=True, no_skills=False, clone_from=None,
         clone_channels=False, sync_imports=False, description=None))
     import asyncio
-    from hermes_cli.web_models import ProfileCreate
-    from hermes_cli.web_routers.profiles import create_profile_endpoint
+    from aither_cli.web_models import ProfileCreate
+    from aither_cli.web_routers.profiles import create_profile_endpoint
     asyncio.run(create_profile_endpoint(ProfileCreate(name="rest")))
     from tui_gateway import server
     assert server._methods["profiles.create"](1, {"name": "rpc", "no_alias": True})["result"]["ok"]
@@ -272,7 +272,7 @@ def test_every_surface_creates_through_provision_profile(launch, monkeypatch):
 def _cli_args(*argv):
     """Parse ``hermes profile create ...`` with the real parser, so a misnamed flag dest fails here."""
     import argparse
-    from hermes_cli.subcommands.profile import build_profile_parser
+    from aither_cli.subcommands.profile import build_profile_parser
     parser = argparse.ArgumentParser()
     build_profile_parser(parser.add_subparsers(), cmd_profile=lambda args: None)
     return parser.parse_args(["profile", "create", *argv])
@@ -281,9 +281,9 @@ def _cli_args(*argv):
 def test_every_surface_has_both_opt_outs(launch, monkeypatch):
     """CLI flags, dashboard fields and RPC params map onto the same two request fields."""
     import asyncio
-    from hermes_cli import profile_cmd
-    from hermes_cli.web_models import ProfileCreate
-    from hermes_cli.web_routers.profiles import create_profile_endpoint
+    from aither_cli import profile_cmd
+    from aither_cli.web_models import ProfileCreate
+    from aither_cli.web_routers.profiles import create_profile_endpoint
     from tui_gateway import server
     seen = []
     real = profile_provision.provision_profile
@@ -335,7 +335,7 @@ def test_a_clone_reaches_the_selected_memory_providers_create_hook_once(launch, 
 
 
 def test_the_cli_does_not_say_no_keys_when_it_copied_them(launch, capsys):
-    from hermes_cli import profile_cmd
+    from aither_cli import profile_cmd
     profile_cmd._profile_create(_cli_args("keys", "--no-alias"))
     out = capsys.readouterr().out
     assert "Copied API keys from 'default'" in out
@@ -358,7 +358,7 @@ def test_the_cli_does_not_say_no_keys_when_it_copied_them(launch, capsys):
 def test_the_cli_names_the_launch_profile_for_keys_and_the_clone_source_for_logins(launch, monkeypatch, capsys):
     """``--clone-from src`` copies src's logins, but the keys over src's empty .env and the model come
     from the launch profile ('work' here), so each line names where its item came from."""
-    from hermes_cli import profile_cmd
+    from aither_cli import profile_cmd
     src = _named_source(launch)
     (src / ".env").write_text("# no keys\n")
     (src / "config.yaml").write_text("{}\n")
@@ -376,7 +376,7 @@ def test_the_cli_names_the_launch_profile_for_keys_and_the_clone_source_for_logi
 
 def test_validating_in_another_home_runs_under_multiplex_semantics(launch, monkeypatch):
     from agent.secret_scope import is_multiplex_active
-    from hermes_cli.model_switch import ModelSwitchResult
+    from aither_cli.model_switch import ModelSwitchResult
     other = launch / "profiles" / "other"
     other.mkdir(parents=True)
     (other / "config.yaml").write_text("{}\n", encoding="utf-8")
@@ -386,7 +386,7 @@ def test_validating_in_another_home_runs_under_multiplex_semantics(launch, monke
         seen.append(is_multiplex_active())
         return ModelSwitchResult(success=False, error_message="no")
 
-    monkeypatch.setattr("hermes_cli.model_switch.switch_model", switch)
+    monkeypatch.setattr("aither_cli.model_switch.switch_model", switch)
     provision_profile(ProfileCreateRequest(name="a", provider="p", model="m", model_validate_in=launch))
     provision_profile(ProfileCreateRequest(name="b", provider="p", model="m", model_validate_in=other))
     assert (seen, is_multiplex_active()) == ([False, True], False)

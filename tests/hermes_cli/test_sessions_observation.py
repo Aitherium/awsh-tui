@@ -21,7 +21,7 @@ from contextlib import redirect_stdout
 import io, os
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_messages, seed_session
-from hermes_cli.sessions_cmd import cmd_sessions
+from aither_cli.sessions_cmd import cmd_sessions
 path = Path(os.environ['HERMES_HOME']) / 'state.db'
 if POPULATED:
     with open_persistence(profile_scope(home=path.parent)) as db:

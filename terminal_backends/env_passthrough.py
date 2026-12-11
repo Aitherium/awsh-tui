@@ -9,8 +9,8 @@ from __future__ import annotations
 import logging
 from typing import Iterable
 from agent import secret_scope
-from hermes_cli.config import cfg_get
-from hermes_cli.profile_env import is_global_env
+from aither_cli.config import cfg_get
+from aither_cli.profile_env import is_global_env
 
 logger = logging.getLogger(__name__)
 
@@ -116,7 +116,7 @@ def _load_config_passthrough() -> frozenset[str]:
     try:
         # Effective user config: operator policy may come from the managed scope
         # (/etc/hermes/config.yaml), which read_raw_config() does not see.
-        from hermes_cli.config_effective import load_user_config_effective
+        from aither_cli.config_effective import load_user_config_effective
 
         passthrough = cfg_get(load_user_config_effective(), "terminal", "env_passthrough")
         items = passthrough if isinstance(passthrough, list) else ()

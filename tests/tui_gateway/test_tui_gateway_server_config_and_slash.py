@@ -17,13 +17,13 @@ _stores_open_as = _base._stores_open_as
 
 
 def test_setup_runtime_check_rejects_empty_runtime_key(monkeypatch):
-    monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
+    monkeypatch.setattr("aither_cli.main._has_any_provider_configured", lambda **_kw: True)
     monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("openrouter/test-model", None))
     # No pin anywhere (startup pin None, config model pin absent): the failure keeps naming the
     # resolved route's provider.
     monkeypatch.setattr(server, "_load_cfg", lambda: {"model": {}})
     monkeypatch.setattr(
-        "hermes_cli.runtime_provider.resolve_runtime_provider",
+        "aither_cli.runtime_provider.resolve_runtime_provider",
         lambda requested=None, **_kw: {
             "provider": "openrouter",
             "api_key": "",
@@ -46,11 +46,11 @@ def test_setup_runtime_check_failure_names_the_configured_pin_not_the_chain_tail
     fallback chain. When the chain only resolves at its tail (BWS secrets not yet hydrated at
     boot), the runtime stops on the tail provider and the failure used to blame it — pointing
     the user at a provider they never pinned. The failure must name the pin."""
-    monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
+    monkeypatch.setattr("aither_cli.main._has_any_provider_configured", lambda **_kw: True)
     monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("glm-5.3", None))
     monkeypatch.setattr(server, "_load_cfg", lambda: {"model": {"provider": "zai"}})
     monkeypatch.setattr(
-        "hermes_cli.runtime_provider.resolve_runtime_provider",
+        "aither_cli.runtime_provider.resolve_runtime_provider",
         lambda requested=None, **_kw: {
             "provider": "openrouter",  # the chain tail that "resolved"
             "api_key": "",
@@ -69,11 +69,11 @@ def test_setup_runtime_check_failure_names_the_configured_pin_not_the_chain_tail
 
 def test_setup_runtime_check_failure_names_startup_env_pin(monkeypatch):
     """The startup env pin (HERMES_TUI_PROVIDER) outranks the config model pin."""
-    monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
+    monkeypatch.setattr("aither_cli.main._has_any_provider_configured", lambda **_kw: True)
     monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("glm-5.3", "zai"))
     monkeypatch.setattr(server, "_load_cfg", lambda: {"model": {"provider": "openai-api"}})
     monkeypatch.setattr(
-        "hermes_cli.runtime_provider.resolve_runtime_provider",
+        "aither_cli.runtime_provider.resolve_runtime_provider",
         lambda requested=None, **_kw: {
             "provider": "openrouter",
             "api_key": "",
@@ -89,9 +89,9 @@ def test_setup_runtime_check_failure_names_startup_env_pin(monkeypatch):
 
 
 def test_setup_runtime_check_allows_no_key_custom_runtime(monkeypatch):
-    monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
+    monkeypatch.setattr("aither_cli.main._has_any_provider_configured", lambda **_kw: True)
     monkeypatch.setattr(
-        "hermes_cli.runtime_provider.resolve_runtime_provider",
+        "aither_cli.runtime_provider.resolve_runtime_provider",
         lambda requested=None, **_kw: {
             "provider": "custom",
             "api_key": "no-key-required",
@@ -106,10 +106,10 @@ def test_setup_runtime_check_allows_no_key_custom_runtime(monkeypatch):
 
 
 def test_setup_runtime_check_rejects_implicit_bedrock_when_unconfigured(monkeypatch):
-    monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: False)
+    monkeypatch.setattr("aither_cli.main._has_any_provider_configured", lambda **_kw: False)
     monkeypatch.setattr(server, "_load_cfg", dict)
     monkeypatch.setattr(
-        "hermes_cli.runtime_provider.resolve_runtime_provider",
+        "aither_cli.runtime_provider.resolve_runtime_provider",
         lambda requested=None, **_kw: {
             "provider": "bedrock",
             "api_key": "aws-sdk",
@@ -125,7 +125,7 @@ def test_setup_runtime_check_rejects_implicit_bedrock_when_unconfigured(monkeypa
 
 def test_setup_runtime_check_honors_requested_provider(monkeypatch):
     """Onboarding must be able to validate the provider the user just connected."""
-    monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
+    monkeypatch.setattr("aither_cli.main._has_any_provider_configured", lambda **_kw: True)
     monkeypatch.setattr(server, "_load_cfg", dict)
 
     def fake_resolve(requested=None, **kwargs):
@@ -142,7 +142,7 @@ def test_setup_runtime_check_honors_requested_provider(monkeypatch):
         }
 
     monkeypatch.setattr(
-        "hermes_cli.runtime_provider.resolve_runtime_provider",
+        "aither_cli.runtime_provider.resolve_runtime_provider",
         fake_resolve,
     )
 
@@ -161,8 +161,8 @@ def test_setup_runtime_check_agrees_with_session_fallback_chain(monkeypatch):
     """#111775: with the primary blocked and a complete fallback entry, the probe answers what
     ``_make_agent`` would build (fallback provider + model); an explicit ``provider`` stays strict
     so another provider's fallback cannot mask a failed connection."""
-    from hermes_cli.auth import AuthError
-    monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
+    from aither_cli.auth import AuthError
+    monkeypatch.setattr("aither_cli.main._has_any_provider_configured", lambda **_kw: True)
     monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("claude-sonnet-4-5", None))
     monkeypatch.setattr(server, "_load_fallback_model",
                         lambda: [{"provider": "openrouter", "model": "openai/gpt-4.1-mini", "api_key": "sk-or-fb"}])
@@ -172,7 +172,7 @@ def test_setup_runtime_check_agrees_with_session_fallback_chain(monkeypatch):
             return {"provider": "openrouter", "api_key": explicit_api_key, "source": "explicit"}
         raise AuthError("No Anthropic credentials found.", provider="anthropic")
 
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", fake_resolve)
+    monkeypatch.setattr("aither_cli.runtime_provider.resolve_runtime_provider", fake_resolve)
 
     default = server.handle_request({"id": "1", "method": "setup.runtime_check", "params": {}})
     assert default["result"]["ok"] is True
@@ -186,10 +186,10 @@ def test_setup_runtime_check_agrees_with_session_fallback_chain(monkeypatch):
 
 def test_setup_runtime_check_reports_target_model_on_credential_failure(monkeypatch):
     """#111775: the probe names the model session creation would use, never ``model: null``."""
-    monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
+    monkeypatch.setattr("aither_cli.main._has_any_provider_configured", lambda **_kw: True)
     monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("z-ai/glm-5.2", None))
     monkeypatch.setattr(
-        "hermes_cli.runtime_provider.resolve_runtime_provider",
+        "aither_cli.runtime_provider.resolve_runtime_provider",
         lambda *, requested=None, target_model=None: {
             "provider": "zai", "api_key": "", "source": "env/config"
         },
@@ -211,7 +211,7 @@ def test_setup_runtime_check_scopes_launch_profile_in_multiplex_backend(monkeypa
     monkeypatch.setenv("HERMES_CODEX_BASE_URL", "https://codex.launch.test/v1")
     monkeypatch.setattr(server, "_hermes_home", launch_home)
     monkeypatch.setattr(launch_profile_policy, "_snapshot", None)
-    monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
+    monkeypatch.setattr("aither_cli.main._has_any_provider_configured", lambda **_kw: True)
     monkeypatch.setattr(server, "_resolve_startup_runtime", lambda: ("gpt-5.3-codex", None))
 
     def resolve_codex(requested=None, **_kwargs):
@@ -223,7 +223,7 @@ def test_setup_runtime_check_scopes_launch_profile_in_multiplex_backend(monkeypa
             "source": "credential-pool",
         }
 
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", resolve_codex)
+    monkeypatch.setattr("aither_cli.runtime_provider.resolve_runtime_provider", resolve_codex)
     secret_scope.set_multiplex_active(True)
     try:
         response = server.handle_request(
@@ -252,7 +252,7 @@ def test_setup_readiness_scopes_to_requested_profile(monkeypatch, tmp_path):
     bot_home = tmp_path / "profiles" / "bot"
     bot_home.mkdir(parents=True)
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-launch-profile-secret-0000")
-    monkeypatch.setattr("hermes_cli.profiles.profile_exists", lambda name: name == "bot")
+    monkeypatch.setattr("aither_cli.profiles.profile_exists", lambda name: name == "bot")
     monkeypatch.setattr(server, "_profile_home", lambda profile: bot_home if profile == "bot" else None)
     seen = {}
 
@@ -261,7 +261,7 @@ def test_setup_readiness_scopes_to_requested_profile(monkeypatch, tmp_path):
         seen["secret"] = secret_scope.get_secret("OPENROUTER_API_KEY")
         return {"provider": "openrouter", "api_key": seen["secret"] or "", "source": "env"}
 
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", fake_resolve)
+    monkeypatch.setattr("aither_cli.runtime_provider.resolve_runtime_provider", fake_resolve)
 
     secret_scope.set_multiplex_active(True)
     try:
@@ -288,12 +288,12 @@ def test_setup_readiness_scopes_to_requested_profile(monkeypatch, tmp_path):
 
 
 def test_setup_readiness_unknown_profile_never_answers_for_launch_profile(monkeypatch):
-    monkeypatch.setattr("hermes_cli.main._has_any_provider_configured", lambda **_kw: True)
+    monkeypatch.setattr("aither_cli.main._has_any_provider_configured", lambda **_kw: True)
     monkeypatch.setattr(
-        "hermes_cli.runtime_provider.resolve_runtime_provider",
+        "aither_cli.runtime_provider.resolve_runtime_provider",
         lambda requested=None, **kw: {"provider": "openrouter", "api_key": "sk-or-launch-0000000000", "source": "env"},
     )
-    monkeypatch.setattr("hermes_cli.profiles.profile_exists", lambda name: False)
+    monkeypatch.setattr("aither_cli.profiles.profile_exists", lambda name: False)
 
     for method in ("setup.status", "setup.runtime_check"):
         resp = server.handle_request({"id": "1", "method": method, "params": {"profile": "ghost"}})
@@ -658,7 +658,7 @@ def test_config_set_model_requires_confirmation_for_expensive_model(monkeypatch)
     agent = _Agent()
     server._sessions["sid"] = _session(agent=agent)
     monkeypatch.setattr(
-        "hermes_cli.model_switch.switch_model", lambda **_kwargs: result
+        "aither_cli.model_switch.switch_model", lambda **_kwargs: result
     )
     monkeypatch.setattr(server, "_restart_slash_worker", lambda sid, session: None)
     monkeypatch.setattr(server, "_emit", lambda *args, **kwargs: None)
@@ -697,7 +697,7 @@ def test_config_set_model_requires_confirmation_for_expensive_model(monkeypatch)
 
 
 def test_config_set_model_global_persists(monkeypatch):
-    from hermes_cli.config import get_config_path, read_user_config_raw
+    from aither_cli.config import get_config_path, read_user_config_raw
 
     class _Agent:
         provider = "openrouter"
@@ -721,7 +721,7 @@ def test_config_set_model_global_persists(monkeypatch):
     config_path = get_config_path()
 
     server._sessions["sid"] = _session(agent=_Agent())
-    monkeypatch.setattr("hermes_cli.model_switch.switch_model", switch)
+    monkeypatch.setattr("aither_cli.model_switch.switch_model", switch)
     monkeypatch.setattr(server, "_restart_slash_worker", lambda sid, session: None)
     monkeypatch.setattr(server, "_emit", lambda *args, **kwargs: None)
     config_path.write_text("model:\n  model_slots:\n    fast: keep\n", encoding="utf-8")
@@ -770,7 +770,7 @@ def test_config_set_model_explicit_provider_skips_broken_default_init(monkeypatc
             }
         raise RuntimeError(f"unexpected provider {requested}")
 
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", fake_runtime_provider)
+    monkeypatch.setattr("aither_cli.runtime_provider.resolve_runtime_provider", fake_runtime_provider)
 
     try:
         resp = server.handle_request(
@@ -965,9 +965,9 @@ def test_config_set_model_recovers_failed_profile_resume_after_build_completes(
             assert release_old_finally.wait(timeout=10)
         return real_transfer(agent, db)
 
-    monkeypatch.setattr("hermes_cli.model_switch.switch_model", fake_switch_model)
+    monkeypatch.setattr("aither_cli.model_switch.switch_model", fake_switch_model)
     monkeypatch.setattr(
-        "hermes_cli.model_selection_guards.combined_selection_warning",
+        "aither_cli.model_selection_guards.combined_selection_warning",
         lambda *args, **kwargs: None,
     )
     _stores_open_as(monkeypatch, FakeDb)
@@ -1086,7 +1086,7 @@ def test_config_set_model_explicit_provider_surfaces_selected_provider_errors(mo
             raise RuntimeError("missing anthropic API key")
         raise RuntimeError(f"unexpected provider {requested}")
 
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", fake_runtime_provider)
+    monkeypatch.setattr("aither_cli.runtime_provider.resolve_runtime_provider", fake_runtime_provider)
 
     try:
         resp = server.handle_request(
@@ -1144,7 +1144,7 @@ def test_config_set_model_does_not_leak_inference_provider_env(monkeypatch):
     server._sessions["sid"] = session
     monkeypatch.setenv("HERMES_INFERENCE_PROVIDER", "openrouter")
     monkeypatch.setattr(
-        "hermes_cli.model_switch.switch_model", lambda **_kwargs: result
+        "aither_cli.model_switch.switch_model", lambda **_kwargs: result
     )
     monkeypatch.setattr(server, "_restart_slash_worker", lambda sid, session: None)
     monkeypatch.setattr(server, "_emit", lambda *args, **kwargs: None)
@@ -1205,7 +1205,7 @@ def test_config_set_model_records_per_session_override_not_env(monkeypatch):
     monkeypatch.delenv("HERMES_TUI_PROVIDER", raising=False)
     monkeypatch.delenv("HERMES_INFERENCE_PROVIDER", raising=False)
     monkeypatch.setattr(
-        "hermes_cli.model_switch.switch_model", lambda **_kwargs: result
+        "aither_cli.model_switch.switch_model", lambda **_kwargs: result
     )
     monkeypatch.setattr(server, "_restart_slash_worker", lambda sid, session: None)
     monkeypatch.setattr(server, "_emit", lambda *args, **kwargs: None)
@@ -1311,7 +1311,7 @@ def test_config_set_model_switches_agent_without_touching_env(monkeypatch):
             warning_message="",
         )
 
-    monkeypatch.setattr("hermes_cli.model_switch.switch_model", fake_switch_model)
+    monkeypatch.setattr("aither_cli.model_switch.switch_model", fake_switch_model)
 
     try:
         resp = server.handle_request(
@@ -1390,7 +1390,7 @@ def test_config_set_model_once_keeps_env_and_records_restore(monkeypatch):
     monkeypatch.setenv("HERMES_INFERENCE_PROVIDER", "openrouter")
     monkeypatch.setenv("HERMES_MODEL", "old/model")
     monkeypatch.setattr(
-        "hermes_cli.model_switch.switch_model",
+        "aither_cli.model_switch.switch_model",
         lambda **kwargs: seen.update(kwargs) or result,
     )
     monkeypatch.setattr(server, "_restart_slash_worker", lambda *args, **kwargs: None)
@@ -1421,7 +1421,7 @@ def test_config_set_model_once_keeps_env_and_records_restore(monkeypatch):
 
 def test_config_set_model_once_requires_live_session(monkeypatch):
     monkeypatch.setattr(
-        "hermes_cli.model_switch.switch_model",
+        "aither_cli.model_switch.switch_model",
         lambda **_: (_ for _ in ()).throw(AssertionError("switch should not run")),
     )
 
@@ -1521,7 +1521,7 @@ def test_config_set_model_session_switch_clears_pending_once_restore(monkeypatch
     session = _session(agent=Agent())
     session["one_turn_model_restore"] = {"model": "old/model"}
     server._sessions["sid"] = session
-    monkeypatch.setattr("hermes_cli.model_switch.switch_model", lambda **_kwargs: result)
+    monkeypatch.setattr("aither_cli.model_switch.switch_model", lambda **_kwargs: result)
     monkeypatch.setattr(server, "_restart_slash_worker", lambda *args, **kwargs: None)
     monkeypatch.setattr(server, "_emit", lambda *args, **kwargs: None)
 
@@ -1616,9 +1616,9 @@ def test_config_set_personality_preserves_history_and_returns_info(monkeypatch):
         server, "_session_info", lambda agent, *a: {"model": getattr(agent, "model", "?")}
     )
     monkeypatch.setattr(server, "_emit", lambda *args: emits.append(args))
-    # Persistence now flows through the single owner (hermes_cli.personality),
+    # Persistence now flows through the single owner (aither_cli.personality),
     # never _write_config_key / agent.system_prompt.
-    import hermes_cli.personality as personality_mod
+    import aither_cli.personality as personality_mod
 
     monkeypatch.setattr(
         personality_mod,

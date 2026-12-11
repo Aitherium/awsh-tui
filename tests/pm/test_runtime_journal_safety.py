@@ -4,7 +4,7 @@ import json
 import pytest
 
 from pm.environments import install_state_dir
-from hermes_cli.runtime_state import recover_publication, runtime_lock
+from aither_cli.runtime_state import recover_publication, runtime_lock
 
 
 def test_invalid_journal_cannot_write_outside_home(tmp_path, monkeypatch):
@@ -28,7 +28,7 @@ def test_recovery_skips_rewriting_untouched_config_and_metadata(tmp_path, monkey
     chattr +i) or plugin metadata must clear publication.json without rewriting the file."""
     import base64
     import hashlib
-    from hermes_cli import runtime_state
+    from aither_cli import runtime_state
 
     home = tmp_path / "home"
     profile = home / "profiles" / "immutable"

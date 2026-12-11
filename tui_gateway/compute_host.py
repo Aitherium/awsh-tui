@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any, Callable, Collection
 
 from agent.deadline import poll_until
-from hermes_cli.config_backend import ConfigBackendUnavailable
+from aither_cli.config_backend import ConfigBackendUnavailable
 from tui_gateway.host_supervisor import MUTATOR_ROUTE_TABLE, _build_sha
 
 
@@ -111,7 +111,7 @@ class ComputeHost:
             from terminal_backends.environment_foreground import kill_live_foreground_processes
             kill_live_foreground_processes(now=True)
         # ...and the opt-in shared-metrics rows that atexit hook would have written (bounded).
-        from hermes_cli.observability.shared_metrics_process import flush_before_hard_exit
+        from aither_cli.observability.shared_metrics_process import flush_before_hard_exit
         flush_before_hard_exit()
 
     def shutdown(self, *, reason: str = "shutdown", wait: float = 10.0) -> None:
@@ -350,7 +350,7 @@ class ComputeHost:
             if profile_home:
                 from hermes_constants import set_hermes_home_override
                 from agent.secret_scope import build_profile_secret_scope, set_secret_scope
-                from hermes_cli.env_loader import hydrate_profile_secret_sources
+                from aither_cli.env_loader import hydrate_profile_secret_sources
                 from persistence_assembly import open_persistence, profile_scope
                 home_token = set_hermes_home_override(profile_home)
                 # External sources first (1Password / Bitwarden / secrets.command): this isolated

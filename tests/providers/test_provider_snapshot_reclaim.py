@@ -163,8 +163,8 @@ def test_snapshots_live_under_the_root_even_for_a_named_profile(loader, tmp_path
 
 
 def test_backups_and_profile_clones_leave_the_snapshots_out(tmp_path):
-    from hermes_cli.backup import _should_exclude
-    from hermes_cli.profiles import _clone_all_copytree_ignore
+    from aither_cli.backup import _should_exclude
+    from aither_cli.profiles import _clone_all_copytree_ignore
 
     for rel in ("runtime/provider-plugins/x/owner.lock", "profiles/work/runtime/provider-plugins/x/a.py"):
         assert _should_exclude(Path(rel))
@@ -184,7 +184,7 @@ def test_backups_and_profile_clones_leave_the_snapshots_out(tmp_path):
 
 
 def test_a_data_only_uninstall_keeps_the_snapshots_live_processes_import(loader, tmp_path, monkeypatch):
-    from hermes_cli.data_cleanup import plan_data_removal, remove_data
+    from aither_cli.data_cleanup import plan_data_removal, remove_data
 
     reload, _hooks = loader
     home = tmp_path / "home"
@@ -193,7 +193,7 @@ def test_a_data_only_uninstall_keeps_the_snapshots_live_processes_import(loader,
     (root / "pkg").mkdir()
     (root / "pkg" / "lazy.py").write_text("x = 1\n", encoding="utf-8")
     project = tmp_path / "project"
-    (project / "hermes_cli").mkdir(parents=True)
+    (project / "aither_cli").mkdir(parents=True)
 
     _removed, failures = remove_data(plan_data_removal(home, project))
 

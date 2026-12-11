@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import gui_uninstall
-from hermes_cli import uninstall
+from aither_cli import gui_uninstall
+from aither_cli import uninstall
 
 
 @pytest.fixture

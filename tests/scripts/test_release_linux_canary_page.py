@@ -22,7 +22,7 @@ def _render_canary_page(
     with_marker: bool = False,
     include_light: bool = True,
 ) -> str:
-    from hermes_cli.update_channel import artifact_version, release_version
+    from aither_cli.update_channel import artifact_version, release_version
 
     version = release_version(tag)
     assert version
@@ -48,7 +48,7 @@ def _render_canary_page(
 
 
 def _meta_build_tags(page_html: str) -> list[str | None]:
-    from hermes_cli.source_releases import _BuildMetadata
+    from aither_cli.source_releases import _BuildMetadata
 
     parser = _BuildMetadata()
     parser.feed(page_html)

@@ -7,13 +7,13 @@ import logging
 
 import pytest
 
-from hermes_cli.config import save_config
-from hermes_cli.runtime_provider import resolve_runtime_provider
+from aither_cli.config import save_config
+from aither_cli.runtime_provider import resolve_runtime_provider
 
 _ENDPOINT_A = "http://127.0.0.1:9001/v1"
 _ENDPOINT_B = "http://127.0.0.1:9002/v1"
 _KEY = "sk-declared-for-endpoint-a"
-_LOGGER = "hermes_cli.runtime_provider"
+_LOGGER = "aither_cli.runtime_provider"
 
 
 @pytest.fixture(autouse=True)

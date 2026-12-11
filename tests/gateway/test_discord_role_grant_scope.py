@@ -37,7 +37,7 @@ def env(monkeypatch):
 
 
 def _dm_role_guild(monkeypatch, guild_id):
-    import hermes_cli.config as cfg
+    import aither_cli.config as cfg
     monkeypatch.setattr(cfg, "read_raw_config", lambda: {"discord": {"dm_role_auth_guild": guild_id}})
 
 

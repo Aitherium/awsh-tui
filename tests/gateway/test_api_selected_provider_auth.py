@@ -50,7 +50,7 @@ def test_selected_provider_does_not_resolve_default_auth(monkeypatch, selection)
 def test_real_selected_provider_resolves_with_unconfigured_default(tmp_path, monkeypatch):
     """Resolve real profile config and credentials, replacing only the final agent constructor."""
     import gateway.run as gateway_run
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     home = tmp_path / "profile"
     home.mkdir()

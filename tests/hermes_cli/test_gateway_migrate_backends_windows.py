@@ -13,11 +13,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli import gateway_migrate_backends_windows as gw
-from hermes_cli import gateway_migrate_backends_plan as plan_mod
-from hermes_cli.gateway_migrate_backends import BackendItem
-from tests.hermes_cli.test_gateway_migrate_backends_apply import (
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli import gateway_migrate_backends_windows as gw
+from aither_cli import gateway_migrate_backends_plan as plan_mod
+from aither_cli.gateway_migrate_backends import BackendItem
+from tests.aither_cli.test_gateway_migrate_backends_apply import (
     _PASSWORD, FakeHost, _args, _files, no_health_host, no_health_server,
 )
 
@@ -26,7 +26,7 @@ from tests.hermes_cli.test_gateway_migrate_backends_apply import (
 def _standard_root(monkeypatch):
     """The homes here stand for the user's standard Hermes root, so steps say `hermes -p NAME`; the root
     pin for any other root is tested in test_gateway_migrate_backends_root_pin.py."""
-    monkeypatch.setattr("hermes_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
+    monkeypatch.setattr("aither_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
 
 _PY = r"C:\Users\u\AppData\Local\hermes\tools\python-3.14.9-win32-x64\python.exe"
 _EXE = r"C:\Users\u\AppData\Local\hermes\bin\hermes.exe"
@@ -269,10 +269,10 @@ def test_forced_windows_steps_warn_when_a_turn_is_running_on_the_old_backend(hom
 
 
 def test_where_wmic_works_the_windows_report_reads_and_prints_what_main_does(monkeypatch):
-    from hermes_cli import gateway_migrate_backends as gmb
+    from aither_cli import gateway_migrate_backends as gmb
     monkeypatch.setattr(gmb, "os_family", lambda: "win32")
     monkeypatch.setattr(gw, "wmic_missing", lambda: False)
-    monkeypatch.setattr("hermes_cli.dashboard_procs._iter_process_table",
+    monkeypatch.setattr("aither_cli.dashboard_procs._iter_process_table",
                         lambda: [(10, f'"{_EXE}" dashboard --port 9119'), (11, " ".join(_BACKEND))])
     for name in ("process_rows", "drop_launchers", "argv_of", "supervisor"):
         monkeypatch.setattr(gw, name, lambda *a, _n=name, **k: pytest.fail(f"{_n} used where wmic works"))
@@ -311,8 +311,8 @@ def test_a_backend_found_without_wmic_gets_its_profile_home_from_its_exact_argv(
     """The no-wmic scan reads exact args with psutil, but the shared home resolver re-read argv with the
     dashboard reader, which has no Windows implementation: `hermes -p work serve` under a root-pinned
     environment resolved to the root, not profiles/work."""
-    from hermes_cli import dashboard_procs, main_dashboard
-    from hermes_cli import gateway_migrate_backends as gmb
+    from aither_cli import dashboard_procs, main_dashboard
+    from aither_cli import gateway_migrate_backends as gmb
     root = tmp_path / "hermes"
     (root / "profiles" / "work").mkdir(parents=True)
     exact = [_EXE, "-p", "work", "serve", "--port", "9119"]

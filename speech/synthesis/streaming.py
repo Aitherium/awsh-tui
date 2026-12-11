@@ -36,7 +36,7 @@ def _resolve_key(env_var: str, provider_id: str) -> str:
         from tools.tts_tool import _resolve_provider_key
         return _resolve_provider_key(env_var, provider_id) or ""
     except Exception:
-        from hermes_cli.config import get_env_value
+        from aither_cli.config import get_env_value
         return get_env_value(env_var) or ""
 
 
@@ -297,7 +297,7 @@ class OpenAIStreamer(StreamingTTSProvider):
 
     def stream(self, text: str) -> Iterator[bytes]:
         from openai import OpenAI
-        from hermes_cli.config import get_env_value
+        from aither_cli.config import get_env_value
         client = OpenAI(
             api_key=(self.section.get("api_key") or resolve_openai_audio_api_key()),
             base_url=(self.section.get("base_url") or get_env_value("OPENAI_BASE_URL") or None))
@@ -334,7 +334,7 @@ class GeminiStreamer(StreamingTTSProvider):
         import requests
         from speech.synthesis.providers import (
             DEFAULT_GEMINI_TTS_BASE_URL, DEFAULT_GEMINI_TTS_MODEL, DEFAULT_GEMINI_TTS_VOICE)
-        from hermes_cli.config import get_env_value
+        from aither_cli.config import get_env_value
         api_key = _gemini_key()
         model = str(self.section.get("model", DEFAULT_GEMINI_TTS_MODEL)).strip() or DEFAULT_GEMINI_TTS_MODEL
         voice = str(self.section.get("voice", DEFAULT_GEMINI_TTS_VOICE)).strip() or DEFAULT_GEMINI_TTS_VOICE
@@ -415,7 +415,7 @@ class XAIStreamer(StreamingTTSProvider):
     @staticmethod
     def available() -> bool:
         try:
-            from hermes_cli.auth_xai import resolve_xai_http_credentials  # health: allow PLC0415 -- inside the try: an auth failure reads as xAI unavailable
+            from aither_cli.auth_xai import resolve_xai_http_credentials  # health: allow PLC0415 -- inside the try: an auth failure reads as xAI unavailable
             # Same ordering as the sync path: the subscription OAuth bearer
             # authorizes but 403s on metered TTS, so an explicit key wins (#87045).
             return bool(str(resolve_xai_http_credentials(prefer_api_key=True).get("api_key") or "").strip())
@@ -483,7 +483,7 @@ class XAIStreamer(StreamingTTSProvider):
         import websockets
 
         from speech.synthesis.providers import DEFAULT_XAI_LANGUAGE, DEFAULT_XAI_VOICE_ID
-        from hermes_cli.auth_xai import resolve_xai_http_credentials  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
+        from aither_cli.auth_xai import resolve_xai_http_credentials  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
         api_key = str(resolve_xai_http_credentials(prefer_api_key=True).get("api_key") or "").strip()
         if not api_key:
             raise RuntimeError("No xAI credentials for streaming TTS")

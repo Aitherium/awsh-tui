@@ -6,17 +6,17 @@ import time
 
 import pytest
 
-from hermes_cli.auth import (
+from aither_cli.auth import (
     AuthError,
     DEFAULT_XAI_OAUTH_BASE_URL,
     resolve_xai_oauth_runtime_credentials,
 )
-from tests.hermes_cli.test_auth_xai_oauth_provider import _setup_hermes_auth
+from tests.aither_cli.test_auth_xai_oauth_provider import _setup_hermes_auth
 
 
 def test_default_xai_oauth_base_url_and_escape_hatch(monkeypatch):
-    from hermes_cli.auth import PROVIDER_REGISTRY
-    from hermes_cli.auth_xai import _xai_oauth_inference_base_url
+    from aither_cli.auth import PROVIDER_REGISTRY
+    from aither_cli.auth_xai import _xai_oauth_inference_base_url
 
     assert DEFAULT_XAI_OAUTH_BASE_URL == "https://cli-chat-proxy.grok.com/v1"
     assert PROVIDER_REGISTRY["xai-oauth"].inference_base_url == "https://cli-chat-proxy.grok.com/v1"
@@ -31,7 +31,7 @@ def test_default_xai_oauth_base_url_and_escape_hatch(monkeypatch):
 
 
 def test_grok_proxy_origin_guard_and_oidc_pinning():
-    from hermes_cli.auth_xai import _xai_validate_inference_base_url, _xai_validate_oauth_endpoint
+    from aither_cli.auth_xai import _xai_validate_inference_base_url, _xai_validate_oauth_endpoint
 
     fb = "https://api.x.ai/v1"
     assert _xai_validate_inference_base_url("https://cli-chat-proxy.grok.com/v1", fallback=fb) == "https://cli-chat-proxy.grok.com/v1"
@@ -56,7 +56,7 @@ def test_grok_proxy_origin_guard_and_oidc_pinning():
 
 
 def test_xai_grok_proxy_headers_origin_scoped_and_add_only():
-    from hermes_cli.auth import (
+    from aither_cli.auth import (
         XAI_GROK_PROXY_REQUIRED_HEADERS,
         apply_xai_grok_proxy_headers,
         xai_grok_proxy_headers_for,
@@ -154,11 +154,11 @@ def test_primary_aux_sync_and_async_clients_inject_grok_proxy_headers(tmp_path, 
     from openai import OpenAI
     from agent.auxiliary_client import _endpoint_default_headers
     from agent.client_lifecycle import ClientLifecycleMixin
-    from hermes_cli.auth_xai import apply_xai_grok_proxy_headers
+    from aither_cli.auth_xai import apply_xai_grok_proxy_headers
 
     monkeypatch.setattr("agent.auxiliary_client._openai_http_client_kwargs", lambda *_a, **_kw: {})
     monkeypatch.setattr(
-        "hermes_cli.config.load_config",
+        "aither_cli.config.load_config",
         lambda: {"model": {"default_headers": {"X-Grok-Client-Version": "1.0.99"}}},
     )
 
@@ -214,7 +214,7 @@ def test_primary_aux_sync_and_async_clients_inject_grok_proxy_headers(tmp_path, 
 
 
 def test_xai_proxy_adapter_attaches_origin_scoped_grok_headers(tmp_path, monkeypatch):
-    from hermes_cli.proxy.adapters.xai import XAIGrokAdapter
+    from aither_cli.proxy.adapters.xai import XAIGrokAdapter
 
     hermes_home = tmp_path / "hermes"
     hermes_home.mkdir(parents=True, exist_ok=True)
@@ -246,7 +246,7 @@ def test_xai_proxy_adapter_attaches_origin_scoped_grok_headers(tmp_path, monkeyp
     from types import SimpleNamespace
     from unittest.mock import AsyncMock, patch
     import httpx
-    from hermes_cli.proxy.server import _open_upstream
+    from aither_cli.proxy.server import _open_upstream
 
     monkeypatch.delenv("HERMES_XAI_BASE_URL", raising=False)
     (hermes_home / "config.yaml").write_text(
@@ -259,7 +259,7 @@ def test_xai_proxy_adapter_attaches_origin_scoped_grok_headers(tmp_path, monkeyp
 
     sess = SimpleNamespace(request=AsyncMock())
     fake_aiohttp = SimpleNamespace(ClientSession=lambda **_kw: sess, ClientTimeout=lambda **_kw: None, ClientError=OSError)
-    with patch("hermes_cli.proxy.server.aiohttp", fake_aiohttp):
+    with patch("aither_cli.proxy.server.aiohttp", fake_aiohttp):
         asyncio.run(_open_upstream(SimpleNamespace(headers={}, method="POST", query_string=""), "/responses", b"{}", overridden))
         sent = httpx.Headers(sess.request.await_args.kwargs["headers"])
         assert sent.get_list("x-grok-client-version") == ["1.0.99"]

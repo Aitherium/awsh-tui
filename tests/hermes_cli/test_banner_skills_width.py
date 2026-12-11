@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from rich.console import Console
 
-from hermes_cli import banner
+from aither_cli import banner
 from tools import schemas as tool_schemas
 import tools.mcp.manager
 

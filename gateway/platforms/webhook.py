@@ -560,12 +560,12 @@ class WebhookAdapter(BasePlatformAdapter):
             # Only a self-referential prefix may fall through to the bare route; anything else fails
             # closed (silently ignoring the prefix served the owner's routes under another profile's URL).
             with suppress(Exception):
-                from hermes_cli.profiles import profile_matches_home
+                from aither_cli.profiles import profile_matches_home
                 if profile_matches_home(profile):
                     return None
             return _PROFILE_REJECTED
         try:
-            from hermes_cli.profiles import profiles_to_serve
+            from aither_cli.profiles import profiles_to_serve
             served = {name for name, _ in profiles_to_serve(multiplex=True)}
         except Exception:
             return _PROFILE_REJECTED
@@ -587,7 +587,7 @@ class WebhookAdapter(BasePlatformAdapter):
             from tui_gateway.launch_profile_policy import launch_profile_scope_if_multiplexed
             return launch_profile_scope_if_multiplexed()
         from gateway.run import _profile_runtime_scope
-        from hermes_cli.profiles import get_profile_dir
+        from aither_cli.profiles import get_profile_dir
         return _profile_runtime_scope(get_profile_dir(profile))
 
     async def _read_authenticated_body(self, request: web.Request, route_name: str, route_config: dict
@@ -1121,8 +1121,8 @@ class WebhookAdapter(BasePlatformAdapter):
         try:
             target_platform = Platform(platform_name)
         except ValueError:
-            from hermes_cli.left_core_migration import platform_install_hint
-            from hermes_cli.profiles import get_profile_dir
+            from aither_cli.left_core_migration import platform_install_hint
+            from aither_cli.profiles import get_profile_dir
             # The routed profile's plugin state and commands, read from its home: entering its runtime scope
             # here would resolve its secrets on the event loop just to word an error.
             hint = platform_install_hint(platform_name, get_profile_dir(profile) if profile else None)

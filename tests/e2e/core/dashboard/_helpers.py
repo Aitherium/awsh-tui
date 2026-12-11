@@ -1,6 +1,6 @@
 """Lane-private harness for the dashboard (``hermes dashboard``) E2E suite.
 
-Every scenario drives the REAL web server as a child process: ``python -m hermes_cli.main dashboard
+Every scenario drives the REAL web server as a child process: ``python -m aither_cli.main dashboard
 --no-open --skip-build --port 0`` with HOME=<tmp>/home and HERMES_HOME=<tmp>/home/.hermes (profiles
 resolve under $HOME, never the real install), every credential env var stripped, the LLM vendor
 replaced by ``tests.fakes.fake_llm_provider.FakeLLMServer``. The client side speaks only what the SPA
@@ -173,7 +173,7 @@ class Sandbox:
         for home in (self.hermes_home, *sorted((self.hermes_home / "profiles").glob("*"))):
             if (home / "gateway.pid").exists():
                 with contextlib.suppress(Exception):
-                    subprocess.run([sys.executable, "-m", "hermes_cli.main", "gateway", "stop"],
+                    subprocess.run([sys.executable, "-m", "aither_cli.main", "gateway", "stop"],
                                    env=self.env({"HERMES_HOME": str(home)}), cwd=str(self.home),
                                    capture_output=True, timeout=60, check=False)
 
@@ -232,7 +232,7 @@ def make_sandbox(root: Path, names: tuple[str, ...] = ("default",),
 def _assert_profiles_root_under(sb: Sandbox) -> None:
     """The profile root is HOME-anchored: prove it resolves inside the sandbox before any write."""
     probe = subprocess.run(
-        [sys.executable, "-c", "from hermes_cli.profiles import _get_profiles_root as r; print(r())"],
+        [sys.executable, "-c", "from aither_cli.profiles import _get_profiles_root as r; print(r())"],
         env=sb.env(), cwd=str(sb.home), capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL,
         check=False,
     )
@@ -264,7 +264,7 @@ class Dashboard:
         env = sb.env({"HERMES_WEB_DIST": str(sb.root / "web_dist"),
                       "HERMES_DASHBOARD_SESSION_TOKEN": self.token, **(extra_env or {})})
         self.proc = subprocess.Popen(
-            [sys.executable, "-m", "hermes_cli.main", "dashboard", "--no-open", "--skip-build",
+            [sys.executable, "-m", "aither_cli.main", "dashboard", "--no-open", "--skip-build",
              "--host", "127.0.0.1", "--port", "0", *argv],
             cwd=str(sb.home), env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True,

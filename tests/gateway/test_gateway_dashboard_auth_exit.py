@@ -9,7 +9,7 @@ import types
 import pytest
 
 import gateway.run as gateway_run
-import hermes_cli.gateway as gateway_cli
+import aither_cli.gateway as gateway_cli
 from gateway import run_bootstrap
 
 
@@ -17,7 +17,7 @@ from gateway import run_bootstrap
 def gated_without_provider(monkeypatch):
     """The reporter's config: an external ``dashboard.public_url`` engages the gate on the loopback
     listener, and no provider is registered."""
-    from hermes_cli import dashboard_auth
+    from aither_cli import dashboard_auth
     from hermes_constants import get_hermes_home
 
     monkeypatch.delenv("HERMES_DESKTOP", raising=False)
@@ -76,7 +76,7 @@ def _run_gateway_through_the_listener(monkeypatch, capsys):
 
 def test_run_gateway_exits_78_and_prints_why_when_the_dashboard_gate_refuses(
         monkeypatch, capsys, gated_without_provider):
-    from hermes_cli.plugins import discover_plugins
+    from aither_cli.plugins import discover_plugins
     from hermes_constants import get_hermes_home
 
     # Installed but not enabled: recorded with an error, yet never loaded, so not a failed load.
@@ -90,7 +90,7 @@ def test_run_gateway_exits_78_and_prints_why_when_the_dashboard_gate_refuses(
 
 
 def test_a_failed_plugin_load_keeps_the_restartable_exit(monkeypatch, capsys, gated_without_provider):
-    from hermes_cli.plugins import discover_plugins
+    from aither_cli.plugins import discover_plugins
     from hermes_constants import get_hermes_home
 
     home = get_hermes_home()

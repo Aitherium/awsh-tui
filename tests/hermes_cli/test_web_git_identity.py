@@ -5,7 +5,7 @@ import subprocess
 
 import pytest
 
-from hermes_cli import web_git
+from aither_cli import web_git
 
 
 def git(repo, *args):

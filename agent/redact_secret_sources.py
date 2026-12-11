@@ -2,7 +2,7 @@
 command sources, ...).
 
 The shape-based passes in ``agent.redact`` cannot recognise an arbitrary vault value (a
-``DATABASE_URL``, an opaque field with no vendor prefix), so ``hermes_cli.env_loader`` publishes
+``DATABASE_URL``, an opaque field with no vendor prefix), so ``aither_cli.env_loader`` publishes
 each home's applied values here whenever it publishes that home's snapshot, and every
 ``redact_sensitive_text`` caller plus the tool-result builder scrub them by exact substring.
 
@@ -66,7 +66,7 @@ class _Applied:
 
 # (home key, origin) -> its registered exact values, longest first; or, until a scrub first reads it,
 # the applied map. Classifying imports agent.redact, which latches security.redact_secrets at import,
-# and startup publishes from load_hermes_dotenv BEFORE hermes_cli/main.py bridges that setting.
+# and startup publishes from load_hermes_dotenv BEFORE aither_cli/main.py bridges that setting.
 _VALUES_BY_HOME: dict[tuple[str, str], tuple[str, ...] | _Applied] = {}
 _LOCK = threading.Lock()
 

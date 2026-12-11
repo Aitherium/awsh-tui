@@ -2,7 +2,7 @@
 
 The native Gemini provider (API key and Google AI Ultra) ships as the ``google`` catalog plugin
 (``plugin-catalog/google.yaml``); its wire behaviour is that plugin's to test. Core owns the
-left-core contract (``hermes_cli/left_core_migration``) for a home configured for it without the
+left-core contract (``aither_cli/left_core_migration``) for a home configured for it without the
 plugin: one real ``hermes chat -q`` turn says to install the ``google`` plugin, exits cleanly
 with no traceback, and sends nothing anywhere: not to Google, not to another provider, and not
 to the catalog (``security.allow_lazy_installs`` is off, so the turn never fetches the plugin).

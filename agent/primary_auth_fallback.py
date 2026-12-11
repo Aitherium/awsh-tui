@@ -13,7 +13,7 @@ import contextvars
 from dataclasses import dataclass
 from typing import Any, Optional
 
-from hermes_cli.auth_constants import MODEL_RATE_LIMITED_CODE
+from aither_cli.auth_constants import MODEL_RATE_LIMITED_CODE
 
 # Private runtime-dict key stamped by the resolution-time fallback walker.
 RUNTIME_KEY = "_primary_auth_failure"
@@ -41,7 +41,7 @@ def primary_auth_failure_from_exc(exc: Any, provider: Any, backup: Any = "") -> 
 
     A quota/rate-limit cap, a retryable refusal and an entitlement (credits/subscription) code
     leave the login valid: telling the user to sign in again would send them the wrong way."""
-    from hermes_cli.auth import _ENTITLEMENT_ERROR_CODES, AuthError, is_rate_limited_auth_error
+    from aither_cli.auth import _ENTITLEMENT_ERROR_CODES, AuthError, is_rate_limited_auth_error
 
     if not isinstance(exc, AuthError) or is_rate_limited_auth_error(exc) or exc.retryable is True:
         return None
@@ -143,7 +143,7 @@ _REJECTED_GRANT_CODES = frozenset({"qwen_refresh_failed"})
 def _discontinued_login_lead(failure: PrimaryAuthFailure, *, primary: str, why: str, backup: str,
                              problem: str, remedy: str) -> str:
     """The lead for a primary whose sign-in can no longer be renewed: switching providers is the fix."""
-    from hermes_cli.auth_qwen import QWEN_OAUTH_DISCONTINUED
+    from aither_cli.auth_qwen import QWEN_OAUTH_DISCONTINUED
 
     why = " ".join(why.replace(QWEN_OAUTH_DISCONTINUED, "").split())  # ``remedy`` already says it
     what = (f"{primary} rejected its saved sign-in" if failure.code in _REJECTED_GRANT_CODES

@@ -26,7 +26,7 @@ from pathlib import Path
 import pytest
 
 from gateway.status import get_process_start_time
-from tests.hermes_cli.live_gateway import REPO_ROOT, free_port, home_env, write_config
+from tests.aither_cli.live_gateway import REPO_ROOT, free_port, home_env, write_config
 from tests.waiting import wait_until
 
 pytestmark = pytest.mark.platforms("linux")  # a scratch POSIX account with a systemd user unit dir
@@ -93,7 +93,7 @@ def _status(port: int) -> dict | None:
 
 
 def _hermes(env, *argv: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, "-m", "hermes_cli.main", "gateway", "migrate", "--backends", *argv],
+    return subprocess.run([sys.executable, "-m", "aither_cli.main", "gateway", "migrate", "--backends", *argv],
                           cwd=REPO_ROOT, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True,
                           timeout=180, check=False)
 
@@ -120,7 +120,7 @@ def scratch(tmp_path, request):
     port = free_port()
     log_path = tmp_path / "serve.log"
     with log_path.open("w") as log:
-        old = subprocess.Popen([sys.executable, "-m", "hermes_cli.main", "serve", "--host", "127.0.0.1",
+        old = subprocess.Popen([sys.executable, "-m", "aither_cli.main", "serve", "--host", "127.0.0.1",
                                 "--port", str(port)], cwd=REPO_ROOT, env=env, stdin=subprocess.DEVNULL,
                                stdout=log, stderr=subprocess.STDOUT)
         try:

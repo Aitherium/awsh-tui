@@ -244,7 +244,7 @@ def test_exception_auth_status_routes_to_auth_layer():
 
 
 def test_exception_auth_error_marks_provider_and_auth_kind():
-    from hermes_cli.auth import AuthError
+    from aither_cli.auth import AuthError
 
     direct = AuthError("Hermes is not logged into Nous Portal.", provider="nous",
                        code="nous_auth_missing", relogin_required=True)
@@ -356,8 +356,8 @@ def test_rate_limit_reset_rides_the_surface():
 def test_exception_rate_limited_and_transient_auth_errors_do_not_blame_credentials():
     import time
     import types
-    from hermes_cli.auth import AuthError
-    from hermes_cli.auth_constants import CODEX_RATE_LIMITED_CODE, MODEL_RATE_LIMITED_CODE
+    from aither_cli.auth import AuthError
+    from aither_cli.auth_constants import CODEX_RATE_LIMITED_CODE, MODEL_RATE_LIMITED_CODE
 
     before = time.time()
     cooling = AuthError(
@@ -411,7 +411,7 @@ def test_exception_rate_limited_and_transient_auth_errors_do_not_blame_credentia
     assert challenge_surface["provider"] == "nous" and "auth_kind" not in challenge_surface
 
     # Real Nous token-refresh HTTP 429 boundary (plain 429 without x-vercel-mitigated).
-    from hermes_cli.auth import _refresh_access_token
+    from aither_cli.auth import _refresh_access_token
 
     class _RateLimitedRefreshClient:
         def post(self, *args, **kwargs):

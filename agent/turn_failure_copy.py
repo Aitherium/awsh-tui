@@ -111,7 +111,7 @@ def failed_turn_notice(turn_messages: Any) -> str:
 
 def provider_label_for(provider: Any) -> str:
     """Human-friendly provider name for chat copy (``"OpenRouter"``, ``"Nous Portal"``…)."""
-    from hermes_cli.models import provider_label
+    from aither_cli.models import provider_label
 
     return provider_label(str(provider or ""))
 
@@ -528,7 +528,7 @@ def declared_login_command(profile: Any) -> str:
     login_args = tuple(getattr(profile, "login_args", ()) or ())
     if profile is None or not login_args:
         return ""
-    from hermes_cli.auth_external_process import external_process_command, resolve_external_process_command
+    from aither_cli.auth_external_process import external_process_command, resolve_external_process_command
 
     command = external_process_command(profile)
     binary = resolve_external_process_command(command) or command
@@ -558,7 +558,7 @@ def external_cli_relogin_command(slug: str) -> str:
     With no declaration, a handler-less plugin gets ``hermes model`` (``auth add`` refuses it, and
     the picker runs the CLI login, though it also saves the provider as the default) while a
     handler-shipping one keeps its ``hermes auth add`` command ("" here)."""
-    from hermes_cli.auth_plugin_providers import plugin_auth_handler, plugin_profile
+    from aither_cli.auth_plugin_providers import plugin_auth_handler, plugin_profile
     from hermes_constants import profile_cli_selector
 
     profile = plugin_profile(slug)

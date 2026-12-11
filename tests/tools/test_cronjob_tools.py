@@ -302,7 +302,7 @@ class TestUnifiedCronjobTool:
 
     @staticmethod
     def _patch_named_legit(monkeypatch):
-        import hermes_cli.runtime_provider as rp
+        import aither_cli.runtime_provider as rp
         monkeypatch.setattr(rp, "has_named_custom_provider", lambda n: True)
         monkeypatch.setattr(
             rp, "_get_named_custom_provider",
@@ -637,7 +637,7 @@ class TestValidateCronBaseUrl:
 
     @staticmethod
     def _patch_named_legit(monkeypatch):
-        import hermes_cli.runtime_provider as rp
+        import aither_cli.runtime_provider as rp
         monkeypatch.setattr(rp, "has_named_custom_provider", lambda n: True)
         monkeypatch.setattr(
             rp, "_get_named_custom_provider",
@@ -658,7 +658,7 @@ class TestValidateCronBaseUrl:
     def test_stored_key_only_goes_to_the_configured_origin(self, monkeypatch):
         # The stored key is bound to the configured origin, not to its hostname: another
         # scheme, port or subdomain is a different endpoint the operator never configured.
-        from hermes_cli.auth import PROVIDER_REGISTRY
+        from aither_cli.auth import PROVIDER_REGISTRY
         reg, known = next((k, p.inference_base_url) for k, p in PROVIDER_REGISTRY.items()
                           if str(getattr(p, "inference_base_url", "")).startswith("https://"))
 
@@ -677,8 +677,8 @@ class TestValidateCronBaseUrl:
     def test_bare_custom_sends_a_stored_key_only_to_a_configured_origin(self, monkeypatch):
         # Whatever key the real resolver would attach to a bare-custom base_url, the guard lets
         # the job through only at the origin the operator configured. No key: still pure BYOK.
-        from hermes_cli.config import get_config_path
-        from hermes_cli.runtime_provider import resolve_runtime_provider
+        from aither_cli.config import get_config_path
+        from aither_cli.runtime_provider import resolve_runtime_provider
 
         configured, stored = "https://api.acmellm.example/v1", "sk-stored-acmellm-key"
         monkeypatch.setenv("ACMELLM_API_KEY", stored)
@@ -796,7 +796,7 @@ class TestScheduleKnobToolSurface:
     def test_list_and_slash_list_show_the_pinned_zone(self):
         """``cronjob list`` (the agent's view) and ``/cron list`` (chat/TUI) must say which zone
         a pinned schedule is read in; ``0 9 * * 1-5`` alone reads as the user's 09:00."""
-        from hermes_cli.cli_cron_lines import cron_list_lines
+        from aither_cli.cli_cron_lines import cron_list_lines
 
         cronjob(action="create", prompt="pinned", schedule="0 9 * * 1-5", name="pinned",
                 timezone="America/New_York")

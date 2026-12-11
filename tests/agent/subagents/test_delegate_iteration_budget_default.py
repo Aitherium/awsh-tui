@@ -11,7 +11,7 @@ import pytest
 
 import run_agent  # the patch target, imported up front rather than inside the patched call
 from agent.subagents.spawn import delegate_task
-from hermes_cli.config import TURN_LIMIT_UNLIMITED
+from aither_cli.config import TURN_LIMIT_UNLIMITED
 from hermes_constants import get_hermes_home
 
 

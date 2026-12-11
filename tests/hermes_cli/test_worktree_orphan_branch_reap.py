@@ -11,7 +11,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from hermes_cli import worktree_ops
+from aither_cli import worktree_ops
 from persistence.conversation.sessions import NewSession
 from persistence_assembly import open_persistence, profile_scope
 

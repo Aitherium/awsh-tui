@@ -19,13 +19,13 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.backup import verify_sqlite_integrity
-from hermes_cli.backup_sqlite import _safe_copy_db, preflight_state_db
+from aither_cli.backup import verify_sqlite_integrity
+from aither_cli.backup_sqlite import _safe_copy_db, preflight_state_db
 from persistence import PermanentStoreError, ProfileScope
 from persistence.sqlite import SQLiteBackend
 from persistence.sqlite.admin import SQLiteStoreAdmin
 from tests.fixtures.storage_seed import seed_messages, seed_session
-from tests.hermes_cli.test_session_recovery import _corrupt_middle_table_leaf, _make_page_spanning_source
+from tests.aither_cli.test_session_recovery import _corrupt_middle_table_leaf, _make_page_spanning_source
 from tests.waiting import wait_until
 from tests.persistence_sqlite.admin._main_reference import (
     _count_session_rows, _has_ledger_rows, _pre_runtime_snapshot, _safe_restore_db,
@@ -579,7 +579,7 @@ def test_has_runtime_ledger_rows_matches(tmp_path, build, expected):
 
 
 def _snapshot(home: Path, name: str, build) -> Path:
-    from hermes_cli.backup import _quick_snapshot_root
+    from aither_cli.backup import _quick_snapshot_root
 
     path = _quick_snapshot_root(home) / name / "state.db"
     path.parent.mkdir(parents=True)

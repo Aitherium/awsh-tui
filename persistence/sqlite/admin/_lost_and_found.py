@@ -23,7 +23,7 @@ from ._recovery import (
 )
 from ._schema_history import SCHEMA_HISTORY, reachable_physical_layouts
 
-logger = logging.getLogger("hermes_cli.session_lost_and_found")
+logger = logging.getLogger("aither_cli.session_lost_and_found")
 
 MESSAGE_ROLES = frozenset({"user", "assistant", "tool", "system"})
 

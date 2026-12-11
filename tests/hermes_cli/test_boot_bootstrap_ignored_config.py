@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import boot_bootstrap, post_update
-from hermes_cli.config import DEFAULT_CONFIG
-from hermes_cli.config_version_stamp import read_config_version_stamp
+from aither_cli import boot_bootstrap, post_update
+from aither_cli.config import DEFAULT_CONFIG
+from aither_cli.config_version_stamp import read_config_version_stamp
 
 
 @pytest.mark.parametrize("ignore", [

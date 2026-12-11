@@ -48,7 +48,7 @@ def test_pin_reaches_only_its_own_profiles_bridge(tmp_path, monkeypatch):
 
     # Dashboard pairing, run in each profile's scope, hands bridge.js the same answer.
     from gateway.platforms import whatsapp_common
-    from hermes_cli.web_routers import messaging
+    from aither_cli.web_routers import messaging
     import hermes_constants
 
     bridge = tmp_path / "bridge"
@@ -135,7 +135,7 @@ def test_cli_pairing_refuses_a_pin_the_bridge_would_refuse_before_clearing_the_s
     import json
     import subprocess
 
-    from hermes_cli import main, main_platform_setup as setup
+    from aither_cli import main, main_platform_setup as setup
     from gateway.platforms import whatsapp_common
 
     home = tmp_path / "home"
@@ -162,7 +162,7 @@ def test_cli_pairing_refuses_a_pin_the_bridge_would_refuse_before_clearing_the_s
 
 
 def test_malformed_pin_refuses_before_any_bridge_starts(tmp_path, monkeypatch):
-    from hermes_cli.web_routers import messaging
+    from aither_cli.web_routers import messaging
     import plugins.platforms.whatsapp.adapter as wa
 
     monkeypatch.setenv("WHATSAPP_ENABLED", "true")
@@ -180,7 +180,7 @@ def test_malformed_pin_refuses_before_any_bridge_starts(tmp_path, monkeypatch):
 
     # Dashboard re-pair refuses before it moves the linked session aside for a pairing the pin would fail.
     from fastapi import HTTPException
-    from hermes_cli import web_models
+    from aither_cli import web_models
 
     session = home / "platforms" / "whatsapp" / "session"
     session.mkdir(parents=True)
@@ -196,8 +196,8 @@ def test_dashboard_pairing_launches_with_the_pin_it_validated(tmp_path, monkeypa
     """A config edit between the start route's check and the queued worker cannot swap in an
     unvalidated pin: the worker launches with the one validated before the session was touched."""
     from gateway.platforms import whatsapp_common
-    from hermes_cli import web_models
-    from hermes_cli.web_routers import messaging
+    from aither_cli import web_models
+    from aither_cli.web_routers import messaging
     import hermes_constants
 
     home = _home(tmp_path, "dash", f'  web_version: "{_PIN}"\n')

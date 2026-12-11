@@ -60,7 +60,7 @@ def poll_approval_modes(runner) -> None:
     """One change-watcher pass (its thread): for each served profile, one config signature read; the
     mode is read only when that moved, and published only when the mode changed. First sight seeds."""
     from gateway.session_authorities import serving_authorities
-    from hermes_cli.config_backend import config_cache_version_or_none
+    from aither_cli.config_backend import config_cache_version_or_none
     served = set()
     for authority in serving_authorities(runner):
         key = str(authority.profile_id)

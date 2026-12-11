@@ -68,7 +68,7 @@ async def test_exact_create_retry_after_an_env_rotation_returns_the_original_ses
     from gateway.run import _load_gateway_config
     from gateway.session_local import create_local_session
     from gateway.session_policy import restore_policy
-    from hermes_cli import model_switch
+    from aither_cli import model_switch
     home = tmp_path / 'home'
     home.mkdir()
     (home / 'config.yaml').write_text(
@@ -104,7 +104,7 @@ async def test_new_alias_session_uses_the_current_profile_env(tmp_path, monkeypa
     ``config.yaml`` edits."""
     from gateway.session_local import create_local_session
     from gateway.session_policy import restore_policy
-    from hermes_cli import model_switch
+    from aither_cli import model_switch
     home = tmp_path / 'home'
     home.mkdir()
     (home / 'config.yaml').write_text(

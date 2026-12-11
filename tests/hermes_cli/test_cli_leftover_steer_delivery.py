@@ -15,7 +15,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 import cli as cli_mod
-from tests.hermes_cli.test_cli_interrupt_ack_race import _StubAgent, _make_cli
+from tests.aither_cli.test_cli_interrupt_ack_race import _StubAgent, _make_cli
 
 
 @pytest.fixture(autouse=True)

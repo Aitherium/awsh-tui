@@ -24,7 +24,7 @@ from tests.fixtures.child_env import hermes_child_env
 
 
 def _default(*keys: str):
-    from hermes_cli.config import DEFAULT_CONFIG, cfg_get
+    from aither_cli.config import DEFAULT_CONFIG, cfg_get
     return cfg_get(DEFAULT_CONFIG, *keys)
 
 @pytest.fixture(autouse=True)
@@ -119,11 +119,11 @@ class TestIgnoreUserConfigEnvGate:
         if flag:
             self._write_user_config(home, "test-vendor/user-sentinel")
             monkeypatch.setenv("HERMES_IGNORE_USER_CONFIG", "1")
-        package = root / "hermes_cli"
+        package = root / "aither_cli"
         package.mkdir()
         for where in (root, package):
             (where / "cli-config.yaml").write_text("model:\n  default: test-vendor/project-sentinel\n")
-        monkeypatch.setattr("hermes_cli.config.get_project_root", lambda: root)
+        monkeypatch.setattr("aither_cli.config.get_project_root", lambda: root)
 
         cfg = self._reload_cli(monkeypatch, home)()
 
@@ -135,7 +135,7 @@ class TestIgnoreUserConfigDelegationDefault:
 
     def test_builtin_delegation_default_matches_the_delegate_tool_default(self):
         """The shared default a `--ignore-user-config` run uses resolves like the delegate tool's own reader."""
-        from hermes_cli.config import resolve_turn_limit
+        from aither_cli.config import resolve_turn_limit
         from agent.subagents.config import _get_max_iterations
 
         assert _get_max_iterations() == resolve_turn_limit(_default("delegation", "max_iterations"))
@@ -195,7 +195,7 @@ class TestSharedDefaults:
     def test_classic_cli_defaults_are_the_shared_defaults(self, tmp_path, monkeypatch):
         """An empty config.yaml gives ``hermes chat`` the turn cap and subagent cap that load_config
         (gateway, TUI, dashboard) gives: both unlimited."""
-        from hermes_cli.config import load_config
+        from aither_cli.config import load_config
 
         self._home(tmp_path, monkeypatch)
         import cli
@@ -274,8 +274,8 @@ class TestIgnoreUserConfigInSharedLoaders:
 
     def test_every_loader_skips_the_user_file(self, home):
         from agent.subagents.config import _load_config as delegation_config
-        from hermes_cli.config import load_config, load_config_readonly, read_raw_config
-        from hermes_cli.config_effective import load_user_config_effective
+        from aither_cli.config import load_config, load_config_readonly, read_raw_config
+        from aither_cli.config_effective import load_user_config_effective
 
         for loaded in (load_config(), load_config_readonly()):
             assert loaded["delegation"]["max_iterations"] == _default("delegation", "max_iterations")
@@ -287,8 +287,8 @@ class TestIgnoreUserConfigInSharedLoaders:
 
     @pytest.mark.parametrize("write", ["save_config", "atomic_config_replace", "set_config_value"])
     def test_every_config_write_is_refused(self, home, write):
-        from hermes_cli import config as config_mod
-        from hermes_cli.config_backend import ConfigIgnoredError
+        from aither_cli import config as config_mod
+        from aither_cli.config_backend import ConfigIgnoredError
 
         cfg = config_mod.load_config()
         cfg["stt"]["enabled"] = True
@@ -299,8 +299,8 @@ class TestIgnoreUserConfigInSharedLoaders:
         assert (home / "config.yaml").read_text(encoding="utf-8") == _USER_FILE
 
     def test_a_provider_switch_is_refused_before_auth_json(self, home):
-        from hermes_cli.auth import _update_config_for_provider
-        from hermes_cli.config_backend import ConfigIgnoredError
+        from aither_cli.auth import _update_config_for_provider
+        from aither_cli.config_backend import ConfigIgnoredError
 
         with pytest.raises(ConfigIgnoredError):
             _update_config_for_provider("openrouter", "https://openrouter.ai/api/v1")
@@ -324,8 +324,8 @@ class TestIgnoreUserConfigInSharedLoaders:
         (["sessions", "stats"], True),
     ])
     def test_only_commands_that_leave_config_alone_run(self, home, capsys, argv, runs):
-        from hermes_cli.main import _build_cli_parser
-        from hermes_cli.main_ignored_config import run_command
+        from aither_cli.main import _build_cli_parser
+        from aither_cli.main_ignored_config import run_command
 
         parser, _subparsers = _build_cli_parser()
         args = parser.parse_args(argv)
@@ -349,7 +349,7 @@ class TestIgnoreUserConfigInSharedLoaders:
 
     def test_a_classic_approval_toggle_says_it_was_not_changed(self, home, capsys):
         from cli import save_config_value
-        from hermes_cli.write_approval_commands import handle_pending_subcommand
+        from aither_cli.write_approval_commands import handle_pending_subcommand
 
         out = handle_pending_subcommand("skills", ["approval", "on"],
                                         set_mode_fn=lambda on: save_config_value("skills.write_approval", on))
@@ -357,7 +357,7 @@ class TestIgnoreUserConfigInSharedLoaders:
         assert "--ignore-user-config" in capsys.readouterr().out
 
     def test_serve_skips_its_fast_launch(self, home, monkeypatch):
-        from hermes_cli import main
+        from aither_cli import main
 
         launched = []
         monkeypatch.setattr(main.sys, "argv", ["hermes", "serve"])
@@ -366,7 +366,7 @@ class TestIgnoreUserConfigInSharedLoaders:
         assert launched == []
 
     def test_migrations_leave_the_ignored_file_alone(self, home):
-        from hermes_cli.config import migrate_config
+        from aither_cli.config import migrate_config
 
         before = (home / "config.yaml").read_bytes()
         results = migrate_config(interactive=False, quiet=True)
@@ -379,7 +379,7 @@ class TestIgnoreUserConfigInSharedLoaders:
 def test_classic_config_renders_the_resolved_budget(capsys, limit, label):
     from datetime import datetime
     from cli import HermesCLI, _t
-    from hermes_cli.config import resolve_turn_limit
+    from aither_cli.config import resolve_turn_limit
     resolved = resolve_turn_limit(limit)
     stand_in = HermesCLI.__new__(HermesCLI)
     stand_in.api_key, stand_in.agent, stand_in.model, stand_in.base_url = None, None, "test/model", "local"
@@ -395,7 +395,7 @@ def test_classic_config_renders_the_resolved_budget(capsys, limit, label):
 
 
 def test_the_terminal_bridge_leaves_launch_env_alone_when_the_config_is_ignored(tmp_path, monkeypatch):
-    from hermes_cli.config import apply_terminal_config_to_env
+    from aither_cli.config import apply_terminal_config_to_env
 
     home = tmp_path / ".hermes"
     home.mkdir()

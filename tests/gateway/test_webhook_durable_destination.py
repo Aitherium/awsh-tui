@@ -69,9 +69,9 @@ async def test_profile_bound_dynamic_webhook_admits_from_listener_store(tmp_path
     worker.mkdir(parents=True)
     homes = [("default", owner), ("worker", worker)]
     monkeypatch.setenv("HERMES_HOME", str(owner))
-    monkeypatch.setattr("hermes_cli.profiles._get_default_hermes_home", lambda: owner)
-    monkeypatch.setattr("hermes_cli.profiles._get_profiles_root", lambda: owner / "profiles")
-    monkeypatch.setattr("hermes_cli.profiles.profiles_to_serve", lambda *args, **kwargs: homes)
+    monkeypatch.setattr("aither_cli.profiles._get_default_hermes_home", lambda: owner)
+    monkeypatch.setattr("aither_cli.profiles._get_profiles_root", lambda: owner / "profiles")
+    monkeypatch.setattr("aither_cli.profiles.profiles_to_serve", lambda *args, **kwargs: homes)
     (owner / "webhook_subscriptions.json").write_text(json.dumps({
         "fixture": {"profile": "worker", "secret": "worker-secret", "prompt": "{text}", "deliver": "log"}
     }), encoding="utf-8")

@@ -37,7 +37,7 @@ def _clean_env(monkeypatch):
     yield
 
 
-import hermes_cli.config as _config_mod
+import aither_cli.config as _config_mod
 
 _REAL_LOAD_ENV = _config_mod.load_env
 
@@ -271,7 +271,7 @@ class TestNamedProviderKeyEnv:
 
     def test_real_hermes_home_resolves_suppresses_and_checks_origin(self, tmp_path, monkeypatch):
         """End-to-end against real config.yaml, .env, and auth.json (no mocked readers)."""
-        from hermes_cli.auth import suppress_credential_source, unsuppress_credential_source
+        from aither_cli.auth import suppress_credential_source, unsuppress_credential_source
 
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         monkeypatch.setattr(_config_mod, "load_env", _REAL_LOAD_ENV)

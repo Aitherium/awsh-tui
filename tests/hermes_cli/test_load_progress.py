@@ -13,7 +13,7 @@ import json
 
 import pytest
 
-import hermes_cli.local_runtime.load_progress as lp
+import aither_cli.local_runtime.load_progress as lp
 
 
 def setup_function(_fn):
@@ -111,7 +111,7 @@ def test_load_notice_for_managed_model(tmp_path, monkeypatch):
     state = tmp_path / "server.json"
     state.write_text(json.dumps({"base_url": "http://127.0.0.1:18434/v1",
                                  "api_key": "k"}), encoding="utf-8")
-    monkeypatch.setattr("hermes_cli.local_runtime.supervisor.state_path",
+    monkeypatch.setattr("aither_cli.local_runtime.supervisor.state_path",
                         lambda: state)
     lp._apply_event("Qwen-Test", "status_change", _loading_event(0.5))
     monkeypatch.setattr(lp, "_ensure_watcher", lambda: None)
@@ -143,7 +143,7 @@ def test_prefill_notice_for_managed_model(tmp_path, monkeypatch):
     state = tmp_path / "server.json"
     state.write_text(json.dumps({"base_url": "http://127.0.0.1:18434/v1",
                                  "api_key": "k"}), encoding="utf-8")
-    monkeypatch.setattr("hermes_cli.local_runtime.supervisor.state_path",
+    monkeypatch.setattr("aither_cli.local_runtime.supervisor.state_path",
                         lambda: state)
     monkeypatch.setattr(lp, "_ensure_watcher", lambda: None)
     # No load in flight; a prefill counter is live.
@@ -176,7 +176,7 @@ def test_load_notice_outranks_prefill(tmp_path, monkeypatch):
     state = tmp_path / "server.json"
     state.write_text(json.dumps({"base_url": "http://127.0.0.1:18434/v1",
                                  "api_key": "k"}), encoding="utf-8")
-    monkeypatch.setattr("hermes_cli.local_runtime.supervisor.state_path",
+    monkeypatch.setattr("aither_cli.local_runtime.supervisor.state_path",
                         lambda: state)
     monkeypatch.setattr(lp, "_ensure_watcher", lambda: None)
     lp._apply_event("Qwen-Test", "status_change", _loading_event(0.5))
@@ -234,14 +234,14 @@ def test_endpoint_respects_ownership_guard(monkeypatch):
     Regression: a raw state-file read attached the SSE watcher to a
     foreign install's server on the shared stable port (health answers
     for anyone; only the dead-pid check proves ownership)."""
-    import hermes_cli.local_runtime.load_progress as lp
+    import aither_cli.local_runtime.load_progress as lp
 
     # Guard says "not ours": no endpoint, regardless of state on disk.
-    monkeypatch.setattr("hermes_cli.local_runtime.endpoint._state_endpoint",
+    monkeypatch.setattr("aither_cli.local_runtime.endpoint._state_endpoint",
                         lambda: None)
     assert lp._endpoint() is None
 
     monkeypatch.setattr(
-        "hermes_cli.local_runtime.endpoint._state_endpoint",
+        "aither_cli.local_runtime.endpoint._state_endpoint",
         lambda: {"base_url": "http://127.0.0.1:18434/v1", "api_key": "k"})
     assert lp._endpoint() == ("http://127.0.0.1:18434", "k")

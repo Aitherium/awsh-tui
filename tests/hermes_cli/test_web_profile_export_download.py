@@ -53,8 +53,8 @@ def _extract_members(raw_bytes: bytes) -> dict[str, bytes]:
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
-    from hermes_cli import profiles as profiles_mod
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli import profiles as profiles_mod
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
     hermes_home = tmp_path / "hermes-home"
     hermes_home.mkdir()
@@ -220,7 +220,7 @@ def test_export_download_validates_profile_and_extra_files_without_creating_prof
 
 
 def test_export_download_rejects_drive_qualified_extra_file_components(env, tmp_path):
-    from hermes_cli.archive_safe import write_staged_archive_file
+    from aither_cli.archive_safe import write_staged_archive_file
 
     _seed_named_profile(env["hermes_home"], "work")
     staging = tmp_path / "stage"
@@ -239,7 +239,7 @@ def test_export_download_rejects_drive_qualified_extra_file_components(env, tmp_
 
 @pytest.mark.platforms("posix")
 def test_export_download_preserves_posix_colon_filename_round_trip(env, tmp_path):
-    from hermes_cli import profiles as profiles_mod
+    from aither_cli import profiles as profiles_mod
 
     profile_dir = _seed_named_profile(env["hermes_home"], "work")
     notes_dir = profile_dir / "notes"
@@ -319,7 +319,7 @@ def test_export_download_binds_target_profile_secret_scope(env):
 
 
 def test_export_download_enforces_native_http_profile_scope(env, monkeypatch):
-    from hermes_cli.dashboard_auth import native_http
+    from aither_cli.dashboard_auth import native_http
 
     work_dir = _seed_named_profile(env["hermes_home"], "work")
     _seed_named_profile(env["hermes_home"], "other")
@@ -407,8 +407,8 @@ def test_export_download_cleans_temp_dir_on_mid_stream_disconnect(env):
 
 
 def test_export_download_streams_through_webapp_relay_proxy(env, monkeypatch):
-    from hermes_cli import webapp_relay_target as reach
-    from hermes_cli.web_routers import webapp_relay_proxy as relay_mod
+    from aither_cli import webapp_relay_target as reach
+    from aither_cli.web_routers import webapp_relay_proxy as relay_mod
 
     _seed_named_profile(env["hermes_home"], "work")
 

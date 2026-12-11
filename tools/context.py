@@ -26,7 +26,7 @@ until someone shows it acts only through the agent's sandbox:
 A local install (no scope, or a local one) is untouched: neither set is consulted, and every
 function here answers "allowed", with one exception. The features that start a command the profile's
 own files name (:data:`RUNS_PROFILE_COMMANDS`) are also off while a plugin runs this process's
-profile elsewhere (``hermes_cli.profiles_run_elsewhere``): that backend writes those files and starts
+profile elsewhere (``aither_cli.profiles_run_elsewhere``): that backend writes those files and starts
 the commands itself, so no host process does, whichever command asks (``hermes hooks test``,
 ``hermes mcp test``, a process that was already running when the profile was marked).
 
@@ -256,7 +256,7 @@ def hosted_tool_refusal(tool_name: str) -> Optional[str]:
 def _home_elsewhere() -> bool:
     """Whether a plugin runs this process's profile elsewhere (the home a multi-profile host has
     bound for the caller). Kept per home, so asking at every hook event is cheap."""
-    from hermes_cli.profiles_run_elsewhere import home_runs_elsewhere
+    from aither_cli.profiles_run_elsewhere import home_runs_elsewhere
     from hermes_constants import get_hermes_home
     return home_runs_elsewhere(get_hermes_home())
 
@@ -276,7 +276,7 @@ def host_feature_refusal(feature: str, what: str) -> Optional[str]:
     if host_feature_enabled(feature):
         return None
     if not _hosted():
-        from hermes_cli.profiles_run_elsewhere import run_elsewhere_for_home
+        from aither_cli.profiles_run_elsewhere import run_elsewhere_for_home
         from hermes_constants import get_hermes_home
         if (elsewhere := run_elsewhere_for_home(get_hermes_home())) is not None:
             return elsewhere.message()
@@ -312,14 +312,14 @@ def prompt_callback_accessors():
 
 def _get_tool_whitelist():
     """The thread's ``pre_tool_call`` tool whitelist as ``(allowed, deny_fmt)``, or None."""
-    from hermes_cli.plugins import _thread_tool_whitelist
+    from aither_cli.plugins import _thread_tool_whitelist
 
     allowed = getattr(_thread_tool_whitelist, "allowed", None)
     return None if allowed is None else (allowed, getattr(_thread_tool_whitelist, "fmt", None))
 
 
 def _set_tool_whitelist(state) -> None:
-    from hermes_cli.plugins import clear_thread_tool_whitelist, set_thread_tool_whitelist
+    from aither_cli.plugins import clear_thread_tool_whitelist, set_thread_tool_whitelist
 
     if state is None:
         clear_thread_tool_whitelist()

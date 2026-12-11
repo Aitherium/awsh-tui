@@ -13,7 +13,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from hermes_cli.web_routers import sessions as sessions_router
+from aither_cli.web_routers import sessions as sessions_router
 from persistence.conversation.messages import NewMessage
 from persistence.conversation.sessions import NewSession, SessionId
 from persistence_assembly import open_persistence, profile_scope

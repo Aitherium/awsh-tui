@@ -13,7 +13,7 @@ description: >-
   (models.dev/api.json, openrouter.ai/api/v1/models, and
   inference-api.nousresearch.com/v1/portal/models) to rank candidate models and check free-tier
   availability; optional interactive CLI setup saves user-entered provider API keys via
-  hermes_cli.config.save_env_value when explicitly requested.
+  aither_cli.config.save_env_value when explicitly requested.
 maintainer: tomkubik
 tier: community
 category: models

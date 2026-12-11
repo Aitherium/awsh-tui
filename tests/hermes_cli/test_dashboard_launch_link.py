@@ -16,8 +16,8 @@ import pytest
 from fastapi import FastAPI
 from starlette.testclient import TestClient
 
-from hermes_cli import web_server
-from hermes_cli.web_routers import webapp
+from aither_cli import web_server
+from aither_cli.web_routers import webapp
 
 ORIGIN = "http://127.0.0.1:9119"
 
@@ -71,7 +71,7 @@ def test_serve_with_a_provisioned_token_serves_no_token_page(dashboard, monkeypa
 def test_hermes_serve_mounts_none_of_the_browser_handoff_routes(dashboard, monkeypatch):
     """A headless `hermes serve` start records its own surface: its client holds a provisioned
     token, so no launch or window handoff exists there for anyone, the token holder included."""
-    from hermes_cli import isolated_scope
+    from aither_cli import isolated_scope
     from tui_gateway import launch_profile_policy
 
     monkeypatch.setattr(web_server, "_build_uvicorn_server", lambda *a, **k: (object(), object()))
@@ -79,7 +79,7 @@ def test_hermes_serve_mounts_none_of_the_browser_handoff_routes(dashboard, monke
     monkeypatch.setattr(web_server, "_run_serve", lambda *a, **k: None)
     monkeypatch.setattr(isolated_scope, "record_launch_scope", lambda **k: None)
     monkeypatch.setattr(launch_profile_policy, "activate_multi_profile_hosting_eagerly", lambda: None)
-    monkeypatch.setattr("hermes_cli.nous_auth_keepalive.start_nous_auth_keepalive", lambda: None)
+    monkeypatch.setattr("aither_cli.nous_auth_keepalive.start_nous_auth_keepalive", lambda: None)
     monkeypatch.setattr(web_server, "_SSH_OWNER_NONCE", None)
     monkeypatch.setattr(webapp, "_peer_is_server_user", lambda request: True)
     for key in ("initial_profile", "loopback_companion"):
@@ -113,7 +113,7 @@ def _announced(state, out: io.StringIO, redirected: io.StringIO | None = None) -
     ``sys.stdout`` at stderr: *redirected* stands in for that stream and must get no link."""
     from unittest import mock
 
-    from hermes_cli.web_server_lifecycle import _announce_launch_link
+    from aither_cli.web_server_lifecycle import _announce_launch_link
 
     redirected = redirected if redirected is not None else io.StringIO()
     with mock.patch.object(sys, "__stdout__", out), redirect_stdout(redirected):
@@ -155,7 +155,7 @@ def test_a_terminal_stdout_gets_the_link_even_when_stderr_is_piped(dashboard):
 def test_a_missing_or_closed_stdout_is_not_interactive_and_does_not_abort_the_start(dashboard, stdout):
     from unittest import mock
 
-    from hermes_cli.web_server_lifecycle import _announce_launch_link
+    from aither_cli.web_server_lifecycle import _announce_launch_link
 
     real = None
     if stdout == "closed":  # a real closed file: isatty() and writes raise ValueError
@@ -174,7 +174,7 @@ def test_a_missing_or_closed_stdout_does_not_abort_the_reattach(dashboard, monke
     from types import SimpleNamespace
 
     from gateway import host_rendezvous as hr
-    from hermes_cli.main_dashboard import _open_attached_dashboard
+    from aither_cli.main_dashboard import _open_attached_dashboard
 
     client = TestClient(web_server.app, base_url=ORIGIN)
     monkeypatch.setattr(hr, "read_token", lambda role: web_server._SESSION_TOKEN)
@@ -244,7 +244,7 @@ def test_a_provisioned_token_of_any_form_survives_the_launch_handoff(dashboard, 
     import shutil
     import subprocess
 
-    from hermes_cli.web_server_session_token import resolve_session_token
+    from aither_cli.web_server_session_token import resolve_session_token
 
     node = shutil.which("node")
     if node is None:
@@ -277,7 +277,7 @@ def test_a_second_hermes_dashboard_without_a_terminal_prints_no_live_link(dashbo
     from types import SimpleNamespace
 
     from gateway import host_rendezvous as hr
-    from hermes_cli.main_dashboard import _open_attached_dashboard
+    from aither_cli.main_dashboard import _open_attached_dashboard
 
     client = TestClient(web_server.app, base_url=ORIGIN)
     monkeypatch.setattr(hr, "read_token", lambda role: web_server._SESSION_TOKEN)
@@ -301,7 +301,7 @@ def test_the_reattach_link_opens_the_profile_and_signs_one_tab_in(dashboard, mon
     from types import SimpleNamespace
 
     from gateway import host_rendezvous as hr
-    from hermes_cli.main_dashboard import _open_attached_dashboard
+    from aither_cli.main_dashboard import _open_attached_dashboard
 
     client = TestClient(web_server.app, base_url=ORIGIN)
     monkeypatch.setattr(hr, "read_token", lambda role: web_server._SESSION_TOKEN)
@@ -327,8 +327,8 @@ def test_the_reattach_names_the_link_fallback_after_opening_a_browser(dashboard,
     from types import SimpleNamespace
 
     from gateway import host_rendezvous as hr
-    from hermes_cli import webapp_launcher
-    from hermes_cli.main_dashboard import _open_attached_dashboard
+    from aither_cli import webapp_launcher
+    from aither_cli.main_dashboard import _open_attached_dashboard
 
     client = TestClient(web_server.app, base_url=ORIGIN)
     monkeypatch.setattr(hr, "read_token", lambda role: web_server._SESSION_TOKEN)

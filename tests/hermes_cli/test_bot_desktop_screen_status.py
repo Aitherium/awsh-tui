@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from hermes_cli.subcommands import computer_use_screen
+from aither_cli.subcommands import computer_use_screen
 from bots.desktop import lease, runtime
 from tests.bot_desktop_lease import reset_lease
 

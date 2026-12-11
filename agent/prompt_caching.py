@@ -155,7 +155,7 @@ def is_qwen_model(model: str) -> bool:
 # Measured on one install (2 days of per-call logs): 63% of interactive cache-write tokens
 # were cold re-writes after a 5–60 min idle gap (1h saves ~42% of write cost there), while
 # 1h on subagents/cron would have cost ~49% more. ``auto`` is the shipped default
-# (hermes_cli/config_defaults.py). ``api_server`` is the API server's platform label and
+# (aither_cli/config_defaults.py). ``api_server`` is the API server's platform label and
 # ``curator`` the background skill curator (tens of back-to-back calls); both are machine-paced.
 AUTO_CACHE_TTL = "auto"
 MACHINE_PACED_SOURCES = frozenset({
@@ -295,7 +295,7 @@ def route_ttl_ceiling(provider: str, base_url: str = "") -> str | None:
     for gets a ``5m`` ceiling so it is never asked for (or billed) the dearer tier; a gateway that
     keeps 1h declares ``1h`` so the prompt-cache clock trusts the tier it sends.
     """
-    from hermes_cli.config import load_config_readonly
+    from aither_cli.config import load_config_readonly
     from providers import get_provider_profile
 
     names = _route_names(provider, base_url)

@@ -32,7 +32,7 @@ def test_is_zeroed_never_probes_special_files(tmp_path):
     """
     import os
 
-    from hermes_cli.backup import is_zeroed_sqlite_file
+    from aither_cli.backup import is_zeroed_sqlite_file
 
     fifo = tmp_path / "state.db"
     os.mkfifo(fifo)
@@ -302,7 +302,7 @@ def test_live_connection_0_byte_not_quarantined_in_process(tmp_path, monkeypatch
     """#97580: A live 0-byte connection tracked in this process must not be
     quarantined by is_zeroed_state_db / a store holder open.
     """
-    from hermes_cli.sqlite_safe_read import connect_tracked
+    from aither_cli.sqlite_safe_read import connect_tracked
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     db = tmp_path / "state.db"

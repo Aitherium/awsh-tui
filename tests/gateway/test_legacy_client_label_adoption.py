@@ -51,7 +51,7 @@ async def test_a_phone_apps_own_label_resumes_writable_and_a_webui_row_stays_rea
     # hermes-mobile installed registers Platform('mobile'): a routeless row with that label still adopts.
     from gateway.config import Platform
     Platform._add_pseudo_member('mobile')
-    from hermes_cli.sessions_adopt import adoptable_sessions
+    from aither_cli.sessions_adopt import adoptable_sessions
     from persistence_assembly import store_location
     offered = {row.session_id for row in adoptable_sessions(store_location(db.scope))}
     assert {'phone-mobile', 'phone-ios'} <= offered and not offered & {'webui-row', 'teams-row', 'curator-row'}
@@ -101,7 +101,7 @@ async def test_client_app_nous_stamped_history_accepts_sidebar_patch_and_rejects
     import httpx
     from fastapi import FastAPI
     from gateway.owner_identity import host_owner_subject
-    from hermes_cli.web_routers.sessions import manage_router
+    from aither_cli.web_routers.sessions import manage_router
 
     store, desktop = await _owner(tmp_path, monkeypatch, {'gui': []})
     db = store.persistence

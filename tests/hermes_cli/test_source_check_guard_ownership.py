@@ -9,7 +9,7 @@ from contextlib import suppress
 import psutil
 import pytest
 
-from tests.hermes_cli.test_update_downgrade_guard import _ledgered_store
+from tests.aither_cli.test_update_downgrade_guard import _ledgered_store
 from tests.waiting import wait_until
 
 
@@ -35,7 +35,7 @@ def test_inflight_downgrade_probes_die_with_their_caller(tmp_path):
         import subprocess, sys
         from concurrent.futures import ThreadPoolExecutor
         from pathlib import Path
-        from hermes_cli.source_check import _Checkout, _update_refuses
+        from aither_cli.source_check import _Checkout, _update_refuses
 
         home, *roots = sys.argv[1:]
         roots = list(map(Path, roots))

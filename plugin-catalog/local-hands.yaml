@@ -21,7 +21,7 @@ known_issues:
   - "Environment variables and skill files are not sent to the machine; browser and computer_use tools still act where Hermes runs."
   - "After a cd, Hermes may resolve relative write_file/patch paths against the machine's workspace rather than the new directory; absolute paths are exact."
   - "Needs plugins.isolation in_process (the default): Hermes cannot hand a terminal environment across the plugin-host boundary."
-  - "Imports tools.environments.base (BaseEnvironment, EnvironmentConnectionError), the base class every terminal backend subclasses, tools.environments.local (LocalEnvironment), which runs commands sent to the 'brain' target with core's credential-stripped environment, and hermes_cli.plugin_session (session_key), which tells which conversation a hands tool call belongs to (guarded: without it the active machine is process-wide, as in 1.0.0); hermes plugins validate reports the three as private-import warnings."
+  - "Imports tools.environments.base (BaseEnvironment, EnvironmentConnectionError), the base class every terminal backend subclasses, tools.environments.local (LocalEnvironment), which runs commands sent to the 'brain' target with core's credential-stripped environment, and aither_cli.plugin_session (session_key), which tells which conversation a hands tool call belongs to (guarded: without it the active machine is process-wide, as in 1.0.0); hermes plugins validate reports the three as private-import warnings."
 capabilities:
   provides_tools: [hands]
   provides_hooks: [pre_llm_call]

@@ -13,10 +13,10 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli.gateway_migrate import _write_multiplex_flag
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli.gateway_migrate import _write_multiplex_flag
 
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost, _args
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost, _args
 
 
 @pytest.fixture

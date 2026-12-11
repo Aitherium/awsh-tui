@@ -145,8 +145,8 @@ class TestConnectionsToolsetMigration:
 
     def test_full_migration_stamps_the_current_version(self, tmp_path):
         """A pre-45 config that takes this step ends at DEFAULT_CONFIG's version, never one short."""
-        from hermes_cli.config import migrate_config
-        from hermes_cli.config_defaults import DEFAULT_CONFIG
+        from aither_cli.config import migrate_config
+        from aither_cli.config_defaults import DEFAULT_CONFIG
 
         self._write_config(
             tmp_path,

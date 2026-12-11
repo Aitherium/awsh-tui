@@ -12,9 +12,9 @@ from tests.gateway.fixtures.webapp_fallback_peer import free_port as _free_port,
 
 
 def _with_gateway(monkeypatch, section):
-    import hermes_cli.config
+    import aither_cli.config
 
-    monkeypatch.setattr(hermes_cli.config, "load_config_readonly", lambda: {"gateway": section})
+    monkeypatch.setattr(aither_cli.config, "load_config_readonly", lambda: {"gateway": section})
 
 
 @pytest.mark.parametrize("section", [{}, {"api_port": 0}, {"api_port": None}, {"api_port": "0"}, None])

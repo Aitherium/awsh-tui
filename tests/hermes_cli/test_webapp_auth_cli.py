@@ -16,7 +16,7 @@ from unittest.mock import MagicMock
 import hermes_yaml as yaml
 import pytest
 
-from hermes_cli import dashboard_password, webapp_access, webapp_launcher
+from aither_cli import dashboard_password, webapp_access, webapp_launcher
 
 
 def _reg_args(**overrides) -> argparse.Namespace:
@@ -34,7 +34,7 @@ def _reg_args(**overrides) -> argparse.Namespace:
 @pytest.fixture()
 def reg_env(tmp_path, monkeypatch):
     """Isolated HERMES_HOME + fake Nous Portal (no network) for ``hermes webapp register`` tests."""
-    from hermes_cli import auth, dashboard_register
+    from aither_cli import auth, dashboard_register
 
     root = tmp_path / "hermes-home"
     root.mkdir(mode=0o700)
@@ -79,7 +79,7 @@ def reg_env(tmp_path, monkeypatch):
     monkeypatch.setattr(dashboard_register, "_register_self_hosted_client", fake_register)
     monkeypatch.setattr(auth, "resolve_nous_access_token", lambda: "tok_test_nous")
     monkeypatch.setattr(webapp_access, "lan_address", lambda: "192.168.1.42")
-    monkeypatch.setattr("hermes_cli.config.is_managed", lambda: False)
+    monkeypatch.setattr("aither_cli.config.is_managed", lambda: False)
     return SimpleNamespace(root=root, clients=clients, requests=requests)
 
 
@@ -378,7 +378,7 @@ class TestWebappRegisterLifecycleAndSecurity:
         assert _read_registration(reg_env.root)["portal"] == "https://staging.portal.test"
 
     def test_managed_install_refuses_cleanly(self, reg_env, monkeypatch, capsys):
-        monkeypatch.setattr("hermes_cli.config.is_managed", lambda: True)
+        monkeypatch.setattr("aither_cli.config.is_managed", lambda: True)
         assert webapp_access.cmd_webapp_register(_reg_args(lan=True)) == 1
         assert reg_env.requests == []
         assert "not available in a managed" in capsys.readouterr().out
@@ -397,10 +397,10 @@ class TestWebappRegisterLifecycleAndSecurity:
         assert "managed by your administrator" in capsys.readouterr().out
 
     def test_not_logged_in_exits_nonzero_with_setup_hint(self, reg_env, monkeypatch, capsys):
-        from hermes_cli.auth import AuthError
+        from aither_cli.auth import AuthError
 
         err = AuthError("not logged in", provider="nous", relogin_required=True)
-        monkeypatch.setattr("hermes_cli.auth.resolve_nous_access_token", lambda: (_ for _ in ()).throw(err))
+        monkeypatch.setattr("aither_cli.auth.resolve_nous_access_token", lambda: (_ for _ in ()).throw(err))
         assert webapp_access.cmd_webapp_register(_reg_args()) == 1
         out = capsys.readouterr().out
         assert "not logged into Nous Portal" in out
@@ -443,8 +443,8 @@ class TestWebappRegisterLifecycleAndSecurity:
             observed.append(("portal", get_hermes_home().resolve(), str(override or "")))
             return (override or "https://portal.example.test").rstrip("/")
 
-        monkeypatch.setattr("hermes_cli.auth.resolve_nous_access_token", fake_token)
-        monkeypatch.setattr("hermes_cli.dashboard_register._resolve_portal_base_url", fake_portal)
+        monkeypatch.setattr("aither_cli.auth.resolve_nous_access_token", fake_token)
+        monkeypatch.setattr("aither_cli.dashboard_register._resolve_portal_base_url", fake_portal)
 
         assert webapp_access.cmd_webapp_register(_reg_args(public_url="https://work.example.test")) == 0
         assert observed == [
@@ -475,8 +475,8 @@ class TestWebappRegisterLifecycleAndSecurity:
 
     def test_use_own_sign_in_activates_registered_client_without_dotenv(self, reg_env, tmp_path, monkeypatch):
         from gateway.webapp_listener import WebappMount, use_own_sign_in
-        from hermes_cli.dashboard_auth import clear_providers, get_provider, listener_client
-        from hermes_cli.dashboard_auth.registry import register_global_provider
+        from aither_cli.dashboard_auth import clear_providers, get_provider, listener_client
+        from aither_cli.dashboard_auth.registry import register_global_provider
         from plugins.dashboard_auth import nous as nous_plugin
 
         for attr in ("_current", "_swap"):
@@ -520,9 +520,9 @@ class TestWebappPassword:
         (home / "config.yaml").write_text("model: x\n", encoding="utf-8")
         monkeypatch.setenv("HERMES_HOME", str(home))
         monkeypatch.delenv("HERMES_MANAGED_DIR", raising=False)
-        monkeypatch.setattr("hermes_cli.config.is_managed", lambda: False)
-        monkeypatch.setattr("hermes_cli.web_server_port_holder.running_gateway", lambda: None)
-        monkeypatch.setattr("hermes_cli.main_dashboard._find_stale_dashboard_pids", lambda **_kw: [])
+        monkeypatch.setattr("aither_cli.config.is_managed", lambda: False)
+        monkeypatch.setattr("aither_cli.web_server_port_holder.running_gateway", lambda: None)
+        monkeypatch.setattr("aither_cli.main_dashboard._find_stale_dashboard_pids", lambda **_kw: [])
 
         fake_stdin = io.TextIOWrapper(io.BytesIO((password + "\n").encode("utf-8")), encoding="utf-8")
         monkeypatch.setattr("sys.stdin", fake_stdin)
@@ -560,7 +560,7 @@ class TestWebappPassword:
         profile = root / "profiles" / "work"
         profile.mkdir(parents=True)
         monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
-        monkeypatch.setattr("hermes_cli.gateway._profile_arg", lambda _h: "--profile work")
+        monkeypatch.setattr("aither_cli.gateway._profile_arg", lambda _h: "--profile work")
         lines = dashboard_password._profile_scope_lines(profile, command_name="webapp")
         joined = "\n".join(lines)
         assert "hermes -p default webapp password." in joined
@@ -574,8 +574,8 @@ class TestWebappPassword:
 
 class TestWebappArgparse:
     def test_full_cli_parser_routes_bare_webapp_and_nested_subcommands(self):
-        from hermes_cli import main as cli_main
-        from hermes_cli.subcommands import webapp as webapp_subcmd
+        from aither_cli import main as cli_main
+        from aither_cli.subcommands import webapp as webapp_subcmd
 
         parser, subparsers = cli_main._build_cli_parser()
 
@@ -670,7 +670,7 @@ class TestAuthHintMessages:
         assert "--insecure" not in self_hosted.LAST_SKIP_REASON
 
     def test_no_auth_provider_message_and_gated_note_point_to_webapp_cli(self, monkeypatch):
-        from hermes_cli import web_server
+        from aither_cli import web_server
 
         # Webapp listener (listener_public_url set on app.state) points solely to hermes webapp.
         monkeypatch.setattr(web_server.app.state, "listener_public_url", "", raising=False)

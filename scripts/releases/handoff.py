@@ -29,7 +29,7 @@ def validate_identity(tag: str, commit: str, name: str) -> None:
     # identity admits rc.N-vX.Y.Z beside plain vX.Y.Z and canary.<stamp>-vX.Y.Z tags.
     # A commit claim (commit.<stamp>-vX.Y.Z) stages under its own claim archive too;
     # its version is no release version, which is why it never reaches a feed.
-    from hermes_cli.update_channel import is_commit_tag, release_version
+    from aither_cli.update_channel import is_commit_tag, release_version
     from scripts.releases.versioning import parse_attempt_ref
 
     if (not isinstance(tag, str)
@@ -118,7 +118,7 @@ def _receipt_file_rows(selected: dict[str, Path]) -> list[dict]:
 
 def channel_prefix(request: dict) -> str:
     """A channel build is an allocation, never a source SHA alias."""
-    from hermes_cli.release_channels import build_prefix, validate_request
+    from aither_cli.release_channels import build_prefix, validate_request
     return build_prefix(validate_request(request)["buildId"])
 
 

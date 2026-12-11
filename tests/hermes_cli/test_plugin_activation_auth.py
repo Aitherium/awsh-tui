@@ -13,11 +13,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from gateway import host_rendezvous
-from hermes_cli import plugins, plugins_activation, web_server
-from hermes_cli.dashboard_auth import clear_providers, register_provider
-from hermes_cli.dashboard_auth.cookies import SESSION_AT_COOKIE
-from hermes_cli.dashboard_auth.token_auth import clear_token_routes, register_token_route
-from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
+from aither_cli import plugins, plugins_activation, web_server
+from aither_cli.dashboard_auth import clear_providers, register_provider
+from aither_cli.dashboard_auth.cookies import SESSION_AT_COOKIE
+from aither_cli.dashboard_auth.token_auth import clear_token_routes, register_token_route
+from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider
 
 ACTIVATE = "/api/dashboard/agent-plugins/activate"
 

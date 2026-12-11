@@ -17,9 +17,9 @@ import hermes_yaml as yaml
 import pytest
 
 from agent import auxiliary_client as aux
-from hermes_cli import models as models_mod
-from hermes_cli import models_pricing
-from hermes_cli.auth import AuthError, resolve_api_key_provider_credentials
+from aither_cli import models as models_mod
+from aither_cli import models_pricing
+from aither_cli.auth import AuthError, resolve_api_key_provider_credentials
 
 BASE_URL = "https://proxy.example.test/v1"
 PROVIDER = "my-proxy"

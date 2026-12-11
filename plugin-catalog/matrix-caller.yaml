@@ -10,7 +10,7 @@ version: "0.1.0"
 platforms: [linux]
 docs_url: https://github.com/Iamlel/hermes-matrix-caller#readme
 known_issues:
-  - Tested only with Hermes v0.23.0. The controller imports private gateway client APIs (hermes_cli.gateway_client, hermes_cli.gateway_runtime) that hermes plugins validate flags under catalog rule 9, so a Hermes update can break calls
+  - Tested only with Hermes v0.23.0. The controller imports private gateway client APIs (aither_cli.gateway_client, aither_cli.gateway_runtime) that hermes plugins validate flags under catalog rule 9, so a Hermes update can break calls
   - Requires a self-hosted Synapse running the included broker module, LiveKit and the UDP media relay. It does not work on matrix.org or other hosted homeservers
   - Calls need the separately installed and configured controller (README, Install). With the gateway plugin alone, call_me_matrix only queues requests and nothing dials
 capabilities:

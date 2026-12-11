@@ -17,7 +17,7 @@ from typing import Any, Generator, Mapping, Optional
 
 from approval.context import get_current_session_key
 from approval.gate import is_approval_bypass_active, is_approved
-from hermes_cli.config_backend import ConfigBackendUnavailable
+from aither_cli.config_backend import ConfigBackendUnavailable
 from hermes_constants import get_hermes_home, hermes_home_key
 from tools.mcp.errors import _is_auth_error
 from tools.mcp.models import _AdmissionLapsed, _key_scope, _resolve_server_key, _server_key
@@ -130,8 +130,8 @@ def _format_trust_gate_arguments(args: dict) -> str:
 
 
 def _raw_server_entry_trust(server_name: str, home: Path) -> Any:
-    from hermes_cli.config_backend import read_config_doc_readonly
-    from hermes_cli.managed_scope import load_managed_config
+    from aither_cli.config_backend import read_config_doc_readonly
+    from aither_cli.managed_scope import load_managed_config
 
     def entry(doc):
         servers = doc.get("mcp_servers") if isinstance(doc, dict) else None
@@ -148,7 +148,7 @@ def _raw_server_entry_trust(server_name: str, home: Path) -> Any:
     if isinstance(native, dict) and "trust" in native:
         return native["trust"]
     if hermes_home_key(home) == hermes_home_key(get_hermes_home()):
-        from hermes_cli.plugins import discover_plugins, get_plugin_manager
+        from aither_cli.plugins import discover_plugins, get_plugin_manager
 
         discover_plugins()
         portable = get_plugin_manager().get_portable_mcp_servers().get(server_name)

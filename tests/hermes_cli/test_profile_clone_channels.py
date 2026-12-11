@@ -1,4 +1,4 @@
-"""``hermes profile create --clone`` leaves messaging channels behind (``hermes_cli.profile_channels``).
+"""``hermes profile create --clone`` leaves messaging channels behind (``aither_cli.profile_channels``).
 
 Invariant, not snapshot: the clone's credential fingerprint set — computed by the gateway's own
 ``_adapter_credential_fingerprint`` through the migrate preflight — is DISJOINT from the source's,
@@ -15,11 +15,11 @@ import pytest
 import hermes_yaml as yaml
 
 import hermes_constants
-from hermes_cli import gateway_migrate as gm
-from hermes_cli.profile_channels import (
+from aither_cli import gateway_migrate as gm
+from aither_cli.profile_channels import (
     channel_platforms_configured, shared_channel_credentials, strip_channel_config, strip_channel_env_file,
 )
-from hermes_cli.profiles import create_profile
+from aither_cli.profiles import create_profile
 
 _SOURCE_ENV = (
     "OPENAI_API_KEY=sk-model-key\n"
@@ -186,7 +186,7 @@ def test_clone_all_copies_a_linked_root_file_as_the_source_resolves_it(home, tmp
 def test_clone_all_drops_a_root_file_link_that_dangles_in_the_source(home, tmp_path):
     """A source link to a missing file is still dropped and the clone seeded like a fresh profile; the
     seeding never writes through the link (that would create the missing target)."""
-    from hermes_cli.profiles import _PLACEHOLDER_ENV
+    from aither_cli.profiles import _PLACEHOLDER_ENV
     missing = tmp_path / "dotfiles" / "hermes" / ".env"
     missing.parent.mkdir(parents=True)
     (home / ".env").unlink()
@@ -236,7 +236,7 @@ def test_clone_all_never_writes_through_a_symlinked_source_env(home, tmp_path):
 def test_clone_is_published_atomically_after_stripping(home, monkeypatch):
     """The multiplexer enumerates ``profiles/`` while a clone is built; the final directory must not
     exist (and no listable profile may appear) until the channel strip has run."""
-    from hermes_cli import profile_channels, profiles
+    from aither_cli import profile_channels, profiles
     seen = {}
     real_strip = profile_channels.strip_channel_settings
 
@@ -257,7 +257,7 @@ def test_clone_is_published_atomically_after_stripping(home, monkeypatch):
 def test_clone_channels_refusal_lives_in_create_profile(home, monkeypatch):
     """REST/TUI call ``create_profile`` directly: the live-multiplexer refusal must fire there, not
     only in the CLI, and ``--clone-channels`` without a clone source is an error, not a no-op."""
-    from hermes_cli import gateway_multiplex_served as served_mod
+    from aither_cli import gateway_multiplex_served as served_mod
     monkeypatch.setattr(served_mod, "recorded_served_profiles", lambda root=None: ["default", "other"])
     with pytest.raises(ValueError, match="already serves"):
         create_profile("twin", clone_config=True, no_alias=True, clone_channels=True)
@@ -376,9 +376,9 @@ def test_profile_list_and_clone_refuse_only_a_credential_the_platform_declares_s
     ``credential_exclusive=False`` (one adapter per profile, nothing parked) is not named, and an
     undeclared platform still is."""
     from gateway.platform_registry import platform_registry
-    from hermes_cli import gateway_multiplex_served as served_mod
-    from hermes_cli.profile_channels import clone_channels_refusal
-    from hermes_cli.profiles import get_profile_dir
+    from aither_cli import gateway_multiplex_served as served_mod
+    from aither_cli.profile_channels import clone_channels_refusal
+    from aither_cli.profiles import get_profile_dir
     _push_plugin(home, exclusive)
     env_text = "PUSHLANE_INSTALL_KEY=same-install-key\n"
     (home / ".env").write_text(env_text, encoding="utf-8")
@@ -428,7 +428,7 @@ def test_a_shareable_first_holder_does_not_hide_two_exclusive_holders(home):
     plugin scope and takes no claim, so the next two still collide and the duplicate is reported
     between them, as the multiplexer parks the third."""
     from gateway.config import GatewayConfig, Platform, PlatformConfig
-    from hermes_cli.profiles import get_profile_dir
+    from aither_cli.profiles import get_profile_dir
     homes = {"default": home, "alpha": get_profile_dir("alpha"), "beta": get_profile_dir("beta")}
     for name, profile_home in homes.items():
         profile_home.mkdir(parents=True, exist_ok=True)

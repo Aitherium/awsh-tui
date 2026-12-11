@@ -13,7 +13,7 @@ import subprocess
 import pytest
 
 import hermes_constants
-from hermes_cli.web_routers import tools as tools_mod
+from aither_cli.web_routers import tools as tools_mod
 from terminal_backends import docker as docker_mod
 from terminal_backends import remote_common
 

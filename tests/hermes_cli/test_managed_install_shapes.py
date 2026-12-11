@@ -10,7 +10,7 @@ import os
 
 import pytest
 
-from hermes_cli import config as config_mod
+from aither_cli import config as config_mod
 
 
 @pytest.fixture

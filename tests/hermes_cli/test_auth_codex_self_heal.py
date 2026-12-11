@@ -16,9 +16,9 @@ import time
 
 import pytest
 
-from hermes_cli import auth
-from hermes_cli import auth_codex
-from hermes_cli.auth import AuthError, _refresh_codex_auth_tokens, resolve_codex_runtime_credentials
+from aither_cli import auth
+from aither_cli import auth_codex
+from aither_cli.auth import AuthError, _refresh_codex_auth_tokens, resolve_codex_runtime_credentials
 
 STALE = {"access_token": "stale-access", "refresh_token": "stale-refresh"}
 
@@ -124,7 +124,7 @@ def test_opt_out_never_adopts_codex_cli_login(tmp_path, monkeypatch):
     def _rejected(*_a, **_k):
         raise AuthError("bad", provider="openai-codex", code="invalid_grant", relogin_required=True)
 
-    # _refresh_codex_auth_tokens imports it from the hermes_cli.auth facade at call time: patch both, or
+    # _refresh_codex_auth_tokens imports it from the aither_cli.auth facade at call time: patch both, or
     # the test reaches the real token endpoint and asserts on whatever it answers.
     monkeypatch.setattr(auth, "refresh_codex_oauth_pure", _rejected)
     monkeypatch.setattr(auth_codex, "refresh_codex_oauth_pure", _rejected)
@@ -165,7 +165,7 @@ def test_recovery_refuses_codex_cli_login_from_another_workspace(tmp_path, monke
                             {"access_token": team, "refresh_token": "rt-team"})
     before = auth_file.read_bytes()
 
-    with caplog.at_level("WARNING", logger="hermes_cli.auth"), pytest.raises(AuthError) as info:
+    with caplog.at_level("WARNING", logger="aither_cli.auth"), pytest.raises(AuthError) as info:
         resolve_codex_runtime_credentials(refresh_if_expiring=False)
 
     assert info.value.code == "codex_auth_missing_refresh_token"
@@ -184,7 +184,7 @@ def test_recovery_adopts_same_account_relogin_whose_sub_changed_idp(tmp_path, mo
     auth_file = _seed_homes(tmp_path, monkeypatch, {"access_token": stranded},
                             {"access_token": relogged, "refresh_token": f"rt-{suffix}"})
 
-    with caplog.at_level("WARNING", logger="hermes_cli.auth"):
+    with caplog.at_level("WARNING", logger="aither_cli.auth"):
         resolved = resolve_codex_runtime_credentials(refresh_if_expiring=False)
 
     # No identity refusal: the CLI pair was adopted into the store and served.
@@ -206,7 +206,7 @@ def test_recovery_still_refuses_same_workspace_other_member_via_user_id(tmp_path
                             {"access_token": coworker, "refresh_token": f"rt-{suffix}"})
     before = auth_file.read_bytes()
 
-    with caplog.at_level("WARNING", logger="hermes_cli.auth"), pytest.raises(AuthError) as info:
+    with caplog.at_level("WARNING", logger="aither_cli.auth"), pytest.raises(AuthError) as info:
         resolve_codex_runtime_credentials(refresh_if_expiring=False)
 
     assert info.value.code == "codex_auth_missing_refresh_token"

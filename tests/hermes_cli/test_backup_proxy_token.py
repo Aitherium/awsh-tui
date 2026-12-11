@@ -10,7 +10,7 @@ import zipfile
 from argparse import Namespace
 from pathlib import Path
 
-import hermes_cli.gateway_setup_service as service_setup
+import aither_cli.gateway_setup_service as service_setup
 
 _TOKEN_PATHS = [
     "proxy_token", ".proxy_token.k2v9x1aq.tmp",
@@ -33,7 +33,7 @@ def _touch(root: Path, rel: str) -> None:
 
 
 def test_full_backup_leaves_the_proxy_token_and_its_staging_file_out(tmp_path):
-    from hermes_cli.backup import _iter_backup_files
+    from aither_cli.backup import _iter_backup_files
 
     root = tmp_path / "home"
     for rel in _TOKEN_PATHS + _KEPT:
@@ -50,7 +50,7 @@ def test_full_backup_leaves_the_proxy_token_out_of_an_active_provider_s_external
         tmp_path, monkeypatch, install_memory_provider):
     """The active memory provider's declared files go into ``_external/``; where it declares the
     folder holding the Hermes home, the proxy tokens and their staging files there stay out."""
-    from hermes_cli.backup import run_backup
+    from aither_cli.backup import run_backup
 
     hermes_home = tmp_path / ".hermes"
     for rel in _TOKEN_PATHS + _KEPT:
@@ -74,8 +74,8 @@ def _import(tmp_path, monkeypatch, members: dict[str, str], user_home: Path | No
     ``user_home`` (default ``tmp_path``) as the user's home; the ``damaged`` member fails its CRC.
     ``install`` (the ``install_memory_provider`` fixture) installs a memory provider declaring the
     home-relative ``declared`` paths first. Return the Hermes home and the command's exit status."""
-    import hermes_cli.gateway as gateway_mod
-    from hermes_cli.backup import run_import
+    import aither_cli.gateway as gateway_mod
+    from aither_cli.backup import run_import
 
     monkeypatch.setattr(service_setup, "ensure_gateway_service", lambda **kw: False)
     monkeypatch.setattr(gateway_mod, "_is_service_running", lambda: False)

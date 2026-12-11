@@ -258,16 +258,16 @@ def declared_reasoning_efforts(
     if not model:
         return ()
     try:
-        from hermes_cli.config import get_compatible_custom_providers, load_config_readonly
+        from aither_cli.config import get_compatible_custom_providers, load_config_readonly
 
         cfg = config if config is not None else load_config_readonly()
         entries = get_compatible_custom_providers(cfg)
         if base_url:
-            from hermes_cli.config_providers import _entries_for_route
+            from aither_cli.config_providers import _entries_for_route
 
             entries = list(_entries_for_route(base_url, entries, cfg))
         elif provider and provider.strip().lower() != "custom":
-            from hermes_cli.providers import custom_provider_aliases
+            from aither_cli.providers import custom_provider_aliases
 
             wanted = custom_provider_aliases(provider, "")
             entries = [
@@ -310,7 +310,7 @@ def explicit_route_efforts(
     declared = declared_route_efforts(provider, model, base_url, config)
     if declared:
         return declared
-    from hermes_cli.local_runtime.capabilities import managed_reasoning_efforts
+    from aither_cli.local_runtime.capabilities import managed_reasoning_efforts
     local = managed_reasoning_efforts(provider or "", base_url or "", model or "")
     # llama-server turns thinking off for ``none`` itself, so a chat template never sees that level.
     return ("none", *local) if local else ()
@@ -359,7 +359,7 @@ def route_effort_overrides(
 ) -> Optional[dict[str, str]]:
     """The route's own answer for a level it lacks, consulted before the nearest weaker level: a
     managed local model whose catalog entry names one. None for every other route."""
-    from hermes_cli.local_runtime.capabilities import managed_reasoning_effort_overrides
+    from aither_cli.local_runtime.capabilities import managed_reasoning_effort_overrides
     return managed_reasoning_effort_overrides(provider or "", base_url or "", model or "")
 
 

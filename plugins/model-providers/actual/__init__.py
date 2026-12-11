@@ -16,7 +16,7 @@ class ActualProfile(ProviderProfile):
     inference opted into via model.base_url in config.yaml."""
 
     def runtime_base_url(self, *, api_key: str, default: str, env_url: str) -> str:
-        from hermes_cli.auth import normalize_actual_base_url
+        from aither_cli.auth import normalize_actual_base_url
 
         return normalize_actual_base_url(env_url or default)
 
@@ -74,7 +74,7 @@ class ActualProfile(ProviderProfile):
     ) -> list[str] | None:
         """Use the selected route, then config.yaml, then the legacy environment override."""
         if not base_url:
-            from hermes_cli.auth import resolve_api_key_provider_credentials
+            from aither_cli.auth import resolve_api_key_provider_credentials
 
             base_url = resolve_api_key_provider_credentials("actual")["base_url"]
         base_url = self.runtime_base_url(api_key=api_key or "", default=base_url, env_url="")

@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import gateway_client, gateway_runtime, kanban_worker_client
+from aither_cli import gateway_client, gateway_runtime, kanban_worker_client
 from gateway.drain_control import RESTART_WAIT_REASON
 
 GUE = gateway_client.GatewayUnavailableError
@@ -122,8 +122,8 @@ def _owner_rig(tmp_path, monkeypatch, *, old_owner=False):
     from gateway.control_socket import GatewayControlServer
     from gateway.run_api import GatewayRuntimeAPI
     from gateway.runtime_bootstrap import TicketStore
-    from hermes_cli import web_server as web
-    from hermes_cli import web_server_chat
+    from aither_cli import web_server as web
+    from aither_cli import web_server_chat
     from persistence_assembly import profile_scope
 
     profile = str(tmp_path)

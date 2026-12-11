@@ -23,7 +23,7 @@ import hermes_yaml as yaml
 
 from utils import atomic_write_text, is_truthy_value
 from hermes_constants import get_default_hermes_root
-from hermes_cli.config import cfg_get
+from aither_cli.config import cfg_get
 from agent.skill_utils import (
     extract_skill_description,
     get_skill_desc_limit,
@@ -50,7 +50,7 @@ logger = logging.getLogger(__name__)
 def _guard_agent_created_enabled() -> bool:
     """skills.guard_agent_created (default False): opt-in — terminal() runs the same code ungated."""
     try:
-        from hermes_cli.config import load_config
+        from aither_cli.config import load_config
         return is_truthy_value(cfg_get(load_config(), "skills", "guard_agent_created"), default=False)
     except Exception:
         return False

@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import profiles_run_elsewhere as pre
+from aither_cli import profiles_run_elsewhere as pre
 
 PLUGIN = "sandbox-plugin"
 
@@ -278,12 +278,12 @@ def _gateway_run_args():
 
 def test_cli_gateway_run_exits_78_before_discovery_or_host_gateway_contact(root, monkeypatch, capsys, caplog):
     from gateway.restart import GATEWAY_FATAL_CONFIG_EXIT_CODE
-    from hermes_cli import main as main_mod
+    from aither_cli import main as main_mod
 
     monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
     pre.mark_profile_run_elsewhere("ops", PLUGIN, root=root)
     monkeypatch.setattr(main_mod, "_guard_noninteractive_user_config", lambda _a: None)
-    monkeypatch.setitem(sys.modules, "hermes_cli.plugins", types.SimpleNamespace(
+    monkeypatch.setitem(sys.modules, "aither_cli.plugins", types.SimpleNamespace(
         start_background_plugin_discovery=lambda: pytest.fail("plugin discovery before the refusal")))
     monkeypatch.setattr("agent.shell_hooks.register_from_config",
                         lambda *a, **k: pytest.fail("shell hooks registered before the refusal"))
@@ -298,12 +298,12 @@ def test_cli_gateway_run_exits_78_before_discovery_or_host_gateway_contact(root,
 
 
 def test_cli_gateway_run_of_an_unmarked_profile_still_starts_discovery(root, monkeypatch):
-    from hermes_cli import main as main_mod
+    from aither_cli import main as main_mod
 
     pre.mark_profile_run_elsewhere("ops", PLUGIN, root=root)  # HERMES_HOME is the default profile
     started = []
     monkeypatch.setattr(main_mod, "_guard_noninteractive_user_config", lambda _a: None)
-    monkeypatch.setitem(sys.modules, "hermes_cli.plugins", types.SimpleNamespace(
+    monkeypatch.setitem(sys.modules, "aither_cli.plugins", types.SimpleNamespace(
         start_background_plugin_discovery=lambda: started.append("plugins")))
     monkeypatch.setattr("agent.shell_hooks.register_from_config", lambda *a, **k: started.append("hooks"))
     monkeypatch.setattr("agent.outbound_webhooks.register_from_config", lambda *a, **k: None)

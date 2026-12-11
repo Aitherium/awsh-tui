@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost, _GATEWAY_PID, _args
+from aither_cli import gateway_migrate_backends_apply as engine
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost, _GATEWAY_PID, _args
 
 _NEW_GATEWAY_PID = _GATEWAY_PID + 1000
 
@@ -166,8 +166,8 @@ def test_degraded_gateway_still_rolls_back_when_webapp_page_is_broken(home, monk
 
 def test_plan_verify_step_title_uses_verify_seconds(monkeypatch, tmp_path):
     """Plan copy derives its verify timeout from shared VERIFY_SECONDS instead of hardcoding 90 s."""
-    from hermes_cli import gateway_migrate_backends_timeouts as timeouts
-    from hermes_cli.gateway_migrate_backends_plan import BackendPlan
+    from aither_cli import gateway_migrate_backends_timeouts as timeouts
+    from aither_cli.gateway_migrate_backends_plan import BackendPlan
 
     assert engine.VERIFY_SECONDS == timeouts.VERIFY_SECONDS
     plan = BackendPlan(home=str(tmp_path), new_host="0.0.0.0", new_port=9119)

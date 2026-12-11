@@ -42,7 +42,7 @@ def served(tmp_path, monkeypatch):
     runner._served_profile_homes = {"alpha": alpha}
     runner._served_profile_signatures = {"alpha": profile_serve_signature(alpha)}
     try:
-        with patch("hermes_cli.profiles.get_active_profile_name", return_value="default"):
+        with patch("aither_cli.profiles.get_active_profile_name", return_value="default"):
             yield runner, alpha
     finally:
         for authority in list(getattr(runner, "session_authorities", None) or []):

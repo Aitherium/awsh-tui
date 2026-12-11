@@ -199,7 +199,7 @@ def test_unknown_admission_reason_is_redacted_and_still_lifts_its_pause(tmp_path
     import json
 
     from cron import executions, jobs, scheduler, scheduler_authority
-    from hermes_cli import gateway_client
+    from aither_cli import gateway_client
 
     with jobs.use_cron_store(tmp_path / "cron"):
         job = jobs.create_job(prompt="report", schedule="every 1h", deliver="local")

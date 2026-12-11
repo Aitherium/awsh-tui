@@ -115,7 +115,7 @@ async def test_a_desktop_chat_runs_its_turns_as_work_for_the_local_desktop(tmp_p
     from contextlib import nullcontext
     from gateway.session_local_recovery import local_source
     from gateway.session_policy import local_desktop_turn
-    from hermes_cli.anon_auth import on_local_desktop_backend
+    from aither_cli.anon_auth import on_local_desktop_backend
 
     conn = await _connect(tmp_path, monkeypatch,
                           config="model:\n  provider: openrouter\n  default: anthropic/claude-sonnet-4\n")
@@ -142,7 +142,7 @@ async def test_a_desktop_chat_runs_its_turns_as_work_for_the_local_desktop(tmp_p
 async def test_a_trial_users_desktop_chat_runs_on_the_free_model(tmp_path, monkeypatch):
     """A claimed welcome trial and no configured model: the chat freezes the free model instead of
     no model at all (a launch policy with no model can never be restored)."""
-    from hermes_cli import anon_auth
+    from aither_cli import anon_auth
     guest = {"auth_method": anon_auth.ANON_AUTH_METHOD, anon_auth.WELCOME_CLAIM_FLAG: True}
     monkeypatch.setattr(anon_auth, "current_nous_state", lambda *a, **k: guest)
     conn = await _connect(tmp_path, monkeypatch)
@@ -164,7 +164,7 @@ async def test_a_trial_users_desktop_chat_runs_on_the_free_model(tmp_path, monke
 @pytest.mark.asyncio
 async def test_a_fresh_launch_claims_the_trial_and_opens_onboarding_on_it(tmp_path, monkeypatch):
     """The whole first launch: the claim mints the guest, and the chat it opens runs on the free model."""
-    from hermes_cli import anon_auth, welcome_trial
+    from aither_cli import anon_auth, welcome_trial
     state = {}
     guest = {"auth_method": anon_auth.ANON_AUTH_METHOD, anon_auth.WELCOME_CLAIM_FLAG: True}
 
@@ -192,7 +192,7 @@ async def test_a_fresh_launch_claims_the_trial_and_opens_onboarding_on_it(tmp_pa
 @pytest.mark.asyncio
 async def test_a_trial_users_desktop_chat_can_be_created_and_resumed(tmp_path, monkeypatch):
     """An explicitly claimed trial supplies the model for a normal resumable Desktop chat."""
-    from hermes_cli import anon_auth
+    from aither_cli import anon_auth
     guest = {"auth_method": anon_auth.ANON_AUTH_METHOD, anon_auth.WELCOME_CLAIM_FLAG: True}
     monkeypatch.setattr(anon_auth, "current_nous_state", lambda *a, **k: guest)
     conn = await _connect(tmp_path, monkeypatch)
@@ -211,7 +211,7 @@ async def test_a_trial_users_desktop_chat_can_be_created_and_resumed(tmp_path, m
 
 @pytest.mark.asyncio
 async def test_the_first_local_desktop_connection_runs_the_desktop_boot_work(tmp_path, monkeypatch):
-    from hermes_cli import anon_auth, free_tier_bootstrap, onboarding_run
+    from aither_cli import anon_auth, free_tier_bootstrap, onboarding_run
     from tui_gateway import server
     seen = []
     monkeypatch.setattr(onboarding_run, "latch_first_install", lambda: seen.append(anon_auth.on_local_desktop_backend()))
@@ -233,7 +233,7 @@ def test_the_desktop_boot_work_runs_for_the_launch_profile_whichever_profile_con
     gateway a Desktop connection runs in its own profile's scope, so a first connection for another
     profile must not build the launch record from that profile's home."""
     from agent import secret_scope
-    from hermes_cli import free_tier_bootstrap, onboarding_run
+    from aither_cli import free_tier_bootstrap, onboarding_run
     from hermes_constants import get_hermes_home, get_process_hermes_home, set_hermes_home_override
     from tui_gateway import server
     launch = get_process_hermes_home()
@@ -263,7 +263,7 @@ async def test_an_exact_create_retry_from_a_socket_not_yet_declared_local_resume
     from contextlib import nullcontext
     from gateway.session_local_recovery import local_source
     from gateway.session_policy import local_desktop_turn
-    from hermes_cli.anon_auth import on_local_desktop_backend
+    from aither_cli.anon_auth import on_local_desktop_backend
 
     conn = await _connect(tmp_path, monkeypatch,
                           config="model:\n  provider: openrouter\n  default: anthropic/claude-sonnet-4\n")
@@ -292,7 +292,7 @@ async def test_an_exact_create_retry_from_a_socket_not_yet_declared_local_resume
 async def test_a_chat_opened_on_the_trial_moves_to_the_provider_the_user_connects(tmp_path, monkeypatch):
     """A trial-only chat runs on the free model; once the user connects a real provider, the same
     chat's next turn runs on that provider's model instead of asking a paid route for nous/welcome."""
-    from hermes_cli import anon_auth
+    from aither_cli import anon_auth
     from gateway.session_policy import restore_policy
     guest = {"auth_method": anon_auth.ANON_AUTH_METHOD, anon_auth.WELCOME_CLAIM_FLAG: True}
     monkeypatch.setattr(anon_auth, "current_nous_state", lambda *a, **k: guest)
@@ -318,7 +318,7 @@ async def test_a_desktop_boot_that_could_not_record_the_install_tries_again_on_t
         tmp_path, monkeypatch):
     """The gateway outlives app launches. A first boot whose install record failed (a locked
     config.yaml) is retried when the Desktop next connects, as the per-launch ``hermes serve`` did."""
-    from hermes_cli import free_tier_bootstrap, onboarding_run
+    from aither_cli import free_tier_bootstrap, onboarding_run
     from tui_gateway import server
     attempts = []
 
@@ -353,7 +353,7 @@ async def test_a_desktop_chat_saved_before_the_mark_moved_still_resumes_and_runs
     from gateway.session_local import publish_local_policy
     from gateway.session_local_recovery import local_source
     from gateway.session_policy import local_desktop_turn
-    from hermes_cli.anon_auth import on_local_desktop_backend
+    from aither_cli.anon_auth import on_local_desktop_backend
 
     conn = await _connect(tmp_path, monkeypatch,
                           config="model:\n  provider: openrouter\n  default: anthropic/claude-sonnet-4\n")

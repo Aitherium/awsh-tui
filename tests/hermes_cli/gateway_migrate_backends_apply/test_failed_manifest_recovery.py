@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from tests.hermes_cli.gateway_migrate_backends_apply.test_engine import _StuckGatewayHost
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost, _args, _config_files
-from tests.hermes_cli.test_gateway_migrate_backends_launchd import (
+from aither_cli import gateway_migrate_backends_apply as engine
+from tests.aither_cli.gateway_migrate_backends_apply.test_engine import _StuckGatewayHost
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost, _args, _config_files
+from tests.aither_cli.test_gateway_migrate_backends_launchd import (
     _SYSTEM_LABEL,
     _SYSTEM_PLIST,
     LaunchdHost,
@@ -133,7 +133,7 @@ def test_manual_rollback_steps_close_guidance_names_address_and_manifest(home, t
 
 
 def test_manual_rollback_steps_close_guidance_pins_non_standard_root(home, monkeypatch):
-    monkeypatch.setattr("hermes_cli.gateway_migrate_backends_plan._is_standard_root", lambda _root: False)
+    monkeypatch.setattr("aither_cli.gateway_migrate_backends_plan._is_standard_root", lambda _root: False)
     host = FakeHost(home)
     host.gateway_lies = True
     host.fail_at["old_start"] = RuntimeError("cannot start")

@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.left_core_migration as lcm
-from hermes_cli.left_core_migration import migrate as lcm_migrate
+import aither_cli.left_core_migration as lcm
+from aither_cli.left_core_migration import migrate as lcm_migrate
 
 _CREDS = "DINGTALK_CLIENT_ID=cid\nDINGTALK_CLIENT_SECRET=sec\n"
 _CORE_ERA = "_config_version: 54\n"  # a config.yaml from before v55: the proof a home ran core's DingTalk
@@ -23,7 +23,7 @@ def _fresh(monkeypatch):
     monkeypatch.setattr(lcm_migrate, "_attempted", set())
     for name in ("DINGTALK_CLIENT_ID", "DINGTALK_CLIENT_SECRET"):
         monkeypatch.delenv(name, raising=False)
-    import hermes_cli.memory_provider_migration as mpm
+    import aither_cli.memory_provider_migration as mpm
     monkeypatch.setattr(mpm, "catalog_source", lambda name: name)
 
 
@@ -179,12 +179,12 @@ def test_the_plugin_platform_keeps_its_cron_home_target_slot(monkeypatch):
     from gateway.platform_registry import platform_registry
     entries = [SimpleNamespace(name=n, cron_deliver_env_var=f"{n.upper()}_HOME_CHANNEL") for n in ("feishu", "dingtalk")]
     monkeypatch.setattr(platform_registry, "plugin_entries", lambda: entries)
-    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda *a, **k: None)
+    monkeypatch.setattr("aither_cli.plugins.discover_plugins", lambda *a, **k: None)
     assert list(delivery._iter_home_target_platforms()) == ["dingtalk", "feishu"]
 
 
 def _migrate_config(home: Path) -> None:
-    from hermes_cli.config import migrate_config
+    from aither_cli.config import migrate_config
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     token = set_hermes_home_override(home)
     try:
@@ -228,7 +228,7 @@ def test_a_home_that_cannot_prove_it_ran_core_dingtalk_is_told_the_install_comma
     """A missing or unstamped config.yaml is not proof of core-era use (a new home whose setup wrote only
     .env looks the same): Labs code is downloaded only for a home stamped below v55, so this one gets the
     install command, also after its first stamped save."""
-    from hermes_cli.config import save_config
+    from aither_cli.config import save_config
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     home = _home(tmp_path, env=_CREDS, config=config)
     for _ in range(2):
@@ -256,10 +256,10 @@ def test_a_home_stamped_below_v55_that_runs_dingtalk_migrates(tmp_path):
 def test_no_channels_install_takes_the_labs_plugin_for_a_set_up_dingtalk_home(monkeypatch):
     """Neither Channels page lists a Labs platform, so the Channels install route refuses one even for a
     home that has DingTalk set up: the explicit choice there is `hermes plugins install dingtalk`."""
-    import hermes_cli.plugins_cmd_install as pci
-    from hermes_cli import plugin_catalog
-    from hermes_cli.catalog_platform_listing import available_catalog_platforms, install_catalog_platform
-    from hermes_cli.plugin_catalog import PluginCatalogEntry
+    import aither_cli.plugins_cmd_install as pci
+    from aither_cli import plugin_catalog
+    from aither_cli.catalog_platform_listing import available_catalog_platforms, install_catalog_platform
+    from aither_cli.plugin_catalog import PluginCatalogEntry
     from hermes_constants import get_hermes_home
 
     entry = PluginCatalogEntry(name="dingtalk", repo="https://github.com/NousResearch/hermes-labs-plugins",

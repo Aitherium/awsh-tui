@@ -19,8 +19,8 @@ from agent.secret_scope import is_multiplex_active
 from gateway.config import GatewayConfig
 from gateway.run import GatewayRunner
 from gateway.status import flush_runtime_status, write_runtime_status
-from hermes_cli import gateway_migrate as gm
-from hermes_cli.gateway_multiplex_mode import SINGLE_PROFILE_REASON
+from aither_cli import gateway_migrate as gm
+from aither_cli.gateway_multiplex_mode import SINGLE_PROFILE_REASON
 
 
 @pytest.fixture
@@ -199,7 +199,7 @@ async def test_the_single_profile_switch_hashes_the_launch_profile_off_the_loop(
     """The switch hashes the launch profile before it arms multiplexing, off the loop (#153063), and
     counts the profiles (a ``config.yaml`` stat each) off the loop too (#165417)."""
     from gateway import run_profile_reconcile as reconcile_mod
-    from hermes_cli import profiles
+    from aither_cli import profiles
 
     runner, home, _restarts = standalone_host
     loop_thread = threading.get_ident()

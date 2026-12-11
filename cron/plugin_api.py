@@ -1,6 +1,6 @@
 """Cron calls for plugins: schedule one named job, and read where cron delivers a job's output.
 
-Published as a whole module (``hermes_cli/data/plugin_api.json``), so a dashboard route or a
+Published as a whole module (``aither_cli/data/plugin_api.json``), so a dashboard route or a
 standalone process without a ``ctx`` can use it too. Each function uses the scheduler's own job
 and delivery logic. Guide: plugins/index.md § Schedule a job once and read where cron
 delivers it.
@@ -189,7 +189,7 @@ def agent_scheduling_allowed(*, home: _Optional[str | _Path] = None) -> bool:
     answers only for its own profile, from its config snapshot; another ``home`` returns ``False``.
     """
     from agent.safe_worker_policy import worker_config_snapshot
-    from hermes_cli.config_backend import ConfigBackendUnavailable, config_exists
+    from aither_cli.config_backend import ConfigBackendUnavailable, config_exists
     from hermes_constants import get_hermes_home
 
     home = _expanded(home)
@@ -200,8 +200,8 @@ def agent_scheduling_allowed(*, home: _Optional[str | _Path] = None) -> bool:
                 and home.resolve() != get_hermes_home().resolve()):
             return False  # a frozen worker must not read another profile's files
         with _config_only_scope(home):
-            from hermes_cli.config import get_config_path
-            from hermes_cli.config_effective import load_user_config_effective
+            from aither_cli.config import get_config_path
+            from aither_cli.config_effective import load_user_config_effective
             cfg_path = get_config_path()
             if not config_exists(str(cfg_path)):
                 return False  # same guard cron/scheduler.py applies before reading the config

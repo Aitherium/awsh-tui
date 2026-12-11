@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from hermes_cli.web_routers import actions, update_wait
+from aither_cli.web_routers import actions, update_wait
 
 
 def _seed_profile_db(profile_home: Path, session_id: str, title: str, session_key: str | None = None) -> None:
@@ -54,7 +54,7 @@ def test_dedupe_drain_heartbeat_lines_keeps_only_latest_block_and_preserves_cont
 
 
 def test_detect_update_wait_state_transitions_at_pause_and_commit_gate(tmp_path: Path) -> None:
-    from hermes_cli import update_cancel_gate
+    from aither_cli import update_cancel_gate
 
     action_id = "b" * 32
     waiting_lines = [
@@ -183,8 +183,8 @@ async def test_update_force_and_cancel_endpoints_respect_wait_and_commit_boundar
     monkeypatch.setattr(actions, "_server_path", lambda name: log_dir if name == "_ACTION_LOG_DIR" else tmp_path)
     monkeypatch.setattr(actions, "is_commit_build", lambda _p: False)
     monkeypatch.setattr(actions, "_dashboard_local_update_managed_externally", lambda: False)
-    monkeypatch.setattr("hermes_cli.update_contract.evaluate_update_admission", lambda _p: None)
-    monkeypatch.setattr("hermes_cli.logs.log_file_path", lambda _name: update_log)
+    monkeypatch.setattr("aither_cli.update_contract.evaluate_update_admission", lambda _p: None)
+    monkeypatch.setattr("aither_cli.logs.log_file_path", lambda _name: update_log)
     monkeypatch.setattr(actions, "_latest_update_receipt_summary", lambda _aid=None: None)
     monkeypatch.setattr(update_wait, "collect_update_active_work", lambda: [{"kind": "chat", "session_id": "local-1"}])
 
@@ -226,7 +226,7 @@ async def test_update_force_and_cancel_endpoints_respect_wait_and_commit_boundar
     assert len(spawned) == 1
 
     # 4) Cancel while still in pre-pause wait claims the atomic cancel gate and lets the updater exit cleanly.
-    from hermes_cli import update_cancel_gate
+    from aither_cli import update_cancel_gate
 
     monkeypatch.setattr(update_cancel_gate, "get_hermes_home", lambda: tmp_path)
     monkeypatch.setattr(update_cancel_gate, "get_default_hermes_root", lambda home=None: tmp_path)
@@ -397,7 +397,7 @@ def test_collect_update_active_work_preserves_named_owners_and_sibling_delegatio
 def test_arm_commit_point_rolls_back_paused_gateways_when_cancel_won(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hermes_cli import update_cancel_gate, update_cmd_commit, update_cmd_posix_pause
+    from aither_cli import update_cancel_gate, update_cmd_commit, update_cmd_posix_pause
 
     action_id = "f" * 32
     monkeypatch.setenv("HERMES_ACTION_ID", action_id)
@@ -426,7 +426,7 @@ def test_arm_commit_point_rolls_back_paused_gateways_when_cancel_won(
 def test_stop_gateways_cancels_pending_pause_and_raises_when_cancel_requested(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hermes_cli import update_cancel_gate, update_cmd_posix_pause, update_pause_record
+    from aither_cli import update_cancel_gate, update_cmd_posix_pause, update_pause_record
 
     action_id = "9" * 32
     monkeypatch.setenv("HERMES_ACTION_ID", action_id)
@@ -582,7 +582,7 @@ def test_rollback_cancelled_pause_retains_tearing_down_gateways_and_resumes_exit
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A2: tearing-down gateways are waited on and resumed after exit, or kept in pause debt if still stopping."""
-    from hermes_cli import update_cmd_posix_pause, update_pause_record
+    from aither_cli import update_cmd_posix_pause, update_pause_record
 
     # Case 1: gateway already tearing down exits during wait -> resumed cleanly alongside exited peer.
     resumed_units: list[dict] = []
@@ -657,7 +657,7 @@ def test_update_cancel_gate_raises_distinct_error_on_io_failure_and_aborts_arm_c
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A3 & A13: gate I/O failures fail closed with CancelGateError, never misreported as cancellation."""
-    from hermes_cli import update_cancel_gate, update_cmd_commit, update_cmd_posix_pause
+    from aither_cli import update_cancel_gate, update_cmd_commit, update_cmd_posix_pause
 
     action_id = "a" * 32
     monkeypatch.setenv("HERMES_ACTION_ID", action_id)
@@ -706,8 +706,8 @@ async def test_live_escalate_and_cancel_reject_stale_actions_and_never_clobber_r
 ) -> None:
     """A4 & A5: live escalate rejects stale/non-waiting/idle state; cancel verifies exit & proc identity."""
     from fastapi import HTTPException
-    from hermes_cli import update_cancel_gate
-    from hermes_cli.web_routers import actions
+    from aither_cli import update_cancel_gate
+    from aither_cli.web_routers import actions
 
     log_dir = tmp_path / "logs"
     log_dir.mkdir()
@@ -728,7 +728,7 @@ async def test_live_escalate_and_cancel_reject_stale_actions_and_never_clobber_r
     monkeypatch.setattr(actions, "_server_path", lambda k: log_dir if k == "_ACTION_LOG_DIR" else tmp_path)
     monkeypatch.setattr(actions, "is_commit_build", lambda _p: False)
     monkeypatch.setattr(actions, "_dashboard_local_update_managed_externally", lambda: False)
-    monkeypatch.setattr("hermes_cli.update_contract.evaluate_update_admission", lambda _p: None)
+    monkeypatch.setattr("aither_cli.update_contract.evaluate_update_admission", lambda _p: None)
     monkeypatch.setattr(update_cancel_gate, "get_hermes_home", lambda: tmp_path)
     monkeypatch.setattr(update_cancel_gate, "get_default_hermes_root", lambda home=None: tmp_path)
 
@@ -942,7 +942,7 @@ def test_candidate_gateway_homes_includes_named_profiles_and_authority_profile_r
     assert _authority_profile_name(runner, SimpleNamespace(profile_id=str(root))) == "default"
 
     # A6: live Force and Cancel only target recorded (home, pid) identities, never unrelated profiles or new PIDs.
-    from hermes_cli import update_cancel_gate
+    from aither_cli import update_cancel_gate
 
     other_home = root / "profiles" / "unrelated"
     other_home.mkdir(parents=True)
@@ -1109,7 +1109,7 @@ def test_cancel_gate_atomic_publish_competing_claims(
     """A7: competing claim_commit vs request_cancel never observes an empty gate or overwrites the winner."""
     from concurrent.futures import ThreadPoolExecutor
 
-    from hermes_cli import update_cancel_gate
+    from aither_cli import update_cancel_gate
 
     monkeypatch.setattr(update_cancel_gate, "get_hermes_home", lambda: tmp_path)
     monkeypatch.setattr(update_cancel_gate, "get_default_hermes_root", lambda home=None: tmp_path)
@@ -1150,7 +1150,7 @@ def test_overlapping_force_and_cancel_are_mutually_exclusive(
     import threading
     from concurrent.futures import ThreadPoolExecutor
 
-    from hermes_cli import update_cancel_gate
+    from aither_cli import update_cancel_gate
 
     monkeypatch.setattr(update_cancel_gate, "get_hermes_home", lambda: tmp_path)
     monkeypatch.setattr(update_cancel_gate, "get_default_hermes_root", lambda home=None: tmp_path)
@@ -1189,8 +1189,8 @@ async def test_a4_restart_replacement_spawn_does_not_mark_rolling_back_action_ca
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A4: after dashboard restart, spawning a replacement must not report a still-rolling-back action as cancelled."""
-    from hermes_cli import update_cancel_gate
-    from hermes_cli.web_routers import actions
+    from aither_cli import update_cancel_gate
+    from aither_cli.web_routers import actions
 
     log_dir = tmp_path / "logs"
     log_dir.mkdir(parents=True)
@@ -1200,7 +1200,7 @@ async def test_a4_restart_replacement_spawn_does_not_mark_rolling_back_action_ca
     monkeypatch.setattr(actions, "_ACTION_PROCS", {})
     monkeypatch.setattr(actions, "_ACTION_IDS", {})
     monkeypatch.setattr(actions, "_ACTION_RESULTS", {})
-    monkeypatch.setattr("hermes_cli.logs.log_file_path", lambda _name: tmp_path / "logs" / "update.log")
+    monkeypatch.setattr("aither_cli.logs.log_file_path", lambda _name: tmp_path / "logs" / "update.log")
 
     old_id = "a" * 32
     new_id = "b" * 32
@@ -1265,15 +1265,15 @@ async def test_a5_positive_exit_evidence_overrides_stale_running_receipt(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A5: observed proc.poll() exit or durable 'cancelled' record wins over a stale unfinalized running receipt."""
-    from hermes_cli import update_cancel_gate
-    from hermes_cli.web_routers import actions
+    from aither_cli import update_cancel_gate
+    from aither_cli.web_routers import actions
 
     log_dir = tmp_path / "logs"
     log_dir.mkdir(parents=True)
     monkeypatch.setattr(update_cancel_gate, "get_hermes_home", lambda: tmp_path)
     monkeypatch.setattr(update_cancel_gate, "get_default_hermes_root", lambda home=None: tmp_path)
     monkeypatch.setattr(actions, "_server_path", lambda _attr: log_dir)
-    monkeypatch.setattr("hermes_cli.logs.log_file_path", lambda _name: tmp_path / "logs" / "update.log")
+    monkeypatch.setattr("aither_cli.logs.log_file_path", lambda _name: tmp_path / "logs" / "update.log")
 
     exited_id = "c" * 32
     (log_dir / "hermes-update.log").write_text(
@@ -1327,8 +1327,8 @@ async def test_a6_historical_action_query_ignores_untagged_cancel_line_after_hea
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A6: querying historical failed action A must not inherit replacement B's untagged cancel line after tail eviction."""
-    from hermes_cli import update_cancel_gate
-    from hermes_cli.web_routers import actions
+    from aither_cli import update_cancel_gate
+    from aither_cli.web_routers import actions
 
     log_dir = tmp_path / "logs"
     log_dir.mkdir(parents=True)
@@ -1339,7 +1339,7 @@ async def test_a6_historical_action_query_ignores_untagged_cancel_line_after_hea
     monkeypatch.setattr(actions, "_ACTION_IDS", {})
     monkeypatch.setattr(actions, "_ACTION_RESULTS", {})
     monkeypatch.setattr(actions, "_latest_update_receipt_summary", lambda _aid=None: None)
-    monkeypatch.setattr("hermes_cli.logs.log_file_path", lambda _name: tmp_path / "logs" / "update.log")
+    monkeypatch.setattr("aither_cli.logs.log_file_path", lambda _name: tmp_path / "logs" / "update.log")
 
     failed_a = "1" * 32
     cancelled_b = "2" * 32
@@ -1362,15 +1362,15 @@ async def test_a7_per_action_cancel_records_are_lock_free_and_preserve_gate_on_w
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A7: stale registry lock dir never blocks persistence, and failed persistence never deletes the cancel gate."""
-    from hermes_cli import update_cancel_gate
-    from hermes_cli.web_routers import actions
+    from aither_cli import update_cancel_gate
+    from aither_cli.web_routers import actions
 
     log_dir = tmp_path / "logs"
     log_dir.mkdir(parents=True)
     monkeypatch.setattr(update_cancel_gate, "get_hermes_home", lambda: tmp_path)
     monkeypatch.setattr(update_cancel_gate, "get_default_hermes_root", lambda home=None: tmp_path)
     monkeypatch.setattr(actions, "_server_path", lambda _attr: log_dir)
-    monkeypatch.setattr("hermes_cli.logs.log_file_path", lambda _name: tmp_path / "logs" / "update.log")
+    monkeypatch.setattr("aither_cli.logs.log_file_path", lambda _name: tmp_path / "logs" / "update.log")
 
     # Simulate a leaked shared lock dir left behind by a crashed process: independent per-action
     # writes must still succeed immediately without waiting or dropping persistence.
@@ -1411,8 +1411,8 @@ async def test_concurrent_update_retries_after_exit_serialize_and_spawn_once(
     import asyncio
     import threading
 
-    from hermes_cli import update_cancel_gate
-    from hermes_cli.web_routers import actions
+    from aither_cli import update_cancel_gate
+    from aither_cli.web_routers import actions
 
     log_dir = tmp_path / "logs"
     log_dir.mkdir(parents=True)
@@ -1421,7 +1421,7 @@ async def test_concurrent_update_retries_after_exit_serialize_and_spawn_once(
     monkeypatch.setattr(actions, "_server_path", lambda _attr: log_dir)
     monkeypatch.setattr(actions, "is_commit_build", lambda _p: False)
     monkeypatch.setattr(actions, "_dashboard_local_update_managed_externally", lambda: False)
-    monkeypatch.setattr("hermes_cli.update_contract.evaluate_update_admission", lambda _p: None)
+    monkeypatch.setattr("aither_cli.update_contract.evaluate_update_admission", lambda _p: None)
 
     prev_id = "6" * 32
 
@@ -1500,7 +1500,7 @@ def test_zip_fallback_aborts_cleanly_when_cancel_won_gate(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """ZIP fallback must claim the cancel gate before arming obligations or swapping live files."""
-    from hermes_cli import update_cancel_gate, update_cmd_commit, update_cmd_posix_pause, update_cmd_zip
+    from aither_cli import update_cancel_gate, update_cmd_commit, update_cmd_posix_pause, update_cmd_zip
 
     monkeypatch.setattr(update_cancel_gate, "get_hermes_home", lambda: tmp_path)
     monkeypatch.setattr(update_cancel_gate, "get_default_hermes_root", lambda home=None: tmp_path)
@@ -1545,7 +1545,7 @@ def test_already_up_to_date_aborts_when_cancel_won_gate(
     """_finish_already_up_to_date must claim the cancel gate before running _complete_source_update."""
     from types import SimpleNamespace
 
-    from hermes_cli import update_cancel_gate, update_cmd, update_cmd_posix_pause
+    from aither_cli import update_cancel_gate, update_cmd, update_cmd_posix_pause
 
     monkeypatch.setattr(update_cancel_gate, "get_hermes_home", lambda: tmp_path)
     monkeypatch.setattr(update_cancel_gate, "get_default_hermes_root", lambda home=None: tmp_path)
@@ -1593,8 +1593,8 @@ def test_untrusted_delegation_goal_text_cannot_suppress_wait_or_cancel(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """PRRT_kwDOPRF1G87AQvp4: chat/LLM-derived active-work text (inline or multiline) must not spoof post-pause markers."""
-    from hermes_cli import update_cancel_gate
-    from hermes_cli.update_cmd_drain_report import format_drain_report
+    from aither_cli import update_cancel_gate
+    from aither_cli.update_cmd_drain_report import format_drain_report
 
     monkeypatch.setattr(update_cancel_gate, "get_hermes_home", lambda: tmp_path)
     monkeypatch.setattr(update_cancel_gate, "get_default_hermes_root", lambda home=None: tmp_path)

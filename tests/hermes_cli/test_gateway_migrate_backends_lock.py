@@ -20,8 +20,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from tests.hermes_cli.backend_migration_race_host import MODULE, RaceHost
+from aither_cli import gateway_migrate_backends_apply as engine
+from tests.aither_cli.backend_migration_race_host import MODULE, RaceHost
 from tests.waiting import wait_until
 
 pytestmark = pytest.mark.platforms("linux", "macos")  # the race host's detached runs use start_new_session
@@ -82,10 +82,10 @@ def test_two_cli_applies_at_once_give_one_migration_and_one_clear_refusal(race):
 
 
 def test_a_killed_run_never_leaves_a_stale_lock(race):
-    from hermes_cli import gateway_migrate_backends_lock as run_lock
+    from aither_cli import gateway_migrate_backends_lock as run_lock
     home, _race_dir, env = race
     holder = subprocess.Popen(
-        [sys.executable, "-c", "import sys, time; from hermes_cli import gateway_migrate_backends_lock as l; "
+        [sys.executable, "-c", "import sys, time; from aither_cli import gateway_migrate_backends_lock as l; "
          "print(l.acquire(sys.argv[1]), flush=True); time.sleep(120)", str(home)],
         cwd=_REPO, env=env, stdout=subprocess.PIPE, text=True)
     try:
@@ -108,8 +108,8 @@ def test_a_killed_run_never_leaves_a_stale_lock(race):
 # the launcher's host see the old backend as a system unit (manual steps only).
 _LAUNCHER = """
 import os, sys
-from tests.hermes_cli import backend_migration_race_host as race
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost
+from tests.aither_cli import backend_migration_race_host as race
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost
 spawn = race.RaceHost.spawn_detached
 def spawn_held(self, flags, log):
     os.environ["RACE_HOLD"] = os.environ.get("RACE_CHILD_HOLD", "0")
@@ -122,7 +122,7 @@ race.main()
 
 
 def _route_spawns_the_real_launcher(monkeypatch, env, race_dir, on_spawn=lambda: None, **extra_env):
-    monkeypatch.setattr("hermes_cli.web_server_gateway._ACTION_LOG_DIR", race_dir / "action-logs")
+    monkeypatch.setattr("aither_cli.web_server_gateway._ACTION_LOG_DIR", race_dir / "action-logs")
 
     def spawn_launcher(subcommand, name, *, env_overrides=None, output=None):  # the real launcher, in a real process
         on_spawn()
@@ -131,13 +131,13 @@ def _route_spawns_the_real_launcher(monkeypatch, env, race_dir, on_spawn=lambda:
                                 env={**env, **(env_overrides or {}), "RACE_HOLD": "0", **extra_env},
                                 stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.DEVNULL)
 
-    monkeypatch.setattr("hermes_cli.web_server_gateway._spawn_hermes_action", spawn_launcher)
+    monkeypatch.setattr("aither_cli.web_server_gateway._spawn_hermes_action", spawn_launcher)
 
 
 def test_two_apply_clicks_at_once_start_one_run_and_answer_409_to_the_other(race, monkeypatch):
-    from hermes_cli import web_server
-    from hermes_cli.gateway_migrate_backends_detach import read_refusal
-    from hermes_cli.web_routers import backend_migration as routes
+    from aither_cli import web_server
+    from aither_cli.gateway_migrate_backends_detach import read_refusal
+    from aither_cli.web_routers import backend_migration as routes
     home, race_dir, env = race
 
     _route_spawns_the_real_launcher(monkeypatch, env, race_dir, RACE_CHILD_HOLD="1")
@@ -177,8 +177,8 @@ def test_a_real_launcher_exit_6_is_the_routes_unsupported_refusal(race, monkeypa
     """The backend became manual-only (a system unit) after the route's own plan: the real ``--apply
     --detach`` launcher exits 6 with the steps and starts nothing; the route answers 409 ``unsupported``
     with the steps, as its own pre-check does."""
-    from hermes_cli import web_server
-    from hermes_cli.web_routers import backend_migration as routes
+    from aither_cli import web_server
+    from aither_cli.web_routers import backend_migration as routes
     home, race_dir, env = race
     host = RaceHost(home)  # a user unit when the route plans; a system unit from the launch on
 

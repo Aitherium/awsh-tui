@@ -43,7 +43,7 @@ async def _heartbeat(connection, ref, params, action):
     from gateway.run import _profile_runtime_scope
     from gateway.session_busy_controls import authorize
     from gateway.session_local import authorize_local_source
-    from hermes_cli.loops import heartbeat_control_output
+    from aither_cli.loops import heartbeat_control_output
     authority = connection.authority
     authorize(connection, ref, params, 'session:control')
     live = authority.sessions[ref.session_id]

@@ -39,7 +39,7 @@ def client(tmp_path, monkeypatch):
             {"role": "assistant", "content": "a chart"},
         )])
 
-    from hermes_cli.web_routers.sessions import manage_router
+    from aither_cli.web_routers.sessions import manage_router
 
     app = FastAPI()
     app.include_router(manage_router)

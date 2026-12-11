@@ -2,12 +2,12 @@
 
 import pytest
 
-from hermes_cli import gateway_tools, runtime_provider
-from hermes_cli.auth import AuthError
-from hermes_cli.gateway_client import GatewayClientError
-from hermes_cli.model_switch import ModelSwitchResult
-from tests.hermes_cli.test_cli_gateway_model_route import RecordingConnection
-from tests.hermes_cli.test_cli_gateway_model_scope import _chat_cli, _submits
+from aither_cli import gateway_tools, runtime_provider
+from aither_cli.auth import AuthError
+from aither_cli.gateway_client import GatewayClientError
+from aither_cli.model_switch import ModelSwitchResult
+from tests.aither_cli.test_cli_gateway_model_route import RecordingConnection
+from tests.aither_cli.test_cli_gateway_model_scope import _chat_cli, _submits
 
 
 def _cold_cli(monkeypatch):
@@ -154,7 +154,7 @@ def test_ordinary_initialization_keeps_credential_fallback(monkeypatch):
 
 def test_cold_codex_pick_of_a_non_first_catalog_model_is_kept(monkeypatch):
     """A launch with no configured model must not normalize an explicit pick to the catalog head."""
-    from hermes_cli import codex_models
+    from aither_cli import codex_models
     cli_mod, cli, conn = _cold_cli(monkeypatch)
     cli._model_is_default = True
     monkeypatch.setattr(codex_models, "get_codex_model_ids", lambda **_kw: ["gpt-5.4", "gpt-5.5"])

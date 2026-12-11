@@ -10,8 +10,8 @@ import pytest
 
 
 def _write_kanban_db(path: Path, tasks: int, events: int) -> None:
-    from hermes_cli import kanban_db as kb
-    from hermes_cli import kanban_db_connect as kbc
+    from aither_cli import kanban_db as kb
+    from aither_cli import kanban_db_connect as kbc
 
     # Real cards emit created events; comments add history without adding cards,
     # so a board can hold fewer cards but as many events.
@@ -23,7 +23,7 @@ def _write_kanban_db(path: Path, tasks: int, events: int) -> None:
 
 
 def _import_board(tmp_path, monkeypatch, board_rel: str, imported: tuple[int, int]) -> Path:
-    from hermes_cli.backup import run_import
+    from aither_cli.backup import run_import
 
     home = tmp_path / ".hermes"
     home.mkdir()
@@ -60,9 +60,9 @@ def test_a_writer_refilling_the_board_after_the_restore_does_not_hide_the_rollba
         tmp_path, monkeypatch, capsys):
     """The warning compares the archive's board with the pre-import one, not with whatever a
     live dispatcher wrote to the destination after the restore landed."""
-    from hermes_cli import backup_restore
-    from hermes_cli import kanban_db as kb
-    from hermes_cli import kanban_db_connect as kbc
+    from aither_cli import backup_restore
+    from aither_cli import kanban_db as kb
+    from aither_cli import kanban_db_connect as kbc
 
     restore = backup_restore._safe_restore_db
 

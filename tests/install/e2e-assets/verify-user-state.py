@@ -36,7 +36,7 @@ Two things are deliberately NOT failed on:
   profile's ``agent.log`` whenever it logs for that profile, inside the verified
   window or not, so it is advisory.
 * Rotated ``backups/config/config.yaml.good.<YYYYMMDD-HHMMSS>`` snapshots under
-  a profile: ``hermes_cli.config_backups.backup_config`` keeps only the newest
+  a profile: ``aither_cli.config_backups.backup_config`` keeps only the newest
   ``DEFAULT_KEEP`` copies per reason, so legitimate config saves and migrations
   during an upgrade prune older ``.good.*`` copies. Such a deletion is tolerated
   only when the same directory retains at least ``DEFAULT_KEEP`` strictly newer
@@ -80,7 +80,7 @@ LOGS_DIR = "logs"
 BACKUPS_DIR = "backups"
 CONFIG_BACKUPS_SUBDIR = "config"
 _GOOD_CONFIG_BACKUP_RE = re.compile(r"^config\.yaml\.good\.(\d{8}-\d{6})$")
-# hermes_cli.backup._KEPT_CACHE_SUBDIRS: durable artifacts nothing can rebuild.
+# aither_cli.backup._KEPT_CACHE_SUBDIRS: durable artifacts nothing can rebuild.
 KEPT_PROFILE_CACHE_SUBDIRS = frozenset({
     "images", "audio", "videos", "documents", "screenshots", "citations", "generated"})
 CHUNK = 1 << 20
@@ -100,8 +100,8 @@ ADVISORY_ROOTS = (SKILLS_ROOT,)
 # is reported, not failed. Derived from the migration source so a newly retired
 # var cannot drift out of this set; unreadable source retires nothing, which
 # keeps every .env change fatal.
-MIGRATION_SOURCE = Path(__file__).resolve().parents[3] / "hermes_cli" / "config_migrations.py"
-CONFIG_BACKUPS_SOURCE = Path(__file__).resolve().parents[3] / "hermes_cli" / "config_backups.py"
+MIGRATION_SOURCE = Path(__file__).resolve().parents[3] / "aither_cli" / "config_migrations.py"
+CONFIG_BACKUPS_SOURCE = Path(__file__).resolve().parents[3] / "aither_cli" / "config_backups.py"
 EMPTY_VALUE_DIGEST = hashlib.sha256(b"").hexdigest()[:12]
 # state.db tables whose row counts stand in for "the user's data is still here".
 # Counting rows rather than hashing bytes: a live SQLite file changes for
@@ -194,7 +194,7 @@ def _is_profile_cache(parts: list[str]) -> bool:
     Every entry under profiles/ is judged, so a profile's cache was, and its files
     move on an ordinary release: cache/schema_columns.json is keyed by a hash of the
     session schema and rewritten whenever a release changes that schema. Only
-    rebuildable entries are advisory. The subdirs hermes_cli/backup.py keeps because
+    rebuildable entries are advisory. The subdirs aither_cli/backup.py keeps because
     nothing can rebuild them (delivered media, the citations ledger) stay judged, as
     does the cache/ dir itself. *parts* is always ``profiles/<name>/...``: a
     --profiles-dir walk is keyed under the same prefix (see _walk_root).
@@ -314,7 +314,7 @@ def _const_positive_int(node: ast.AST | None) -> int | None:
 
 
 def config_backup_keep(source: Path | None = None) -> int | None:
-    """Retention cap (``DEFAULT_KEEP``) from ``hermes_cli/config_backups.py``.
+    """Retention cap (``DEFAULT_KEEP``) from ``aither_cli/config_backups.py``.
 
     Unreadable or unparseable source returns ``None``, keeping every deleted
     config backup fatal.

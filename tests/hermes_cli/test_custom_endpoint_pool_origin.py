@@ -19,14 +19,14 @@ BUILTIN = "sk-deepseek-builtin-0123456789"
 def client(_isolate_hermes_home):
     from starlette.testclient import TestClient
 
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
     c = TestClient(app)
     c.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN
     return c
 
 
 def _entry(name="myep", **fields):
-    from hermes_cli.config import load_config, save_config
+    from aither_cli.config import load_config, save_config
     cfg = load_config()
     cfg["providers"] = {name: {"name": name, "base_url": OLD, "model": "m", "models": {"m": {}}, **fields}}
     save_config(cfg)
@@ -38,13 +38,13 @@ def _move(client, name="myep", **extra):
 
 
 def _main_key(requested="custom:myep"):
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
     return str(resolve_runtime_provider(requested=requested).get("api_key"))
 
 
 def _bare_key_at_new():
-    from hermes_cli.config import load_config, save_config
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.config import load_config, save_config
+    from aither_cli.runtime_provider import resolve_runtime_provider
     cfg = load_config()
     cfg["model"] = {"provider": "custom", "base_url": NEW, "default": "m"}
     save_config(cfg)
@@ -109,8 +109,8 @@ def test_anthropic_oauth_token_is_bound_to_anthropic_even_with_a_proxy_entry(_is
     """The Anthropic browser login mints the token at Anthropic: a providers.anthropic proxy never gets it."""
     from types import SimpleNamespace
 
-    from hermes_cli.auth import PROVIDER_REGISTRY
-    from hermes_cli.auth_commands import auth_add_command
+    from aither_cli.auth import PROVIDER_REGISTRY
+    from aither_cli.auth_commands import auth_add_command
     _entry("anthropic")
     monkeypatch.setattr("agent.anthropic_credentials.run_hermes_oauth_login_pure",
                         lambda *_a, **_k: {"access_token": POOLED, "refresh_token": "r", "expires_at_ms": 4102444800000})
@@ -125,10 +125,10 @@ def test_openrouter_pkce_key_is_bound_to_openrouter_even_with_a_proxy_entry(_iso
     """The browser login mints the key at openrouter.ai: it is never the proxy's key."""
     from types import SimpleNamespace
 
-    from hermes_cli.auth_commands import auth_add_command
+    from aither_cli.auth_commands import auth_add_command
     from hermes_constants import OPENROUTER_BASE_URL
     _entry("openrouter")
-    monkeypatch.setattr("hermes_cli.auth._openrouter_pkce_login", lambda **_kw: {"api_key": POOLED})
+    monkeypatch.setattr("aither_cli.auth._openrouter_pkce_login", lambda **_kw: {"api_key": POOLED})
     auth_add_command(SimpleNamespace(provider="openrouter", auth_type="oauth", api_key=None,
                                      label="browser", timeout=None, no_browser=True))
     assert [r.get("base_url") for r in _stored_rows("openrouter")
@@ -180,7 +180,7 @@ def test_unrecorded_legacy_row_is_bound_by_the_move_guard_even_if_never_used(cli
 
 
 def test_builtin_seeded_row_never_follows_a_credential_less_moved_entry(client, monkeypatch):
-    from hermes_cli.config import save_env_value
+    from aither_cli.config import save_env_value
     _entry("deepseek", key_env="DEEPSEEK_API_KEY")
     save_env_value("DEEPSEEK_API_KEY", BUILTIN)
     monkeypatch.setenv("DEEPSEEK_API_KEY", BUILTIN)
@@ -199,7 +199,7 @@ def _add_row(key="myep", base_url=OLD):
 
 
 def _set(**sections):
-    from hermes_cli.config import load_config, save_config
+    from aither_cli.config import load_config, save_config
     cfg = load_config()
     cfg.update(sections)
     save_config(cfg)
@@ -292,7 +292,7 @@ def test_resolving_a_same_named_entry_never_moves_the_builtin_pool_to_the_entry_
     """A built-in's manual row with no recorded address belongs to the built-in's own address: a
     ``providers.deepseek`` proxy entry neither stamps it with the proxy URL nor sends it there."""
     from hermes_constants import get_hermes_home
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
     proxy = "https://proxy.example/v1"
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     (get_hermes_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {}, "credential_pool": {
@@ -329,7 +329,7 @@ def test_delegated_child_on_a_builtin_named_entry_leases_no_builtin_key(_isolate
                       "source": "manual", "access_token": POOLED}]}}), encoding="utf-8")
     _entry("deepseek", base_url=proxy, **({"key_env": key_env} if key_env else {}))
     _set(delegation={"provider": "deepseek", "model": "m"})
-    from hermes_cli.config import load_config
+    from aither_cli.config import load_config
     parent = SimpleNamespace(provider="openrouter", requested_provider="openrouter", base_url="", _credential_pool=None, model="m")
 
     creds = _resolve_delegation_credentials(load_config()["delegation"], parent)

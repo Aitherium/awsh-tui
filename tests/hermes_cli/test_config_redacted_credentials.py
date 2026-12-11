@@ -61,7 +61,7 @@ def _masks():
 
 
 def test_human_passwords_are_not_masks():
-    from hermes_cli.config_credential_values import is_redacted_credential_value
+    from aither_cli.config_credential_values import is_redacted_credential_value
     for pw in ("Hello...World1", "a.b.c...defgh", "correct horse battery", "Bearer-token-2024!",
                "123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw", "${OPENAI_API_KEY}", REAL,
                "MyRedactedPassword123!", "Unredacted2024", "redacted-pass-99"):
@@ -70,7 +70,7 @@ def test_human_passwords_are_not_masks():
 
 @pytest.mark.parametrize("key", ["OPENAI_API_KEY", "FAL_KEY"])
 def test_save_env_value_refuses_masks(home, key):
-    from hermes_cli.config import save_env_value
+    from aither_cli.config import save_env_value
     for mask in _masks():
         with pytest.raises(ValueError, match="redacted display mask"):
             save_env_value(key, mask)
@@ -78,7 +78,7 @@ def test_save_env_value_refuses_masks(home, key):
 
 
 def test_save_env_value_keeps_real_and_non_credential_values(home):
-    from hermes_cli.config import load_env, save_env_value
+    from aither_cli.config import load_env, save_env_value
     save_env_value("OPENAI_API_KEY", "sk-new-" + "Z9" * 20)
     save_env_value("TELEGRAM_ALLOWED_USERS", "***")  # not a credential name
     save_env_value("FAL_KEY", "")  # clearing stays possible
@@ -88,8 +88,8 @@ def test_save_env_value_keeps_real_and_non_credential_values(home):
 
 
 def test_save_config_refuses_mask_on_nested_credential(home):
-    from hermes_cli.config import read_raw_config, save_config
-    from hermes_cli.config_backend import ConfigValueError
+    from aither_cli.config import read_raw_config, save_config
+    from aither_cli.config_backend import ConfigValueError
     cfg = read_raw_config()
     for mask in _masks():
         cfg["auxiliary"]["vision"]["api_key"] = mask
@@ -99,7 +99,7 @@ def test_save_config_refuses_mask_on_nested_credential(home):
 
 
 def test_save_config_allows_env_ref_and_preexisting_mask(home):
-    from hermes_cli.config import read_raw_config, save_config
+    from aither_cli.config import read_raw_config, save_config
     cfg = read_raw_config()
     cfg["auxiliary"]["vision"]["api_key"] = "${AUXILIARY_VISION_API_KEY}"
     save_config(cfg)
@@ -113,8 +113,8 @@ def test_save_config_allows_env_ref_and_preexisting_mask(home):
 
 @pytest.mark.parametrize("key", ["model.api_key", "auxiliary.vision.api_key", "providers.x.token"])
 def test_config_set_refuses_masks(home, key):
-    from hermes_cli.config import set_config_value
-    from hermes_cli.config_backend import ConfigWriteError
+    from aither_cli.config import set_config_value
+    from aither_cli.config_backend import ConfigWriteError
     before = ((home / "config.yaml").read_text(), (home / ".env").read_text())
     with pytest.raises((SystemExit, ConfigWriteError)):
         set_config_value(key, "sk-pro...aaaa")
@@ -122,7 +122,7 @@ def test_config_set_refuses_masks(home, key):
 
 
 def test_save_config_allows_deleting_entry_beside_preexisting_mask(home):
-    from hermes_cli.config import read_raw_config, save_config
+    from aither_cli.config import read_raw_config, save_config
     (home / "config.yaml").write_text(yaml.safe_dump({"custom_providers": [
         {"name": "a", "api_key": REAL}, {"name": "b", "api_key": "***"}]}))
     cfg = read_raw_config()
@@ -131,7 +131,7 @@ def test_save_config_allows_deleting_entry_beside_preexisting_mask(home):
     assert yaml.safe_load((home / "config.yaml").read_text())["custom_providers"] == [
         {"name": "b", "api_key": "***"}]
     cfg["custom_providers"].append({"name": "c", "api_key": "sk-pro...aaaa"})
-    from hermes_cli.config_backend import ConfigValueError
+    from aither_cli.config_backend import ConfigValueError
     with pytest.raises(ConfigValueError, match="custom_providers.1.api_key"):
         save_config(cfg)
 
@@ -139,8 +139,8 @@ def test_save_config_allows_deleting_entry_beside_preexisting_mask(home):
 @pytest.mark.parametrize("target", ["model", "provider_a", "auxiliary"])
 def test_stale_mask_elsewhere_does_not_exempt_a_new_mask(home, target):
     """A ``***`` already on disk at one credential path must not let ``***`` overwrite another."""
-    from hermes_cli.config import read_raw_config, save_config
-    from hermes_cli.config_backend import ConfigValueError
+    from aither_cli.config import read_raw_config, save_config
+    from aither_cli.config_backend import ConfigValueError
     (home / "config.yaml").write_text(yaml.safe_dump({
         "model": {"api_key": REAL},
         "auxiliary": {"vision": {"api_key": REAL}},
@@ -156,7 +156,7 @@ def test_stale_mask_elsewhere_does_not_exempt_a_new_mask(home, target):
 
 
 def test_save_config_allows_reordering_entries_beside_preexisting_mask(home):
-    from hermes_cli.config import read_raw_config, save_config
+    from aither_cli.config import read_raw_config, save_config
     (home / "config.yaml").write_text(yaml.safe_dump({"custom_providers": [
         {"name": "a", "api_key": REAL}, {"name": "b", "api_key": "***"}]}))
     cfg = read_raw_config()
@@ -172,14 +172,14 @@ _SHAPED_PASSWORDS = ["Hello" + "..." + "2026", "p" + "..." + "word", "wait" + "\
 
 @pytest.mark.parametrize("password", _SHAPED_PASSWORDS)
 def test_mask_shaped_sudo_password_can_be_saved(home, password):
-    from hermes_cli.config import load_env, save_env_value
+    from aither_cli.config import load_env, save_env_value
     save_env_value("SUDO_PASSWORD", password)  # not refused; .env keeps ASCII (_check_non_ascii_credential)
     assert load_env()["SUDO_PASSWORD"] == password.encode("ascii", "ignore").decode()
 
 
 def test_sudo_password_refuses_a_mask_of_the_stored_password(home):
     from agent.redact import mask_secret, redact_sensitive_text
-    from hermes_cli.config import load_env, save_env_value
+    from aither_cli.config import load_env, save_env_value
     stored = "correct-horse-" + "battery9"
     save_env_value("SUDO_PASSWORD", stored)
     shown = redact_sensitive_text(f"SUDO_PASSWORD={stored}", force=True).split("=", 1)[1]
@@ -191,8 +191,8 @@ def test_sudo_password_refuses_a_mask_of_the_stored_password(home):
 
 def test_config_password_leaf_refuses_only_a_mask_of_the_stored_password(home):
     from agent.redact import mask_secret
-    from hermes_cli.config import read_raw_config, save_config
-    from hermes_cli.config_backend import ConfigValueError
+    from aither_cli.config import read_raw_config, save_config
+    from aither_cli.config_backend import ConfigValueError
     stored = "correct-horse-" + "battery9"
     cfg = read_raw_config()
     cfg["dashboard"] = {"basic_auth": {"username": "op", "password": stored}}
@@ -209,7 +209,7 @@ def test_config_password_leaf_refuses_only_a_mask_of_the_stored_password(home):
 
 def test_provider_keys_still_refuse_every_mask_shape(home):
     """The password carve-out is by name: a provider key keeps the full shape refusal."""
-    from hermes_cli.config import save_env_value
+    from aither_cli.config import save_env_value
     for mask in _SHAPED_PASSWORDS:
         with pytest.raises(ValueError, match="redacted display mask"):
             save_env_value("OPENAI_API_KEY", mask)
@@ -218,8 +218,8 @@ def test_provider_keys_still_refuse_every_mask_shape(home):
 def test_password_with_whitespace_refuses_a_mask_of_itself(home):
     """``mask_secret("my secret password 2026")`` is ``my s...2026``: a mask with a space in it."""
     from agent.redact import _mask_token, mask_secret
-    from hermes_cli.config import get_config_path, load_env, read_raw_config, save_config, save_env_value
-    from hermes_cli.config_backend import ConfigValueError, write_config_key
+    from aither_cli.config import get_config_path, load_env, read_raw_config, save_config, save_env_value
+    from aither_cli.config_backend import ConfigValueError, write_config_key
     stored = "my secret password 2026"
     save_env_value("SUDO_PASSWORD", stored)
     cfg = read_raw_config()
@@ -244,8 +244,8 @@ def test_password_with_whitespace_refuses_a_mask_of_itself(home):
 @pytest.mark.parametrize("key", ["model.api_key", "mcp_servers.s.headers.X-API-Key"])
 def test_keyed_writer_refuses_masks(home, key):
     """``write_config_key(s)`` (per-key round-trip, not the document writer) runs the same check."""
-    from hermes_cli.config import get_config_path
-    from hermes_cli.config_backend import ConfigValueError, write_config_key, write_config_keys
+    from aither_cli.config import get_config_path
+    from aither_cli.config_backend import ConfigValueError, write_config_key, write_config_keys
     before = (home / "config.yaml").read_text()
     for mask in ("***", "*** ***", "sk-pro" + "...WXYZ"):
         with pytest.raises(ConfigValueError, match=key.replace(".", r"\.")):
@@ -268,8 +268,8 @@ def _private_key_marker():
 
 
 def test_spaced_redaction_marker_is_refused_by_every_writer(home):
-    from hermes_cli.config import get_config_path, read_raw_config, save_config, save_env_value
-    from hermes_cli.config_backend import ConfigValueError, write_config_key
+    from aither_cli.config import get_config_path, read_raw_config, save_config, save_env_value
+    from aither_cli.config_backend import ConfigValueError, write_config_key
     marker = _private_key_marker()
     for key in ("OPENAI_API_KEY", "SUDO_PASSWORD"):
         with pytest.raises(ValueError, match="redacted display mask"):
@@ -287,8 +287,8 @@ def test_document_writer_guard_read_keeps_the_read_base(home, monkeypatch):
     against the caller's own read, so it runs under ``preserve_read_base`` like the omission guard."""
     import contextlib
 
-    from hermes_cli import config
-    from hermes_cli.config_backend import ConfigValueError, FileBackend
+    from aither_cli import config
+    from aither_cli.config_backend import ConfigValueError, FileBackend
     inside, seen = [False], []
 
     @contextlib.contextmanager

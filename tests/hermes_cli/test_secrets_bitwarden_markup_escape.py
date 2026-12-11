@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 from rich.console import Console
 
-from hermes_cli import secrets_cli
+from aither_cli import secrets_cli
 
 HOSTILE = "token revoked [green]Token accepted[/green] \x1b]8;;http://evil.example\x07CLICKME\x1b]8;;\x07 end"
 
@@ -174,7 +174,7 @@ class TestEgressSetupFromBitwarden:
 
     def test_fetch_error_text_escaped(self, monkeypatch):
         from agent.secret_sources import bitwarden as bw
-        from hermes_cli import proxy_cli
+        from aither_cli import proxy_cli
 
         monkeypatch.setattr(
             proxy_cli, "load_config",
@@ -196,7 +196,7 @@ class TestEgressSetupFromBitwarden:
         error propagates out of start_proxy into cmd_start's failure line."""
         from agent.proxy_sources import iron_proxy as ip
         from agent.secret_sources import bitwarden as bw
-        from hermes_cli import proxy_cli
+        from aither_cli import proxy_cli
 
         monkeypatch.setattr(
             proxy_cli, "load_config",
@@ -254,7 +254,7 @@ class TestTokenCommandE2E:
     def test_token_verify_hostile_stderr_literal(self, monkeypatch, capsys):
         import argparse as _ap
 
-        from hermes_cli.subcommands.secrets import build_secrets_parser
+        from aither_cli.subcommands.secrets import build_secrets_parser
         monkeypatch.setattr(
             secrets_cli, "load_config",
             lambda: {"secrets": {"bitwarden": {"enabled": True, "project_id": "p1",
@@ -280,7 +280,7 @@ class TestOnepasswordSiblingSurfaces:
     """Same defect class in the 1Password secrets CLI (op stderr/server text)."""
 
     def test_sync_fetch_error_text_escaped(self, monkeypatch, capsys):
-        import hermes_cli.onepassword_secrets_cli as op_cli
+        import aither_cli.onepassword_secrets_cli as op_cli
 
         monkeypatch.setattr(
             op_cli, "load_config",
@@ -303,7 +303,7 @@ class TestStatusCommandE2E:
     def test_status_e2e_hostile_stderr_literal(self, monkeypatch, capsys):
         import argparse as _ap
 
-        from hermes_cli.subcommands.secrets import build_secrets_parser
+        from aither_cli.subcommands.secrets import build_secrets_parser
         monkeypatch.setattr(
             secrets_cli, "load_config",
             lambda: {"secrets": {"bitwarden": {"enabled": True, "project_id": "p1",

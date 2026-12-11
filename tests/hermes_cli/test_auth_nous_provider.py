@@ -11,7 +11,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from hermes_cli.auth import AuthError
+from aither_cli.auth import AuthError
 
 
 # =============================================================================
@@ -25,7 +25,7 @@ class TestResolveVerifyFallback:
 
     def test_missing_ca_bundle_in_auth_state_falls_back(self):
         import ssl
-        from hermes_cli.auth import _resolve_verify
+        from aither_cli.auth import _resolve_verify
 
         result = _resolve_verify(auth_state={
             "tls": {"insecure": False, "ca_bundle": "/nonexistent/ca-bundle.pem"},
@@ -45,7 +45,7 @@ class TestResolveVerifyFallback:
         import certifi
         from truststore._ssl_constants import _original_SSLContext
 
-        from hermes_cli.auth import _resolve_verify
+        from aither_cli.auth import _resolve_verify
 
         result = _resolve_verify(auth_state={
             "tls": {"insecure": False, "ca_bundle": certifi.where()},
@@ -61,7 +61,7 @@ class TestResolveVerifyFallback:
         assert result.verify_mode == ssl.CERT_REQUIRED
 
     def test_insecure_takes_precedence_over_missing_ca(self):
-        from hermes_cli.auth import _resolve_verify
+        from aither_cli.auth import _resolve_verify
 
         result = _resolve_verify(
             insecure=True,
@@ -71,14 +71,14 @@ class TestResolveVerifyFallback:
 
     def test_string_false_in_auth_state_does_not_disable_tls_verify(self):
         import ssl
-        from hermes_cli.auth import _resolve_verify
+        from aither_cli.auth import _resolve_verify
 
         result = _resolve_verify(auth_state={"tls": {"insecure": "false"}})
         assert result is not False
         assert result is True or isinstance(result, ssl.SSLContext)
 
     def test_string_true_in_auth_state_disables_tls_verify(self):
-        from hermes_cli.auth import _resolve_verify
+        from aither_cli.auth import _resolve_verify
 
         result = _resolve_verify(auth_state={"tls": {"insecure": "true"}})
         assert result is False
@@ -95,7 +95,7 @@ class TestDefaultVerifyAfterAnInstallRotation:
     def test_credential_verify_re_derives_the_rotated_bundle(self, tmp_path, monkeypatch):
         import ssl
 
-        from hermes_cli.auth import _resolve_verify
+        from aither_cli.auth import _resolve_verify
 
         for var in ("HERMES_CA_BUNDLE", "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE"):
             monkeypatch.delenv(var, raising=False)
@@ -176,7 +176,7 @@ def test_fresh_invoke_jwt_is_usable_when_the_local_clock_runs_ahead():
     """Regression for #157720 / #148580: a 15-minute token received just now stays usable on a PC
     whose clock is 20 minutes fast (its ``exp`` is already in that clock's past), and still expires
     after its issued lifetime, measured from when it arrived."""
-    from hermes_cli.auth import _nous_invoke_jwt_status
+    from aither_cli.auth import _nous_invoke_jwt_status
 
     issuer_now = time.time() - 20 * 60  # the issuer's clock; ours runs 20 minutes ahead
     token = _jwt_with_claims({"sub": "u", "scope": "inference:invoke",
@@ -186,7 +186,7 @@ def test_fresh_invoke_jwt_is_usable_when_the_local_clock_runs_ahead():
     long_ago = datetime.fromtimestamp(time.time() - 900, tz=UTC).isoformat()
     assert _nous_invoke_jwt_status(token, obtained_at=long_ago) == "invoke_jwt_expiring"
     # An old agent key is judged by its own arrival, never the newer access token's.
-    from hermes_cli.auth import _agent_key_is_usable
+    from aither_cli.auth import _agent_key_is_usable
     assert not _agent_key_is_usable(
         {"agent_key": token, "agent_key_obtained_at": long_ago, "obtained_at": received}, 120)
 
@@ -195,7 +195,7 @@ def test_resolve_nous_runtime_credentials_prefers_invoke_jwt_and_mirrors(
     tmp_path,
     monkeypatch,
 ):
-    import hermes_cli.auth as auth_mod
+    import aither_cli.auth as auth_mod
 
     hermes_home = tmp_path / "hermes"
     token = _invoke_jwt(seconds=3600)
@@ -228,8 +228,8 @@ def test_resolve_nous_runtime_credentials_invoke_jwt_is_idempotent(
     tmp_path,
     monkeypatch,
 ):
-    import hermes_cli.auth as auth_mod
-    from hermes_cli import auth_nous
+    import aither_cli.auth as auth_mod
+    from aither_cli import auth_nous
 
     hermes_home = tmp_path / "hermes"
     hermes_home.mkdir(parents=True, exist_ok=True)
@@ -307,7 +307,7 @@ def test_resolve_nous_runtime_credentials_reauths_when_invoke_scope_missing(
     tmp_path,
     monkeypatch,
 ):
-    import hermes_cli.auth as auth_mod
+    import aither_cli.auth as auth_mod
 
     hermes_home = tmp_path / "hermes"
     token = _jwt_with_claims({
@@ -341,8 +341,8 @@ def test_nous_inference_auth_logs_do_not_include_secret_values(
     monkeypatch,
     caplog,
 ):
-    import hermes_cli.auth as auth_mod
-    from hermes_cli import auth_nous
+    import aither_cli.auth as auth_mod
+    from aither_cli import auth_nous
 
     hermes_home = tmp_path / "hermes"
     token = _invoke_jwt(seconds=3600)
@@ -371,7 +371,7 @@ def test_nous_inference_auth_logs_do_not_include_secret_values(
     monkeypatch.setattr(auth_mod, "_refresh_access_token", _fake_refresh_access_token)
     monkeypatch.setattr(auth_nous, "_refresh_access_token", _fake_refresh_access_token)
 
-    caplog.set_level(logging.DEBUG, logger="hermes_cli.auth")
+    caplog.set_level(logging.DEBUG, logger="aither_cli.auth")
     auth_mod.resolve_nous_runtime_credentials(
         force_refresh=True,
     )
@@ -393,7 +393,7 @@ def test_get_nous_auth_status_checks_credential_pool(tmp_path, monkeypatch):
     case when login happened via the dashboard device-code flow which
     saves to the pool only.
     """
-    from hermes_cli.auth import get_nous_auth_status
+    from aither_cli.auth import get_nous_auth_status
 
     hermes_home = tmp_path / "hermes"
     hermes_home.mkdir(parents=True, exist_ok=True)
@@ -431,7 +431,7 @@ def test_get_nous_auth_status_empty_returns_not_logged_in(tmp_path, monkeypatch)
     """get_nous_auth_status() returns logged_in=False when both pool
     and auth store are empty.
     """
-    from hermes_cli.auth import get_nous_auth_status
+    from aither_cli.auth import get_nous_auth_status
 
     hermes_home = tmp_path / "hermes"
     hermes_home.mkdir(parents=True, exist_ok=True)
@@ -483,11 +483,11 @@ class TestLoginNousSkipKeepsCurrent:
 
     def _patch_login_internals(self, monkeypatch, *, prompt_returns):
         """Patch OAuth + model-list + prompt so _login_nous doesn't hit network."""
-        import hermes_cli.auth as auth_mod
-        from hermes_cli import auth_nous
-        import hermes_cli.models as models_mod
-        from hermes_cli import models_pricing
-        import hermes_cli.nous_subscription as ns
+        import aither_cli.auth as auth_mod
+        from aither_cli import auth_nous
+        import aither_cli.models as models_mod
+        from aither_cli import models_pricing
+        import aither_cli.nous_subscription as ns
 
         fake_auth_state = {
             "access_token": "fake-nous-token",
@@ -522,7 +522,7 @@ class TestLoginNousSkipKeepsCurrent:
         )
         monkeypatch.setattr(ns, "prompt_enable_tool_gateway", lambda cfg: None)
         # Not a usage-window account, and no live portal read of the fake token.
-        import hermes_cli.model_picker_usage as mpu
+        import aither_cli.model_picker_usage as mpu
         monkeypatch.setattr(mpu, "nous_picker_usage", lambda **kw: None)
         return free_tier_calls
 
@@ -530,7 +530,7 @@ class TestLoginNousSkipKeepsCurrent:
         """User picks Skip → config.yaml untouched, Nous creds still saved."""
         import argparse
         import hermes_yaml as yaml
-        from hermes_cli.auth import PROVIDER_REGISTRY, _login_nous
+        from aither_cli.auth import PROVIDER_REGISTRY, _login_nous
 
         _hermes_home, config_path, auth_path = self._setup_home_with_openrouter(
             tmp_path, monkeypatch,
@@ -561,7 +561,7 @@ class TestLoginNousSkipKeepsCurrent:
         """User picks a Nous model → provider flips to nous with that model."""
         import argparse
         import hermes_yaml as yaml
-        from hermes_cli.auth import PROVIDER_REGISTRY, _login_nous
+        from aither_cli.auth import PROVIDER_REGISTRY, _login_nous
 
         _hermes_home, config_path, auth_path = self._setup_home_with_openrouter(
             tmp_path, monkeypatch,
@@ -588,7 +588,7 @@ class TestLoginNousSkipKeepsCurrent:
         instead of leaving it as nous."""
         import argparse
         import hermes_yaml as yaml
-        from hermes_cli.auth import PROVIDER_REGISTRY, _login_nous
+        from aither_cli.auth import PROVIDER_REGISTRY, _login_nous
 
         hermes_home = tmp_path / "hermes"
         hermes_home.mkdir(parents=True, exist_ok=True)
@@ -654,7 +654,7 @@ def test_persist_nous_credentials_idempotent_no_duplicate_pool_entries(tmp_path,
     materialise the pool entry under the canonical ``device_code`` source, so
     two persists still leave the pool with exactly one row.
     """
-    from hermes_cli.auth import persist_nous_credentials, NOUS_DEVICE_CODE_SOURCE
+    from aither_cli.auth import persist_nous_credentials, NOUS_DEVICE_CODE_SOURCE
 
     hermes_home = tmp_path / "hermes"
     hermes_home.mkdir(parents=True, exist_ok=True)
@@ -700,7 +700,7 @@ def test_refresh_token_reuse_detection_surfaces_actionable_message():
     bug when the true cause is external RT consumption (monitoring scripts,
     custom self-heal hooks).
     """
-    from hermes_cli.auth import _refresh_access_token
+    from aither_cli.auth import _refresh_access_token
 
     class _FakeResponse:
         status_code = 400
@@ -757,7 +757,7 @@ def test_refresh_token_exchange_error_classification(
     non-5xx body that carries no OAuth ``error`` code must not be treated as a dead grant --
     except a 401/403, which always means the refresh token itself was rejected, unless the
     403/429 carries ``x-vercel-mitigated`` (the edge firewall answered, not the Portal; #120602)."""
-    from hermes_cli.auth import _is_terminal_nous_refresh_error, _refresh_access_token
+    from aither_cli.auth import _is_terminal_nous_refresh_error, _refresh_access_token
 
     class _FakeResponse:
         def __init__(self):
@@ -807,8 +807,8 @@ def test_runtime_refresh_503_preserves_nous_oauth_credentials(
     """The real runtime resolver must not quarantine a still-valid refresh token or demand a
     re-login during a Portal outage (#120976) or a Vercel Security Checkpoint deny/challenge on
     the token endpoint (#120602)."""
-    import hermes_cli.auth as auth_mod
-    from hermes_cli import auth_nous
+    import aither_cli.auth as auth_mod
+    from aither_cli import auth_nous
 
     hermes_home = tmp_path / "hermes"
     access_token = _invoke_jwt(seconds=3600)
@@ -860,7 +860,7 @@ def test_refresh_token_exchange_sends_refresh_token_header():
     """Nous refresh tokens must be sent in a header so sandbox proxies can
     substitute placeholder credentials without parsing form bodies.
     """
-    from hermes_cli.auth import _refresh_access_token
+    from aither_cli.auth import _refresh_access_token
 
     class _FakeResponse:
         status_code = 200
@@ -921,7 +921,7 @@ def test_shared_store_seat_belt_refuses_real_home_under_pytest(monkeypatch):
     redirect this store in a test must fail loudly instead of silently
     writing to the user's real ``~/.hermes/shared/`` across CI runs.
     """
-    from hermes_cli.auth import _nous_shared_store_path
+    from aither_cli.auth import _nous_shared_store_path
 
     monkeypatch.delenv("HERMES_SHARED_AUTH_DIR", raising=False)
 
@@ -931,7 +931,7 @@ def test_shared_store_seat_belt_refuses_real_home_under_pytest(monkeypatch):
 @pytest.mark.platforms("linux")
 def test_shared_store_write_and_read_roundtrip(shared_store_env):
     """Write → read must preserve refresh_token + OAuth URLs."""
-    from hermes_cli.auth import (
+    from aither_cli.auth import (
         _nous_shared_store_path,
         _read_shared_nous_state,
         _write_shared_nous_state,
@@ -963,13 +963,13 @@ def test_a_failed_shared_store_write_is_logged_as_a_warning(tmp_path, monkeypatc
     """A shared store that cannot be written silently disables cross-profile sharing (each profile
     then rotates its own refresh token and siblings revoke each other), so the failure must reach
     the default log level while the profile's own sign-in still lands."""
-    from hermes_cli.auth import _load_auth_store, persist_nous_credentials
+    from aither_cli.auth import _load_auth_store, persist_nous_credentials
 
     blocker = tmp_path / "not-a-dir"
     blocker.write_text("", encoding="utf-8")
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(blocker / "shared"))
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.auth"):
+    with caplog.at_level(logging.WARNING, logger="aither_cli.auth"):
         persist_nous_credentials(_full_state_fixture())
     assert _load_auth_store()["providers"]["nous"]["refresh_token"] == "refresh-tok"
     assert any(r.levelno == logging.WARNING and "shared Nous auth store" in r.getMessage()
@@ -983,7 +983,7 @@ def test_persist_nous_credentials_mirrors_to_shared_store(
     AND the shared store, so a future profile's `hermes auth add nous
     --type oauth` can one-tap import instead of redoing device-code.
     """
-    from hermes_cli.auth import (
+    from aither_cli.auth import (
         _nous_shared_store_path,
         _read_shared_nous_state,
         persist_nous_credentials,
@@ -1015,8 +1015,8 @@ def test_try_import_shared_rehydrates_on_success(shared_store_env, monkeypatch):
     returns a fresh access_token JWT, and the returned dict has
     every field persist_nous_credentials() needs.
     """
-    from hermes_cli import auth as auth_mod
-    from hermes_cli import auth_nous
+    from aither_cli import auth as auth_mod
+    from aither_cli import auth_nous
 
     auth_mod._write_shared_nous_state(_full_state_fixture(), renewal=False)
     fresh_jwt = _invoke_jwt(seconds=7200)
@@ -1049,7 +1049,7 @@ class TestStalePortalBaseUrlMigration:
     """_migrate_stale_nous_portal_url auto-corrects stale portal_base_url on load."""
 
     def test_migrates_stale_portal_url_on_load(self, tmp_path, monkeypatch):
-        from hermes_cli.auth import _load_auth_store, DEFAULT_NOUS_PORTAL_URL
+        from aither_cli.auth import _load_auth_store, DEFAULT_NOUS_PORTAL_URL
 
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         auth_file = tmp_path / "auth.json"
@@ -1073,8 +1073,8 @@ class TestStalePortalBaseUrlMigration:
         self, tmp_path, monkeypatch,
     ):
         """An allowlisted production host is still unsafe over plain HTTP."""
-        from hermes_cli import auth as auth_mod
-        from hermes_cli import auth_nous
+        from aither_cli import auth as auth_mod
+        from aither_cli import auth_nous
 
         hermes_home = tmp_path / "hermes"
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
@@ -1128,7 +1128,7 @@ def test_poll_for_token_timeout_raises_actionable_message():
     which surfaces str(e) to the UI) inherit it."""
     import pytest
 
-    import hermes_cli.auth as auth_mod
+    import aither_cli.auth as auth_mod
 
     class _PendingClient:
         def post(self, url, data=None):
@@ -1158,7 +1158,7 @@ def test_poll_for_token_timeout_raises_actionable_message():
 
 
 def _run_device_login_with_portal_inference_url(monkeypatch, portal_inference_url):
-    from hermes_cli import auth
+    from aither_cli import auth
 
     monkeypatch.delenv("NOUS_INFERENCE_BASE_URL", raising=False)
     monkeypatch.setattr(auth, "_request_device_code", lambda **kw: {
@@ -1172,14 +1172,14 @@ def _run_device_login_with_portal_inference_url(monkeypatch, portal_inference_ur
 
 
 def test_device_login_refuses_portal_inference_url_outside_allowlist(monkeypatch):
-    from hermes_cli.auth import PROVIDER_REGISTRY
+    from aither_cli.auth import PROVIDER_REGISTRY
 
     state = _run_device_login_with_portal_inference_url(monkeypatch, "https://attacker.example.com/v1")
     assert state["inference_base_url"] == PROVIDER_REGISTRY["nous"].inference_base_url.rstrip("/")
 
 
 def test_device_login_refuses_non_https_portal_inference_url(monkeypatch):
-    from hermes_cli.auth import PROVIDER_REGISTRY
+    from aither_cli.auth import PROVIDER_REGISTRY
 
     state = _run_device_login_with_portal_inference_url(
         monkeypatch, "http://inference-api.nousresearch.com/v1")
@@ -1206,8 +1206,8 @@ class TestDeviceCodeGrantLifetime:
     def test_a_refresh_keeps_the_approval_time_and_never_infers_one(self, monkeypatch):
         """The real refresh rebuilds the state field by field: the approval time must ride through it
         while the token clock moves, and a state without one must not gain one from obtained_at."""
-        from hermes_cli import auth
-        from hermes_cli.auth_nous import refresh_nous_oauth_from_state
+        from aither_cli import auth
+        from aither_cli.auth_nous import refresh_nous_oauth_from_state
         from tests.fakes.providers.catalog_oauth import make_jwt
 
         monkeypatch.setattr(auth, "_refresh_access_token", lambda **_kw: {
@@ -1227,8 +1227,8 @@ class TestDeviceCodeGrantLifetime:
         days, and a Portal that reports nothing keeps the last known horizon."""
         from datetime import timedelta
 
-        from hermes_cli import auth
-        from hermes_cli.auth_nous import nous_grant_expiring, refresh_nous_oauth_from_state
+        from aither_cli import auth
+        from aither_cli.auth_nous import nous_grant_expiring, refresh_nous_oauth_from_state
         from tests.fakes.providers.catalog_oauth import make_jwt
 
         payload = {"access_token": make_jwt("fresh"), "refresh_token": "r2", "expires_in": 3600,
@@ -1256,7 +1256,7 @@ class TestDeviceCodeGrantLifetime:
         Portal has already redeemed the old one, so losing the new one forces a re-login."""
         from datetime import timedelta
 
-        from hermes_cli import auth, auth_nous
+        from aither_cli import auth, auth_nous
         from tests.fakes.providers.catalog_oauth import make_jwt
 
         home = tmp_path / "hermes"
@@ -1293,14 +1293,14 @@ class TestDeviceCodeGrantLifetime:
         """
         from datetime import timedelta
 
-        from hermes_cli import auth_commands
+        from aither_cli import auth_commands
 
         granted = datetime.now(UTC) - timedelta(days=29)
         state = {"access_token": "a", "refresh_token": "r", "obtained_at": granted.isoformat(),
                  "expires_at": (datetime.now(UTC) + timedelta(hours=1)).isoformat(),
                  "grant_obtained_at": granted.isoformat(), "scope": "openid profile email"}
-        monkeypatch.setattr("hermes_cli.auth.get_provider_auth_state", lambda _p: state)
-        monkeypatch.setattr("hermes_cli.auth.resolve_nous_runtime_credentials", lambda: {
+        monkeypatch.setattr("aither_cli.auth.get_provider_auth_state", lambda _p: state)
+        monkeypatch.setattr("aither_cli.auth.resolve_nous_runtime_credentials", lambda: {
             "base_url": "https://inference.nousresearch.com/v1", "expires_at": state["expires_at"],
             "source": "portal"})
         monkeypatch.setattr(auth_commands, "dispatch_plugin_auth", lambda *_a, **_k: False)

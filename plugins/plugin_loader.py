@@ -170,7 +170,7 @@ def read_plugin_choice(*selection_key: str, builtin: frozenset = frozenset()) ->
     when one was kept, else as the defaults; only a read that raises means nothing is selected,
     enabled or disabled."""
     try:
-        from hermes_cli.config import cfg_get, load_config_readonly
+        from aither_cli.config import cfg_get, load_config_readonly
 
         config = load_config_readonly()
         selected = cfg_get(config, *selection_key) if selection_key else ""
@@ -198,8 +198,8 @@ def describe_without_import(name: str, plugin_dir: Path) -> tuple[str, str, bool
 def enable_command(name: str) -> str:
     """``plugins enable`` for the active home from any shell, so HERMES_HOME names that home. A
     profile-shaped HERMES_HOME already beats the sticky profile; any other home needs ``-p default``,
-    which resolves to HERMES_HOME itself (:func:`hermes_cli.profiles.profile_root_for_env_home`)."""
-    from hermes_cli.profiles import profile_root_for_env_home
+    which resolves to HERMES_HOME itself (:func:`aither_cli.profiles.profile_root_for_env_home`)."""
+    from aither_cli.profiles import profile_root_for_env_home
     from hermes_constants import get_hermes_home
     home = get_hermes_home()
     selector = "" if profile_root_for_env_home(str(home), home) != home else "-p default "
@@ -262,7 +262,7 @@ def load_plugin_module(module_name: str, plugin_dir: Path, *, parents: tuple[str
     if not init_file.exists():
         return None
     if synthetic_namespace:  # user code: never imported in-process under plugins.isolation: host
-        from hermes_cli.plugin_isolation import in_process_import_refusal
+        from aither_cli.plugin_isolation import in_process_import_refusal
         refusal = in_process_import_refusal(f"plugin {plugin_dir.name!r} (loaded as {module_name})")
         if refusal:
             logger.warning("%s", refusal)

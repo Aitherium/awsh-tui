@@ -127,7 +127,7 @@ def test_a_full_temporary_volume_is_neither_healthy_nor_damage(cjk_db, monkeypat
     """The probe judges a copy of the store; a copy that does not fit says nothing either way about the store."""
     import argparse
 
-    from hermes_cli import sessions_cmd
+    from aither_cli import sessions_cmd
 
     before = _store_snapshot(cjk_db)
 

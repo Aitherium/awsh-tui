@@ -34,8 +34,8 @@ def test_sealed_snapshot_excludes_contributors_tree(tmp_path):
     subprocess.run(["git", "init", "-q", str(repo)], check=True)
     (repo / "contributors/emails").mkdir(parents=True)
     (repo / "contributors/emails/someone@example.test").write_text("someone\n", encoding="utf-8")
-    (repo / "hermes_cli").mkdir()
-    (repo / "hermes_cli/main.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (repo / "aither_cli").mkdir()
+    (repo / "aither_cli/main.py").write_text("VALUE = 1\n", encoding="utf-8")
     (repo / "scripts/whatsapp-bridge").mkdir(parents=True)
     (repo / "scripts/whatsapp-bridge/bridge.js").write_text("// bridge\n", encoding="utf-8")
     subprocess.run([*git, "add", "."], cwd=repo, check=True, capture_output=True)
@@ -45,7 +45,7 @@ def test_sealed_snapshot_excludes_contributors_tree(tmp_path):
     snapshot(repo, "HEAD", destination, exclude=INERT_SNAPSHOT_DIRS)
 
     assert not (destination / "contributors").exists()
-    assert (destination / "hermes_cli/main.py").is_file()
+    assert (destination / "aither_cli/main.py").is_file()
     assert (destination / "scripts/whatsapp-bridge/bridge.js").is_file()
     # Source checkout is never mutated by snapshotting.
     assert (repo / "contributors/emails/someone@example.test").is_file()

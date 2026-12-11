@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from hermes_cli.update_downgrade_guard import _RUNTIME_SCHEMA_MARKER
+from aither_cli.update_downgrade_guard import _RUNTIME_SCHEMA_MARKER
 from persistence.sqlite import _schema, _schema_ddl
 
 

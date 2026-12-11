@@ -1,7 +1,7 @@
 """Native-root CLI enable-command tests for parked memory providers."""
 import pytest
 
-from tests.hermes_cli.test_web_memory_provider_storage import (
+from tests.aither_cli.test_web_memory_provider_storage import (
     _NATIVE,
     _NATIVE_WORK,
     run_enable_command_case,

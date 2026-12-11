@@ -18,7 +18,7 @@ import pytest
 
 from agent.secret_scope import set_multiplex_active
 from gateway.config import Platform, load_gateway_config
-from hermes_cli.plugins import discover_plugins
+from aither_cli.plugins import discover_plugins
 
 
 @pytest.fixture(autouse=True)
@@ -105,7 +105,7 @@ def test_secondary_reads_own_yaml_and_never_the_launch_env(homes, monkeypatch):
 def test_explicit_env_beats_yaml_for_the_owning_profile(homes, monkeypatch):
     """Single-profile / owning-profile contract: a ``.env`` DISCORD_ALLOW_MENTION_EVERYONE=false beats
     ``everyone: true`` and TELEGRAM_REACTIONS=true beats the stock ``reactions: false`` (#109032)."""
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
     launch, _ = homes
     monkeypatch.setattr(env_loader, "_LOADED_DOTENV_KEYS", {"DISCORD_ALLOW_MENTION_EVERYONE", "TELEGRAM_REACTIONS"})
     (launch / "config.yaml").write_text(

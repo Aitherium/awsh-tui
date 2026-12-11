@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.config_strict_read as strict_read_mod
-from hermes_cli.config import require_readable_config_before_write
-from hermes_cli.config_strict_read import _STRICT_READ_CACHE
+import aither_cli.config_strict_read as strict_read_mod
+from aither_cli.config import require_readable_config_before_write
+from aither_cli.config_strict_read import _STRICT_READ_CACHE
 from utils import RACY_MTIME_WINDOW_NS
 
 _CONFIG = "model:\n  default: my-org/custom-model\n"
@@ -124,7 +124,7 @@ def test_a_lenient_read_of_a_non_mapping_root_does_not_open_the_write_guard(tmp_
     """The effective loader caches a non-mapping root as ``{}`` in the shared raw cache; the
     guard keeps its own cache, so a write after that read is still refused rather than
     replacing the file with the caller's partial mapping."""
-    from hermes_cli.config_effective import load_user_config_effective
+    from aither_cli.config_effective import load_user_config_effective
 
     path = tmp_path / "config.yaml"
     _write_config(path, "- just\n- a list\n")

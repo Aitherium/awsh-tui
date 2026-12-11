@@ -31,7 +31,7 @@ async def bot_chat(tmp_path, monkeypatch):
     from gateway.session_authority import initialize_session_authority
     from gateway.session_local import create_local_session
     from gateway.session_local_title import title_new_session
-    from hermes_cli.plugin_session import turn_origin
+    from aither_cli.plugin_session import turn_origin
 
     monkeypatch.setenv('HERMES_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda *_a: {'platform_toolsets': {'cli': []}})
@@ -143,7 +143,7 @@ class _SteeredAgent:
         self.tools = []
 
     def run_conversation(self, message, conversation_history=None, task_id=None, **_kw):
-        from hermes_cli.plugin_session import turn_origin
+        from aither_cli.plugin_session import turn_origin
         type(self).calls.append((message.rsplit("] ", 1)[-1], turn_origin()))
         result = {"final_response": "ok", "messages": [], "api_calls": 1}
         if len(type(self).calls) == 1:
@@ -169,7 +169,7 @@ def _wake():
 async def test_a_follow_up_after_a_wake_reads_its_own_origin(monkeypatch, tmp_path, queued):
     """The late /steer runs as the next turn: the person's text, not the wake's. A message queued
     behind the wake (/queue) reads its own event either way."""
-    from hermes_cli.plugin_session import turn_origin
+    from aither_cli.plugin_session import turn_origin
     _SteeredAgent.calls, _SteeredAgent.first = [], {"pending_steer": "typed after last tool"}
     _install_fake_agent(monkeypatch, tmp_path, _SteeredAgent)
     adapter = HookRecordingAdapter()
@@ -220,7 +220,7 @@ async def test_a_restart_resume_of_an_interrupted_turn_reads_no_origin(named):
     the adapter hands on reads ``None``. The ``named`` case shows the same path keeps an origin a
     producer did set."""
     from gateway.session_context import clear_session_vars, set_session_vars
-    from hermes_cli.plugin_session import turn_origin
+    from aither_cli.plugin_session import turn_origin
     adapter = HookRecordingAdapter()
     runner = _make_runner(adapter)
     seen = []

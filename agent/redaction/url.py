@@ -22,7 +22,7 @@ from agent import redact
 from agent import redact_secret_sources as _sources
 from agent import redact_vault_values as _vault
 from agent import secret_scope
-from hermes_cli.profile_env import load_env_file
+from aither_cli.profile_env import load_env_file
 
 # ``scheme://authority`` (group 1) then the path: the authority ends at ``/``, ``?`` or
 # ``#`` (urlsplit's split, which reads a ``\`` as authority so ``…\@host`` counts as userinfo) and

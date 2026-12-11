@@ -131,7 +131,7 @@ def test_build_failing_with_nous_auth_error_surfaces_oauth_auth_on_turn(monkeypa
     """When standalone tui_gateway fails agent init because Nous is signed out, both the init error
     (validated through the real _emit / ErrorPayload wire contract) and a subsequent turn refusal
     carry the OAuth auth surface instead of generic agent_init_failed."""
-    from hermes_cli.auth import AuthError
+    from aither_cli.auth import AuthError
     from tui_gateway import entry
 
     monkeypatch.setattr(server.threading, "Thread", _InlineThread)
@@ -184,7 +184,7 @@ def test_build_failing_with_nous_auth_error_surfaces_oauth_auth_on_turn(monkeypa
 def test_agent_error_surface_clears_on_rebuild_and_non_auth_failure(monkeypatch, tmp_path):
     """A stale OAuth error_surface from an earlier failed build must be cleared on restart and
     replaced with None when a subsequent build fails for a non-auth reason."""
-    from hermes_cli.auth import AuthError
+    from aither_cli.auth import AuthError
     from tui_gateway import entry
 
     emitted = _turn_env(monkeypatch, tmp_path)

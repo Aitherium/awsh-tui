@@ -2,7 +2,7 @@
 
 import argparse
 
-from hermes_cli.subcommands.computer_use_screen import build_screen_parser
+from aither_cli.subcommands.computer_use_screen import build_screen_parser
 import pytest
 
 

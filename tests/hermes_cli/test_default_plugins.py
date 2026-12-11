@@ -11,10 +11,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.left_core_migration import homes as lcm_homes
-from hermes_cli.left_core_migration import migrate as lcm_migrate
-from hermes_cli import default_plugins
-from hermes_cli.plugin_catalog import entry_from_mapping
+from aither_cli.left_core_migration import homes as lcm_homes
+from aither_cli.left_core_migration import migrate as lcm_migrate
+from aither_cli import default_plugins
+from aither_cli.plugin_catalog import entry_from_mapping
 
 
 def _entry(name: str, tier: str = "official"):
@@ -71,7 +71,7 @@ def test_the_default_retry_enables_the_left_core_migrators_tree_in_place(tmp_pat
         def install(name, discard=None):
             discards.append(discard)
             if discard is not None:  # the real remove path, as the installer runs it
-                from hermes_cli.plugins_cmd_remove import _remove_plugin_core
+                from aither_cli.plugins_cmd_remove import _remove_plugin_core
                 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
                 token = set_hermes_home_override(h)
                 try:
@@ -251,7 +251,7 @@ def test_a_home_that_turned_lazy_installs_off_fetches_nothing(tmp_path, installs
 
 def test_an_owed_boot_step_stays_owed_until_it_succeeds(tmp_path, monkeypatch):
     """An owed step that raises on a retry is still owed; only a success clears it."""
-    from hermes_cli import boot_bootstrap, post_update
+    from aither_cli import boot_bootstrap, post_update
     monkeypatch.setattr(boot_bootstrap, "current_install_identity", lambda root: "a" * 40)
     script = iter([{"ok": True, "owed": True}, OSError("profiles dir unreadable"), {"ok": True}])
 
@@ -291,12 +291,12 @@ def test_a_new_home_or_a_failed_pass_unsettles_the_revision(tmp_path, monkeypatc
     """@BearHuddleston's review patch on #154858."""
     import subprocess
 
-    import hermes_cli.plugin_catalog
+    import aither_cli.plugin_catalog
     import pm.plugins_state
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     monkeypatch.setattr(default_plugins, "_identity", lambda: "rev-1")
     live: list = [None]  # the live catalog is unreadable until the first pass
-    monkeypatch.setattr(hermes_cli.plugin_catalog, "fetch_live_catalog", lambda **kwargs: live[0])
+    monkeypatch.setattr(aither_cli.plugin_catalog, "fetch_live_catalog", lambda **kwargs: live[0])
     entries = [_entry("accent-picker")]
     monkeypatch.setattr(default_plugins, "default_entries", lambda: list(entries))
     homes = [tmp_path / "home"]
@@ -341,7 +341,7 @@ def test_a_new_home_or_a_failed_pass_unsettles_the_revision(tmp_path, monkeypatc
 def test_default_entries_keep_the_tier_and_platform_rules(monkeypatch):
     import dataclasses
 
-    import hermes_cli.plugin_catalog as catalog
+    import aither_cli.plugin_catalog as catalog
     from hermes_platform.host.facts import os_family
     elsewhere = "linux" if os_family() == "win32" else "windows"
     entries = [_entry("here"), dataclasses.replace(_entry("merged"), tier="community"),
@@ -354,8 +354,8 @@ def test_a_platform_core_still_bundles_is_not_a_default_until_core_drops_it(tmp_
     """Its plugin stands down on such a core, so a default install would only fetch an inert copy."""
     import dataclasses
 
-    import hermes_cli.plugin_catalog as catalog
-    from hermes_cli import plugins
+    import aither_cli.plugin_catalog as catalog
+    from aither_cli import plugins
     bundled = tmp_path / "plugins" / "platforms" / "weixin"
     bundled.mkdir(parents=True)
     (bundled / "__init__.py").write_text("", encoding="utf-8")
@@ -415,7 +415,7 @@ def test_a_retry_that_removed_our_leftover_and_then_failed_stays_owed(tmp_path, 
         def install(name, discard=None):
             attempts.append(name)
             if discard is not None:  # the real remove path, as the installer runs it
-                from hermes_cli.plugins_cmd_remove import _remove_plugin_core
+                from aither_cli.plugins_cmd_remove import _remove_plugin_core
                 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
                 token = set_hermes_home_override(h)
                 try:
@@ -444,7 +444,7 @@ def test_a_version_spec_default_is_a_default_only_on_the_hermes_it_names(monkeyp
     """``default: ">=0.23.6"``: a plugin that becomes a default on the first release without its core copy. Cores
     before this field read only ``default: true``, so they skip it too (the reason the field is a spec, not a second
     key those cores would ignore). The verdict is requires_hermes's: an unknown version (a local build) passes."""
-    from hermes_cli import plugins_manifest
+    from aither_cli import plugins_manifest
     monkeypatch.setattr(plugins_manifest, "running_hermes_version", lambda: running)
     entry = entry_from_mapping({"name": "weixin", "repo": "https://github.com/NousResearch/hermes-official-plugins",
                                 "sha": "a" * 40, "description": "d", "maintainer": "NousResearch",
@@ -503,7 +503,7 @@ def test_windows_wait_out_other_pass_waits_for_mandatory_byte_lock(tmp_path, mon
     child = subprocess.Popen(
         [sys.executable, "-I", "-B", "-c", (
             f"import sys, time; from pathlib import Path; sys.path.insert(0, {str(checkout)!r})\n"
-            "from hermes_cli.default_plugins import installer_lock\n"
+            "from aither_cli.default_plugins import installer_lock\n"
             "with installer_lock(30):\n"
             "    print('LOCKED', flush=True)\n"
             "    deadline = time.monotonic() + 10\n"

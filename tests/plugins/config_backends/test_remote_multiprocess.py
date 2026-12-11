@@ -18,7 +18,7 @@ REPO = Path(__file__).resolve().parents[3]
 READ_SNIPPET = """
 import json, sys
 import {module}
-from hermes_cli.config import load_config
+from aither_cli.config import load_config
 print("RESULT=" + json.dumps(load_config()["display"]["personality"]))
 """
 
@@ -52,7 +52,7 @@ def _result(proc):
 def test_cli_gateway_and_dashboard_share_the_remote_config(plane_env):
     plane, env, home = plane_env
 
-    cli = _run([sys.executable, "-m", "hermes_cli.main", "config", "set", "display.personality", "pirate"], env)
+    cli = _run([sys.executable, "-m", "aither_cli.main", "config", "set", "display.personality", "pirate"], env)
     assert cli.returncode == 0, cli.stderr[-3000:]
     assert plane.profile("default")["values"] == {"display": {"personality": "pirate"}}
 
@@ -71,14 +71,14 @@ def test_cli_gateway_and_dashboard_share_the_remote_config(plane_env):
 def test_process_exits_non_zero_when_plane_is_down(plane_env, monkeypatch):
     plane, env, _home = plane_env
     plane.fail_status = 403  # a refusal is not retried, so this is fast
-    proc = _run([sys.executable, "-m", "hermes_cli.main", "config", "get", "display.personality"], env)
+    proc = _run([sys.executable, "-m", "aither_cli.main", "config", "get", "display.personality"], env)
     assert proc.returncode != 0
     assert "Hermes does not start without its remote config" in proc.stderr
     assert "concise" not in proc.stdout  # no default or cached value was served
 
 
 def test_first_config_read_before_dotenv_uses_the_dotenv_deployment(plane_env, tmp_path):
-    """F4: ``hermes_cli.config`` reads config at import time, before ``load_hermes_dotenv`` runs
+    """F4: ``aither_cli.config`` reads config at import time, before ``load_hermes_dotenv`` runs
     (main.py imports it first). The selector is in the process env; the plane URL and credential
     are in the home's .env and the instance id only in the managed .env. That first read must
     already select, address and authenticate from that whole deployment."""
@@ -92,10 +92,10 @@ def test_first_config_read_before_dotenv_uses_the_dotenv_deployment(plane_env, t
         env.pop(name, None)
     env.update(HERMES_CONFIG_BACKEND="remote", HERMES_MANAGED_DIR=str(managed))
     code = ("import json\n"
-            "import hermes_cli.config\n"
-            "from hermes_cli.env_loader import load_hermes_dotenv\n"
+            "import aither_cli.config\n"
+            "from aither_cli.env_loader import load_hermes_dotenv\n"
             "load_hermes_dotenv()\n"
-            "from hermes_cli.config import load_config\n"
+            "from aither_cli.config import load_config\n"
             "print('RESULT=' + json.dumps(load_config()['display']['personality']))\n")
     assert _result(_run([sys.executable, "-c", code], env)) == "concise"
     gets = [r for r in plane.requests if r["method"] == "GET"]

@@ -28,7 +28,7 @@ def apply_client_capabilities(transport, params: dict) -> dict:
     call takes effect. A transport without ``auth_identity`` (stdio, harnesses) never takes a desktop
     identity or a user device.
     """
-    from hermes_cli.process_identity import local_desktop_client
+    from aither_cli.process_identity import local_desktop_client
     from tui_gateway import server_requests
     from tui_gateway.contracts import registry as contracts
 

@@ -24,7 +24,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Callable, Optional
-from hermes_cli.urllib_security import open_tls_or_loopback_url
+from aither_cli.urllib_security import open_tls_or_loopback_url
 
 logger = logging.getLogger("gateway.relay")
 
@@ -274,7 +274,7 @@ def relay_display_name() -> Optional[str]:
     value = _env_or_cfg("GATEWAY_RELAY_DISPLAY_NAME", "relay_display_name")
     if not value:
         try:
-            from hermes_cli.skin_engine import get_active_skin  # late import: boot-safe
+            from aither_cli.skin_engine import get_active_skin  # late import: boot-safe
 
             value = str(get_active_skin().get_branding("agent_name", "") or "").strip()
         except Exception:
@@ -489,7 +489,7 @@ def _resolve_relay_identity_token() -> str:
     token_url, client_id, client_secret, scope = (env[k] for k in _IDP_KEYS)
 
     if not token_url:
-        from hermes_cli.auth import resolve_nous_access_token
+        from aither_cli.auth import resolve_nous_access_token
 
         # Only the Nous refresh is scoped: the gateway config read above and the IdP modes below
         # keep resolving ``${VAR}`` refs from the launch env, as they always have.
@@ -572,7 +572,7 @@ def self_provision_relay() -> bool:
 
 def relay_provision_pending() -> bool:
     """A relay is configured but this process holds no per-gateway secret yet."""
-    from hermes_cli.pool_claim import is_pool_unclaimed
+    from aither_cli.pool_claim import is_pool_unclaimed
     if is_pool_unclaimed() or not relay_url():
         return False
     existing_id, existing_secret = relay_connection_auth()
@@ -583,7 +583,7 @@ def _self_provision() -> str:
     """``self_provision_relay`` with the outcome kept: provisioned / skipped (nothing to
     do) / refused (the connector said no, with a reason) / failed (anything else)."""
     global _last_provision_problem
-    from hermes_cli.pool_claim import is_pool_unclaimed
+    from aither_cli.pool_claim import is_pool_unclaimed
     if is_pool_unclaimed():
         return _SKIPPED
     dial_url = relay_url()

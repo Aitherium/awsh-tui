@@ -34,7 +34,7 @@ def pool_only_home(tmp_path, monkeypatch):
 
 
 def test_auth_status_openrouter_reports_pool_key_as_logged_in(pool_only_home, capsys):
-    from hermes_cli.auth_commands import auth_status_command
+    from aither_cli.auth_commands import auth_status_command
 
     auth_status_command(SimpleNamespace(provider="openrouter"))
 
@@ -42,7 +42,7 @@ def test_auth_status_openrouter_reports_pool_key_as_logged_in(pool_only_home, ca
 
 
 def test_status_and_debug_rows_count_pool_credentials(pool_only_home, capsys):
-    from hermes_cli import dump, status_auth
+    from aither_cli import dump, status_auth
 
     status_auth._render_api_keys(None)
     rows = {line.split()[0]: line for line in capsys.readouterr().out.splitlines() if line.startswith("  ")}
@@ -58,7 +58,7 @@ def test_doctor_reads_a_pool_only_openrouter_key_like_the_runtime(pool_only_home
     """Doctor's config check and its OpenRouter connectivity probe read the env var only, so a
     `hermes auth add openrouter` key failed "no API key is configured" and probed as not configured."""
     import httpx
-    from hermes_cli import doctor_config, doctor_connectivity
+    from aither_cli import doctor_config, doctor_connectivity
 
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     config_path = pool_only_home / "config.yaml"

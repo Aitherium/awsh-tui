@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 import pm
-from hermes_cli.local_runtime import binaries, bootstrap
+from aither_cli.local_runtime import binaries, bootstrap
 from pm import cli, install, paths, store
 from pm.lock import Facts, Lockfile
 

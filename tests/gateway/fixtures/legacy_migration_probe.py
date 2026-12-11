@@ -29,7 +29,7 @@ def probe(base, legacy_root, owner_root=None):
     env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(legacy_root),
                OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url)
     def cli(checkout, *args):
-        result = subprocess.run([sys.executable, '-m', 'hermes_cli.main', 'chat', *args],
+        result = subprocess.run([sys.executable, '-m', 'aither_cli.main', 'chat', *args],
             cwd=checkout, env={**env, 'PYTHONPATH': str(checkout)}, stdin=subprocess.DEVNULL,
             capture_output=True, text=True, timeout=120, check=False)
         (home / ('cli-' + str(len(list(home.glob('cli-*')))) + '.log')).write_text(result.stdout + result.stderr)

@@ -36,7 +36,7 @@ sys.path.insert(0, REPO_ROOT)
 # Ensure HERMES_HOME is set for imports that touch it at module level.
 os.environ.setdefault("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
 
-from hermes_cli.models import (
+from aither_cli.models import (
     OPENROUTER_MODELS,
     PREFERRED_SILENT_DEFAULT_MODEL,
     _PROVIDER_MODELS,
@@ -46,7 +46,7 @@ OUTPUT_PATHS = (
     # Served by the docs app at /docs/api/model-catalog.json.
     os.path.join(REPO_ROOT, "apps", "docs", "public", "api", "model-catalog.json"),
     # Legacy raw URL fetched by released clients
-    # (hermes_cli.model_catalog.DEFAULT_CATALOG_FALLBACK_URLS): a web redirect
+    # (aither_cli.model_catalog.DEFAULT_CATALOG_FALLBACK_URLS): a web redirect
     # cannot repair a GitHub raw path, so the generator keeps this copy
     # byte-identical to the one above until a support policy retires it.
     os.path.join(REPO_ROOT, "website", "static", "api", "model-catalog.json"),

@@ -450,7 +450,7 @@ def real_profile_launches(tmp_path, monkeypatch):
     from browser import launcher, lightpanda as browser_lightpanda, session as bs
     from browser import session_lifecycle as lifecycle
     from bots.desktop import placement, runtime
-    import hermes_cli.browser_connect as bc
+    import aither_cli.browser_connect as bc
     for name in ("_active_sessions", "_session_last_activity", "_session_owner_homes", "_cleanup_failures"):
         monkeypatch.setattr(bs, name, {})
     monkeypatch.setattr(lifecycle, "start_cleanup_thread", lambda: None)

@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli._subprocess_compat import (
+from aither_cli._subprocess_compat import (
     FILTER_DISCOVERY_FAILED,
     NO_DRIVER_DIFF_FLAGS,
     harden_git_argv,
@@ -168,14 +168,14 @@ def test_gateway_git_probe_is_safe(malicious_repo):
 
 
 def test_working_diff_is_safe(malicious_repo):
-    from hermes_cli.working_diff import collect_working_diff
+    from aither_cli.working_diff import collect_working_diff
     repo, marker = malicious_repo
     collect_working_diff(str(repo), "working")
     assert _fired(marker) == []
 
 
 def test_web_git_diff_is_safe(malicious_repo):
-    from hermes_cli import web_git
+    from aither_cli import web_git
     repo, marker = malicious_repo
     web_git._git(str(repo), ["status", "--porcelain=v2", "-z"])
     web_git._git_out(str(repo), ["diff", "HEAD"])
@@ -206,8 +206,8 @@ def test_index_reading_probes_and_kanban_gc_git_are_safe(malicious_repo, tmp_pat
     dirty probe (kanban teardown), and the three unattended branch deletions: the reclaim sweep,
     the orphaned-branch pass and the cleanup after a failed ``worktree add``. The reclaim sweep's
     ``ls-remote`` and the shallow-repo ``fetch --unshallow`` must not run a repo ``core.sshCommand``."""
-    from hermes_cli import kanban_db_workspace as kw
-    from hermes_cli import worktree_gc, worktree_ops
+    from aither_cli import kanban_db_workspace as kw
+    from aither_cli import worktree_gc, worktree_ops
     from agent.subagents.recovery_hints import git_state_hint
     from tui_gateway import server
     repo, marker = malicious_repo
@@ -319,8 +319,8 @@ def test_repo_named_filters_never_run_from_kanban_gc_or_hints(tmp_path, attrs, c
     ``gitdir:`` the ``.git/worktrees/<name>`` dir of ``worktree add``), so its filters are neutralized
     too. Discovery that cannot be trusted refuses the git call: an include nested in an include
     target, a huge filter inventory (argv/env E2BIG), or a config git cannot parse."""
-    from hermes_cli import kanban_db_workspace as kw
-    from hermes_cli import worktree_gc
+    from aither_cli import kanban_db_workspace as kw
+    from aither_cli import worktree_gc
     from agent.subagents.recovery_hints import git_state_hint
     marker = (tmp_path / "FILTER").as_posix()
     repo = _make_filter_repo(tmp_path, attrs, config, marker)
@@ -348,7 +348,7 @@ def test_repo_named_filters_never_run_from_kanban_gc_or_hints(tmp_path, attrs, c
     assert sub is not None and (Path(sub["path"]) / "README").read_text() == "hi\n"
     # The subagent's automatic finalization and kanban teardown re-hash a touched file (status);
     # hermes -w checks out a worktree of its own.
-    from hermes_cli import worktree_ops
+    from aither_cli import worktree_ops
     from agent.subagents.worktree import finalize_subagent_worktree
     for tree in (Path(sub["path"]), tmp_path / "wt"):
         os.utime(tree / "README", (time.time() + 120, time.time() + 120))
@@ -367,7 +367,7 @@ def test_submodule_filters_never_run_from_superproject_status(tmp_path, monkeypa
     if pathspec_mode:
         monkeypatch.setenv(pathspec_mode, "1")
     from agent.coding_context import build_coding_workspace_block
-    from hermes_cli import worktree_gc
+    from aither_cli import worktree_gc
     marker = (tmp_path / "FILTER").as_posix()
     sub = _make_filter_repo(tmp_path, "README filter=evil\n", lambda r, m: "", marker)
     ident = ["-c", "user.email=a@b", "-c", "user.name=a"]
@@ -393,7 +393,7 @@ def test_uploadpack_proxy_ext_vcs_and_alternate_refs_do_not_run_from_workspace_f
     sweep's ``ls-remote``, the shallow-repo deepen and the dashboard's tracking fetch run neither the
     uploadpack nor the alternate-refs command; the reclaim ``ls-remote`` runs none of the proxy,
     ``ext::`` or ``vcs`` programs (the other sites share its env)."""
-    from hermes_cli import web_git, worktree_ops
+    from aither_cli import web_git, worktree_ops
     marker = tmp_path / "MARKER"
 
     def marker_program(name: str) -> str:
@@ -452,8 +452,8 @@ def test_submodule_and_lazy_fetches_skip_the_repository_upload_pack(tmp_path):
     ``--upload-pack`` pin. The worktree base fetch, the shallow deepen and the dashboard tracking
     fetch do not recurse, and worktree setup from a commit whose blobs are missing falls back to
     local HEAD instead of fetching them; no repository uploadpack runs."""
-    from hermes_cli import web_git, worktree_ops
-    from hermes_cli._subprocess_compat import supports_no_lazy_fetch
+    from aither_cli import web_git, worktree_ops
+    from aither_cli._subprocess_compat import supports_no_lazy_fetch
     probe = workspace_git(tmp_path)
     if probe is None or not supports_no_lazy_fetch(*probe):
         pytest.skip("this git ignores GIT_NO_LAZY_FETCH, so workspace git refuses a partial clone by design")
@@ -506,7 +506,7 @@ def test_automatic_logs_never_run_the_repository_signature_verifier(tmp_path):
     hint and the unpushed-commits probe list commits without verifying them."""
     from agent.coding_context import build_coding_workspace_block
     from agent.subagents.recovery_hints import git_state_hint
-    from hermes_cli import web_git, worktree_ops
+    from aither_cli import web_git, worktree_ops
     marker = tmp_path / "VERIFIER"
     marker_program = tmp_path / "program"
     marker_program.write_text(f"#!/bin/sh\ntouch '{marker.as_posix()}'\nexit 1\n")
@@ -572,7 +572,7 @@ def test_hook_names_that_are_not_utf8_are_still_disabled(tmp_path, name):
     """A friendly name can be any bytes, a carriage return included, or empty. Discovery reads it as
     bytes under a byte locale and pins the exact key, so ``hermes -w``'s checkout runs no hook named
     that way."""
-    from hermes_cli import worktree_ops
+    from aither_cli import worktree_ops
     repo, marker = _hook_repo(tmp_path)
     with open(repo / ".git" / "config", "ab") as fh:
         fh.write(b'[hook "' + name + b'"]\n\tevent = post-checkout\n\tcommand = touch \'' + os.fsencode(marker)
@@ -618,7 +618,7 @@ def test_home_relative_includes_resolve_against_the_git_childs_home(tmp_path):
 def test_worktree_add_refuses_a_copied_config_with_relative_includes(tmp_path):
     """``worktree add`` copies ``config.worktree`` into the new tree's git dir, where a relative
     include names another file than the one discovery read. Automatic ``hermes -w`` refuses it."""
-    from hermes_cli import worktree_ops
+    from aither_cli import worktree_ops
     repo, marker = _plain_repo(tmp_path)
     subprocess.run(["git", "-C", str(repo), "config", "extensions.worktreeConfig", "true"], check=True,
                    env=_CLEAN_GIT_ENV)
@@ -636,7 +636,7 @@ def test_worktree_add_refuses_a_copied_config_with_relative_includes(tmp_path):
 def test_archive_ref_creation_disables_the_root_worktrees_hooks(tmp_path):
     """The sweep's archive ref is written from the repository root, whose ``config.worktree`` is not
     the linked tree's: a hook named only there does not run when the archive ref is created."""
-    from hermes_cli.worktree_archive import snapshot_worktree
+    from aither_cli.worktree_archive import snapshot_worktree
     repo, marker = _hook_repo(tmp_path)
     wt = tmp_path / "wt"
     subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", "-b", "hermes/arc", str(wt)], check=True,
@@ -677,7 +677,7 @@ def test_reclaim_patch_equivalence_probe_does_not_lazy_fetch(tmp_path):
     """The reclaim sweep's ``git cherry`` reads blobs to compare patch IDs; in a partial clone a
     missing blob would start a lazy fetch that runs the repository's uploadpack. The probe reads
     as not-merged instead."""
-    from hermes_cli import worktree_ops
+    from aither_cli import worktree_ops
     marker = tmp_path / "UPLOADPACK"
     marker_program = tmp_path / "program"
     marker_program.write_text(f"#!/bin/sh\ntouch '{marker.as_posix()}'\nexit 1\n")
@@ -716,7 +716,7 @@ def test_configured_hooks_do_not_run_from_worktree_setup_status_fetches_or_branc
     dashboard tracking fetch, the shallow deepen and the unattended branch deletions
     (reference-transaction) run none of the hooks this test arms, an include target's included."""
     from agent.coding_context import build_coding_workspace_block
-    from hermes_cli import worktree_ops
+    from aither_cli import worktree_ops
     marker = (tmp_path / "HOOK").as_posix()
     ident = ["-c", "user.email=a@b", "-c", "user.name=a"]
     up = tmp_path / "up"
@@ -744,7 +744,7 @@ def test_configured_hooks_do_not_run_from_worktree_setup_status_fetches_or_branc
     assert "- Status:" in build_coding_workspace_block(repo)
     assert worktree_ops._resolve_worktree_base(str(repo), fetch_timeout=20, freshness_window=0)[1].endswith(
         "(fetched)")
-    from hermes_cli import web_git  # the dashboard's tracking fetch updates a ref too
+    from aither_cli import web_git  # the dashboard's tracking fetch updates a ref too
     subprocess.run(["git", "-C", str(up), *ident, "commit", "-q", "--allow-empty", "-m", "y"], check=True,
                    env=_CLEAN_GIT_ENV)
     branch = subprocess.run(["git", "-C", str(repo), "branch", "--show-current"], capture_output=True, text=True,
@@ -756,8 +756,8 @@ def test_configured_hooks_do_not_run_from_worktree_setup_status_fetches_or_branc
     worktree_ops._deepen_shallow_repo(str(repo), timeout=20)
     (repo / ".git" / "shallow").unlink(missing_ok=True)
     # The branch deletions: a failed add's cleanup, the orphan pass, session-exit discard, the sweep.
-    from hermes_cli.worktree_exit import DISCARD, apply_exit_choice
-    from hermes_cli.worktree_sweep import archive_then_remove
+    from aither_cli.worktree_exit import DISCARD, apply_exit_choice
+    from aither_cli.worktree_sweep import archive_then_remove
     for name in ("hooks", "exit", "sweep"):
         assert worktree_ops._worktree_add(str(repo), tmp_path / name, f"hermes/{name}", "HEAD", "HEAD")
     worktree_ops._cleanup_failed_worktree_add(str(repo), tmp_path / "hooks", "hermes/hooks")
@@ -827,7 +827,7 @@ def test_partial_clones_are_refused_on_git_without_no_lazy_fetch(tmp_path, versi
 ])
 def test_worktree_add_names_the_git_upgrade_it_needs(tmp_path, monkeypatch, version, partial, needed):
     """``hermes -w`` on git that cannot carry the pins says which git it needs, not a config error."""
-    from hermes_cli import worktree_ops
+    from aither_cli import worktree_ops
     repo = tmp_path / "repo"
     subprocess.run(["git", "init", "-q", str(repo)], check=True, env=_CLEAN_GIT_ENV)
     subprocess.run(["git", "-C", str(repo), "-c", "user.email=a@b", "-c", "user.name=a", "commit", "-q",
@@ -846,7 +846,7 @@ def test_worktree_add_names_the_git_upgrade_it_needs(tmp_path, monkeypatch, vers
 def test_inherited_git_config_does_not_hide_repository_config_from_discovery(tmp_path, monkeypatch):
     """``git config`` reads an inherited GIT_CONFIG instead of the repository's config, while the
     guarded command ignores it: discovery must see what the command will load."""
-    from hermes_cli import worktree_ops
+    from aither_cli import worktree_ops
     repo, marker = _hook_repo(tmp_path)
     with open(repo / ".git" / "config", "a") as fh:
         fh.write(f'[hook "hidden"]\n\tevent = post-checkout\n\tcommand = touch \'{marker.as_posix()}\'\n')
@@ -881,7 +881,7 @@ def test_inherited_exec_path_does_not_supply_workspace_helpers(tmp_path, monkeyp
     """git puts GIT_EXEC_PATH first on its children's PATH, resolved against the call's cwd when
     relative. An inherited relative value would let the workspace supply the ``git-upload-pack``
     that the reclaim sweep's ls-remote starts; the workspace env drops it."""
-    from hermes_cli import worktree_ops
+    from aither_cli import worktree_ops
     marker = tmp_path / "EXEC_PATH_HELPER"
     up, repo = tmp_path / "up", tmp_path / "repo"
     subprocess.run(["git", "init", "-q", str(up)], check=True, env=_CLEAN_GIT_ENV)
@@ -904,7 +904,7 @@ def test_workspace_git_is_the_binary_the_version_gate_checked(tmp_path):
     """A relative PATH entry resolves against each call's own cwd, so the repository's own ``git``
     could run although the gate checked another binary. The workspace env keeps only absolute
     PATH entries: an automatic call from the repository runs the git the gate read."""
-    from hermes_cli import worktree_ops
+    from aither_cli import worktree_ops
     repo, marker = tmp_path / "repo", tmp_path / "REPO_GIT"
     subprocess.run(["git", "init", "-q", str(repo)], check=True, env=_CLEAN_GIT_ENV)
     (repo / "bin").mkdir()
@@ -925,7 +925,7 @@ def test_preliminary_lookups_never_run_a_repository_git(tmp_path, monkeypatch):
     """Building the workspace env runs git itself (the user's ``safe.directory`` values, the
     usability check) before any guarded call. Started from inside the repository with a relative
     PATH entry, those lookups must not resolve the repository's own ``git`` either."""
-    from hermes_cli import _subprocess_compat as compat
+    from aither_cli import _subprocess_compat as compat
     repo, marker = tmp_path / "repo", tmp_path / "REPO_GIT"
     subprocess.run(["git", "init", "-q", str(repo)], check=True, env=_CLEAN_GIT_ENV)
     (repo / "bin").mkdir()
@@ -941,8 +941,8 @@ def test_preliminary_lookups_never_run_a_repository_git(tmp_path, monkeypatch):
 def test_workspace_git_returns_the_binary_its_discovery_ran(tmp_path, monkeypatch):
     """The git a guarded call spawns is the one the gate checked and discovery ran, not a second
     lookup that could land on another binary (PATH or the binary changed in between)."""
-    from hermes_cli import _subprocess_compat as compat
-    from hermes_cli.worktree_archive import snapshot_worktree
+    from aither_cli import _subprocess_compat as compat
+    from aither_cli.worktree_archive import snapshot_worktree
     repo = tmp_path / "repo"
     subprocess.run(["git", "init", "-q", str(repo)], check=True, env=_CLEAN_GIT_ENV)
     (repo / "tracked.txt").write_text("tracked\n")
@@ -979,11 +979,11 @@ def test_guarded_workspace_git_spawns_the_binary_the_gate_checked(tmp_path, monk
     from agent.context_references import _GIT_REFERENCE_ARGS, ContextReference, _expand_git_reference
     from agent.subagents.recovery_hints import git_state_hint
     from agent.subagents.resumable import _worktrees_of
-    from hermes_cli import kanban_db_workspace as kw
-    from hermes_cli import web_git, worktree_gc, worktree_ops
-    from hermes_cli.worktree_archive import snapshot_worktree
-    from hermes_cli import tui_worktree_resume, worktree_sweep
-    from hermes_cli.worktree_retention import hidden_index_edits, private_worktree_refs, scan_tree
+    from aither_cli import kanban_db_workspace as kw
+    from aither_cli import web_git, worktree_gc, worktree_ops
+    from aither_cli.worktree_archive import snapshot_worktree
+    from aither_cli import tui_worktree_resume, worktree_sweep
+    from aither_cli.worktree_retention import hidden_index_edits, private_worktree_refs, scan_tree
     repo = tmp_path / "repo"
     subprocess.run(["git", "init", "-q", str(repo)], check=True, env=_CLEAN_GIT_ENV)
     (repo / "tracked.txt").write_text("tracked\n")  # the archive re-hashes tracked bytes (hash-object)

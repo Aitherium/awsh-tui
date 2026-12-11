@@ -25,7 +25,7 @@ def zai_home(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(home))
     for name in ("GLM_API_KEY", "ZAI_API_KEY", "Z_AI_API_KEY", "GLM_BASE_URL"):
         monkeypatch.delenv(name, raising=False)
-    import hermes_cli.auth_zai_kimi as zai_kimi
+    import aither_cli.auth_zai_kimi as zai_kimi
     monkeypatch.setattr(zai_kimi, "_zai_probe_failed_until", {})
     # A key with Coding Plan quota and wallet balance: every endpoint answers 200.
     probed = []
@@ -35,7 +35,7 @@ def zai_home(tmp_path, monkeypatch):
 
 def test_coding_plan_endpoint_wins_when_every_endpoint_accepts_the_key(zai_home, monkeypatch):
     monkeypatch.setenv("GLM_API_KEY", "id.planandwallet")
-    from hermes_cli.auth import resolve_api_key_provider_credentials
+    from aither_cli.auth import resolve_api_key_provider_credentials
 
     assert resolve_api_key_provider_credentials("zai")["base_url"] == "https://api.z.ai/api/coding/paas/v4"
 
@@ -43,7 +43,7 @@ def test_coding_plan_endpoint_wins_when_every_endpoint_accepts_the_key(zai_home,
 def test_finished_higher_priority_probe_wins_when_yielded_last(zai_home, monkeypatch):
     """A probe can be done before as_completed hands it back; priority, not yield order, decides."""
     import concurrent.futures as cf
-    from hermes_cli.auth import detect_zai_endpoint
+    from aither_cli.auth import detect_zai_endpoint
 
     def lowest_priority_first(futures):
         cf.wait(futures)
@@ -61,8 +61,8 @@ def test_finished_higher_priority_probe_wins_when_yielded_last(zai_home, monkeyp
 ])
 def test_generic_pick_cached_by_the_old_order_is_probed_again(zai_home, monkeypatch, cached_id, cached_url, status, expected):
     home, _probed = zai_home
-    from hermes_cli import auth
-    import hermes_cli.auth_zai_kimi as zai_kimi
+    from aither_cli import auth
+    import aither_cli.auth_zai_kimi as zai_kimi
     monkeypatch.setattr(zai_kimi.httpx, "post", lambda url, **_kw: _Resp(status))
     # Count detections, not HTTP calls: a won detection leaves its slower probes running.
     detections = []
@@ -87,8 +87,8 @@ _THROTTLE_1113_IN_REQUEST_ID = {"error": {"code": "1302", "message": "Rate limit
 def test_generic_pick_after_a_coding_plan_outage_is_probed_again(zai_home, monkeypatch, outage_status, outage_body):
     """A throttled/down Coding Plan probe is no verdict: the wallet-billed winner is not kept for good."""
     import time as _time
-    import hermes_cli.auth_zai_kimi as zai_kimi
-    from hermes_cli.auth import resolve_api_key_provider_credentials
+    import aither_cli.auth_zai_kimi as zai_kimi
+    from aither_cli.auth import resolve_api_key_provider_credentials
 
     coding_up = []
     monkeypatch.setattr(zai_kimi.httpx, "post",

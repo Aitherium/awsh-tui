@@ -101,7 +101,7 @@ def test_live_dm_bom_readers_preserve_pinned_intent(tmp_path, monkeypatch, inten
     """Main 61dc26cd7d9 on the canonical door: a BOM-prefixed DM payload and a BOM-prefixed pinned
     intent read back intact, a pinned intent is never replaced by a rewritten payload, and a
     damaged intent retains its evidence instead of retrying a transport."""
-    import hermes_cli.gateway_runtime as runtime
+    import aither_cli.gateway_runtime as runtime
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_session
     from bots import dm_delivery as bot_mode_dm
@@ -180,7 +180,7 @@ def _ready(instance_id):
 
 
 def test_canonical_owner_is_the_authority_and_follows_compression(tmp_path, monkeypatch):
-    import hermes_cli.gateway_runtime as runtime
+    import aither_cli.gateway_runtime as runtime
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_session
 
@@ -295,7 +295,7 @@ def test_authority_delivery_dials_from_a_thread_with_a_running_loop(tmp_path, mo
     import asyncio
     from types import SimpleNamespace
 
-    from hermes_cli import gateway_runtime
+    from aither_cli import gateway_runtime
 
     probed = []
 

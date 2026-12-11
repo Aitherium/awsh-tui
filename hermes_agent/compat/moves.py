@@ -47,7 +47,7 @@ MOVES: dict[str, str] = {
     "tools.mcp_tool_agent": "agent.tool_snapshot",
     "tools.mcp_tool_discovery": "tools.mcp.manager",
     "tools.path_security": "utils.path_safety",
-    "tools.plugin_guard": "hermes_cli.plugins_install_scan",
+    "tools.plugin_guard": "aither_cli.plugins_install_scan",
     "tools.process_registry": "terminal_backends.process_registry",
     "tools.process_registry_awaiting": "agent.completion_notices.awaiting",
     "tools.pty_query_responder": "terminal_backends.pty_query_responder",

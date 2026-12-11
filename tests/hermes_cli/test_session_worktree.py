@@ -1,5 +1,5 @@
 """The ``-w`` worktree of a chat session through the functions any launcher calls
-(``hermes_cli.session_worktree``): ``create`` makes a tree the stale-tree sweep keeps, ``finish``
+(``aither_cli.session_worktree``): ``create`` makes a tree the stale-tree sweep keeps, ``finish``
 removes a clean idle one and hands a kept one to its session. ``restore`` is covered through
 ``hermes --resume`` in ``test_tui_worktree_resume_recreate.py``."""
 import subprocess
@@ -24,14 +24,14 @@ def _branches(repo):
 
 
 def _lock_reason(info):
-    from hermes_cli.worktree_ops import _worktree_lock_reason
+    from aither_cli.worktree_ops import _worktree_lock_reason
     found, reason = _worktree_lock_reason(info['repo_root'], info['path'], 10)
     assert found
     return reason
 
 
 def test_create_makes_a_hermes_locked_tree_and_finish_removes_it_when_clean_and_idle(tmp_path, monkeypatch):
-    from hermes_cli.session_worktree import create, finish
+    from aither_cli.session_worktree import create, finish
 
     repo = _repo(tmp_path, monkeypatch)
     info = create()
@@ -47,7 +47,7 @@ def test_create_makes_a_hermes_locked_tree_and_finish_removes_it_when_clean_and_
 
 
 def test_finish_keeps_a_dirty_tree_and_hands_its_lock_to_the_session(tmp_path, monkeypatch, capsys):
-    from hermes_cli.session_worktree import create, finish
+    from aither_cli.session_worktree import create, finish
 
     repo = _repo(tmp_path, monkeypatch)
     info = create()

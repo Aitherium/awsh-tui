@@ -21,7 +21,7 @@ from typing import Any, Iterator, MutableMapping, Optional
 from urllib.parse import urljoin, urlsplit
 from agent.async_utils import consume_detached_task_result
 from gateway.platforms.event import MessageEvent
-from hermes_cli.sizefmt import format_bytes
+from aither_cli.sizefmt import format_bytes
 from utils import atomic_json_write, publish_new_file
 
 logger = logging.getLogger(__name__)
@@ -669,7 +669,7 @@ def bypasses_chat_order(text: Any) -> bool:
     flight, so it skips :class:`ChatOrderedWork`'s per-chat wait and never waits on an earlier voice
     note's gate STT. Every other command (``/new``, ``/undo``, ``/status``) keeps its place behind it."""
     from gateway.session_commands import _ESCAPE_HATCHES
-    from hermes_cli.commands import resolve_command
+    from aither_cli.commands import resolve_command
     head = str(text or "").lstrip().split(maxsplit=1)
     if not head or not head[0].startswith("/"):
         return False

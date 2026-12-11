@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any, Optional
 from agent.billing_view import OrgRoleCapability, fetch_portal_state, format_money, parse_money, parse_org_fields
 
 if TYPE_CHECKING:
-    from hermes_cli.nous_billing import BillingLookupFailure
+    from aither_cli.nous_billing import BillingLookupFailure
 
 logger = logging.getLogger(__name__)
 

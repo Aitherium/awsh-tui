@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.left_core_migration as lcm
-from hermes_cli.left_core_migration import homes as lcm_homes
-from hermes_cli.left_core_migration import migrate as lcm_migrate
-from hermes_cli.left_core_migration import platform_use as lcm_platform_use
+import aither_cli.left_core_migration as lcm
+from aither_cli.left_core_migration import homes as lcm_homes
+from aither_cli.left_core_migration import migrate as lcm_migrate
+from aither_cli.left_core_migration import platform_use as lcm_platform_use
 
 
 @pytest.fixture(autouse=True)
@@ -21,7 +21,7 @@ def _fresh(monkeypatch):
     monkeypatch.setattr(lcm_migrate, "_attempted", set())
     for name in ("YUANBAO_APP_ID", "YUANBAO_APP_KEY", "YUANBAO_APP_SECRET"):
         monkeypatch.delenv(name, raising=False)
-    import hermes_cli.memory_provider_migration as mpm
+    import aither_cli.memory_provider_migration as mpm
     monkeypatch.setattr(mpm, "catalog_source", lambda name: name)
 
 
@@ -101,7 +101,7 @@ def test_a_yuanbao_home_gets_the_plugin_once_with_the_labs_notice(tmp_path):
     assert calls == ["yuanbao"]
     assert "Yuanbao is now a Hermes Labs plugin: built by Nous Research, not supported" in said[0]
     # The yb_* tools lived only in hermes-yuanbao: every other platform keeps them off.
-    from hermes_cli.config import read_user_config_raw
+    from aither_cli.config import read_user_config_raw
     known = read_user_config_raw(home / "config.yaml")["known_plugin_toolsets"]
     assert known["telegram"] == ["yuanbao"] and known["cli"] == ["yuanbao"] and "yuanbao" not in known
 
@@ -149,8 +149,8 @@ def test_a_secondary_whose_credentials_come_from_its_secret_scope_uses_yuanbao(t
 
 @pytest.mark.parametrize("name", ["platforms/yuanbao", "yuanbao-platform"])
 def test_plugins_disabled_naming_the_bundled_adapter_is_not_use_and_still_disables_the_plugin(tmp_path, name):
-    from hermes_cli.plugins_discovery import gate_manifest
-    from hermes_cli.plugins_manifest import PluginManifest
+    from aither_cli.plugins_discovery import gate_manifest
+    from aither_cli.plugins_manifest import PluginManifest
     home = _home(tmp_path, env="YUANBAO_APP_ID=a\nYUANBAO_APP_SECRET=s\n",
                  config=f"plugins:\n  disabled: [{name}]\n")
     assert lcm.yuanbao_in_use(home) is False
@@ -195,7 +195,7 @@ def test_a_bare_yuanbao_in_plugins_disabled_is_still_use(tmp_path):
 
 def test_every_platform_core_knows_but_yuanbao_keeps_the_yb_tools_off():
     from gateway.config import Platform
-    from hermes_cli.platforms import PLATFORMS
+    from aither_cli.platforms import PLATFORMS
     feature = next(f for f in lcm.LEFT_CORE if f.plugin == "yuanbao")
     assert "homeassistant" in feature.off_platforms and "yuanbao" not in feature.off_platforms
     assert set(PLATFORMS) <= set(feature.off_platforms)
@@ -210,7 +210,7 @@ def test_a_legacy_hermes_list_kept_the_yb_tools_off_and_keeps_them_off(tmp_path)
                  config="platform_toolsets:\n  telegram: [hermes]\n  slack: [hermes-gateway]\n")
     lcm.migrate_home(home, install=lambda name: (home / "plugins" / name).mkdir(parents=True) or {"ok": True},
                      say=lambda message: None)
-    from hermes_cli.config import read_user_config_raw
+    from aither_cli.config import read_user_config_raw
     known = read_user_config_raw(home / "config.yaml")["known_plugin_toolsets"]
     assert known["telegram"] == ["yuanbao"] and "slack" not in known
 
@@ -225,7 +225,7 @@ def test_a_disabled_hermes_yuanbao_bundle_keeps_the_yb_tools_disabled(tmp_path, 
     for _ in range(2):
         lcm.migrate_home(home, install=lambda name: (home / "plugins" / name).mkdir(parents=True, exist_ok=True)
                          or {"ok": True}, say=lambda message: None)
-    from hermes_cli.config import read_user_config_raw
+    from aither_cli.config import read_user_config_raw
     assert read_user_config_raw(home / "config.yaml")["agent"]["disabled_toolsets"] == [
         bundle, "memory", "yuanbao"]
 
@@ -244,7 +244,7 @@ def test_a_present_plugin_the_home_disables_is_said_off_once_and_stays_disabled(
     """Greptile #159640: core ran Yuanbao despite a bare ``yuanbao`` in plugins.disabled; the plugin the home
     already has honours it, so the upgrade turns Yuanbao off. Nothing installs or lifts the entry, and the
     home is told once."""
-    from hermes_cli.config import read_user_config_raw
+    from aither_cli.config import read_user_config_raw
     home = _home(tmp_path, env="YUANBAO_APP_ID=a\nYUANBAO_APP_SECRET=s\n", config="plugins:\n  disabled: [yuanbao]\n")
     (home / "plugins" / "yuanbao").mkdir(parents=True)
     calls, said = [], []
@@ -265,7 +265,7 @@ def test_a_failed_config_write_reports_one_outcome_once(tmp_path, monkeypatch):
     """Greptile #159640: the config write that marks the row fails on a readable config. The start says one
     line (the scope could not be kept, and the disable that keeps the plugin off), and the next start, whose
     write fails again, says nothing new."""
-    import hermes_cli.config as config_mod
+    import aither_cli.config as config_mod
     home = _home(tmp_path, env="YUANBAO_APP_ID=a\nYUANBAO_APP_SECRET=s\n", config="plugins:\n  disabled: [yuanbao]\n")
     (home / "plugins" / "yuanbao").mkdir(parents=True)
 

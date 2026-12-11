@@ -91,7 +91,7 @@ for name in list(sys.modules):
             or name.startswith("speech.")
             or name.startswith("agent.")
             or name.startswith("plugins.")
-            or name.startswith("hermes_cli.")):
+            or name.startswith("aither_cli.")):
         sys.modules.pop(name, None)
 
 # Try importing transcription_registry — only exists on PR side.

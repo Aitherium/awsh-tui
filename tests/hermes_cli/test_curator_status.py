@@ -31,7 +31,7 @@ def curator_status_env(tmp_path, monkeypatch):
     importlib.reload(skill_usage)
     from agent import curator
     importlib.reload(curator)
-    from hermes_cli import curator as curator_cli
+    from aither_cli import curator as curator_cli
     importlib.reload(curator_cli)
 
     def _write_skill(name: str) -> None:

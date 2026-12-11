@@ -124,7 +124,7 @@ class TestBuildSessionContextPrompt:
         token = ss.set_secret_scope(_ExplodingScope())
         try:
             with patch("tools.mcp.manager.get_registered_mcp_server_names", return_value=[]), \
-                    patch("hermes_cli.config.load_config", return_value={}), \
+                    patch("aither_cli.config.load_config", return_value={}), \
                     patch("tools.toolsets._get_platform_tools", return_value=["slack"]):
                 assert _slack_tools_loaded() is False
         finally:

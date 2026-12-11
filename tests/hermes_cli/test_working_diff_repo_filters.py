@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli._subprocess_compat import FILTER_DISCOVERY_FAILED
-from hermes_cli import working_diff
-from hermes_cli.working_diff import collect_working_diff
+from aither_cli._subprocess_compat import FILTER_DISCOVERY_FAILED
+from aither_cli import working_diff
+from aither_cli.working_diff import collect_working_diff
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git required")
 

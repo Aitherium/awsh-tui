@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.plugin_catalog as pc
+import aither_cli.plugin_catalog as pc
 import pm.plugins_state
-from hermes_cli import boot_bootstrap, default_plugins, post_update
+from aither_cli import boot_bootstrap, default_plugins, post_update
 
 
 @pytest.fixture
@@ -105,7 +105,7 @@ def test_cli_recheck_never_fetches_network_when_cache_missing_or_expired(install
 def test_cli_recheck_skips_remote_config_backend_without_network_or_exit(install, tmp_path, monkeypatch):
     """With HERMES_CONFIG_BACKEND=remote, step_install_default_plugins skips before fetch_policy
     and _recheck_default_plugins neither touches the network nor exits on ConfigBackendUnavailable."""
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from aither_cli.config_backend import ConfigBackendUnavailable
 
     home = tmp_path / ".hermes"
     monkeypatch.setenv("HERMES_CONFIG_BACKEND", "remote")
@@ -131,7 +131,7 @@ def test_cli_recheck_skips_remote_config_backend_without_network_or_exit(install
 
 def test_recheck_catches_config_backend_unavailable_system_exit(install, monkeypatch):
     """ConfigBackendUnavailable inherits SystemExit; _recheck_default_plugins must never abort CLI startup."""
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from aither_cli.config_backend import ConfigBackendUnavailable
 
     calls = []
 

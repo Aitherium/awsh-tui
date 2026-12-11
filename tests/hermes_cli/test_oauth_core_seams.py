@@ -11,11 +11,11 @@ from typing import Any
 
 import pytest
 
-import hermes_cli.auth
-import hermes_cli.auth_plugin_providers
+import aither_cli.auth
+import aither_cli.auth_plugin_providers
 import providers
-from hermes_cli import auth_oauth_pkce_plugin as pkce
-from hermes_cli.auth_constants import AuthError
+from aither_cli import auth_oauth_pkce_plugin as pkce
+from aither_cli.auth_constants import AuthError
 from providers import register_provider
 from providers.base import ProviderProfile
 
@@ -24,8 +24,8 @@ def _register(request, profile: ProviderProfile) -> ProviderProfile:
     register_provider(profile)
     request.addfinalizer(lambda: (
         providers._REGISTRY.pop(profile.name, None),
-        hermes_cli.auth.PROVIDER_REGISTRY.pop(profile.name, None),
-        hermes_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(profile.name),
+        aither_cli.auth.PROVIDER_REGISTRY.pop(profile.name, None),
+        aither_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(profile.name),
     ))
     return profile
 
@@ -115,7 +115,7 @@ def test_profile_declared_secret_env_vars_are_stripped(request):
 # --- 3. single_use_refresh_token / subject_extra_keys ------------------------------------------
 
 def test_single_use_refresh_grants_is_profile_declared(request):
-    from hermes_cli.auth_oauth_grants import SINGLE_USE_REFRESH_POOL_PROVIDERS, uses_single_use_refresh_grants
+    from aither_cli.auth_oauth_grants import SINGLE_USE_REFRESH_POOL_PROVIDERS, uses_single_use_refresh_grants
 
     for builtin in ("anthropic", "openai-codex", "xai-oauth", "nous"):
         assert builtin in SINGLE_USE_REFRESH_POOL_PROVIDERS
@@ -155,7 +155,7 @@ def test_clone_strip_reads_single_use_declaration_from_the_source_profile(monkey
     plugin to the active home."""
     import json
 
-    from hermes_cli.auth_oauth_grants import strip_cloned_single_use_oauth_grants, uses_single_use_refresh_grants
+    from aither_cli.auth_oauth_grants import strip_cloned_single_use_oauth_grants, uses_single_use_refresh_grants
 
     slug = f"test-source-only-{'rotating' if single_use else 'reusable'}"
     source, clone = _source_only_plugin_clone(monkeypatch, tmp_path, slug, (
@@ -177,7 +177,7 @@ def test_clone_strip_fails_closed_when_the_source_only_plugin_cannot_import(monk
     so it is stripped rather than forked."""
     import json
 
-    from hermes_cli.auth_oauth_grants import strip_cloned_single_use_oauth_grants
+    from aither_cli.auth_oauth_grants import strip_cloned_single_use_oauth_grants
 
     slug = "test-source-only-broken"
     source, clone = _source_only_plugin_clone(monkeypatch, tmp_path, slug, "def broken(:\n")
@@ -193,7 +193,7 @@ def test_clone_strip_keeps_grants_of_providers_without_a_profile(monkeypatch, tm
     declared single-use, so its cloned grant survives."""
     import json
 
-    from hermes_cli.auth_oauth_grants import strip_cloned_single_use_oauth_grants
+    from aither_cli.auth_oauth_grants import strip_cloned_single_use_oauth_grants
 
     slug = "test-profileless-oauth"
     source, clone = _source_only_plugin_clone(monkeypatch, tmp_path, slug, "")
@@ -231,13 +231,13 @@ def test_plugin_single_use_first_add_in_named_profile_lands_in_the_profile(monke
 
     import hermes_constants
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
-    from hermes_cli.profiles import create_profile
+    from aither_cli.profiles import create_profile
 
     def use(home):
         monkeypatch.setenv("HERMES_HOME", str(home))
         hermes_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
-        hermes_cli.auth._global_auth_store_cache = None
-        hermes_cli.auth._oauth_heal_clean_marks.clear()
+        aither_cli.auth._global_auth_store_cache = None
+        aither_cli.auth._oauth_heal_clean_marks.clear()
 
     root = tmp_path / "hermes-root"
     root.mkdir()
@@ -266,8 +266,8 @@ def test_plugin_single_use_first_add_in_named_profile_lands_in_the_profile(monke
 @pytest.mark.parametrize("dead", [False, True])
 def test_expired_row_needs_refresh_only_when_not_dead(monkeypatch, tmp_path, request, dead):
     from agent.credential_pool import AUTH_TYPE_OAUTH, STATUS_DEAD, PooledCredential, load_pool
-    from hermes_cli.auth import PROVIDER_REGISTRY, get_auth_status, mark_provider_active_if_unset
-    from hermes_cli.main import _auth_store_logged_in
+    from aither_cli.auth import PROVIDER_REGISTRY, get_auth_status, mark_provider_active_if_unset
+    from aither_cli.main import _auth_store_logged_in
 
     home = tmp_path / "home"
     home.mkdir()
@@ -293,9 +293,9 @@ def test_expired_row_needs_refresh_only_when_not_dead(monkeypatch, tmp_path, req
 # --- 5. `hermes model` plugin sign-in uses `auth add` defaults; Ctrl+C propagates -----------------
 
 def _model_flow_env(monkeypatch, dispatch):
-    from hermes_cli import auth_plugin_providers, model_setup_flows
+    from aither_cli import auth_plugin_providers, model_setup_flows
 
-    monkeypatch.setattr(hermes_cli.auth, "get_auth_status", lambda _p: {"logged_in": False})
+    monkeypatch.setattr(aither_cli.auth, "get_auth_status", lambda _p: {"logged_in": False})
     monkeypatch.setattr(auth_plugin_providers, "plugin_missing_auth_handler_error", lambda *_a: None)
     monkeypatch.setattr(auth_plugin_providers, "plugin_auth_handler", lambda _p: object())
     monkeypatch.setattr(auth_plugin_providers, "dispatch_plugin_auth", dispatch)
@@ -324,7 +324,7 @@ def test_model_flow_sign_in_lets_ctrl_c_propagate(monkeypatch, raised):
 # --- 6. CLI disconnect delegates to ProviderProfile.disconnect_account -----------------------------
 
 def test_cli_disconnect_delegates_to_profile_disconnect_account(monkeypatch, request, capsys):
-    from hermes_cli import auth_commands
+    from aither_cli import auth_commands
 
     calls: list[dict[str, Any]] = []
     _register(request, ProviderProfile(name="test-disconnect-plugin", auth_type="oauth_external",
@@ -346,7 +346,7 @@ def test_cli_disconnect_delegates_to_profile_disconnect_account(monkeypatch, req
     ({"revoked": True, "removed_subs": [], "removed_pool_entries": 0}, "No stored credentials were removed"),
 ])
 def test_cli_disconnect_refuses_results_that_removed_nothing(monkeypatch, request, capsys, outcome, expected):
-    from hermes_cli import auth_commands
+    from aither_cli import auth_commands
 
     _register(request, ProviderProfile(name="test-refused-disconnect", auth_type="oauth_external",
                                        disconnect_account=lambda **_kw: dict(outcome)))
@@ -361,7 +361,7 @@ def test_cli_disconnect_refuses_results_that_removed_nothing(monkeypatch, reques
 
 def test_default_model_helper_logs_and_respects_explicit_model(monkeypatch, caplog):
     from gateway import run_turn_prepare
-    from hermes_cli import models
+    from aither_cli import models
 
     monkeypatch.setattr(models, "get_default_model_for_provider", lambda p: f"{p}-default")
     with caplog.at_level(logging.INFO, logger=run_turn_prepare.logger.name):

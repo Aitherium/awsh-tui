@@ -5,8 +5,8 @@ Ensure returns a ready owner before discovery, so the discovery-path repair in
 """
 import pytest
 
-from tests.hermes_cli import test_gateway_windows_dead_launcher as dead_launcher
-from tests.hermes_cli.test_gateway_windows_dead_launcher import _interpreter
+from tests.aither_cli import test_gateway_windows_dead_launcher as dead_launcher
+from tests.aither_cli.test_gateway_windows_dead_launcher import _interpreter
 
 store_update = dead_launcher.store_update  # the Store-update fixture, on a default and a custom home
 
@@ -17,7 +17,7 @@ def test_ensure_repairs_a_ready_owners_launcher(store_update, monkeypatch):
     behind a gateway that outlived the update) while its logon launcher names the deleted interpreter.
     Ensure returns before discovery then, so it repairs the owner's launcher itself: here the root's,
     for a named profile the root multiplexer serves."""
-    from hermes_cli import gateway_runtime as runtime
+    from aither_cli import gateway_runtime as runtime
 
     profile = store_update.home / "profiles" / "work"
     profile.mkdir(parents=True)

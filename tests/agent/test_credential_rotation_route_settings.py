@@ -42,7 +42,7 @@ def test_credential_rotation_replaces_route_scoped_tls_settings():
         ]
     }
 
-    with patch("hermes_cli.config.load_config_readonly", return_value=config):
+    with patch("aither_cli.config.load_config_readonly", return_value=config):
         AIAgent._swap_credential(agent, entry)
 
     assert agent._client_kwargs["ssl_verify"] is True
@@ -98,9 +98,9 @@ def test_credential_rotation_does_not_carry_global_headers_across_routes():
     }
 
     with (
-        patch("hermes_cli.config.load_config_readonly", return_value=config),
+        patch("aither_cli.config.load_config_readonly", return_value=config),
         patch(
-            "hermes_cli.config.get_compatible_custom_providers",
+            "aither_cli.config.get_compatible_custom_providers",
             return_value=config["custom_providers"],
         ),
     ):
@@ -147,7 +147,7 @@ def test_credential_rotation_to_another_endpoint_drops_the_old_endpoints_rejecti
         )
         agent._reapply_route_client_config = MethodType(AIAgent._reapply_route_client_config, agent)
         entry = SimpleNamespace(runtime_api_key="new", access_token="", runtime_base_url=new_base_url, base_url=new_base_url)
-        with patch("hermes_cli.config.load_config_readonly", return_value={}):
+        with patch("aither_cli.config.load_config_readonly", return_value={}):
             AIAgent._swap_credential(agent, entry)
         return {name: getattr(agent, name) for name in ROUTE_REJECTION_FIELDS}
 
@@ -215,8 +215,8 @@ def test_xai_oauth_rotation_keeps_grok_proxy_route_and_recomputes_headers(monkey
         base_url="https://api.x.ai/v1",
     )
 
-    with patch("hermes_cli.config.load_config_readonly", return_value={}), \
-         patch("hermes_cli.config.load_config", return_value={}):
+    with patch("aither_cli.config.load_config_readonly", return_value={}), \
+         patch("aither_cli.config.load_config", return_value={}):
         # Default: legacy api.x.ai row stays on the Grok subscription proxy with headers intact.
         agent = _make_agent()
         assert AIAgent._swap_credential(agent, legacy_row) is True
@@ -267,8 +267,8 @@ def test_xai_oauth_rotation_reapplies_client_version_without_duplicates_or_leaks
     monkeypatch.delenv("HERMES_XAI_BASE_URL", raising=False)
     monkeypatch.delenv("XAI_BASE_URL", raising=False)
 
-    with patch("hermes_cli.config.load_config_readonly", return_value=cfg), \
-         patch("hermes_cli.config.load_config", return_value=cfg):
+    with patch("aither_cli.config.load_config_readonly", return_value=cfg), \
+         patch("aither_cli.config.load_config", return_value=cfg):
         assert AIAgent._swap_credential(agent, row) is True
         assert httpx.Headers(agent._client_kwargs["default_headers"]).get_list("x-grok-client-version") == ["1.0.99"]
 
@@ -308,8 +308,8 @@ def test_adopt_openai_credentials_recomputes_headers_when_route_moves():
     agent._apply_user_default_headers = MethodType(AIAgent._apply_user_default_headers, agent)
     agent._reapply_route_client_config = MethodType(AIAgent._reapply_route_client_config, agent)
 
-    with patch("hermes_cli.config.load_config_readonly", return_value={}), \
-         patch("hermes_cli.config.load_config", return_value={}):
+    with patch("aither_cli.config.load_config_readonly", return_value={}), \
+         patch("aither_cli.config.load_config", return_value={}):
         assert AIAgent._adopt_openai_credentials(agent, "tok-2", "https://api.x.ai/v1", reason="refresh") is True
         assert "X-XAI-Token-Auth" not in (agent._client_kwargs.get("default_headers") or {})
 

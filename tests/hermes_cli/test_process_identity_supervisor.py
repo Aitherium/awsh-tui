@@ -24,7 +24,7 @@ import pytest
 
 from tests.waiting import wait_until
 
-from hermes_cli import process_identity
+from aither_cli import process_identity
 from tools.mcp import connection as mcp_tool
 from tools.mcp import runtime as _mcp_lifecycle
 
@@ -648,7 +648,7 @@ def _stdio_connection(child_pid, fake_supervisor):
         ),
         patch("tools.mcp.transport._write_stderr_log_header"),
         patch(
-            "hermes_cli.process_identity._spawn_supervisor",
+            "aither_cli.process_identity._spawn_supervisor",
             return_value=fake_supervisor,
         ),
     ):

@@ -19,17 +19,17 @@ from typing import Optional
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli.gateway_migrate_backends import BackendItem
-from hermes_cli.gateway_migrate_backends_host import SystemHost
-from hermes_cli.gateway_migrate_backends_plan import WEBAPP_STATUS_WAIT
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli.gateway_migrate_backends import BackendItem
+from aither_cli.gateway_migrate_backends_host import SystemHost
+from aither_cli.gateway_migrate_backends_plan import WEBAPP_STATUS_WAIT
 
 
 @pytest.fixture(autouse=True)
 def _standard_root(monkeypatch):
     """The homes here stand for the user's standard Hermes root, so steps say `hermes -p NAME`; the root
     pin for any other root is tested in test_gateway_migrate_backends_root_pin.py."""
-    monkeypatch.setattr("hermes_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
+    monkeypatch.setattr("aither_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
 
 _PASSWORD = "pw-never-printed-7d1c"
 _SECRET = "secret-never-printed-91aa"
@@ -51,7 +51,7 @@ class FakeHost(SystemHost):
         super().__init__(home)
         self.bind = host
         self.probes: list[tuple[str, int]] = []
-        self.argv = ["/venv/bin/python", "-m", "hermes_cli.main", "dashboard", "--no-open", "--host", host,
+        self.argv = ["/venv/bin/python", "-m", "aither_cli.main", "dashboard", "--no-open", "--host", host,
                      "--port", "9119"]
         self.supervisor, self.scope = supervisor, scope
         self.old = {"enabled": True, "active": True}
@@ -134,7 +134,7 @@ class FakeHost(SystemHost):
 
     def spawn_detached(self, flags, log):
         """The background run's first act: it got the run lock (the lock tests race real processes)."""
-        from hermes_cli import gateway_migrate_backends_lock as run_lock
+        from aither_cli import gateway_migrate_backends_lock as run_lock
         i = flags.index("--detached-ack")
         run_lock.write_ack(self.home, flags[i + 1], locked=True)
         self.spawned.append(flags[:i] + flags[i + 2:])
@@ -402,7 +402,7 @@ def test_a_specific_ip_backend_is_probed_where_it_listens_and_planned_on_ip_and_
 
 
 def test_the_plan_json_lists_the_steps_by_name(home, capsys):
-    from hermes_cli.gateway_migrate_backends_plan import APPLY_STEPS
+    from aither_cli.gateway_migrate_backends_plan import APPLY_STEPS
 
     code, out = _plan(FakeHost(home), capsys)
 
@@ -541,7 +541,7 @@ def test_an_accepted_public_url_is_copied(home, capsys):
 def test_no_secret_reaches_the_plan_from_the_argv_the_env_or_a_url(home, capsys):
     host = FakeHost(home)
     host.argv = ["/usr/bin/env", "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=argv-pw-77", "/venv/bin/python", "-m",
-                 "hermes_cli.main", "dashboard", "--no-open", "--port", "9119", "--token", "argv-token-88",
+                 "aither_cli.main", "dashboard", "--no-open", "--port", "9119", "--token", "argv-token-88",
                  "--api-key=argv-key-99", "--webhook", "https://u:url-pw-66@hook.example/x"]
 
     out = _everything(host, capsys)
@@ -553,7 +553,7 @@ def test_no_secret_reaches_the_plan_from_the_argv_the_env_or_a_url(home, capsys)
 
 def test_query_string_credentials_and_inline_c_source_are_redacted_in_json_and_text(home, capsys):
     host = FakeHost(home)
-    host.argv = ["/venv/bin/python", "-m", "hermes_cli.main", "dashboard", "--no-open", "--port", "9119",
+    host.argv = ["/venv/bin/python", "-m", "aither_cli.main", "dashboard", "--no-open", "--port", "9119",
                  "--webhook", "https://hook.example/x?api_key=query-secret-44&mode=1",
                  "-c", "import os; SECRET='inline-secret-55'"]
 
@@ -572,11 +572,11 @@ def test_query_string_credentials_and_inline_c_source_are_redacted_in_json_and_t
 
 @pytest.mark.parametrize("joined", [True, False])
 def test_flag_url_query_credential_is_redacted_without_clobbering_next_flag(home, joined):
-    from hermes_cli.gateway_migrate_backends_plan import build_plan, format_plan
+    from aither_cli.gateway_migrate_backends_plan import build_plan, format_plan
     host = FakeHost(home)
     url = "https://example.invalid/x?api_key=sample44"
     webhook = [f"--webhook={url}"] if joined else ["--webhook", url]
-    host.argv = ["/venv/bin/python", "-m", "hermes_cli.main", "dashboard", "--no-open", *webhook, "--port", "9119"]
+    host.argv = ["/venv/bin/python", "-m", "aither_cli.main", "dashboard", "--no-open", *webhook, "--port", "9119"]
 
     plan = build_plan(host)
     data = plan.to_dict()
@@ -589,17 +589,17 @@ def test_flag_url_query_credential_is_redacted_without_clobbering_next_flag(home
 
 
 def test_ordinary_arguments_are_printed_as_they_are():
-    from hermes_cli.gateway_migrate_backends_plan import redacted_argv
-    argv = ["/venv/bin/python", "-m", "hermes_cli.main", "dashboard", "--host", "0.0.0.0", "--port", "9119",
+    from aither_cli.gateway_migrate_backends_plan import redacted_argv
+    argv = ["/venv/bin/python", "-m", "aither_cli.main", "dashboard", "--host", "0.0.0.0", "--port", "9119",
             "--config=/srv/a=b/c?d.yaml", "/opt/x=y/run?z", "--root", "C:\\a=b\\q?", "--insecure"]
     assert redacted_argv(argv) == argv
 
 
 @pytest.mark.parametrize("exe", ["/venv/bin/python", "C:\\venv\\Scripts\\pythonw.exe"])
 def test_combined_python_short_c_flag_redacts_inline_source(home, exe):
-    from hermes_cli.gateway_migrate_backends_plan import build_plan, format_plan
+    from aither_cli.gateway_migrate_backends_plan import build_plan, format_plan
     host = FakeHost(home)
-    host.argv = [exe, "-Ic", "import os; SECRET='inline-ic-66'", "hermes_cli.main",
+    host.argv = [exe, "-Ic", "import os; SECRET='inline-ic-66'", "aither_cli.main",
                  "dashboard", "--no-open", "--port", "9119"]
 
     plan = build_plan(host)
@@ -713,7 +713,7 @@ def test_a_backend_whose_command_line_cannot_be_read_gets_no_invented_address(ho
 def _webapp_conflict(home, capsys, monkeypatch, config_webapp, *, env=None, managed=None, keep=False):
     for k, v in (env or {}).items():
         monkeypatch.setenv(k, v)
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
     monkeypatch.setattr(managed_scope, "load_managed_config", lambda **_: dict(managed or {}))
     (home / "config.yaml").write_text("model:\n  default: fake-model\n" + config_webapp, encoding="utf-8")
     return _plan(FakeHost(home, host="127.0.0.1"), capsys, keep_webapp_address=keep)
@@ -742,7 +742,7 @@ def test_the_webapp_settings_include_the_managed_overlay(home, capsys, monkeypat
 
 def test_unit_environment_follows_systemd_precedence(tmp_path, monkeypatch):
     """systemd.exec(5): EnvironmentFile= settings override Environment=, and a later file wins."""
-    from hermes_cli import gateway_migrate_backends_host as host_mod
+    from aither_cli import gateway_migrate_backends_host as host_mod
     first, second = tmp_path / "first.env", tmp_path / "second.env"
     first.write_text("HERMES_HOME=/srv/first\nA=1\n", encoding="utf-8")
     second.write_text("HERMES_HOME=/srv/second\n", encoding="utf-8")
@@ -760,7 +760,7 @@ def test_unit_environment_follows_systemd_precedence(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("make", ["missing", "unreadable"])
 def test_unit_environment_is_unknown_when_a_required_file_cannot_be_read(tmp_path, monkeypatch, make):
-    from hermes_cli import gateway_migrate_backends_host as host_mod
+    from aither_cli import gateway_migrate_backends_host as host_mod
     path = tmp_path / "unit.env"
     if make == "unreadable":
         path.write_text("HERMES_HOME=/srv/x\n", encoding="utf-8")
@@ -821,13 +821,13 @@ def test_an_unknown_address_is_absent_not_a_default(home, capsys):
 def test_default_home_steps_name_the_default_profile(home, capsys, monkeypatch):
     """A sticky `hermes profile use work` would send a bare `hermes` to the work profile."""
     import hermes_constants
-    from hermes_cli import gateway_migrate_backends_plan as plan_mod
+    from aither_cli import gateway_migrate_backends_plan as plan_mod
     monkeypatch.setattr(hermes_constants, "profile_name_for_home", lambda h: "default")
 
     assert plan_mod.hermes_command(str(home)) == "hermes -p default"
 def test_a_glob_environment_file_makes_the_units_home_unknown(tmp_path, monkeypatch):
     """systemd expands an EnvironmentFile= pattern; an optional `-*.env` may override HERMES_HOME."""
-    from hermes_cli import gateway_migrate_backends_host as host_mod
+    from aither_cli import gateway_migrate_backends_host as host_mod
     (tmp_path / "override.env").write_text("HERMES_HOME=/srv/other-profile\n", encoding="utf-8")
     shown = f"Environment=HERMES_HOME={tmp_path}\nEnvironmentFiles={tmp_path}/*.env (ignore_errors=yes)\n"
     monkeypatch.setattr(host_mod, "_systemctl",
@@ -965,7 +965,7 @@ def test_running_turns_returns_none_when_marker_activity_is_unknown(tmp_path, mo
         path.write_text("[]", encoding="utf-8")
     else:
         turn_marker.record_turn_start(home, "session-1", "hello")
-        monkeypatch.setattr("hermes_cli.active_sessions._pid_liveness", lambda p, s: None)
+        monkeypatch.setattr("aither_cli.active_sessions._pid_liveness", lambda p, s: None)
 
     try:
         assert SystemHost(home).running_turns(pid, None) is None
@@ -1103,7 +1103,7 @@ def test_an_existing_refused_webapp_public_url_blocks_the_move(home, capsys, man
 
 
 def _url_plan(home, capsys, monkeypatch, config, env=None, managed=None, shell_env=None):
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
     monkeypatch.setattr(managed_scope, "load_managed_config", lambda **_: dict(managed or {}))
     for k, v in (shell_env or {}).items():
         monkeypatch.setenv(k, v)
@@ -1178,7 +1178,7 @@ def test_the_default_home_is_the_accounts_not_the_shells_root(tmp_path, monkeypa
 
 
 def test_the_managers_environment_sets_a_units_home_unless_the_unit_overrides_it(tmp_path, monkeypatch):
-    from hermes_cli import gateway_migrate_backends_host as host_mod
+    from aither_cli import gateway_migrate_backends_host as host_mod
     answers = {"show-environment": "HERMES_HOME=/srv/from-manager\nLANG=C\n"}
 
     def systemctl(scope, args):
@@ -1196,7 +1196,7 @@ def test_the_managers_environment_sets_a_units_home_unless_the_unit_overrides_it
                                   "HERMES_HOME=$HOME/hermes", "OTHER=a \\\nHERMES_HOME=/srv/team"])
 def test_an_environment_file_systemd_reads_differently_makes_the_home_unknown(tmp_path, monkeypatch, line):
     """`HERMES_HOME=/srv/team #1` is the whole path to systemd, but a .env reader strips ` #1`."""
-    from hermes_cli import gateway_migrate_backends_host as host_mod
+    from aither_cli import gateway_migrate_backends_host as host_mod
     unit_env = tmp_path / "unit.env"
     unit_env.write_text(line + "\n", encoding="utf-8")
     shown = f"Environment=\nEnvironmentFiles={unit_env} (ignore_errors=no)\n"
@@ -1209,7 +1209,7 @@ def test_an_environment_file_systemd_reads_differently_makes_the_home_unknown(tm
 
 
 def test_a_plain_environment_file_home_is_read(tmp_path, monkeypatch):
-    from hermes_cli import gateway_migrate_backends_host as host_mod
+    from aither_cli import gateway_migrate_backends_host as host_mod
     unit_env = tmp_path / "unit.env"
     unit_env.write_text("# a comment line\nHERMES_HOME=/srv/team\nOTHER=x\n", encoding="utf-8")
     shown = f"Environment=\nEnvironmentFiles={unit_env} (ignore_errors=no)\n"
@@ -1243,7 +1243,7 @@ def test_a_by_hand_move_of_a_free_port_backend_prints_no_port(home, capsys):
 
 
 def _work_profile(tmp_path, monkeypatch, *, installed=False, other=None, hosts=False):
-    from hermes_cli import gateway as gw
+    from aither_cli import gateway as gw
     profile = tmp_path / ".hermes" / "profiles" / "work"
     profile.mkdir(parents=True)
     monkeypatch.setenv("HERMES_HOME", str(profile))
@@ -1340,7 +1340,7 @@ def test_a_blocked_automatic_plan_lists_no_steps(home, capsys):
                                   "  export HERMES_DATA_DIR_SUFFIX=-dev", 'HOME="/srv/svc"'])
 def test_environment_file_lines_systemd_reads_differently_for_the_home_variables(tmp_path, monkeypatch, line):
     """systemd does not strip `export`: `export HERMES_HOME=...` does not set HERMES_HOME for the unit."""
-    from hermes_cli import gateway_migrate_backends_host as host_mod
+    from aither_cli import gateway_migrate_backends_host as host_mod
     unit_env = tmp_path / "unit.env"
     unit_env.write_text(line + "\n", encoding="utf-8")
     shown = f"Environment=\nEnvironmentFiles={unit_env} (ignore_errors=no)\n"
@@ -1385,7 +1385,7 @@ def _dotenv_url(home, value):
 
 
 def test_the_homes_env_file_url_beats_the_launcher_env_and_config(home, capsys, monkeypatch):
-    """hermes_cli/main.py loads the home's .env over the launch environment (override), before YAML."""
+    """aither_cli/main.py loads the home's .env over the launch environment (override), before YAML."""
     _dotenv_url(home, "https://dotenv.example")
 
     code, out = _url_plan(home, capsys, monkeypatch, "dashboard:\n  public_url: https://yaml.example\n",
@@ -1404,7 +1404,7 @@ def test_a_blank_env_file_url_overrides_the_launcher_and_falls_back_to_config(ho
 
 
 def test_the_managed_env_url_wins(home, capsys, monkeypatch):
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
     monkeypatch.setattr(managed_scope, "load_managed_env", lambda: {"HERMES_DASHBOARD_PUBLIC_URL": "https://managed.example"})
     _dotenv_url(home, "https://dotenv.example")
 
@@ -1445,7 +1445,7 @@ def test_a_backend_without_api_health_is_reported_as_missing(home, monkeypatch, 
 
 def test_current_releases_serve_api_health_without_sign_in():
     """401/403 can only mean an old release: /api/health is on the allowlist both auth gates read."""
-    from hermes_cli.dashboard_auth.public_paths import PUBLIC_API_PATHS
+    from aither_cli.dashboard_auth.public_paths import PUBLIC_API_PATHS
 
     assert "/api/health" in PUBLIC_API_PATHS
 
@@ -1758,7 +1758,7 @@ def test_the_health_probe_follows_no_redirect(home):
 def test_the_health_probe_is_bounded_by_one_timeout(home, monkeypatch):
     import threading
     import time
-    from hermes_cli import gateway_migrate_backends_host as host_mod
+    from aither_cli import gateway_migrate_backends_host as host_mod
     monkeypatch.setattr(host_mod, "HEALTH_TIMEOUT", 0.5)
     release = threading.Event()
     with _listener(lambda path: release) as stub:
@@ -1798,7 +1798,7 @@ def _env_file_sets(home, **values):
 def test_a_key_the_env_file_sets_is_not_copied_from_the_launcher(home, capsys, dotenv_value):
     """The old backend loads the home's .env over its launch environment, so it signs in with the .env
     password: copying the launcher's older one into .env would lock out the current password."""
-    from hermes_cli.gateway_migrate_backends_plan import build_plan
+    from aither_cli.gateway_migrate_backends_plan import build_plan
     _env_file_sets(home, **{_PW_KEY: dotenv_value})
     before = (home / ".env").read_bytes()
 
@@ -1813,7 +1813,7 @@ def test_a_key_the_env_file_sets_is_not_copied_from_the_launcher(home, capsys, d
 
 
 def test_a_key_the_env_file_lacks_is_still_copied_from_the_launcher(home, capsys):
-    from hermes_cli.gateway_migrate_backends_plan import build_plan
+    from aither_cli.gateway_migrate_backends_plan import build_plan
 
     code, out = _plan(FakeHost(home), capsys)
 

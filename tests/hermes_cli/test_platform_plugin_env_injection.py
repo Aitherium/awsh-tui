@@ -7,7 +7,7 @@ this, only ``plugins/platforms/*`` in the repo was scanned, so a third-party pla
 
 import pytest
 
-import hermes_cli.config as config_mod
+import aither_cli.config as config_mod
 
 
 def _manifest(path, text):
@@ -45,12 +45,12 @@ def test_user_platform_plugins_inject_env_metadata_but_non_platforms_do_not(monk
 
 
 def test_reload_drops_a_removed_line_for_a_platform_plugin_loaded_after_import(tmp_path, monkeypatch):
-    """A platform plugin installed in-process (its manifest was not on disk when hermes_cli.config read them at
+    """A platform plugin installed in-process (its manifest was not on disk when aither_cli.config read them at
     import) gets its declared env names into reload_env's known set when it loads, so /reload drops a removed
     .env line for them as it did when core shipped QQ Bot (QQ_SANDBOX, QQ_PORTAL_HOST)."""
     import os
-    from hermes_cli import config
-    from hermes_cli.plugins import PluginManager
+    from aither_cli import config
+    from aither_cli.plugins import PluginManager
     home = tmp_path / "home"
     plugin = home / "plugins" / "lateplat"
     plugin.mkdir(parents=True)
@@ -73,7 +73,7 @@ def test_reload_drops_a_removed_line_for_a_platform_plugin_loaded_after_import(t
 def test_a_platform_manifest_with_an_empty_requires_env_key_still_loads_with_the_others(tmp_path, monkeypatch):
     """``requires_env:`` with no value reads as no env names, as the loader always treated it: noting a loading
     platform's env names for /reload must not raise on it and take the rest of the discovery down."""
-    from hermes_cli.plugins import PluginManager
+    from aither_cli.plugins import PluginManager
     home = tmp_path / "home"
     for name, env in (("emptyenv", "requires_env:\n"), ("otherplat", "requires_env: [OTHERPLAT_TOKEN]\n")):
         plugin = home / "plugins" / name
@@ -90,7 +90,7 @@ def test_a_platform_manifest_with_an_empty_requires_env_key_still_loads_with_the
 def test_a_platform_manifest_with_non_list_env_fields_still_loads_with_the_others(tmp_path, monkeypatch):
     """``optional_env: 5`` / ``requires_env: true`` read as no env names where the manifest is parsed: noting a
     loading platform's env names for /reload must not raise on them and take the rest of the discovery down."""
-    from hermes_cli.plugins import PluginManager
+    from aither_cli.plugins import PluginManager
     home = tmp_path / "home"
     manifests = (("numenv", "optional_env: 5\n"), ("boolenv", "requires_env: true\noptional_env: true\n"),
                  ("otherplat", "requires_env: [OTHERPLAT_TOKEN]\n"))
@@ -120,8 +120,8 @@ def test_reload_drops_only_the_reloading_profiles_plugin_env_names(tmp_path, mon
     """A platform plugin loaded for profile B does not make profile A's /reload drop B's names: A's
     launcher may set that name and A's .env never listed it."""
     import os
-    from hermes_cli import config
-    from hermes_cli.plugins import PluginManager
+    from aither_cli import config
+    from aither_cli.plugins import PluginManager
     home_a, home_b = tmp_path / "a", tmp_path / "b"
     home_a.mkdir()
     _late_platform(home_b, ["LATEPLAT_ISO_SANDBOX"])
@@ -137,8 +137,8 @@ def test_reload_drops_only_the_reloading_profiles_plugin_env_names(tmp_path, mon
 def test_reload_never_drops_a_launch_only_name_a_plugin_declares(tmp_path, monkeypatch):
     """Launch-only names are never read from .env, so their absence there must not remove them either."""
     import os
-    from hermes_cli import config
-    from hermes_cli.plugins import PluginManager
+    from aither_cli import config
+    from aither_cli.plugins import PluginManager
     home = tmp_path / "home"
     _late_platform(home, ["HERMES_INSTALL_STATE_DIR"])
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -153,8 +153,8 @@ def test_reload_finds_plugin_env_names_through_a_symlinked_home(tmp_path, monkey
     """The plugin loads under one spelling of the home, /reload runs under another (a symlink the launcher
     kept): both name one profile, so the removed line is still dropped."""
     import os
-    from hermes_cli import config
-    from hermes_cli.plugins import PluginManager
+    from aither_cli import config
+    from aither_cli.plugins import PluginManager
     real = tmp_path / "real"
     _late_platform(real, ["LATEPLAT_LINK_SANDBOX"])
     link = tmp_path / "link"

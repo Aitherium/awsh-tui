@@ -19,7 +19,7 @@ import psutil
 import pytest
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
 
-from hermes_cli.process_identity import worker_birth
+from aither_cli.process_identity import worker_birth
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_holder import raw_holder
 from tests.fixtures.storage_seed import seed_session

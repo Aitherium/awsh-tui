@@ -34,8 +34,8 @@ class TestHandleFunctionCall:
         """
         with (
             patch("tools.calls.registry.dispatch", return_value='{"ok":true}'),
-            patch("hermes_cli.plugins.has_hook", return_value=True),
-            patch("hermes_cli.plugins.invoke_hook") as mock_invoke_hook,
+            patch("aither_cli.plugins.has_hook", return_value=True),
+            patch("aither_cli.plugins.invoke_hook") as mock_invoke_hook,
         ):
             handle_function_call("web_search", {"q": "test"}, task_id="t1")
 
@@ -58,8 +58,8 @@ class TestHandleFunctionCall:
         result = json.dumps({"output": "", "exit_code": 1, "error": None})
         with (
             patch("tools.calls.registry.dispatch", return_value=result),
-            patch("hermes_cli.plugins.has_hook", return_value=True),
-            patch("hermes_cli.plugins.invoke_hook") as mock_invoke_hook,
+            patch("aither_cli.plugins.has_hook", return_value=True),
+            patch("aither_cli.plugins.invoke_hook") as mock_invoke_hook,
         ):
             assert handle_function_call("terminal", {"command": "false"}) == result
 
@@ -97,14 +97,14 @@ class TestHandleFunctionCall:
             (),
             {"_middleware": {"tool_request": [fake_invoke_middleware], "tool_execution": [execution_middleware]}},
         )()
-        monkeypatch.setattr("hermes_cli.plugins.invoke_middleware", fake_invoke_middleware)
-        monkeypatch.setattr("hermes_cli.plugins.get_plugin_manager", lambda: manager)
+        monkeypatch.setattr("aither_cli.plugins.invoke_middleware", fake_invoke_middleware)
+        monkeypatch.setattr("aither_cli.plugins.get_plugin_manager", lambda: manager)
         hook_calls = []
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aither_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: hook_calls.append((hook_name, kwargs)) or [],
         )
-        monkeypatch.setattr("hermes_cli.plugins.has_hook", lambda name: True)
+        monkeypatch.setattr("aither_cli.plugins.has_hook", lambda name: True)
         monkeypatch.setattr("tools.calls.registry.dispatch", fake_dispatch)
 
         result = json.loads(
@@ -127,10 +127,10 @@ class TestHandleFunctionCall:
         assert post_call[1]["middleware_trace"] == expected_trace
 
     def test_registry_exception_emits_terminal_tool_hook(self, monkeypatch):
-        from hermes_cli import lifecycle
+        from aither_cli import lifecycle
 
         hook_calls = []
-        monkeypatch.setattr("hermes_cli.plugins.invoke_hook", lambda *_args, **_kwargs: [])
+        monkeypatch.setattr("aither_cli.plugins.invoke_hook", lambda *_args, **_kwargs: [])
         monkeypatch.setattr(lifecycle, "has_hook", lambda name: name == "post_tool_call")
         monkeypatch.setattr(
             lifecycle,
@@ -159,10 +159,10 @@ class TestHandleFunctionCall:
         assert post_call[1]["duration_ms"] >= 0
 
     def test_acp_edit_denial_emits_blocked_terminal_tool_hook(self, monkeypatch):
-        from hermes_cli import lifecycle
+        from aither_cli import lifecycle
 
         hook_calls = []
-        monkeypatch.setattr("hermes_cli.plugins.invoke_hook", lambda *_args, **_kwargs: [])
+        monkeypatch.setattr("aither_cli.plugins.invoke_hook", lambda *_args, **_kwargs: [])
         monkeypatch.setattr(lifecycle, "has_hook", lambda name: name == "post_tool_call")
         monkeypatch.setattr(
             lifecycle,
@@ -226,8 +226,8 @@ class TestPreToolCallBlocking:
             dispatch_called = True
             raise AssertionError("dispatch should not run when blocked")
 
-        monkeypatch.setattr("hermes_cli.plugins.invoke_hook", fake_invoke_hook)
-        monkeypatch.setattr("hermes_cli.plugins.has_hook", lambda name: True)
+        monkeypatch.setattr("aither_cli.plugins.invoke_hook", fake_invoke_hook)
+        monkeypatch.setattr("aither_cli.plugins.has_hook", lambda name: True)
         monkeypatch.setattr("tools.calls.registry.dispatch", fake_dispatch)
 
         result = json.loads(handle_function_call("read_file", {"path": "test.txt"}, task_id="t1"))
@@ -247,7 +247,7 @@ class TestPreToolCallBlocking:
                 return [{"action": "block", "message": "Blocked"}]
             return []
 
-        monkeypatch.setattr("hermes_cli.plugins.invoke_hook", fake_invoke_hook)
+        monkeypatch.setattr("aither_cli.plugins.invoke_hook", fake_invoke_hook)
         monkeypatch.setattr("tools.calls.registry.dispatch",
                             lambda *a, **kw: (_ for _ in ()).throw(AssertionError("should not run")))
         monkeypatch.setattr("tools.file_tools_read_tracking.notify_other_tool_call",
@@ -268,7 +268,7 @@ class TestPreToolCallBlocking:
                 ]
             return []
 
-        monkeypatch.setattr("hermes_cli.plugins.invoke_hook", fake_invoke_hook)
+        monkeypatch.setattr("aither_cli.plugins.invoke_hook", fake_invoke_hook)
         monkeypatch.setattr("tools.calls.registry.dispatch",
                             lambda *a, **kw: json.dumps({"ok": True}))
 
@@ -296,8 +296,8 @@ class TestPreToolCallBlocking:
             "agent.relay_runtime.apply_tool_request_intercepts",
             rewrite,
         )
-        monkeypatch.setattr("hermes_cli.plugins.invoke_hook", fake_invoke_hook)
-        monkeypatch.setattr("hermes_cli.plugins.has_hook", lambda name: True)
+        monkeypatch.setattr("aither_cli.plugins.invoke_hook", fake_invoke_hook)
+        monkeypatch.setattr("aither_cli.plugins.has_hook", lambda name: True)
         monkeypatch.setattr("tools.calls.registry.dispatch", dispatch)
 
         handle_function_call(
@@ -595,7 +595,7 @@ def test_tool_defs_cache_key_sees_config_replacement_with_pinned_mtime(tmp_path)
 
     cfg = tmp_path / "config.yaml"
     cfg.write_text("mcp_servers:\n  aa: {command: a}\n", encoding="utf-8")
-    with patch("hermes_cli.config.get_config_path", return_value=cfg):
+    with patch("aither_cli.config.get_config_path", return_value=cfg):
         before = _tool_defs_cache_key(None, None, False)
         st = cfg.stat()
         wait_for_ctime_tick(tmp_path, st.st_ctime_ns)
@@ -662,8 +662,8 @@ class TestNamesARunningReleaseImports:
         ("_clear_tool_defs_cache", "tools/mcp_tool_agent.py:202 at v0.23.5"),
         ("_select_tool_names", "tools/mcp_tool_agent.py:279 at v0.23.5"),
         ("_sanitize_tool_error", "tools/registry.py:1045 at v0.23.5"),
-        ("_apply_toolset_selection", "hermes_cli/tools_config.py:662 at v0.23.5"),
-        ("_LEGACY_TOOLSET_MAP", "hermes_cli/tools_config.py:671 at v0.23.0"),
+        ("_apply_toolset_selection", "aither_cli/tools_config.py:662 at v0.23.5"),
+        ("_LEGACY_TOOLSET_MAP", "aither_cli/tools_config.py:671 at v0.23.0"),
         ("get_tool_definitions", "pinned catalog plugins"),
         ("handle_function_call", "pinned catalog plugins"),
     ])

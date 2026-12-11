@@ -11,8 +11,8 @@ from sqlite_support import wal_reset_repair_hint
 
 
 def _hint_for(method):
-    with patch("hermes_cli.config.detect_install_method", return_value=method), \
-         patch("hermes_cli.config.recommended_update_command_for_method",
+    with patch("aither_cli.config.detect_install_method", return_value=method), \
+         patch("aither_cli.config.recommended_update_command_for_method",
                return_value=f"CMD-{method}"):
         return wal_reset_repair_hint()
 
@@ -36,7 +36,7 @@ def test_nix_passes_through_recommended_command():
 
 
 def test_hint_falls_back_when_detection_fails():
-    with patch("hermes_cli.config.detect_install_method",
+    with patch("aither_cli.config.detect_install_method",
                side_effect=RuntimeError("boom")):
         hint = wal_reset_repair_hint()
     assert "SQLite 3.51.3+" in hint

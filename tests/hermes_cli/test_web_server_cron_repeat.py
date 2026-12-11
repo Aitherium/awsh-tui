@@ -7,7 +7,7 @@ import pytest
 def isolated_profiles(tmp_path, monkeypatch, _isolate_hermes_home):
     """Route dashboard cron storage to an isolated default profile."""
     from hermes_constants import get_hermes_home
-    from hermes_cli import profiles
+    from aither_cli import profiles
 
     default_home = get_hermes_home()
     (default_home / "cron").mkdir(parents=True, exist_ok=True)
@@ -28,7 +28,7 @@ def client(monkeypatch, isolated_profiles):
     except ImportError:
         pytest.skip("fastapi/starlette not installed")
 
-    from hermes_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
+    from aither_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
 
     test_client = TestClient(app)
     test_client.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN

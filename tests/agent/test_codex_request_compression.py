@@ -197,12 +197,12 @@ def test_other_destinations_stay_raw_json(base_url, path):
 
 
 def test_config_read_failure_keeps_the_http_client(monkeypatch):
-    import hermes_cli.config
+    import aither_cli.config
 
     def boom():
         raise RuntimeError("config unavailable")
 
-    monkeypatch.setattr(hermes_cli.config, "load_config_readonly", boom)
+    monkeypatch.setattr(aither_cli.config, "load_config_readonly", boom)
     client = build_keepalive_http_client(OFFICIAL)
     assert client is not None
     try:
@@ -212,11 +212,11 @@ def test_config_read_failure_keeps_the_http_client(monkeypatch):
 
 
 def test_unavailable_config_backend_keeps_plain_json(monkeypatch):
-    import hermes_cli.config
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    import aither_cli.config
+    from aither_cli.config_backend import ConfigBackendUnavailable
 
     def unavailable():
         raise ConfigBackendUnavailable("backend down")
 
-    monkeypatch.setattr(hermes_cli.config, "load_config_readonly", unavailable)
+    monkeypatch.setattr(aither_cli.config, "load_config_readonly", unavailable)
     assert codex_request_compression_hooks(OFFICIAL) is None

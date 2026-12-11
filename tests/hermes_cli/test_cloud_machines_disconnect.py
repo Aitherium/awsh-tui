@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from tests.hermes_cli.test_cloud_machines import (
+from tests.aither_cli.test_cloud_machines import (
     INSTALL,
     TEAM_A,
     _install_login,
@@ -66,8 +66,8 @@ def _gateway_fixture(tmp_path, monkeypatch, portal):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from hermes_cli.cloud_agents import state
-    from hermes_cli.web_routers import cloud
+    from aither_cli.cloud_agents import state
+    from aither_cli.web_routers import cloud
 
     state.reset()
     home = tmp_path / "hermes"
@@ -88,8 +88,8 @@ def _gateway_fixture(tmp_path, monkeypatch, portal):
 
 
 def test_disconnecting_one_cloud_machine_suppresses_auto_discovery_and_keeps_others(gateway, portal):
-    from hermes_cli import gateway_connections as store
-    from hermes_cli.web_routers import gateway_connections as connections_router
+    from aither_cli import gateway_connections as store
+    from aither_cli.web_routers import gateway_connections as connections_router
 
     (http, home), (server, _url) = gateway, portal
     http.app.include_router(connections_router.router)
@@ -123,7 +123,7 @@ def test_disconnecting_one_cloud_machine_suppresses_auto_discovery_and_keeps_oth
 
 
 def test_reconnecting_a_disconnected_cloud_machine_clears_suppression_without_waking_it(gateway, portal):
-    from hermes_cli import gateway_connections as store
+    from aither_cli import gateway_connections as store
 
     (http, home), (server, _url) = gateway, portal
     server.listings[INSTALL] = (200, {"org": TEAM_A, "agents": [
@@ -149,7 +149,7 @@ def test_reconnecting_a_disconnected_cloud_machine_clears_suppression_without_wa
 
 
 def test_signing_out_clears_disconnected_cloud_machine_suppression_for_that_account(gateway, portal):
-    from hermes_cli import gateway_connections as store
+    from aither_cli import gateway_connections as store
 
     (http, home), (server, _url) = gateway, portal
     server.listings[INSTALL] = (200, {"org": TEAM_A, "agents": [_machine("m1", "https://one.example.test")]})
@@ -168,7 +168,7 @@ def test_signing_out_clears_disconnected_cloud_machine_suppression_for_that_acco
 
 
 def test_disconnecting_an_adopted_hand_saved_cloud_machine_suppresses_auto_discovery(gateway, portal):
-    from hermes_cli import gateway_connections as store
+    from aither_cli import gateway_connections as store
 
     (http, home), (server, _url) = gateway, portal
     saved, _ = store.save_connection({"kind": "remote", "label": "Mine", "url": "https://one.example.test",
@@ -184,8 +184,8 @@ def test_disconnecting_an_adopted_hand_saved_cloud_machine_suppresses_auto_disco
 
 
 def test_connect_route_relists_when_cache_is_cold_and_refuses_unknown_account(gateway, portal):
-    from hermes_cli import gateway_connections as store
-    from hermes_cli.cloud_agents import state
+    from aither_cli import gateway_connections as store
+    from aither_cli.cloud_agents import state
 
     (http, home), (server, _url) = gateway, portal
     server.listings[INSTALL] = (200, {"org": TEAM_A, "agents": [_machine("m1", "https://one.example.test")]})
@@ -204,8 +204,8 @@ def test_connect_route_relists_when_cache_is_cold_and_refuses_unknown_account(ga
 
 
 def test_reconnect_does_not_overwrite_newer_listing_urls_for_machine_or_siblings(gateway, portal, monkeypatch):
-    from hermes_cli import gateway_connections as store
-    from hermes_cli.cloud_agents import sync
+    from aither_cli import gateway_connections as store
+    from aither_cli.cloud_agents import sync
 
     (http, home), (server, _url) = gateway, portal
     server.listings[INSTALL] = (200, {"org": TEAM_A, "agents": [
@@ -244,8 +244,8 @@ def test_reconnect_does_not_overwrite_newer_listing_urls_for_machine_or_siblings
 
 
 def test_reconnect_preserves_suppression_when_machine_is_not_connectable_or_relist_fails(gateway, portal):
-    from hermes_cli import gateway_connections as store
-    from hermes_cli.cloud_agents import machines
+    from aither_cli import gateway_connections as store
+    from aither_cli.cloud_agents import machines
 
     (http, home), (server, _url) = gateway, portal
     server.listings[INSTALL] = (200, {"org": TEAM_A, "agents": [
@@ -267,7 +267,7 @@ def test_reconnect_preserves_suppression_when_machine_is_not_connectable_or_reli
     assert http.get("/api/cloud/machines").json()["accounts"][0]["machines"][0]["disconnected"] is True
 
     # Cold cache + failing Portal relist must also keep suppression intact.
-    from hermes_cli.cloud_agents import state
+    from aither_cli.cloud_agents import state
 
     state.store.clear_listings()
     server.listings[INSTALL] = (502, {"error": "upstream_down"})
@@ -277,8 +277,8 @@ def test_reconnect_preserves_suppression_when_machine_is_not_connectable_or_reli
 
 
 def test_reconnect_retries_cached_listing_error_and_returns_busy_when_overtaken(gateway, portal):
-    from hermes_cli import gateway_connections as store
-    from hermes_cli.cloud_agents import machines
+    from aither_cli import gateway_connections as store
+    from aither_cli.cloud_agents import machines
 
     (http, home), (server, _url) = gateway, portal
     server.listings[INSTALL] = (200, {"org": TEAM_A, "agents": [
@@ -303,7 +303,7 @@ def test_reconnect_retries_cached_listing_error_and_returns_busy_when_overtaken(
 
     # When a concurrent refresh advances landed_seq ahead of the cached entry.seq without publishing yet,
     # reconnect must return 409 busy rather than 200 with the machine still disconnected.
-    from hermes_cli.cloud_agents import state
+    from aither_cli.cloud_agents import state
 
     m1_id = next(iter(_rows(home)))
     store.remove_connection(m1_id)

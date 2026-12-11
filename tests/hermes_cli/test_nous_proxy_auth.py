@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.proxy.adapters.nous_portal import NousPortalAdapter
+from aither_cli.proxy.adapters.nous_portal import NousPortalAdapter
 
 
 def test_nous_proxy_uses_global_auth_when_profile_has_no_nous_state(tmp_path, monkeypatch):
@@ -53,7 +53,7 @@ def test_nous_proxy_prefers_profile_auth_over_global_fallback(tmp_path, monkeypa
 
 _ROOT_LOGIN = """
 import json, sys
-from hermes_cli.auth import _auth_store_lock, _load_auth_store, _save_auth_store
+from aither_cli.auth import _auth_store_lock, _load_auth_store, _save_auth_store
 with _auth_store_lock():
     store = _load_auth_store()
     store.setdefault("providers", {})["nous"] = json.loads(sys.argv[1])
@@ -71,7 +71,7 @@ def test_root_login_after_a_proxy_refresh_failure_survives(tmp_path, monkeypatch
     import sys
     import threading
 
-    from hermes_cli.proxy.adapters import nous_portal
+    from aither_cli.proxy.adapters import nous_portal
 
     class _Portal(http.server.BaseHTTPRequestHandler):
         hits = []

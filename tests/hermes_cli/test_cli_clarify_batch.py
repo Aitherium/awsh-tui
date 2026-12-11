@@ -5,7 +5,7 @@ thread (the way the agent thread calls it) and simulates the keybinding
 handlers by calling the same helper methods they call
 (``_clarify_batch_set_active`` for Tab, ``_clarify_batch_enter`` for
 Enter, ``_clarify_batch_lock`` for the freetext submit path). No real
-terminal needed — mirrors tests/hermes_cli/test_cli_approval_ui.py.
+terminal needed — mirrors tests/aither_cli/test_cli_approval_ui.py.
 """
 
 import json
@@ -14,7 +14,7 @@ import time
 from unittest.mock import MagicMock, patch
 
 from cli import HermesCLI
-from hermes_cli.cli_modal_mixin import ClarifyLine
+from aither_cli.cli_modal_mixin import ClarifyLine
 from agent.i18n import t
 from tests.waiting import wait_until
 
@@ -533,7 +533,7 @@ class TestConcurrentAskers:
 
 class TestConnectionLayout:
     def test_wraps_long_launch_lines_and_hides_on_remove_and_connected(self):
-        from hermes_cli.cli_modal_mixin import CONNECTION_MAX_LAUNCH_ROWS, connection_page_launch, connection_render_layout
+        from aither_cli.cli_modal_mixin import CONNECTION_MAX_LAUNCH_ROWS, connection_page_launch, connection_render_layout
 
         long_cmd = "npx -y @scope/server " + " ".join(f"--flag-{i}=value{i}" for i in range(24))
         state: dict = {

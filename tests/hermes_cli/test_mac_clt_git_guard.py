@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import _subprocess_compat
+from aither_cli import _subprocess_compat
 from hermes_platform.resolver import git as git_resolver
 
 
@@ -201,7 +201,7 @@ def test_clt_stub_never_spawns_checkpoint_manager_or_profile_rename(tmp_path, cl
 @pytest.mark.real_safe_directory
 def test_clt_stub_never_spawns_web_boot_and_auxiliary_git_callers(tmp_path, monkeypatch, clt_stub_env):
     from agent import trace_upload
-    from hermes_cli import (
+    from aither_cli import (
         boot_bootstrap,
         doctor,
         doctor_state,
@@ -212,8 +212,8 @@ def test_clt_stub_never_spawns_web_boot_and_auxiliary_git_callers(tmp_path, monk
         source_check,
         web_git,
     )
-    from hermes_cli.web_routers import files as web_files
-    from hermes_cli import working_diff
+    from aither_cli.web_routers import files as web_files
+    from aither_cli import working_diff
 
     repo = tmp_path / "workspace"
     (repo / ".git").mkdir(parents=True)
@@ -255,7 +255,7 @@ def test_clt_stub_never_spawns_web_boot_and_auxiliary_git_callers(tmp_path, monk
 
 @pytest.mark.platforms("posix")
 def test_clt_stub_doctor_reports_honest_warning_and_install_hint(tmp_path, monkeypatch, capsys, clt_stub_env):
-    from hermes_cli import doctor_tools
+    from aither_cli import doctor_tools
 
     _trap_bin, _trap_git, spawn_log = clt_stub_env
     monkeypatch.setattr(doctor_tools, "_pm_tool_path", lambda _name: None)
@@ -273,7 +273,7 @@ def test_clt_stub_doctor_reports_honest_warning_and_install_hint(tmp_path, monke
 @pytest.mark.platforms("posix")
 def test_clt_stub_never_spawns_version_info_probes(tmp_path, clt_stub_env):
     """The startup banner, dashboard and ``hermes dump`` read an unstamped checkout's version from git."""
-    from hermes_cli import version_info
+    from aither_cli import version_info
 
     checkout = tmp_path / "checkout"
     (checkout / ".git").mkdir(parents=True)
@@ -289,7 +289,7 @@ def test_clt_stub_never_spawns_version_info_probes(tmp_path, clt_stub_env):
 def test_clt_stub_never_spawns_startup_dropped_directory_prune(tmp_path, clt_stub_env):
     """The launch-time bytecode sweep lists the files an update dropped; with the stub it takes the
     "recorded commit is gone" answer (what the stub's failed launch gave) instead of launching it."""
-    from hermes_cli import main_web_build
+    from aither_cli import main_web_build
 
     _trap_bin, _trap_git, spawn_log = clt_stub_env
 
@@ -300,7 +300,7 @@ def test_clt_stub_never_spawns_startup_dropped_directory_prune(tmp_path, clt_stu
 def test_startup_dropped_directory_prune_without_git_still_retries(tmp_path, monkeypatch):
     """A git that cannot be launched at all keeps raising, so the old fingerprint stays and the
     next launch retries the prune."""
-    from hermes_cli import main_web_build
+    from aither_cli import main_web_build
 
     empty = tmp_path / "no-git"
     empty.mkdir()
@@ -313,7 +313,7 @@ def test_startup_dropped_directory_prune_without_git_still_retries(tmp_path, mon
 def test_clt_stub_plugin_git_falls_back_to_no_git_not_to_the_stub(tmp_path, monkeypatch, clt_stub_env):
     """Plugin update checks (gateway housekeeping) and doctor's provenance row resolve git through
     plugins_cmd, whose install-dir fallback names /usr/bin/git: the stub on such a Mac."""
-    from hermes_cli import plugins_cmd, plugins_provenance, plugins_updates
+    from aither_cli import plugins_cmd, plugins_provenance, plugins_updates
 
     _trap_bin, _trap_git, spawn_log = clt_stub_env
     # Every candidate reads as the stub, as /usr/bin/git does on a Mac without the tools.
@@ -344,7 +344,7 @@ def test_clt_stub_skips_gh_calls_that_make_gh_run_git(tmp_path, clt_stub_env):
     """The review pane's PR refresh, its Create PR and the sidebar's PR badges ask gh about "this
     repo", which gh answers by running git. With the stub the pane reports gh as not ready, which
     disables Create PR, and a direct create is refused before gh runs."""
-    from hermes_cli import web_git
+    from aither_cli import web_git
 
     trap_bin, _trap_git, spawn_log = clt_stub_env
     gh_log = tmp_path / "gh.log"
@@ -366,7 +366,7 @@ def test_clt_stub_skips_gh_calls_that_make_gh_run_git(tmp_path, clt_stub_env):
 
 @pytest.mark.platforms("posix")
 def test_clt_stub_refuses_direct_review_push(tmp_path, clt_stub_env):
-    from hermes_cli import web_git
+    from aither_cli import web_git
 
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -379,7 +379,7 @@ def test_clt_stub_refuses_direct_review_push(tmp_path, clt_stub_env):
 
 @pytest.mark.platforms("posix")
 def test_clt_stub_refuses_review_revert(tmp_path, clt_stub_env):
-    from hermes_cli import web_git
+    from aither_cli import web_git
 
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -392,7 +392,7 @@ def test_clt_stub_refuses_review_revert(tmp_path, clt_stub_env):
 
 @pytest.mark.platforms("posix")
 def test_relative_path_entry_is_resolved_against_child_cwd(tmp_path, clt_stub_env, monkeypatch):
-    from hermes_cli import web_git
+    from aither_cli import web_git
 
     trap_bin, _trap_git, spawn_log = clt_stub_env
     parent = tmp_path / "parent"
@@ -419,7 +419,7 @@ def test_relative_path_entry_is_resolved_against_child_cwd(tmp_path, clt_stub_en
 def test_bare_git_readers_with_a_child_cwd_resolve_relative_path_entries_there(tmp_path, clt_stub_env, monkeypatch):
     """Callers that gate on a usable git and then launch bare ``git`` with ``cwd=`` must look it up from that cwd."""
     from agent import trace_upload
-    from hermes_cli import dump
+    from aither_cli import dump
     from tui_gateway import host_supervisor
 
     trap_bin, _trap_git, spawn_log = clt_stub_env
@@ -459,7 +459,7 @@ def test_git_context_reference_resolves_relative_path_entries_from_the_repo(tmp_
 @pytest.mark.platforms("posix")
 def test_clt_stub_never_spawns_review_commit_identity_or_commit(tmp_path, clt_stub_env):
     """The review pane's commit reads the identity with ``git var`` before any ``_git_in`` call."""
-    from hermes_cli import web_git
+    from aither_cli import web_git
 
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -474,7 +474,7 @@ def test_clt_stub_never_spawns_review_commit_identity_or_commit(tmp_path, clt_st
 def test_resume_workspace_key_keeps_users_git_dir_and_work_tree(tmp_path, monkeypatch):
     """``--resume latest`` groups by the repo root git reports for the user's own environment:
     a dotfiles-style ``GIT_DIR``/``GIT_WORK_TREE`` pair must still name the work tree."""
-    from hermes_cli import main as hermes_main
+    from aither_cli import main as hermes_main
 
     work_tree = _init_repo(tmp_path / "work-tree")
     git_dir = tmp_path / "separate.git"
@@ -495,7 +495,7 @@ def test_resume_workspace_key_keeps_users_git_dir_and_work_tree(tmp_path, monkey
 @pytest.mark.platforms("posix")
 @pytest.mark.real_safe_directory
 def test_working_apple_git_returns_branch_and_ordered_safe_directories(tmp_path, monkeypatch, capsys):
-    from hermes_cli import doctor_tools
+    from aither_cli import doctor_tools
     from tui_gateway import git_probe
 
     real_git = shutil.which("git")
@@ -548,7 +548,7 @@ def test_working_apple_git_returns_branch_and_ordered_safe_directories(tmp_path,
 @pytest.mark.platforms("posix")
 @pytest.mark.real_safe_directory
 def test_custom_homebrew_git_with_clt_absent_works_normally(tmp_path, monkeypatch, capsys):
-    from hermes_cli import doctor_tools
+    from aither_cli import doctor_tools
     from tui_gateway import git_probe
 
     real_git = shutil.which("git")
@@ -606,7 +606,7 @@ def test_custom_homebrew_git_with_clt_absent_works_normally(tmp_path, monkeypatc
 def test_macos_native_absent_clt_prevents_all_git_spawns_and_warns_doctor(tmp_path, monkeypatch, capsys):
     from agent import context_references
     from agent.checkpoints import manager as checkpoint_manager
-    from hermes_cli import doctor_tools
+    from aither_cli import doctor_tools
     from tui_gateway import git_probe, host_supervisor, server
 
     repo = tmp_path / "repo"
@@ -666,7 +666,7 @@ def test_macos_native_absent_clt_prevents_all_git_spawns_and_warns_doctor(tmp_pa
 @pytest.mark.platforms("macos")
 @pytest.mark.real_safe_directory
 def test_macos_native_working_apple_git_works_normally(tmp_path, monkeypatch, capsys):
-    from hermes_cli import doctor_tools
+    from aither_cli import doctor_tools
     from tui_gateway import git_probe
 
     proc = subprocess.run(
@@ -703,7 +703,7 @@ def test_macos_native_working_apple_git_works_normally(tmp_path, monkeypatch, ca
 @pytest.mark.platforms("macos")
 @pytest.mark.real_safe_directory
 def test_macos_native_custom_git_works_with_absent_clt(tmp_path, monkeypatch, capsys):
-    from hermes_cli import doctor_tools
+    from aither_cli import doctor_tools
     from tui_gateway import git_probe
 
     real_git = shutil.which("git")
@@ -746,7 +746,7 @@ def test_macos_native_custom_git_works_with_absent_clt(tmp_path, monkeypatch, ca
 
 
 def test_subprocess_compat_imports_in_cold_bootstrap_and_git_guard_degrades_open(tmp_path):
-    """Cold bootstrap (python -I -S with only hermes_cli, no hermes_platform) must import
+    """Cold bootstrap (python -I -S with only aither_cli, no hermes_platform) must import
     _subprocess_compat, and the git guard degrades open: without the resolver it refuses nothing,
     so source_check's direct git reads still run. (bounded_probe_run itself needs psutil, which
     -S leaves out, so a probe through it proves nothing here.)"""
@@ -756,13 +756,13 @@ def test_subprocess_compat_imports_in_cold_bootstrap_and_git_guard_degrades_open
     cold_root = tmp_path / "cold"
     cold_root.mkdir()
     shutil.copytree(
-        repo_root / "hermes_cli",
-        cold_root / "hermes_cli",
+        repo_root / "aither_cli",
+        cold_root / "aither_cli",
         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
     )
     script = (
         f"import sys; sys.path.insert(0, {str(cold_root)!r}); "
-        "from hermes_cli import _subprocess_compat as sc; "
+        "from aither_cli import _subprocess_compat as sc; "
         "sc.suppress_platform_ver_console(); "
         "assert sc.windows_hide_flags() >= 0; "
         "assert sc._git_resolver() is None, 'hermes_platform was importable'; "

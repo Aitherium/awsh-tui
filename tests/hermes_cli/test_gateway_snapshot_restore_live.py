@@ -12,13 +12,13 @@ import uuid
 
 import pytest
 
-from hermes_cli.backup import create_quick_snapshot, restore_quick_snapshot
-from hermes_cli.cli_commands_mixin import CLICommandsMixin
-from hermes_cli.cli_init_mixin import CLIInitMixin
-from hermes_cli.gateway_connection import GatewayConnection
-from hermes_cli.gateway_runtime import discover_gateway_endpoint
-from hermes_cli.gateway_session_store import GatewaySessionStore
-from hermes_cli.profiles import parked_marker_path
+from aither_cli.backup import create_quick_snapshot, restore_quick_snapshot
+from aither_cli.cli_commands_mixin import CLICommandsMixin
+from aither_cli.cli_init_mixin import CLIInitMixin
+from aither_cli.gateway_connection import GatewayConnection
+from aither_cli.gateway_runtime import discover_gateway_endpoint
+from aither_cli.gateway_session_store import GatewaySessionStore
+from aither_cli.profiles import parked_marker_path
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_holder import raw_holder
 from tests.fixtures.storage_seed import seed_messages, seed_session
@@ -58,7 +58,7 @@ def local_gateway(tmp_path, monkeypatch):
         children.append(process)
         return process
 
-    monkeypatch.setattr("hermes_cli.gateway_runtime_start.spawn_unmanaged_gateway", spawn)
+    monkeypatch.setattr("aither_cli.gateway_runtime_start.spawn_unmanaged_gateway", spawn)
     monkeypatch.setattr(GatewayConnection, "_shared", None)
 
     def configure(multiplex):
@@ -175,7 +175,7 @@ def test_snapshot_restore_rejoins_the_restored_authority(local_gateway, multiple
     rescans = []
     if multiplex:
         from gateway.control_socket import rescan_gateway_profiles
-        from hermes_cli import profiles_remove
+        from aither_cli import profiles_remove
         unowned = profiles_remove.wait_profile_unowned
 
         def rescan_mid_handoff(target):
@@ -198,7 +198,7 @@ def test_snapshot_restore_rejoins_the_restored_authority(local_gateway, multiple
     with pytest.raises(RuntimeError, match="used after close"):
         old_reader.get_session(sid)
     assert cli.agent is None
-    from hermes_cli import gateway_tools
+    from aither_cli import gateway_tools
     assert gateway_tools._view.connection is store.connection  # /agents, /stop and the status bar
     assert (cli.session_id == sid) is retained
     history = json.dumps(cli.conversation_history)

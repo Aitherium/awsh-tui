@@ -14,8 +14,8 @@ from types import SimpleNamespace
 import hermes_yaml as yaml
 import pytest
 
-import hermes_cli.plugins as plugins_mod
-from hermes_cli.gateway_connection import CallStopped
+import aither_cli.plugins as plugins_mod
+from aither_cli.gateway_connection import CallStopped
 from tests.waiting import wait_until
 
 _BODY = (
@@ -100,9 +100,9 @@ def test_ctrl_c_stops_the_command_still_running_after_an_earlier_one_finished(mo
     """Two mid-turn plugin commands, each on its own thread: A starts, B starts, A finishes first. Ctrl+C
     then stops waiting for B (the newest live wait) and never interrupts the turn."""
     from cli import HermesCLI
-    from hermes_cli import gateway_plugin_commands
+    from aither_cli import gateway_plugin_commands
     interrupts: list = []
-    monkeypatch.setattr("hermes_cli.cli_tui_mixin.request_hard_interrupt", interrupts.append)
+    monkeypatch.setattr("aither_cli.cli_tui_mixin.request_hard_interrupt", interrupts.append)
     cli = HermesCLI.__new__(HermesCLI)
     cli.session_id, cli._agent_running, cli.agent = "s1", True, object()
     cli._voice_lock, cli._voice_recording, cli._voice_recorder = threading.Lock(), False, None

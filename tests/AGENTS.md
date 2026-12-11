@@ -42,7 +42,7 @@ just test tests/agent/test_foo.py -k test_x             # same runner; refuses t
   even one whose `env=` was rebuilt or `HERMES_*`-scrubbed (`tests/_fixtures/child_lazy_install_fence.py`):
   a real gateway/CLI in a fresh home otherwise spawns the detached default-plugins installer. A child
   that must install for real passes `HERMES_DISABLE_LAZY_INSTALLS="0"`.
-- **Placement mirrors the source tree.** A test lives in `tests/<top-level source dir>/` (`tests/hermes_cli/`,
+- **Placement mirrors the source tree.** A test lives in `tests/<top-level source dir>/` (`tests/aither_cli/`,
   `tests/agent/`, `tests/cron/`, `tests/gateway/relay/`, ...); installer/updater script tests
   under `tests/scripts/{install,desktop_update}/`. Only tests of root-level modules (`batch_runner`,
   `hermes_constants`, packaging) sit directly in `tests/`. No issue numbers in filenames —
@@ -54,7 +54,7 @@ just test tests/agent/test_foo.py -k test_x             # same runner; refuses t
 - **Tests must not write to `~/.hermes/`.** The autouse `_isolate_hermes_home` fixture in
   `tests/conftest.py` redirects `HERMES_HOME`; never hardcode `~/.hermes/` in tests. Profile
   tests also mock `Path.home()` so `_get_profiles_root()` / `_get_default_hermes_home()` stay
-  in the temp dir (pattern: `tests/hermes_cli/test_profiles.py`):
+  in the temp dir (pattern: `tests/aither_cli/test_profiles.py`):
   ```python
   @pytest.fixture
   def profile_env(tmp_path, monkeypatch):
@@ -106,7 +106,7 @@ fully replaced — `platforms` is the only host-gating marker in the tree.
 real Windows process behavior that mocks cannot reproduce (venv-holder
 scans, process-tree parentage, launcher/worker chains, detach semantics),
 there is an on-demand workflow `windows-venv-e2e.yml` that runs
-`tests/hermes_cli/test_venv_holder_windows_live.py` on a real
+`tests/aither_cli/test_venv_holder_windows_live.py` on a real
 `windows-latest` runner — spawning actual processes and driving the real
 detection code, no mocked psutil. It fires ONLY on pushes to `wine2e/**`
 branches (inert on PRs and main; costs nothing on normal work). The proven

@@ -74,7 +74,7 @@ export PYTHONPATH="$REPO:$SITE"
 export HERMES_SITE="$SITE"
 export PYTHONPYCACHEPREFIX="${{PYTHONPYCACHEPREFIX:-${{XDG_CACHE_HOME:-$HOME/.cache}}/hermes-pycache}}"
 {extra}if [ "${{1-}}" = --run-module ]; then
-    # The store launcher's switch (hermes_cli/_launchers.py): a macOS bundle's services run their
+    # The store launcher's switch (aither_cli/_launchers.py): a macOS bundle's services run their
     # other modules (the launchd stderr wrapper) through this launcher. The name is checked before
     # it is spliced into the source, which keeps it visible to the gateway's process matching.
     case "${{2-}}" in

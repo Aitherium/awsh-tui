@@ -14,7 +14,7 @@ import pytest
 from gateway.config import Platform
 from gateway.run import GatewayRunner
 from gateway.session import SessionSource
-from hermes_cli import goals
+from aither_cli import goals
 from persistence.conversation.sessions import NewSession
 from persistence.core.identity import SessionId
 
@@ -71,7 +71,7 @@ def _runner(monkeypatch, *, viewers=None):
 def _cli_saved_due_loop():
     """The loop exactly as the classic CLI saves it: ``session.automation`` loop.set (it carries no route)."""
     from gateway.session_viewer_automation import invoke
-    from hermes_cli.loops import LoopManager
+    from aither_cli.loops import LoopManager
 
     out = invoke(None, "loop", SID, "set", ["check the tracker"], {"interval_seconds": 2700})
     assert "error" not in out
@@ -83,7 +83,7 @@ def _cli_saved_due_loop():
 
 
 def _scan(runner):
-    from hermes_cli.loops import LoopManager
+    from aither_cli.loops import LoopManager
 
     asyncio.run(runner._loop_wakeup_fire_one(SID, LoopManager(SID).state, time.time(), set()))
     return LoopManager(SID).state
@@ -122,7 +122,7 @@ def test_a_scoped_chat_gets_the_wake_under_its_own_routing_key(home, monkeypatch
     assert "T-workspace" in entry.session_key  # the key really is scoped
     goals._get_session_db().sessions.create(NewSession(session_id=SessionId(entry.session_id), source="slack"))
     from gateway.session_viewer_automation import invoke
-    from hermes_cli.loops import LoopManager
+    from aither_cli.loops import LoopManager
 
     assert "error" not in invoke(None, "loop", entry.session_id, "set", ["check the tracker"],
                                  {"interval_seconds": 2700})

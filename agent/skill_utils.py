@@ -1,6 +1,6 @@
 """Lightweight skill metadata utilities shared by prompt_builder and skills_tool.
 Import-light by design: no tool registry or provider resolution at import time; the config
-readers import hermes_cli's config modules on first use."""
+readers import aither_cli's config modules on first use."""
 
 import ast
 import hashlib
@@ -198,7 +198,7 @@ def skill_matches_apps(frontmatter: dict[str, Any]) -> bool:
 
 def _config_cache_key(config_path: Path) -> Optional[tuple[Any, ...]]:
     """``(path, *backend cache version)`` identity of config.yaml, or None when unreadable/absent."""
-    from hermes_cli.config_backend import config_cache_version_or_none
+    from aither_cli.config_backend import config_cache_version_or_none
     version = config_cache_version_or_none(config_path)
     return None if version is None else (str(config_path), *version)
 
@@ -208,7 +208,7 @@ def _load_skill_config() -> dict[str, Any]:
     is unparsable it is the last good parse, so ``skills.disabled`` and the trust lists stay in
     force (#148812). Raw on purpose: skill paths expand ``~``/``${HOME}`` against the tool HOME
     (#12260), which the expanding loaders would already have resolved. Never mutate the result."""
-    from hermes_cli.config_effective import load_user_config_raw_last_good
+    from aither_cli.config_effective import load_user_config_raw_last_good
     return load_user_config_raw_last_good()
 
 
@@ -301,7 +301,7 @@ def _config_str_list(raw) -> list[str]:
 def get_external_skills_dirs() -> list[Path]:
     """Validated, deduplicated ``skills.external_dirs`` (existing dirs only). Entries
     are ``~``/``${VAR}`` expanded, relative to HERMES_HOME; the local skills dir is skipped."""
-    from hermes_cli.config_backend import config_exists
+    from aither_cli.config_backend import config_exists
     config_path = get_config_path()
     if not config_exists(config_path):
         return []

@@ -20,11 +20,11 @@ async def probe(peer, creator):
     from gateway.run_runtime import initialize_gateway_runtime, publish_gateway_runtime_ready
     from gateway.run_runtime_listener import start_gateway_runtime_api
     from gateway.runtime_ownership import process_ownership
-    from hermes_cli import web_server
-    from hermes_cli.dashboard_auth import register_provider, clear_providers
+    from aither_cli import web_server
+    from aither_cli.dashboard_auth import register_provider, clear_providers
     from gateway.session_authority import admission_row
     from tests.fixtures.storage_read import conversation
-    from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
+    from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider
     from tests.gateway.test_normal_runtime_boot import control
 
     home = Path(os.environ['HERMES_HOME'])

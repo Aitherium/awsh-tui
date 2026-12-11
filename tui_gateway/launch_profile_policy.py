@@ -25,7 +25,7 @@ import sys
 import threading
 from pathlib import Path
 from typing import Dict, Iterator, Optional
-from hermes_cli.profile_env import is_global_env, is_process_home
+from aither_cli.profile_env import is_global_env, is_process_home
 
 logger = logging.getLogger(__name__)
 
@@ -55,7 +55,7 @@ def capture_launch_env() -> dict[str, str]:
             return dict(_snapshot)
     # The first capture holds the dotenv loader's publication lock (taken before ``_lock``, the order
     # env_loader documents), so a ``.env`` reload can't land between the env copy and the record copy.
-    loader = sys.modules.get("hermes_cli.env_loader")  # not imported yet: nothing published
+    loader = sys.modules.get("aither_cli.env_loader")  # not imported yet: nothing published
     with loader.dotenv_publication_lock() if loader is not None else contextlib.nullcontext(), _lock:
         if _snapshot is None:
             _snapshot = dict(os.environ)
@@ -73,7 +73,7 @@ def launch_template_env() -> dict[str, str]:
         snapshot = dict(_snapshot)
         held = {name for (_home, name), rec in _source_writes.items() if snapshot.get(name) == rec[1]}
         record = {name: rec for name, rec in _snapshot_dotenv_record.items() if name not in held}
-    loader = sys.modules.get("hermes_cli.env_loader")
+    loader = sys.modules.get("aither_cli.env_loader")
     return loader.dotenv_lookup_from(snapshot, record) if loader is not None else snapshot
 
 
@@ -81,7 +81,7 @@ def _source_writes_held_by(snapshot: dict[str, str]) -> dict[tuple[str, str], tu
     """The secret-source writes still in ``os.environ`` at capture, which the snapshot now holds too.
     Before activation ``os.environ`` IS the launch env, so a write's ``os.environ`` prior is the
     snapshot's pre-write value."""
-    loader = sys.modules.get("hermes_cli.env_loader")
+    loader = sys.modules.get("aither_cli.env_loader")
     if loader is None:
         return {}
     return {(home, name): (source, value, prior)
@@ -157,7 +157,7 @@ def _servable_profile_homes() -> set:
     fail-closed at its next boot.
     """
     from hermes_constants import named_profile_has_servable_identity
-    from hermes_cli.profiles import profiles_to_serve
+    from aither_cli.profiles import profiles_to_serve
 
     # A profile a plugin runs elsewhere counts: the host serves it again as soon as it comes back.
     homes = {Path(home).resolve() for name, home in profiles_to_serve(

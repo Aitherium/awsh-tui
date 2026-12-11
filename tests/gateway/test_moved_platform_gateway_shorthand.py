@@ -15,7 +15,7 @@ import sys
 
 import pytest
 
-from hermes_cli.left_core_migration import LEFT_CORE
+from aither_cli.left_core_migration import LEFT_CORE
 
 _PLATFORMS = sorted({f.platform for f in LEFT_CORE if f.platform})
 

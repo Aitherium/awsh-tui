@@ -19,7 +19,7 @@ async def wired(bot, monkeypatch):
     """Route cron's ``bot_relay.deliver`` into the fixture authority through its RPC dispatch."""
     from cron import jobs, scheduler_delivery
     from gateway import config
-    from hermes_cli.gateway_client import rpc_error
+    from aither_cli.gateway_client import rpc_error
     from bots import live_delivery as mailbox
 
     loop = asyncio.get_running_loop()

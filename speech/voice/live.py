@@ -27,7 +27,7 @@ import logging
 import urllib.error
 import urllib.request
 from typing import Any, Dict, Optional
-from hermes_cli.urllib_security import open_credentialed_url
+from aither_cli.urllib_security import open_credentialed_url
 
 logger = logging.getLogger(__name__)
 
@@ -93,7 +93,7 @@ def voice_live_turn_note(context: str = "") -> str:
 
 def _voice_section() -> dict[str, Any]:
     try:
-        from hermes_cli.config import load_config
+        from aither_cli.config import load_config
         voice = load_config().get("voice")
     except Exception:
         return {}

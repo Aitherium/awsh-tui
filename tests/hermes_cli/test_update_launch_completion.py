@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from hermes_cli import venv_sync
+from aither_cli import venv_sync
 from pm.environments import runtime_facts_path
 
 
@@ -25,7 +25,7 @@ def _no_tool_downloads(monkeypatch):
 def completion_tail(monkeypatch):
     """Record the source-completion child prepare_launch spawns after a sync instead of running it.
 
-    The real child is ``hermes_cli/source_completion.py`` from the checkout under test — a
+    The real child is ``aither_cli/source_completion.py`` from the checkout under test — a
     scratch tree here — building products with the selected interpreter; the tests below
     cover the sync decision, not the build.
     """
@@ -40,7 +40,7 @@ def completion_tail(monkeypatch):
         spawned.kwargs = kwargs
         return subprocess.CompletedProcess(command, spawned.exit_code)
 
-    from hermes_cli import update_custody
+    from aither_cli import update_custody
 
     monkeypatch.setattr(update_custody, "run", run)
     return spawned
@@ -64,9 +64,9 @@ def _committed_checkout(tmp_path, monkeypatch):
     Mirrors a fresh official install: the installer ran the full tail and
     recorded the tree, so launching at the same commit owes no rebuild.
     """
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
 
-    from hermes_cli.source_stamp import write_source_stamp
+    from aither_cli.source_stamp import write_source_stamp
 
     root = tmp_path / "checkout"
     root.mkdir()
@@ -157,7 +157,7 @@ def test_metadata_query_never_waits_on_source_completion(tmp_path, monkeypatch, 
 def test_failed_completion_tail_is_retried_without_rebuilding_dependencies(tmp_path, monkeypatch, completion_tail):
     """Dependencies committed, tail failed: the next launch owes the tail only."""
     import pm
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
 
     root = _self_checkout(tmp_path, monkeypatch)
     fact = runtime_facts_path(root)
@@ -200,10 +200,10 @@ def test_failed_completion_tail_is_retried_without_rebuilding_dependencies(tmp_p
 def test_prepared_completion_import_does_not_start_another_tail(tmp_path, monkeypatch, completion_tail, script):
     """Maintenance imports the CLI while its own completion marker is still present."""
     import pm
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
 
     root = _self_checkout(tmp_path, monkeypatch)
-    worker = root / "hermes_cli" / script
+    worker = root / "aither_cli" / script
     worker.parent.mkdir()
     worker.touch()
     venv_sync.arm_completion(root)
@@ -219,10 +219,10 @@ def test_prepared_completion_import_does_not_start_another_tail(tmp_path, monkey
 def test_same_named_script_outside_the_checkout_still_repairs(tmp_path, monkeypatch, completion_tail):
     """Only this checkout's own tail is exempt: another tree's worker still owes this one's repair."""
     import pm
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
 
     root = _self_checkout(tmp_path, monkeypatch)
-    foreign = tmp_path / "other" / "hermes_cli" / "source_completion.py"
+    foreign = tmp_path / "other" / "aither_cli" / "source_completion.py"
     foreign.parent.mkdir(parents=True)
     foreign.touch()
     venv_sync.arm_completion(root)
@@ -238,7 +238,7 @@ def test_same_named_script_outside_the_checkout_still_repairs(tmp_path, monkeypa
 def test_completion_tail_output_stays_off_stdout(tmp_path, monkeypatch, completion_tail):
     """The automatic tail runs in front of the user's command, which may be piping JSON."""
     import pm
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
 
     root = _self_checkout(tmp_path, monkeypatch)
     monkeypatch.setattr(pm, "venv_is_current", lambda **kw: False)
@@ -250,7 +250,7 @@ def test_completion_tail_output_stays_off_stdout(tmp_path, monkeypatch, completi
 
 def test_first_launch_syncs_without_marker_then_uses_completion_fact(tmp_path, monkeypatch, completion_tail):
     import pm
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
 
     root = tmp_path / "checkout"
     root.mkdir()
@@ -354,7 +354,7 @@ def test_a_process_the_update_resumes_after_its_failed_sync_boots_without_syncin
     update's claim; syncing there repeats the failure before it serves, inside the resume's
     readiness window. It boots on the previous generation, as a failed sync leaves it."""
     import pm
-    from hermes_cli import update_lock
+    from aither_cli import update_lock
     root = _self_checkout(tmp_path, monkeypatch)
     venv_sync.arm_completion(root)  # the update armed the tail before its sync failed
     venv_sync.record_failed_sync(root)
@@ -385,7 +385,7 @@ def test_failed_dependency_sync_backs_off_only_for_the_same_inputs(tmp_path, mon
     """A failed launch sync counts toward the retry bound, so relaunches stop redoing the same
     failing repair (#139952); a corrected source update is a different repair and runs."""
     import pm
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
 
     root = _self_checkout(tmp_path, monkeypatch)
     syncs = []
@@ -413,7 +413,7 @@ def test_failed_dependency_sync_backs_off_only_for_the_same_inputs(tmp_path, mon
 
 def test_blessed_legacy_install_is_adopted_before_sync(tmp_path, monkeypatch, completion_tail):
     import pm
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     home = tmp_path / "home"
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -473,7 +473,7 @@ def test_live_old_update_blocks_launch_sync(tmp_path, monkeypatch):
         venv_sync.prepare_launch(root, [])
     assert marker.is_file()
     # Fresh post-sync verification children may boot under a live updater.
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
     monkeypatch.setattr(pm, "venv_is_current", lambda **kw: True)
     monkeypatch.setattr(_launchers, "resolve_store_python", lambda _, **__: Path(sys.executable))
     assert venv_sync.prepare_launch(root, []) is None
@@ -485,7 +485,7 @@ def test_launch_under_the_owning_update_does_not_run_the_tail_again(tmp_path, mo
     process tree of the update that owns the pending tail it must be a no-op, not recurse."""
     import time
     import pm
-    from hermes_cli.update_lock import update_marker_path
+    from aither_cli.update_lock import update_marker_path
 
     root = _self_checkout(tmp_path, monkeypatch)
     pending = venv_sync.completion_pending_path(root)
@@ -531,7 +531,7 @@ def test_supervised_launch_leaves_a_pending_tail_to_the_cli(
     supervised launch and still repays the tail.
     """
     import pm
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
 
     root = _self_checkout(tmp_path, monkeypatch)
     pending = venv_sync.completion_pending_path(root)
@@ -566,7 +566,7 @@ def test_supervised_launch_with_stale_dependencies_still_syncs(
     exemption above must not swallow this one-shot condition.
     """
     import pm
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
 
     root = _self_checkout(tmp_path, monkeypatch)
     syncs = []
@@ -588,7 +588,7 @@ class _LaunchKilled(BaseException):
 
 def _tails_killed_with_their_launch(monkeypatch, root):
     """Every tail dies with its launch; returns the attempt record each one saw as it started."""
-    from hermes_cli import update_custody
+    from aither_cli import update_custody
 
     record = venv_sync._completion_attempts_path(root)
     started = []
@@ -620,7 +620,7 @@ def test_a_tail_killed_with_its_launch_still_spends_the_retry_budget(tmp_path, m
     attempt is on record while the tail runs, and the cap stops the re-entry. With stale
     dependencies each launch re-arms the marker first; that must not rewind the budget."""
     import pm
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
 
     root = _self_checkout(tmp_path, monkeypatch)
     monkeypatch.setattr(pm, "venv_is_current", lambda **kw: current)
@@ -642,7 +642,7 @@ def test_a_killed_tail_on_corrected_inputs_starts_a_fresh_retry_budget(tmp_path,
     """Failed syncs of other dependency inputs are not this tree's attempts: the tail that
     runs after a corrected update starts at attempt 1, and one interruption never caps it."""
     import pm
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
 
     root = _self_checkout(tmp_path, monkeypatch)
     monkeypatch.setattr(pm, "venv_is_current", lambda **kw: True)
@@ -662,7 +662,7 @@ def test_failed_tail_is_charged_once_and_backs_off_from_its_failure(tmp_path, mo
     its backoff window runs from the failure, not from the start of a long build."""
     import time
     import pm
-    from hermes_cli import _launchers
+    from aither_cli import _launchers
 
     root = _self_checkout(tmp_path, monkeypatch)
     monkeypatch.setattr(pm, "venv_is_current", lambda **kw: True)
@@ -685,7 +685,7 @@ def test_interrupting_the_tail_does_not_spend_the_retry_budget(tmp_path, monkeyp
     """Ctrl+C on the tail is the user's choice, not a failed attempt (#124471): the charge is
     given back, the earlier failures keep their age, and the tail stays owed."""
     import pm
-    from hermes_cli import _launchers, update_custody
+    from aither_cli import _launchers, update_custody
 
     root = _self_checkout(tmp_path, monkeypatch)
     monkeypatch.setattr(pm, "venv_is_current", lambda **kw: True)
@@ -716,7 +716,7 @@ def test_completion_spawn_failure_does_not_spend_retry_budget(
     (not UTF-8) neither blocks the spawn nor is lost.
     """
     import pm
-    from hermes_cli import _launchers, update_custody
+    from aither_cli import _launchers, update_custody
 
     root = _self_checkout(tmp_path, monkeypatch)
     monkeypatch.setattr(pm, "venv_is_current", lambda **kw: True)

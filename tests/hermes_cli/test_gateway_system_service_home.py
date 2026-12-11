@@ -18,9 +18,9 @@ from types import SimpleNamespace
 import pytest
 
 import hermes_constants
-from hermes_cli import gateway as gw
-from hermes_cli import gateway_service_owner as gso
-from hermes_cli.subcommands.gateway import build_gateway_parser
+from aither_cli import gateway as gw
+from aither_cli import gateway_service_owner as gso
+from aither_cli.subcommands.gateway import build_gateway_parser
 
 SERVICE_USER = "hermes-test-svc"
 
@@ -166,7 +166,7 @@ def test_status_judges_the_units_account_by_effective_identity(service_account, 
     service_account.manager.user = manager_user
     monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
     calls = []
-    monkeypatch.setattr("hermes_cli.gateway_migrate.duplicate_credential_findings", lambda: calls.append(1) or [])
+    monkeypatch.setattr("aither_cli.gateway_migrate.duplicate_credential_findings", lambda: calls.append(1) or [])
 
     _cli("status", "--system")
 
@@ -197,7 +197,7 @@ def test_restart_all_in_the_service_homes_skips_the_api_port_wait_without_loadin
     _install(False)
     monkeypatch.setenv("HERMES_HOME", str(target))  # the host scope `--all` binds is the service home
     monkeypatch.setenv("API_SERVER_PORT", "18764")  # this account's own api_server
-    monkeypatch.setattr("hermes_cli.gateway_profile_lifecycle.get_default_hermes_root", lambda: target)
+    monkeypatch.setattr("aither_cli.gateway_profile_lifecycle.get_default_hermes_root", lambda: target)
     monkeypatch.setattr(gw, "_host_multiplexer_for_all_verb", lambda: None)
     monkeypatch.setattr(gw, "kill_gateway_processes", lambda **k: 0)
     monkeypatch.setattr(gw, "_wait_for_gateway_exit", lambda **k: True)
@@ -233,7 +233,7 @@ def test_restart_all_on_a_unit_naming_no_account_judges_by_the_callers_home(serv
     unit = gw.get_systemd_unit_path(system=True)
     unit.write_text(unit.read_text().replace(f"User={SERVICE_USER}\n", ""), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
-    monkeypatch.setattr("hermes_cli.gateway_profile_lifecycle.get_default_hermes_root", lambda: target)
+    monkeypatch.setattr("aither_cli.gateway_profile_lifecycle.get_default_hermes_root", lambda: target)
     monkeypatch.setattr(gw, "_host_multiplexer_for_all_verb", lambda: None)
     monkeypatch.setattr(gw, "kill_gateway_processes", lambda **k: 0)
     monkeypatch.setattr(gw, "_wait_for_gateway_exit", lambda **k: True)
@@ -386,7 +386,7 @@ def test_all_verbs_return_with_the_callers_home_not_the_host_scopes(service_acco
     target = service_account.target_home
     _install(False)
     monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
-    monkeypatch.setattr("hermes_cli.gateway_profile_lifecycle.get_default_hermes_root", lambda: target)
+    monkeypatch.setattr("aither_cli.gateway_profile_lifecycle.get_default_hermes_root", lambda: target)
     monkeypatch.setattr(gw, "_host_multiplexer_for_all_verb", lambda: None)
     monkeypatch.setattr(gw, "kill_gateway_processes", lambda **k: 0)
     monkeypatch.setattr(gw, "_wait_for_gateway_exit", lambda **k: True)
@@ -408,7 +408,7 @@ def test_a_later_user_unit_command_at_a_once_adopted_home_records_and_checks(ser
     for name in ("_preflight_user_systemd", "_ensure_linger_enabled"):
         monkeypatch.setattr(gw, name, lambda *a, **k: None)
     calls = []
-    monkeypatch.setattr("hermes_cli.gateway_migrate.duplicate_credential_findings", lambda: calls.append(1) or [])
+    monkeypatch.setattr("aither_cli.gateway_migrate.duplicate_credential_findings", lambda: calls.append(1) or [])
 
     _cli("install", "--force", "--no-start-now")
     _cli("status")
@@ -421,7 +421,7 @@ def test_a_later_user_unit_command_at_a_once_adopted_home_records_and_checks(ser
 def _wizard_gateway_section(monkeypatch, *, running: bool) -> tuple[list, list]:
     """``hermes setup gateway`` under sudo (HERMES_HOME stripped) with only the system unit installed;
     returns the home each config save went to and the home each service step ran with."""
-    from hermes_cli import config_backups, setup
+    from aither_cli import config_backups, setup
 
     _install(False)
     monkeypatch.delenv("HERMES_HOME")
@@ -515,7 +515,7 @@ def test_gateway_setup_wizard_runs_for_the_callers_home_after_a_named_profiles_s
 
 @pytest.mark.skipif(getattr(os, "geteuid", lambda: 1)() == 0, reason="as root the removal would run the real systemctl")
 def test_uninstall_leaves_the_callers_home_after_checking_the_system_unit(service_account, monkeypatch):
-    from hermes_cli import uninstall
+    from aither_cli import uninstall
 
     _install(False)
     monkeypatch.delenv("HERMES_HOME")
@@ -551,7 +551,7 @@ def test_status_of_a_draining_service_names_its_cron_job_without_touching_the_cr
 
 def test_restart_left_pending_names_the_services_cron_job_without_touching_the_cron_store(service_account,
                                                                                         monkeypatch, capsys):
-    from hermes_cli import update_cmd_drain_report
+    from aither_cli import update_cmd_drain_report
 
     _install(False)
     _draining_on_cron_job(service_account.target_home)
@@ -617,7 +617,7 @@ _BARE_LIST = '[{"id": "nightly", "name": "Daily Summary"}]'  # a bare list: the 
 
 
 def _describe_nightly(home: Path) -> str:
-    from hermes_cli.update_cmd_drain_report import describe_active_work_unit
+    from aither_cli.update_cmd_drain_report import describe_active_work_unit
 
     return describe_active_work_unit({"kind": "cron", "job_id": "nightly"}, home)
 

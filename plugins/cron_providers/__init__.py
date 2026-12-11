@@ -91,7 +91,7 @@ def _load_provider_from_dir(provider_dir: Path) -> Optional[CronScheduler]:
     name = provider_dir.name
     is_bundled = _is_bundled(provider_dir)
     module_name = f"{__package__}.{name}" if is_bundled else f"{_USER_NAMESPACE}.{name}"
-    from hermes_cli.plugin_isolation import user_plugin_host
+    from aither_cli.plugin_isolation import user_plugin_host
     host = None if is_bundled else user_plugin_host()
     if host is not None:
         return host.load_instance(provider_dir, module_name=module_name, capture="register_cron_scheduler",

@@ -17,7 +17,7 @@ logger = logging.getLogger("gateway.run")
 
 def _profile_session_db_probe(profile_home: Path) -> Optional[Any]:
     """The goals-cached store handle for *profile_home*; None when unavailable."""
-    from hermes_cli.goals import _get_session_db
+    from aither_cli.goals import _get_session_db
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     token = set_hermes_home_override(str(profile_home))
@@ -42,14 +42,14 @@ def _gate(profile_home: Path, store_has_work: Callable[[Any], bool]) -> bool:
 
 
 def profile_has_active_heartbeat(profile_home: Path) -> bool:
-    from hermes_cli.heartbeat import store_has_active_heartbeat
+    from aither_cli.heartbeat import store_has_active_heartbeat
 
     return _gate(profile_home, store_has_active_heartbeat)
 
 
 def profile_active_heartbeat_ids(profile_home: Path) -> Optional[set[str]]:
     """Active heartbeat session IDs in *profile_home*; None when the store cannot prove them (fail open)."""
-    from hermes_cli.heartbeat import store_active_heartbeat_ids
+    from aither_cli.heartbeat import store_active_heartbeat_ids
 
     db = _profile_session_db_probe(profile_home)
     if db is None:
@@ -62,7 +62,7 @@ def profile_active_heartbeat_ids(profile_home: Path) -> Optional[set[str]]:
 
 
 def profile_has_active_loop(profile_home: Path) -> bool:
-    from hermes_cli.loops import store_has_active_loop
+    from aither_cli.loops import store_has_active_loop
 
     return _gate(profile_home, store_has_active_loop)
 

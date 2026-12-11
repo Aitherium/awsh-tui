@@ -10,7 +10,7 @@ import base64
 import pytest
 from starlette.testclient import TestClient
 
-from hermes_cli import web_server
+from aither_cli import web_server
 
 
 @pytest.fixture
@@ -100,7 +100,7 @@ def test_file_credential_check_runs_off_the_event_loop(home_client, monkeypatch,
     import time
     from concurrent.futures import ThreadPoolExecutor
 
-    from hermes_cli.web_routers import files
+    from aither_cli.web_routers import files
 
     client, home = home_client
     if locked_root:  # _hosted_fs_read_guard runs the same store check on a locked files root

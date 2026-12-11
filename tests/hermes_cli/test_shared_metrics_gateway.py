@@ -6,10 +6,10 @@ import textwrap
 
 import pytest
 
-from hermes_cli.observability import relay_shared_metrics as rsm
-from hermes_cli.observability import shared_metrics_catalog as catalog
-from hermes_cli.observability import shared_metrics_contract as contract
-from hermes_cli.observability import shared_metrics_gateway as smg
+from aither_cli.observability import relay_shared_metrics as rsm
+from aither_cli.observability import shared_metrics_catalog as catalog
+from aither_cli.observability import shared_metrics_contract as contract
+from aither_cli.observability import shared_metrics_gateway as smg
 
 
 @pytest.fixture
@@ -121,7 +121,7 @@ def test_every_gateway_adapter_platform_is_named_and_accepted_by_contract_and_sc
 def test_a_platform_that_left_core_is_named_by_its_catalog_entry(tmp_path, monkeypatch, platform):
     """A moved platform's catalog entry is published before core drops it: the migrated plugin is then named by
     that entry, and a row an older release saved naming the platform still packages unchanged."""
-    from hermes_cli.observability.shared_metrics import SharedMetricsStore
+    from aither_cli.observability.shared_metrics import SharedMetricsStore
 
     home = tmp_path / ".hermes"
     monkeypatch.setenv("HERMES_HOME", str(home))

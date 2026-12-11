@@ -15,7 +15,7 @@ from persistence.conversation.messages import ConversationRequest, TranscriptRea
 from tests.fixtures.storage_read import conversation, transcript_rows
 from tests.fixtures.storage_seed import seed_messages, seed_session
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
-from tests.hermes_cli.test_cli_init import _make_cli
+from tests.aither_cli.test_cli_init import _make_cli
 
 
 def _composite_carrier(ask="REAL ASK"):

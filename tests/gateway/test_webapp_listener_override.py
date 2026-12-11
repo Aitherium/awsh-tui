@@ -106,8 +106,8 @@ def test_listen_override_keeps_explicit_webapp_public_url_and_falls_back_when_un
 
 
 def test_cli_gateway_run_parses_listen_and_rejects_malformed_value(monkeypatch, capsys):
-    from hermes_cli import gateway as gw
-    from hermes_cli.subcommands.gateway import build_gateway_parser
+    from aither_cli import gateway as gw
+    from aither_cli.subcommands.gateway import build_gateway_parser
 
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command")
@@ -143,7 +143,7 @@ def test_loopback_listen_accepts_provisioned_session_token_and_blocks_unauthenti
     from gateway import webapp_listener as wl
     from gateway.run import GatewayRunner
     from gateway.session_authority import initialize_session_authority
-    from hermes_cli import browser_credential
+    from aither_cli import browser_credential
 
     home = _home(tmp_path, json.dumps({
         "gateway": {"multiplex_profiles": False},
@@ -226,7 +226,7 @@ def test_live_listen_override_falls_back_to_dashboard_public_url(tmp_path, monke
     ``dashboard.public_url`` engages the sign-in gate and is trusted as the public Host."""
     from gateway.run import GatewayRunner
     from gateway.session_authority import initialize_session_authority
-    from hermes_cli.dashboard_auth import clear_providers, register_provider
+    from aither_cli.dashboard_auth import clear_providers, register_provider
     import plugins.dashboard_auth.session_token as session_token_plugin
 
     home = _home(tmp_path, json.dumps({
@@ -282,8 +282,8 @@ def test_loopback_provisioned_token_mints_redeemable_socket_and_file_tickets(tmp
     from gateway import webapp_listener as wl
     from gateway.run import GatewayRunner
     from gateway.session_authority import initialize_session_authority
-    from hermes_cli import browser_credential
-    from hermes_cli.web_server_boundary import loopback_browser_token
+    from aither_cli import browser_credential
+    from aither_cli.web_server_boundary import loopback_browser_token
 
     home = _home(tmp_path, json.dumps({
         "gateway": {"multiplex_profiles": False},
@@ -388,22 +388,22 @@ def test_loopback_provisioned_token_mints_redeemable_socket_and_file_tickets(tmp
 
 
 @pytest.mark.parametrize(("captured_argv", "profile", "expected_listen"), [
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--listen", "127.0.0.1:9119"], "default", "127.0.0.1:9119"),
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--listen=127.0.0.1:9119"], "default", "127.0.0.1:9119"),
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--listen=[::1]:9119"], "default", "[::1]:9119"),
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--listen", "127.0.0.1:9119", "--listen=127.0.0.1:9222"],
+    (["python", "-m", "aither_cli.main", "gateway", "run", "--listen", "127.0.0.1:9119"], "default", "127.0.0.1:9119"),
+    (["python", "-m", "aither_cli.main", "gateway", "run", "--listen=127.0.0.1:9119"], "default", "127.0.0.1:9119"),
+    (["python", "-m", "aither_cli.main", "gateway", "run", "--listen=[::1]:9119"], "default", "[::1]:9119"),
+    (["python", "-m", "aither_cli.main", "gateway", "run", "--listen", "127.0.0.1:9119", "--listen=127.0.0.1:9222"],
      "worker", "127.0.0.1:9222"),
-    (["python", "-m", "hermes_cli.main", "gateway", "run"], "default", None),
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--listen"], "default", None),
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--listen="], "default", None),
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--listen", "127.0.0.1:99999"], "default", None),
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--", "--listen", "127.0.0.1:9119"], "default", None),
+    (["python", "-m", "aither_cli.main", "gateway", "run"], "default", None),
+    (["python", "-m", "aither_cli.main", "gateway", "run", "--listen"], "default", None),
+    (["python", "-m", "aither_cli.main", "gateway", "run", "--listen="], "default", None),
+    (["python", "-m", "aither_cli.main", "gateway", "run", "--listen", "127.0.0.1:99999"], "default", None),
+    (["python", "-m", "aither_cli.main", "gateway", "run", "--", "--listen", "127.0.0.1:9119"], "default", None),
     (None, "default", None),
 ])
 def test_detached_update_restart_preserves_listen_flag(monkeypatch, captured_argv, profile, expected_listen):
     """``launch_detached_profile_gateway_restart`` forwards valid ``--listen`` flags (both space
     and ``=`` forms) into the replacement argv and ignores absent or malformed values safely."""
-    from hermes_cli import gateway as gw
+    from aither_cli import gateway as gw
 
     spawned: list[tuple[int, list[str], bool]] = []
     monkeypatch.setattr(gw, "_capture_gateway_argv", lambda _pid: captured_argv)

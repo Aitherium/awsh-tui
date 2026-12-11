@@ -11,9 +11,9 @@ from gateway.platforms.event import MessageEvent, MessageType
 from gateway.run_adapters import GatewayAdapterLifecycleMixin
 from gateway.run_startup import GatewayStartupMixin
 from gateway.stream_consumer import GatewayStreamConsumer, StreamConsumerConfig
-from hermes_cli.observability import relay_shared_metrics as rsm
-from hermes_cli.observability import shared_metrics_contract as contract
-from hermes_cli.observability import shared_metrics_gateway as smg
+from aither_cli.observability import relay_shared_metrics as rsm
+from aither_cli.observability import shared_metrics_contract as contract
+from aither_cli.observability import shared_metrics_gateway as smg
 from hermes_constants import get_hermes_home
 
 

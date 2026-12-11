@@ -12,8 +12,8 @@ import asyncio
 import pytest
 from starlette.testclient import TestClient
 
-from hermes_cli import web_server
-import hermes_cli.web_server_cron as _web_server_cron
+from aither_cli import web_server
+import aither_cli.web_server_cron as _web_server_cron
 
 
 @pytest.fixture()

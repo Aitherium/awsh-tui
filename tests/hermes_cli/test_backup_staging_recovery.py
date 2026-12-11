@@ -22,7 +22,7 @@ from pathlib import Path
 import psutil
 import pytest
 
-from hermes_cli import backup
+from aither_cli import backup
 from tests.fixtures.storage_holder import store_copy_seam
 from tests.waiting import wait_until
 
@@ -49,7 +49,7 @@ def _child(home: Path, output: Path) -> tuple[subprocess.Popen[str], Path]:
         import sys
         from pathlib import Path
         from argparse import Namespace
-        from hermes_cli import backup
+        from aither_cli import backup
 
         def pause_copy(src, dst, **_kwargs):
             dst.write_bytes(b'\\0' * 4096)
@@ -115,7 +115,7 @@ def _kill(proc: subprocess.Popen[str]) -> None:
 
 
 def _lease_released(stage: Path) -> bool:
-    from hermes_cli import backup_staging
+    from aither_cli import backup_staging
 
     with (stage / "owner.lock").open("r+b") as lease:
         try:
@@ -160,7 +160,7 @@ def test_killed_backup_recovers_and_preserves_live_peer(
     try:
         assert active_snapshot.read_bytes() == b"\0" * 4096
         # Reclaim from a different process/home while the original is active.
-        from hermes_cli.backup_staging import reclaim_backup_staging
+        from aither_cli.backup_staging import reclaim_backup_staging
 
         reclaim_backup_staging(home)
         assert active_snapshot.read_bytes() == b"\0" * 4096
@@ -259,7 +259,7 @@ def test_stage_stays_on_output_filesystem_and_snapshot_preserves_wal(
 
 
 def test_recovery_leaves_unknown_directories_and_unexpected_user_files(tmp_path):
-    from hermes_cli.backup_staging import reclaim_backup_staging, staged_backup_file
+    from aither_cli.backup_staging import reclaim_backup_staging, staged_backup_file
 
     lookalike = tmp_path / (".hermes-backup-stage-" + "0" * 32)
     lookalike.mkdir()
@@ -282,7 +282,7 @@ def test_recovery_leaves_unknown_directories_and_unexpected_user_files(tmp_path)
 
 @pytest.mark.platforms("posix")
 def test_recovery_does_not_follow_staging_or_payload_symlinks(tmp_path):
-    from hermes_cli.backup_staging import reclaim_backup_staging, staged_backup_file
+    from aither_cli.backup_staging import reclaim_backup_staging, staged_backup_file
 
     outside = tmp_path / "outside"
     outside.mkdir()
@@ -301,7 +301,7 @@ def test_recovery_does_not_follow_staging_or_payload_symlinks(tmp_path):
 
 
 def test_nested_signal_guard_unwinds_and_restores_default():
-    from hermes_cli.termination_guard import unwind_on_termination
+    from aither_cli.termination_guard import unwind_on_termination
 
     previous = signal.getsignal(signal.SIGTERM)
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
@@ -318,7 +318,7 @@ def test_nested_signal_guard_unwinds_and_restores_default():
 
 
 def test_signal_guard_preserves_embedding_handlers_and_worker_threads():
-    from hermes_cli.termination_guard import unwind_on_termination
+    from aither_cli.termination_guard import unwind_on_termination
 
     previous = signal.getsignal(signal.SIGTERM)
 
@@ -353,7 +353,7 @@ def test_signal_guard_preserves_embedding_handlers_and_worker_threads():
 def test_backup_completes_when_output_filesystem_refuses_locks(
     tmp_path, monkeypatch, caplog, automatic
 ):
-    from hermes_cli import backup_staging
+    from aither_cli import backup_staging
 
     home = _home(tmp_path / "home")
     output_dir = tmp_path / "output"
@@ -384,7 +384,7 @@ def test_backup_completes_when_output_filesystem_refuses_locks(
 
 @pytest.mark.platforms("windows", "posix")
 def test_unlocked_stage_is_preserved_after_lock_support_returns(tmp_path, monkeypatch):
-    from hermes_cli import backup_staging
+    from aither_cli import backup_staging
 
     real_lock = backup_staging._lock
 
@@ -494,7 +494,7 @@ def test_legacy_zip_partial_is_reported_and_preserved(tmp_path, monkeypatch, cap
 
 @pytest.mark.platforms("windows", "posix")
 def test_lease_open_failure_removes_the_new_empty_stage(tmp_path, monkeypatch):
-    from hermes_cli import backup_staging
+    from aither_cli import backup_staging
 
     output_dir = tmp_path / "output"
     output_dir.mkdir()
@@ -516,7 +516,7 @@ def test_lease_open_failure_removes_the_new_empty_stage(tmp_path, monkeypatch):
 def test_termination_immediately_after_mkdir_removes_the_empty_stage(
     tmp_path, monkeypatch
 ):
-    from hermes_cli import backup_staging
+    from aither_cli import backup_staging
 
     output_dir = tmp_path / "output"
     output_dir.mkdir()
@@ -541,7 +541,7 @@ def test_termination_immediately_after_mkdir_removes_the_empty_stage(
 
 @pytest.mark.platforms("windows", "posix")
 def test_failed_stage_creation_preserves_the_existing_path(tmp_path, monkeypatch):
-    from hermes_cli import backup_staging
+    from aither_cli import backup_staging
 
     token = "0" * 32
     existing = tmp_path / (".hermes-backup-stage-" + token)

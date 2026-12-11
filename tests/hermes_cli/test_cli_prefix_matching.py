@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from cli import HermesCLI
-from hermes_cli.commands import COMMAND_REGISTRY
+from aither_cli.commands import COMMAND_REGISTRY
 
 
 def _make_cli():

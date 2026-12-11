@@ -1,10 +1,10 @@
-"""Guards for hermes_cli._startup_fast — the pre-import version fast path.
+"""Guards for aither_cli._startup_fast — the pre-import version fast path.
 
 Two invariants, each of which has been broken before:
 
 1. IMPORT WEIGHT: _startup_fast must stay stdlib-only. The whole point of
    the module is to run before main.py's heavy import wall; one careless
-   ``from hermes_cli.config import ...`` silently makes `hermes --version`
+   ``from aither_cli.config import ...`` silently makes `hermes --version`
    slow again for everyone (the regression would be invisible — everything
    still works, just 40x slower).
 
@@ -32,8 +32,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 # Modules that must NEVER be imported by the fast path. Each one either
 # pulls yaml/argparse/logging config or is itself a god-module.
 _FORBIDDEN_MODULES = (
-    "hermes_cli.config",
-    "hermes_cli.main",
+    "aither_cli.config",
+    "aither_cli.main",
     "yaml",
     "argparse",
     "cli",
@@ -63,7 +63,7 @@ def test_cli_starts_from_a_deleted_cwd(tmp_path):
         # ``cwd=`` of a removed path is refused by Popen, so start in the dead dir via a
         # preexec fchdir onto its still-open handle — the shape a reaped workspace leaves behind.
         result = subprocess.run(
-            [sys.executable, "-m", "hermes_cli.main", "--version"],
+            [sys.executable, "-m", "aither_cli.main", "--version"],
             capture_output=True, text=True, timeout=60, env=env,
             cwd=REPO_ROOT, preexec_fn=lambda: os.fchdir(fd), check=False)
     finally:
@@ -77,7 +77,7 @@ def test_startup_fast_import_weight():
     """Importing _startup_fast must not drag in any heavy module."""
     probe = (
         "import sys, json\n"
-        "import hermes_cli._startup_fast\n"
+        "import aither_cli._startup_fast\n"
         "print(json.dumps(sorted(sys.modules.keys())))\n"
     )
     result = subprocess.run(
@@ -92,7 +92,7 @@ def test_startup_fast_import_weight():
     loaded = set(json.loads(result.stdout))
     offenders = [m for m in _FORBIDDEN_MODULES if m in loaded]
     assert not offenders, (
-        f"hermes_cli._startup_fast imported heavy modules: {offenders} — "
+        f"aither_cli._startup_fast imported heavy modules: {offenders} — "
         "the fast path must stay stdlib-only (see module docstring)."
     )
 
@@ -103,12 +103,12 @@ _OFFLINE = {"HTTPS_PROXY": "http://127.0.0.1:9", "HTTP_PROXY": "http://127.0.0.1
             "NO_PROXY": "", "no_proxy": ""}
 
 
-@pytest.mark.parametrize("package", ["hermes_cli", "hermes_agent/hermes_cli"])
+@pytest.mark.parametrize("package", ["aither_cli", "hermes_agent/aither_cli"])
 def test_project_root_is_the_folder_that_holds_hermes_agent(tmp_path, package):
-    """The install-root owner gives the same answer before and after hermes_cli moves into the package."""
+    """The install-root owner gives the same answer before and after aither_cli moves into the package."""
     (tmp_path / "hermes_agent" / "compat").mkdir(parents=True)
     (tmp_path / package).mkdir(parents=True, exist_ok=True)
-    shutil.copy2(REPO_ROOT / "hermes_cli" / "_startup_fast.py", tmp_path / package / "_startup_fast.py")
+    shutil.copy2(REPO_ROOT / "aither_cli" / "_startup_fast.py", tmp_path / package / "_startup_fast.py")
     owner = runpy.run_path(str(tmp_path / package / "_startup_fast.py"))["project_root_str"]
     assert owner() == os.path.realpath(tmp_path)
 
@@ -119,7 +119,7 @@ def _run_version(env_overrides: dict) -> subprocess.CompletedProcess:
     env = {**os.environ, **_OFFLINE, **env_overrides}
     env.pop("HERMES_DEV", None)
     return subprocess.run(
-        [sys.executable, "-m", "hermes_cli.main", "--version"],
+        [sys.executable, "-m", "aither_cli.main", "--version"],
         capture_output=True,
         text=True,
         timeout=60,
@@ -167,7 +167,7 @@ def test_literal_tilde_hermes_home_expands_before_any_reader(tmp_path):
     env.pop("HERMES_DEV", None)
     env["PYTHONPATH"] = str(REPO_ROOT)
     result = subprocess.run(
-        [sys.executable, "-m", "hermes_cli.main", "config", "path"],
+        [sys.executable, "-m", "aither_cli.main", "config", "path"],
         capture_output=True, text=True, timeout=120, cwd=cwd, env=env,
         check=False,
     )
@@ -175,11 +175,11 @@ def test_literal_tilde_hermes_home_expands_before_any_reader(tmp_path):
     assert result.stdout.strip() == str(fake_home / ".x" / "config.yaml")
     assert not (cwd / "~").exists(), sorted(p.name for p in cwd.iterdir())
 
-    # Raw-reader observable: the ~30 ``os.environ["HERMES_HOME"]`` readers in hermes_cli/ never
+    # Raw-reader observable: the ~30 ``os.environ["HERMES_HOME"]`` readers in aither_cli/ never
     # call the resolver, so the entry-point hunk in main.py (not hermes_constants) must have
     # rewritten the env var by the time the module import finishes.
     probe = subprocess.run(
-        [sys.executable, "-c", "import hermes_cli.main, os; print(os.environ['HERMES_HOME'])"],
+        [sys.executable, "-c", "import aither_cli.main, os; print(os.environ['HERMES_HOME'])"],
         capture_output=True, text=True, timeout=120, cwd=cwd, env=env,
         check=False,
     )
@@ -188,7 +188,7 @@ def test_literal_tilde_hermes_home_expands_before_any_reader(tmp_path):
 
 
 def test_normalize_hermes_home_env_rewrites_tilde_and_leaves_absolute_alone(tmp_path, monkeypatch):
-    from hermes_cli import _startup_fast
+    from aither_cli import _startup_fast
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
@@ -245,7 +245,7 @@ def test_fast_version_parity(tmp_path):
 
 @pytest.mark.parametrize("argv", [["update"], ["pm", "doctor"], ["gateway", "status"]])
 def test_termux_chat_shortcut_leaves_subcommands_to_dispatch(monkeypatch, argv):
-    from hermes_cli import main
+    from aither_cli import main
 
     monkeypatch.setenv("PREFIX", "/data/data/com.termux/files/usr")
     monkeypatch.delenv("HERMES_TERMUX_DISABLE_FAST_CLI", raising=False)
@@ -261,7 +261,7 @@ def _write_hpkg(archive_path: Path, members: dict[str, bytes]) -> Path:
 
 
 def test_read_openai_version_from_hpkg_archive(tmp_path, monkeypatch):
-    from hermes_cli import _startup_fast
+    from aither_cli import _startup_fast
 
     corrupt = tmp_path / "corrupt.hpkg"
     corrupt.write_bytes(b"not a zip archive")
@@ -308,7 +308,7 @@ def test_fast_version_reports_openai_sdk_from_hpkg_via_pth(tmp_path):
         "import site, sys\n"
         "site.addsitedir(sys.argv[1])\n"
         "sys.path.insert(0, sys.argv[2])\n"
-        "from hermes_cli import _startup_fast\n"
+        "from aither_cli import _startup_fast\n"
         "_startup_fast.print_fast_version_info(check_updates=False)\n"
         "assert 'openai' not in sys.modules\n"
     )

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_plan as plan_mod
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost
+from aither_cli import gateway_migrate_backends_plan as plan_mod
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost
 
 _LAUNCH = "run `hermes -p default webapp` on this computer"
 _RESTORE = "`hermes -p default gateway migrate --backends --restore` puts the old backend back on its address."
@@ -79,7 +79,7 @@ _OPEN = {"ok": True, "auth_required": False, "auth_providers": []}
 def test_the_way_in_follows_the_address_the_webapp_will_serve(home, monkeypatch, case, kw, expected):
     """The way in is decided by the gateway's own listener predicates for the address the Webapp takes,
     never by the old backend's sign-in state; a kept Webapp gets no sign-in or launch-link statement."""
-    from hermes_cli.web_server_boundary import public_hosts_engage_gate, public_url_hosts, should_require_auth
+    from aither_cli.web_server_boundary import public_hosts_engage_gate, public_url_hosts, should_require_auth
     plan = _plan_for(home, monkeypatch, **kw)
     text = "\n".join(plan_mod.format_plan(plan, dry_run=True))
     gate_off = not (should_require_auth(plan.new_host)

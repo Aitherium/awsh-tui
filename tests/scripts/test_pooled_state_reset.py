@@ -41,11 +41,11 @@ def test_gateway_mock_installer_preserves_installed_but_unimported_sdk(monkeypat
 
 def test_cross_file_teardown_resets_leaked_singletons_and_contextvars(tmp_path, monkeypatch):
     import hermes_scope
-    from hermes_cli import backend_retirement, config_backend, update_receipt
+    from aither_cli import backend_retirement, config_backend, update_receipt
 
-    fake_item = types.SimpleNamespace(path=Path("tests/hermes_cli/test_a.py"))
-    same_file = types.SimpleNamespace(path=Path("tests/hermes_cli/test_a.py"))
-    next_file = types.SimpleNamespace(path=Path("tests/hermes_cli/test_b.py"))
+    fake_item = types.SimpleNamespace(path=Path("tests/aither_cli/test_a.py"))
+    same_file = types.SimpleNamespace(path=Path("tests/aither_cli/test_a.py"))
+    next_file = types.SimpleNamespace(path=Path("tests/aither_cli/test_b.py"))
     leaked_home = str(tmp_path / "leaked-home")
 
     hermes_scope.push_state(home=leaked_home)
@@ -74,7 +74,7 @@ def test_cross_file_teardown_forgets_a_previous_files_session_gateway_and_status
 
     from gateway import run as gateway_run
     from gateway import session_context
-    from hermes_cli import web_server_gateway
+    from aither_cli import web_server_gateway
 
     this_file = types.SimpleNamespace(path=Path("tests/gateway/test_a.py"))
     next_file = types.SimpleNamespace(path=Path("tests/gateway/test_b.py"))
@@ -100,9 +100,9 @@ def test_cross_file_teardown_forgets_a_previous_files_session_gateway_and_status
 def test_teardown_ends_an_update_attempt_left_past_its_commit_point():
     """An in-process ``cmd_update`` that armed its commit point must not make the next test's
     fleet restart read as past it (the stale system-unit check is skipped there)."""
-    from hermes_cli import update_cmd_commit
+    from aither_cli import update_cmd_commit
 
-    this_test = types.SimpleNamespace(path=Path("tests/hermes_cli/test_a.py"))
+    this_test = types.SimpleNamespace(path=Path("tests/aither_cli/test_a.py"))
     update_cmd_commit._armed_snapshot = {}  # what arm_commit_obligations leaves behind
     assert update_cmd_commit.past_commit_point()
 
@@ -179,12 +179,12 @@ def test_cross_file_teardown_forgets_a_previous_files_failed_catalog_fetch(monke
     catalog read as unreachable for the rest of the 60 s failure window."""
     import time
 
-    from hermes_cli import plugin_catalog
+    from aither_cli import plugin_catalog
 
     # An hour out, so only the reset (not the window running out on a stalled runner) can clear it.
     monkeypatch.setattr(plugin_catalog, "_live_fetch_failed_until", time.time() + 3600)
     assert plugin_catalog.live_fetch_recently_failed()
 
-    reset_test_state_after_teardown(types.SimpleNamespace(path=Path("tests/hermes_cli/test_a.py")),
-                                    types.SimpleNamespace(path=Path("tests/hermes_cli/test_b.py")))
+    reset_test_state_after_teardown(types.SimpleNamespace(path=Path("tests/aither_cli/test_a.py")),
+                                    types.SimpleNamespace(path=Path("tests/aither_cli/test_b.py")))
     assert not plugin_catalog.live_fetch_recently_failed()

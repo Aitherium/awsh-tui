@@ -1,4 +1,4 @@
-"""Tests for the Phase 4 s6 dispatch helper in hermes_cli.gateway.
+"""Tests for the Phase 4 s6 dispatch helper in aither_cli.gateway.
 
 `_dispatch_via_service_manager_if_s6` decides whether a
 `hermes gateway start/stop/restart` invocation should be routed to
@@ -52,7 +52,7 @@ def test_dispatch_all_handles_partial_failure(
 ) -> None:
     """A failure on one profile must not skip the others; the helper
     reports each failure and the success count."""
-    from hermes_cli import gateway as gw
+    from aither_cli import gateway as gw
 
     class _FailOnWriter(_ListingRecorder):
         def stop(self, name: str) -> None:
@@ -62,10 +62,10 @@ def test_dispatch_all_handles_partial_failure(
 
     rec = _FailOnWriter(["coder", "writer", "assistant"])
     monkeypatch.setattr(
-        "hermes_cli.service_manager.detect_service_manager", lambda: "s6",
+        "aither_cli.service_manager.detect_service_manager", lambda: "s6",
     )
     monkeypatch.setattr(
-        "hermes_cli.service_manager.get_service_manager", lambda: rec,
+        "aither_cli.service_manager.get_service_manager", lambda: rec,
     )
     assert gw._dispatch_all_via_service_manager_if_s6("stop") is True
     # The two successful ones were called; writer raised before recording.
@@ -105,11 +105,11 @@ def _stub_s6(monkeypatch: pytest.MonkeyPatch, *, on_s6: bool) -> _CallRecorder:
     fire (on_s6=True) or return False (on_s6=False)."""
     rec = _CallRecorder()
     monkeypatch.setattr(
-        "hermes_cli.service_manager.detect_service_manager",
+        "aither_cli.service_manager.detect_service_manager",
         lambda: "s6" if on_s6 else "systemd",
     )
     monkeypatch.setattr(
-        "hermes_cli.service_manager.get_service_manager", lambda: rec,
+        "aither_cli.service_manager.get_service_manager", lambda: rec,
     )
     return rec
 
@@ -129,15 +129,15 @@ def test_redirect_falls_back_when_sleep_missing(
     back to the in-process ``_block_until_terminated`` heartbeat so the
     container keeps running.
     """
-    from hermes_cli import gateway as gw
+    from aither_cli import gateway as gw
 
     rec = _stub_s6(monkeypatch, on_s6=True)
-    monkeypatch.setattr("hermes_cli.gateway._profile_suffix", lambda: "")
+    monkeypatch.setattr("aither_cli.gateway._profile_suffix", lambda: "")
 
-    monkeypatch.setattr("hermes_cli.gateway.os.execvp", _raise_missing_sleep)
+    monkeypatch.setattr("aither_cli.gateway.os.execvp", _raise_missing_sleep)
     block_calls: list[bool] = []
     monkeypatch.setattr(
-        "hermes_cli.gateway._block_until_terminated",
+        "aither_cli.gateway._block_until_terminated",
         lambda: block_calls.append(True),
     )
     monkeypatch.delenv("HERMES_S6_SUPERVISED_CHILD", raising=False)
@@ -155,14 +155,14 @@ def test_redirect_falls_back_when_sleep_missing(
 
 
 def _armed_watchdog(monkeypatch: pytest.MonkeyPatch):
-    """Arm the real watchdog as hermes_cli.main's argv fast-path does; the long timeout keeps the
+    """Arm the real watchdog as aither_cli.main's argv fast-path does; the long timeout keeps the
     deadline out of the test, only the handle state at handoff is under test."""
     import hermes_startup_watchdog as sw
 
     monkeypatch.delenv(sw.ENV_STARTUP_WATCHDOG, raising=False)
     monkeypatch.delenv("HERMES_S6_SUPERVISED_CHILD", raising=False)
     monkeypatch.delenv("HERMES_GATEWAY_NO_SUPERVISE", raising=False)
-    monkeypatch.setattr("hermes_cli.gateway._profile_suffix", lambda: "")
+    monkeypatch.setattr("aither_cli.gateway._profile_suffix", lambda: "")
     sw._reset_for_tests()
     handle = sw.arm_startup_watchdog(timeout_s=3600)
     assert handle is not None and handle.is_alive()
@@ -174,15 +174,15 @@ def test_redirect_disarms_startup_watchdog_before_parking(
 ) -> None:
     """Issue #102000: the CMD process never reaches a GatewayRunner, so the #36208 in-process
     heartbeat must not park under an armed watchdog (it would os._exit(75) a healthy container)."""
-    from hermes_cli import gateway as gw
+    from aither_cli import gateway as gw
 
     sw, handle = _armed_watchdog(monkeypatch)
     try:
         _stub_s6(monkeypatch, on_s6=True)
-        monkeypatch.setattr("hermes_cli.gateway.os.execvp", _raise_missing_sleep)
+        monkeypatch.setattr("aither_cli.gateway.os.execvp", _raise_missing_sleep)
         disarmed_at_park: list[bool] = []
         monkeypatch.setattr(
-            "hermes_cli.gateway._block_until_terminated",
+            "aither_cli.gateway._block_until_terminated",
             lambda: disarmed_at_park.append(handle.disarmed),
         )
 
@@ -197,7 +197,7 @@ def test_redirect_disarms_startup_watchdog_before_parking(
 
 def test_redirect_not_taken_leaves_startup_watchdog_armed(monkeypatch: pytest.MonkeyPatch) -> None:
     """Outside s6 the gateway still boots in-process, so GatewayRunner's own disarm must govern."""
-    from hermes_cli import gateway as gw
+    from aither_cli import gateway as gw
 
     sw, handle = _armed_watchdog(monkeypatch)
     try:
@@ -224,7 +224,7 @@ class _UnregisteredRecorder(_CallRecorder):
         self._slots: set[str] = set()
 
     def _svc(self, action: str, name: str) -> None:
-        from hermes_cli.service_manager import GatewayNotRegisteredError
+        from aither_cli.service_manager import GatewayNotRegisteredError
         if name not in self._slots:
             raise GatewayNotRegisteredError(name.removeprefix("gateway-"))
         self.calls.append((action, name))
@@ -242,8 +242,8 @@ class _UnregisteredRecorder(_CallRecorder):
 
 def _arrange(monkeypatch, tmp_path, mgr, *, profile: str, seed_soul: bool):
     """Force the s6 branch and make ``tmp_path`` the shared HERMES_HOME the slot maps back to."""
-    from hermes_cli import gateway as gw
-    from hermes_cli import service_manager as sm
+    from aither_cli import gateway as gw
+    from aither_cli import service_manager as sm
 
     monkeypatch.setattr(sm, "detect_service_manager", lambda: "s6")
     monkeypatch.setattr(sm, "get_service_manager", lambda: mgr)
@@ -299,7 +299,7 @@ def test_cmd_run_refuses_listen_under_s6_supervision_redirect_and_allows_no_supe
     """Inside an s6 container, ``gateway run --listen`` must refuse cleanly instead of
     redirecting to the fixed s6 slot and silently dropping ``--listen``; passing
     ``--no-supervise`` lets the foreground run proceed with ``--listen`` intact."""
-    from hermes_cli import gateway as gw
+    from aither_cli import gateway as gw
 
     rec = _stub_s6(monkeypatch, on_s6=True)
     monkeypatch.delenv("HERMES_S6_SUPERVISED_CHILD", raising=False)

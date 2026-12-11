@@ -3,7 +3,7 @@
 Text-, image- and reference-to-video through the unified video provider; edit/extend are the
 ``xai_video_edit`` / ``xai_video_extend`` tools this plugin registers. Auth: xAI Grok OAuth tokens
 (preferred — billed to the user's SuperGrok / X Premium+ subscription) or ``XAI_API_KEY``, both via
-``hermes_cli.auth_xai.resolve_xai_http_credentials``. With xAI storage enabled the primary ``video`` / ``public_url``
+``aither_cli.auth_xai.resolve_xai_http_credentials``. With xAI storage enabled the primary ``video`` / ``public_url``
 fields are the stored files-cdn HTTPS link; pass it as ``video_url`` for edit/extend (sent as ``video.url``).
 """
 
@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import httpx
 
 from agent.video_gen_provider import VideoGenProvider, error_response, success_response
-from hermes_cli.config import load_config
+from aither_cli.config import load_config
 from tools.registry import tool_error
 
 logger = logging.getLogger(__name__)
@@ -75,7 +75,7 @@ def _resolve_xai_credentials() -> tuple[str, str]:
     secret scope to both fields, so a miss stays a miss: a raw ``os.getenv`` fallback here would hand a
     multiplexed secondary the default profile's key after the scoped resolver correctly returned none."""
     try:
-        from hermes_cli.auth_xai import resolve_xai_http_credentials
+        from aither_cli.auth_xai import resolve_xai_http_credentials
         creds = resolve_xai_http_credentials() or {}
     except Exception as exc:  # health: allow BLE001 -- a resolver failure reads as no credentials
         logger.debug("xAI credential resolver failed: %s", exc)
@@ -85,7 +85,7 @@ def _resolve_xai_credentials() -> tuple[str, str]:
 
 
 def _xai_headers(api_key: str) -> dict[str, str]:
-    from hermes_cli.version_info import hermes_user_agent
+    from aither_cli.version_info import hermes_user_agent
     return {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json",
             "User-Agent": hermes_user_agent("Hermes-Agent")}
 
@@ -159,7 +159,7 @@ class XAIVideoGenProvider(VideoGenProvider):
         return DEFAULT_MODEL
 
     def get_setup_schema(self) -> dict[str, Any]:
-        # Auth resolution lives in the shared ``xai_grok`` post_setup hook (hermes_cli/tools_config.py): no API-key
+        # Auth resolution lives in the shared ``xai_grok`` post_setup hook (aither_cli/tools_config.py): no API-key
         # prompt when already signed in via xAI Grok OAuth; OAuth-vs-API-key choice when neither is configured.
         storage_notice = _storage_notice()
         tag = ("grok-imagine-video for text/reference; grok-imagine-video-1.5 for image-to-video; edit/extend: pass the stored public "

@@ -54,7 +54,7 @@ class _Terminal:
     def __init__(self, env: dict, port: int):
         self.master, slave = os.openpty()
         self.process = subprocess.Popen(
-            [sys.executable, "-m", "hermes_cli.main", "serve", "--host", "0.0.0.0", "--port", str(port)],
+            [sys.executable, "-m", "aither_cli.main", "serve", "--host", "0.0.0.0", "--port", str(port)],
             cwd=REPO_ROOT, env=env, stdin=slave, stdout=slave, stderr=slave, start_new_session=True)
         os.close(slave)
         self.output = ""

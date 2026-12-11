@@ -14,17 +14,17 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.local_runtime.hardware as hw
-from hermes_cli.local_runtime import binaries
-from hermes_cli.local_runtime.binaries import Engine
-from hermes_cli.local_runtime.catalog import (
+import aither_cli.local_runtime.hardware as hw
+from aither_cli.local_runtime import binaries
+from aither_cli.local_runtime.binaries import Engine
+from aither_cli.local_runtime.catalog import (
     PLEASANT_FLOOR_TOK_S,
     catalog_by_id,
     predicted_decode_tok_s,
     recommended_entry,
     select_variant,
 )
-from hermes_cli.local_runtime.estimator import HardwareBudget
+from aither_cli.local_runtime.estimator import HardwareBudget
 from hermes_platform.host import gpu_adapters
 
 GIB = 1 << 30

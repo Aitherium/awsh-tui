@@ -25,8 +25,8 @@ from hermes_constants import get_process_hermes_home
 from hermes_constants_scratch import subtree_touched_since, written_since
 from terminal_backends.environment import BaseEnvironment, _SHELL_ENV_NAME_RE
 from terminal_backends.environment_output import _pipe_stdin
-from hermes_cli._subprocess_compat import windows_hide_flags
-from hermes_cli.process_identity import own_process_groups, release_process_groups
+from aither_cli._subprocess_compat import windows_hide_flags
+from aither_cli.process_identity import own_process_groups, release_process_groups
 from gateway import systemd_scope
 from gateway.status import _pid_exists
 from gateway.bridged_env import BRIDGED_ENV_MARKER_PREFIX, bridged_env_digest, drop_bridge_markers
@@ -44,8 +44,8 @@ from terminal_backends.local_pythonpath import (
 from terminal_backends.environment_session_env import (
     _secret_fd_token, _secret_gen_token, _secret_restore_token, _secret_src_token)
 from terminal_backends.local_secret_handoff import SecretHandoff, profile_secret_names
-from hermes_cli._startup_fast import project_root_str
-from hermes_cli.profile_env import is_global_env, is_process_home, load_env_file
+from aither_cli._startup_fast import project_root_str
+from aither_cli.profile_env import is_global_env, is_process_home, load_env_file
 
 
 _IS_WINDOWS = platform.system() == "Windows"
@@ -308,7 +308,7 @@ def _inject_session_context_env(env: dict) -> None:
             env[var_name] = "" if value is None else str(value)
         elif _engaged:
             env.pop(var_name, None)
-    from hermes_cli.plugins_session_env import resolve_session_env
+    from aither_cli.plugins_session_env import resolve_session_env
     if plugin_env := resolve_session_env(env.get("HERMES_SESSION_ID", "")):
         for name, value in _scrub_credentials(plugin_env, inherit_credentials=False).items():
             if value is None:
@@ -658,7 +658,7 @@ def strip_launch_profile_env(env: dict, target_home: str | Path | None = None, *
     if not target or not (_is_routed_home(target) if routed is None else routed):
         return env
     launch_home = get_routing_process_hermes_home()
-    from hermes_cli.config import TERMINAL_CONFIG_ENV_MAP
+    from aither_cli.config import TERMINAL_CONFIG_ENV_MAP
     # Folded strip: on Windows the env block is case-insensitive, so residue
     # stored under a variant casing is the same variable and must go too. The
     # selection folds the same way so a lowercase ``path`` in .env is still
@@ -673,8 +673,8 @@ def strip_launch_profile_env(env: dict, target_home: str | Path | None = None, *
     # it last, with override, so it beats the user's own .env) — leave them in place. Neither is
     # the config backend's deployment (which backend, which plane, which instance): it is the
     # instance's, and a child without it reads the target profile's config from another backend.
-    from hermes_cli.config_backend import deployment_env_names
-    from hermes_cli.env_loader import launch_dotenv_keys, managed_dotenv_keys, source_supplied_names
+    from aither_cli.config_backend import deployment_env_names
+    from aither_cli.env_loader import launch_dotenv_keys, managed_dotenv_keys, source_supplied_names
     managed_names = {key.upper() for key in managed_dotenv_keys()} | set(deployment_env_names())
     residue_names = {
         key.upper() for key in
@@ -695,7 +695,7 @@ def restore_managed_env(env: dict) -> dict:
     has been overlaid. ``_apply_managed_env`` gives those keys precedence over the user's own ``.env`` in
     the launch process; a routed child must see the same precedence, or the routed user's value for a
     managed key (``ORG_POLICY_FLAG=user-value``) silently wins over policy."""
-    from hermes_cli.env_loader import managed_dotenv_keys
+    from aither_cli.env_loader import managed_dotenv_keys
     for key in managed_dotenv_keys():
         if key in os.environ:
             env[key] = os.environ[key]
@@ -1001,7 +1001,7 @@ def _read_terminal_shell_init_config() -> tuple[list[str], bool]:
     """(shell_init_files, auto_source_bashrc) from config.yaml; defaults on any
     failure so terminal execution never breaks."""
     try:
-        from hermes_cli.config import load_config
+        from aither_cli.config import load_config
         terminal_cfg = (load_config() or {}).get("terminal") or {}
         files = terminal_cfg.get("shell_init_files") or []
         if not isinstance(files, list):
@@ -1477,7 +1477,7 @@ class LocalEnvironment(BaseEnvironment):
         """Plus the plugins' session env names: each command gets its own session's values. Plus the
         config-declared key holders, secret-source bootstrap tokens and plugin strip keys: a key the
         snapshot captured before its declaration (or the plugin's registration) stays out."""
-        from hermes_cli.plugins_session_env import session_env_names
+        from aither_cli.plugins_session_env import session_env_names
         # These names match in any case, and the declared ones and the tokens with a numbered
         # suffix too (``_filter_secret_env``, ``_is_provider_env_blocklisted``), so every such
         # spelling the env or the captured shell state holds is excluded: a login profile may
@@ -1695,7 +1695,7 @@ class LocalEnvironment(BaseEnvironment):
         """A long-lived process on this host: the same run environment as a command, owned so it and
         its group die with Hermes however Hermes dies (``spawn_owned``), stdin/stdout as byte pipes.
         ``_stop_long_lived`` kills the group and releases it."""
-        from hermes_cli.process_identity import spawn_owned
+        from aither_cli.process_identity import spawn_owned
         proc = spawn_owned(  # windows-footgun: ok — argv list, no shell; group kill gated on _IS_WINDOWS
             list(argv), purpose="long-lived environment process",
             env=_make_run_env({**self.env, **(child_env or {})}), cwd=self.cwd,

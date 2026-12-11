@@ -3,7 +3,7 @@
 # Destino: plugin-catalog/openalgo-charts.yaml no repositório upstream, via PR.
 # Sem isso o cartão em Settings -> Plugins mostra apenas "on disk" (plugin instalado
 # por URL não é entrada de catálogo; a URL do catálogo é constante no código, não há
-# catálogo privado). Validado com hermes_cli.plugin_catalog.entry_from_mapping.
+# catálogo privado). Validado com aither_cli.plugin_catalog.entry_from_mapping.
 name: openalgo-charts
 title: OpenAlgo Charts
 repo: https://github.com/godaliens/hermes-plugin-openalgo-charts

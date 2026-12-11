@@ -25,7 +25,7 @@ from pm import (
     uv_cache_prune,
     workspace,
 )
-from hermes_cli import runtime_state
+from aither_cli import runtime_state
 
 pytestmark = pytest.mark.platforms("windows", "posix")
 
@@ -297,7 +297,7 @@ def test_remove_tree_and_collect_generations_use_long_root(tmp_path, monkeypatch
     assert not target.exists()
     assert seen and _was_long_rooted(seen[0][0], returned)
 
-    # hermes_cli.runtime_state.collect_generations
+    # aither_cli.runtime_state.collect_generations
     project = tmp_path / "project"
     project.mkdir()
     state = tmp_path / "install-state"
@@ -321,7 +321,7 @@ def test_remove_tree_and_collect_generations_use_long_root(tmp_path, monkeypatch
 
 @pytest.mark.parametrize("case", ["committed", "rolled-back", "first-install"])
 def test_plugin_publication_recovery_removes_through_long_root(tmp_path, monkeypatch, case):
-    from hermes_cli import fs_utils
+    from aither_cli import fs_utils
 
     home = tmp_path / ".hermes"
     monkeypatch.setattr(Path, "home", lambda: tmp_path)

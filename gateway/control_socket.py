@@ -147,7 +147,7 @@ def resolve_client_socket_path(home: Path) -> Optional[Path]:
                 # A shared mount can retain the unusable direct inode after fallback. Without a valid
                 # pointer, keep answering with the direct path: a "no gateway" answer would let
                 # lifecycle guards skip the live-work check of an older gateway still serving there.
-                from hermes_cli.gateway_runtime_discovery import resolve_private_socket_path
+                from aither_cli.gateway_runtime_discovery import resolve_private_socket_path
                 with contextlib.suppress(OSError, ValueError):
                     return resolve_private_socket_path(Path(home).resolve())
             return direct
@@ -481,7 +481,7 @@ class GatewayControlServer:
         if os.name == "nt":
             return None
         try:
-            from hermes_cli.gateway_runtime_discovery import home_mode_unsafe, socket_peer_uid
+            from aither_cli.gateway_runtime_discovery import home_mode_unsafe, socket_peer_uid
             home = self._home
             info = home.lstat()
             if (home.absolute() != home.resolve() or not stat.S_ISDIR(info.st_mode)

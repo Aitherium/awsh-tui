@@ -65,7 +65,7 @@ def run_env(monkeypatch, tmp_path):
                 "message_id": "1.2", "error": None if success else "transport refused"}
 
     import gateway.platform_registry as reg
-    import hermes_cli.plugins as hp
+    import aither_cli.plugins as hp
 
     entry = reg.platform_registry.get("slack")
     if entry is None:
@@ -493,7 +493,7 @@ class TestPreflightAndDashboardLanes:
         """The dashboard update lane normalizes failure_deliver like
         deliver: text stripped, empty clears (None) instead of
         coalescing to a target."""
-        from hermes_cli.web_routers.cron import _normalize_dashboard_cron_updates
+        from aither_cli.web_routers.cron import _normalize_dashboard_cron_updates
 
         out = _normalize_dashboard_cron_updates(
             {"failure_deliver": "  slack:D0ALERTS  "}, tmp_path

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import memory_provider_migration as mig
+from aither_cli import memory_provider_migration as mig
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def _lock_reached(monkeypatch):
     holding the lock changes the home only once the migration is waiting under it."""
     import threading
     from contextlib import contextmanager
-    from hermes_cli import default_plugins
+    from aither_cli import default_plugins
 
     reached, real = threading.Event(), default_plugins.installer_lock
 
@@ -127,7 +127,7 @@ def test_unattended_migration_install_carries_lazy_install_consent(tmp_path, mon
     (the whole point of the agent-start hook) can ever publish one."""
     import io
 
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     from pm import install as pm_install
 
     class _Stream(io.StringIO):
@@ -151,7 +151,7 @@ def test_startup_recovery_never_asks_a_dependency_question(tmp_path, monkeypatch
     with its built-in's consent even on a terminal; any other one is not attempted and names the command."""
     import io
 
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     from pm import install as pm_install
 
     class _Tty(io.StringIO):
@@ -177,7 +177,7 @@ def test_startup_recovery_never_asks_a_dependency_question(tmp_path, monkeypatch
 def test_update_asks_once_and_names_each_profile(tmp_path, monkeypatch):
     """Profiles sharing one environment face one dependency question for a migrating provider
     (#125794); every line names its profile, and a decline names the rest once with their commands."""
-    from hermes_cli import plugins_cmd_install
+    from aither_cli import plugins_cmd_install
 
     root = tmp_path / ".hermes"
     homes = [root, root / "profiles" / "work-a", root / "profiles" / "work-b"]
@@ -242,7 +242,7 @@ def test_unattended_update_refusal_in_one_profile_does_not_skip_the_others(tmp_p
     nothing about a profile that allows it, which must still migrate (not be reported as failed)."""
     import io
 
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     from hermes_constants import get_hermes_home
     from pm import install as pm_install
 
@@ -285,8 +285,8 @@ def test_missing_catalog_provider_recovery_names_the_profile_install_command(tmp
     ``memory status``, ``memory setup honcho``, ``hermes honcho``) names the one command that installs
     the catalog plugin into THIS profile. Real in-tree catalog, nothing installed."""
     from types import SimpleNamespace
-    from hermes_cli import doctor_state, memory_setup
-    from hermes_cli._parser import build_top_level_parser
+    from aither_cli import doctor_state, memory_setup
+    from aither_cli._parser import build_top_level_parser
 
     home = tmp_path / "profiles" / "work"
     home.mkdir(parents=True)
@@ -305,7 +305,7 @@ def test_missing_catalog_provider_recovery_names_the_profile_install_command(tmp
 
 
 def test_recovery_copy_without_a_catalog_memory_entry_keeps_the_generic_hint(tmp_path, monkeypatch, capsys):
-    from hermes_cli import doctor_state
+    from aither_cli import doctor_state
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))  # not a profile home: no -p to add
     assert mig.catalog_install_hint("honcho", category="memory") == "hermes plugins install honcho"
@@ -432,7 +432,7 @@ def test_install_waits_for_another_installer_and_installs_once(tmp_path, monkeyp
     platforms). A start that finds its Labs provider missing while another Hermes process is placing it waits,
     then neither clones over that tree nor reports the other installer's work as its own failure."""
     import threading
-    from hermes_cli import default_plugins
+    from aither_cli import default_plugins
     from pm import install as pm_install
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: byterover\n", encoding="utf-8")
@@ -492,7 +492,7 @@ def test_a_selection_changed_while_waiting_for_the_installer_lock_installs_nothi
     """The user switches back to built-in memory (or disables the provider) while this start waits for
     another installer: the selection is read again under the lock, and the old one is not cloned or enabled."""
     import threading
-    from hermes_cli import default_plugins
+    from aither_cli import default_plugins
     from pm import install as pm_install
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: retaindb\n", encoding="utf-8")
@@ -565,7 +565,7 @@ def test_an_unusable_installer_lock_is_reported_and_the_update_goes_on(tmp_path,
     """A lock file that cannot be opened is one profile's reported failure, not an exception that ends
     `hermes update`'s migration before the other profiles are looked at."""
     from contextlib import contextmanager
-    from hermes_cli import default_plugins
+    from aither_cli import default_plugins
     from pm import plugins_state
 
     homes = [tmp_path / name for name in ("a", "b")]
@@ -600,7 +600,7 @@ def test_a_start_that_found_the_lock_busy_retries_in_the_same_process_without_wa
     memory until a restart. Sessions inside the retry interval do not ask for the lock at all, and the
     busy line is given once."""
     import threading
-    from hermes_cli import default_plugins, left_core_migration
+    from aither_cli import default_plugins, left_core_migration
     from pm import install as pm_install
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: retaindb\n", encoding="utf-8")
@@ -657,7 +657,7 @@ def test_an_install_that_failed_while_this_start_waited_is_not_run_again(tmp_pat
     second reads the failure stamp under the lock and does not fail the same install again. A watched
     start says so; an unattended one keeps nothing (the first start's own outcome is the one notice)."""
     import threading
-    from hermes_cli.left_core_migration import claim_kept_notices
+    from aither_cli.left_core_migration import claim_kept_notices
     from pm import install as pm_install
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: byterover\n", encoding="utf-8")
@@ -742,7 +742,7 @@ def test_scanning_a_profile_for_a_missing_provider_writes_nothing_into_it(tmp_pa
     """`hermes update` reads every profile's memory selection: the read must not set the profile up
     (directories, SOUL.md, config backups) or ask its secret sources (a vault, a helper) for anything
     when there is nothing to migrate."""
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
 
     other = tmp_path / "other"
     other.mkdir()
@@ -784,7 +784,7 @@ def test_a_busy_lock_met_by_cron_is_explained_to_the_next_watched_start(tmp_path
     """A cron run meets another installer's lock and only logs it. A chat started in the same process
     inside the retry interval skips the install too, and is told why external memory is off, once."""
     from contextlib import contextmanager
-    from hermes_cli import default_plugins
+    from aither_cli import default_plugins
     from pm import install as pm_install
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: retaindb\n", encoding="utf-8")
@@ -810,7 +810,7 @@ def test_an_unusable_lock_met_by_cron_is_explained_as_such_to_the_next_watched_s
     """A lock file cron could not open is not "another process is installing": the watched start inside
     the retry interval is told the real reason, so nobody waits for an installer that is not running."""
     from contextlib import contextmanager
-    from hermes_cli import default_plugins
+    from aither_cli import default_plugins
     from pm import install as pm_install
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: retaindb\n", encoding="utf-8")
@@ -896,7 +896,7 @@ def _update_without_dependency_prompts(tmp_path, monkeypatch, name, *, tty, lazy
     Python or Node dependencies) places the plugin whatever ``assume_deps_consent`` says."""
     import io
 
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     from hermes_constants import get_hermes_home
     from pm import install as pm_install
 

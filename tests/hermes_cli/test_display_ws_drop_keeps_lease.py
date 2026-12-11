@@ -9,7 +9,7 @@ import tempfile
 
 import pytest
 
-from hermes_cli.web_routers import display
+from aither_cli.web_routers import display
 from bots.desktop import lease
 from tests.bot_desktop_lease import reset_lease
 

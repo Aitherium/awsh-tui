@@ -324,7 +324,7 @@ class GatewayBusySessionMixin:
         _pending_cmd_word = pending.strip().split(None, 1)[0][1:].lower()
         if _pending_cmd_word:
             with contextlib.suppress(Exception):
-                from hermes_cli.commands import resolve_command as _rc_pending
+                from aither_cli.commands import resolve_command as _rc_pending
                 if _rc_pending(_pending_cmd_word):
                     logger.info(
                         "Discarding command '/%s' from pending queue — "
@@ -459,7 +459,7 @@ class GatewayBusySessionMixin:
         if not session_id:
             return False
         try:
-            from hermes_cli.goals import GoalManager
+            from aither_cli.goals import GoalManager
             return GoalManager(session_id=session_id).is_active()
         except Exception as exc:
             logger.debug("goal continuation: active-state recheck failed: %s", exc)
@@ -468,7 +468,7 @@ class GatewayBusySessionMixin:
     def _get_max_concurrent_sessions(self) -> Optional[int]:
         """Return the configured active chat session cap, if enabled."""
         try:
-            from hermes_cli.active_sessions import resolve_max_concurrent_sessions
+            from aither_cli.active_sessions import resolve_max_concurrent_sessions
             return resolve_max_concurrent_sessions(getattr(self, "config", None))
         except Exception:
             return None
@@ -481,7 +481,7 @@ class GatewayBusySessionMixin:
         active_count = self._running_agent_count()
         if active_count < max_sessions:
             return None
-        from hermes_cli.active_sessions import active_session_limit_message
+        from aither_cli.active_sessions import active_session_limit_message
         return active_session_limit_message(active_count, max_sessions)
 
     def _claim_active_session_slot(
@@ -494,7 +494,7 @@ class GatewayBusySessionMixin:
         if limit_message is not None:
             return None, limit_message
         try:
-            from hermes_cli.active_sessions import try_acquire_active_session
+            from aither_cli.active_sessions import try_acquire_active_session
             platform = source.platform.value if source and source.platform else "gateway"
             return try_acquire_active_session(
                 session_id=session_key,
@@ -1237,7 +1237,7 @@ class GatewayBusySessionMixin:
         """Slash handlers dispatched only on the idle path (busy dispatch has its own allowlist)."""
         return self._command_handler_table(self._IDLE_COMMANDS)
 
-    # busy_handler key (hermes_cli/commands.py CommandDef) → mid-run variant ``_busy_<key>_command``.
+    # busy_handler key (aither_cli/commands.py CommandDef) → mid-run variant ``_busy_<key>_command``.
     _BUSY_SPECIAL_HANDLERS: dict[str, str] = {
         k: f"_busy_{k}_command" for k in ("start", "stop", "new", "queue", "steer", "goal", "loop", "moa")
     }
@@ -1258,7 +1258,7 @@ class GatewayBusySessionMixin:
         """
         kind, target = self._busy_slash_route(cmd_def)
         if kind == "reject" and cmd_def.name == "model":
-            from hermes_cli.codex_runtime_switch import runtime_flag_args
+            from aither_cli.codex_runtime_switch import runtime_flag_args
             if runtime_flag_args(event.get_command_args() or "") is not None:  # /model --runtime: its own reject text
                 target = self._BUSY_REJECT_TEXT["codex-runtime"]
         if kind == "special":
@@ -1512,7 +1512,7 @@ class GatewayBusySessionMixin:
         It keeps the /stop and /new epoch it arrived under across the (slow) rewrite."""
         from gateway.session_authorities import active_authority
         from gateway.session_ingress import executing_admission
-        from hermes_cli.commands import is_gateway_known_command
+        from aither_cli.commands import is_gateway_known_command
         command = event.get_command()
         if (not command or event.internal or active_authority(self) is None or executing_admission.get()
                 or self._hm_quick_command(command)[1] is not None or is_gateway_known_command(command)):
@@ -1542,7 +1542,7 @@ class GatewayBusySessionMixin:
         # slash.exec returns the kickoff for its client to queue behind the turn (#165903), and the
         # turn that never saw the goal is not judged against it (``_post_turn_goal_continuation``).
         from gateway.session_command_sink import active_sink
-        from hermes_cli.goal_command import is_goal_control
+        from aither_cli.goal_command import is_goal_control
 
         if is_goal_control(event.get_command_args() or "") or active_sink() is not None:
             await _busy_accepted()
@@ -1721,7 +1721,7 @@ class GatewayBusySessionMixin:
         """/suggestions via the shared handler (origin = event source so jobs deliver back here)."""
         from gateway.run import _command_origin_for_source
         try:
-            from hermes_cli.suggestions_cmd import handle_suggestions_command
+            from aither_cli.suggestions_cmd import handle_suggestions_command
             return handle_suggestions_command(
                 (event.get_command_args() or "").strip(),
                 origin=_command_origin_for_source(event.source), surface="gateway",
@@ -1734,14 +1734,14 @@ class GatewayBusySessionMixin:
         """/blueprint via the shared handler (origin = event source so jobs deliver back here)."""
         from gateway.run import _command_origin_for_source
         try:
-            from hermes_cli.blueprint_cmd import handle_blueprint_command
+            from aither_cli.blueprint_cmd import handle_blueprint_command
             return handle_blueprint_command(
                 (event.get_command_args() or "").strip(),
                 origin=_command_origin_for_source(event.source), surface="gateway",
             )
         except Exception as e:
             logger.debug("blueprint command failed: %s", e)
-            from hermes_cli.blueprint_cmd import BlueprintCommandResult
+            from aither_cli.blueprint_cmd import BlueprintCommandResult
             return BlueprintCommandResult(t("gateway.blueprint.failed", error=e))
 
     async def _maybe_confirm_destructive_slash(
@@ -1876,7 +1876,7 @@ class GatewayBusySessionMixin:
     def _read_user_config(self) -> dict[str, Any]:
         """Raw config.yaml for gate lookups that must see on-disk changes without a restart."""
         try:
-            from hermes_cli.config import load_config
+            from aither_cli.config import load_config
             cfg = load_config()
         except Exception:
             return {}

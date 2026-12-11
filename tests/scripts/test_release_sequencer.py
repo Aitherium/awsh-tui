@@ -787,7 +787,7 @@ SLIM, DESKTOP, OLD = "sha256:" + "b" * 64, "sha256:" + "c" * 64, "sha256:" + "9"
 def _unfinished_head_fixture(monkeypatch, pointer, *, slim=None, desktop=None):
     """0.21.5 is public and the protected desktop head, but its advance stopped after the head moved:
     publish_release writes the candidate pointer last, then the slim and the desktop Docker aliases."""
-    from hermes_cli.release_channels import ChannelError
+    from aither_cli.release_channels import ChannelError
     from scripts.releases import channel_releases, docker, store
 
     archived = json.dumps({"tag": "v0.21.5", "packages": []}).encode()
@@ -888,7 +888,7 @@ def test_a_registry_error_never_rolls_the_aliases_back_to_the_desktop_head(monke
     release's, not a sign 0.21.5's promotion stopped) or fails too (owner unknown). A stale 0.21.5
     pointer still gets its desktop advance, without the Docker promotion that would move the
     aliases back."""
-    from hermes_cli.release_channels import ChannelError
+    from aither_cli.release_channels import ChannelError
     from scripts.releases import channel_releases, docker, sequencer, store
 
     archived = json.dumps({"tag": "v0.21.5", "packages": []}).encode()

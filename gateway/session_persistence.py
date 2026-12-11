@@ -53,7 +53,7 @@ def owner_rule():
     sign-in providers whose stamps name that owner (a plugin-registered provider counts too), and every shipped
     messaging platform's label."""
     from gateway.owner_identity import _BUNDLED_LOGINS, host_owner_subject
-    from hermes_cli.dashboard_auth.registry import list_session_providers
+    from aither_cli.dashboard_auth.registry import list_session_providers
     from persistence.authority.vocabulary import OwnerRule
     return OwnerRule(host_subject=host_owner_subject(),
                      login_providers=_BUNDLED_LOGINS | {provider.name for provider in list_session_providers()},
@@ -288,7 +288,7 @@ class SessionPersistenceMixin:
             return cache[profile]
         home: Optional[Path] = None
         try:
-            from hermes_cli.profiles import get_profile_dir, profile_exists
+            from aither_cli.profiles import get_profile_dir, profile_exists
             if profile_exists(profile):
                 home = Path(get_profile_dir(profile))
         except Exception as exc:

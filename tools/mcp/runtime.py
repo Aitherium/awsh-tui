@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Optional
 
-from hermes_cli.process_identity import is_owner_death_supervisor, release_process_groups
+from aither_cli.process_identity import is_owner_death_supervisor, release_process_groups
 from hermes_constants import get_hermes_home
 from tools.context import is_interrupted
 from tools.mcp.models import ServerSpec

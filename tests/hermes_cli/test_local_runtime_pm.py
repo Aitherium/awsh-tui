@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 import pm
-from hermes_cli.local_runtime import binaries
+from aither_cli.local_runtime import binaries
 from pm import paths
 from pm.lock import Lockfile
 
@@ -64,7 +64,7 @@ def test_an_installed_cuda_engine_serves_until_a_build_the_driver_loads_is_insta
 
     installed = {"llamacpp-cuda": InstalledPackage(tmp_path, "1", tmp_path / "llama-server")}
     monkeypatch.setattr(pm, "installed_package", lambda name, **_: installed.get(name))
-    monkeypatch.setattr("hermes_cli.local_runtime.bootstrap._detect_gpu_vendor", lambda: "nvidia")
+    monkeypatch.setattr("aither_cli.local_runtime.bootstrap._detect_gpu_vendor", lambda: "nvidia")
     nvidia_driver(releases_behind=1, capabilities=[(7, 5)])
 
     assert binaries.installed_engine("auto").backend == "cuda"

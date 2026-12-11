@@ -10,7 +10,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from hermes_cli import approvals_test
+from aither_cli import approvals_test
 from approval import gate as approval
 from approval import context as approval_context
 from approval import smart as approval_smart

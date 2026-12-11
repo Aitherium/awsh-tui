@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.update_channel import default_channel, set_install_channel
+from aither_cli.update_channel import default_channel, set_install_channel
 
 
 def _hermes_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
@@ -589,7 +589,7 @@ class TestPackagedChannelRefusalCLI:
 
     @pytest.fixture(autouse=True)
     def _isolate_cli_preflight(self, monkeypatch, tmp_path):
-        from hermes_cli import main, update_cmd
+        from aither_cli import main, update_cmd
 
         def _denied(what: str):
             def _deny(*_args, **_kwargs):
@@ -676,7 +676,7 @@ class TestPackagedChannelRefusalCLI:
     def test_packaged_set_channel_cli_exits_2_with_hint_and_preserves_config(
         self, tmp_path, monkeypatch, capsys, stamp, requested, expected_url, forbidden_url
     ):
-        from hermes_cli.main import cmd_update
+        from aither_cli.main import cmd_update
 
         home = _hermes_home(tmp_path, monkeypatch)
         cfg = home / "config.yaml"

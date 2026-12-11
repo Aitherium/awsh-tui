@@ -71,7 +71,7 @@ def _tree(files: dict[str, str]):
 # The claim readers' source text as the PR's first commit (bd507fa031) had it: before its
 # packaging could build a claim, so it must still build through the tagless path.
 READERS_WITHOUT_PACKAGING = {
-    "hermes_cli/update_channel.py": "def is_commit_tag(tag): return True\n",
+    "aither_cli/update_channel.py": "def is_commit_tag(tag): return True\n",
     "scripts/msix-shared.mjs": "export const COMMIT_TAG_RE = /commit/\n",
     "scripts/termux/deb_version.py": 'r"^(?:(?P<kind>canary|commit)\\."\n',
 }
@@ -92,7 +92,7 @@ def test_verify_detects_pre_pr_commit_and_emits_legacy_flag(tmp_path, monkeypatc
                       run=_tree(tree))
         return dict(line.split("=", 1) for line in out.read_text(encoding="utf-8").splitlines())
 
-    parsed_old = verified("old-output", {"hermes_cli/update_channel.py": "def release_version(tag): ...\n"})
+    parsed_old = verified("old-output", {"aither_cli/update_channel.py": "def release_version(tag): ...\n"})
     assert parsed_old["legacy-commit-build"] == "true"
     assert parsed_old["core-version"] == "0.33.0"
     assert parsed_old["channel"] == "commit"

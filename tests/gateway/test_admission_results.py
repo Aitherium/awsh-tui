@@ -121,7 +121,7 @@ async def test_a_finite_prompt_answered_without_running_settles_failed(tmp_path,
     from gateway.session_authority import LiveSession, SessionAuthority
     from gateway.session_contract import SessionActor, SessionRef, Submission
     from gateway.session_results import admission_result
-    from hermes_cli.turn_exit import turn_exit_code
+    from aither_cli.turn_exit import turn_exit_code
 
     monkeypatch.setenv('HERMES_HOME', str(tmp_path))
     db = storage_handle(tmp_path)

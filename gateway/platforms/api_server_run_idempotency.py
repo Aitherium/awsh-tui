@@ -69,7 +69,7 @@ class RunIdempotencyStore:
     def __init__(self, db_path: str | None = None):
         if db_path is None:
             try:
-                from hermes_cli.config import get_hermes_home
+                from aither_cli.config import get_hermes_home
                 db_path = str(get_hermes_home() / "runs_idempotency.db")
             except Exception:
                 db_path = ":memory:"

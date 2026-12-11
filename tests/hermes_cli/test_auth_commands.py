@@ -98,7 +98,7 @@ def test_auth_add_api_key_persists_manual_entry(tmp_path, monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
 
-    from hermes_cli.auth_commands import auth_add_command
+    from aither_cli.auth_commands import auth_add_command
 
     class _Args:
         provider = "openrouter"
@@ -130,7 +130,7 @@ def test_auth_add_with_a_closed_stdin_exits_cleanly_and_saves_nothing(tmp_path, 
 
     monkeypatch.setattr("getpass.getpass", _closed_stdin_getpass)
     from types import SimpleNamespace
-    from hermes_cli.auth_commands import auth_add_command
+    from aither_cli.auth_commands import auth_add_command
 
     with pytest.raises(SystemExit, match="No API key provided"):
         auth_add_command(SimpleNamespace(provider="openrouter", auth_type="api-key", api_key=None, label=None))
@@ -166,7 +166,7 @@ def test_auth_add_migrates_legacy_prefixed_key_for_configured_provider(
     )
     _write_groq_provider_config(tmp_path)
 
-    from hermes_cli.auth_commands import auth_add_command
+    from aither_cli.auth_commands import auth_add_command
 
     class _Args:
         provider = "groq"
@@ -210,7 +210,7 @@ def test_auth_add_migrates_display_name_derived_legacy_pool_key(
     )
     _write_groq_provider_config(tmp_path, provider_key="groq-cloud", name="Groq")
 
-    from hermes_cli.auth_commands import auth_add_command
+    from aither_cli.auth_commands import auth_add_command
 
     class _Args:
         provider = "groq-cloud"
@@ -218,7 +218,7 @@ def test_auth_add_migrates_display_name_derived_legacy_pool_key(
         api_key = "gsk-new"
         label = "new"
 
-    with patch("hermes_cli.models.clear_provider_models_cache"):
+    with patch("aither_cli.models.clear_provider_models_cache"):
         auth_add_command(_Args())
 
     payload = json.loads((hermes_home / "auth.json").read_text(encoding="utf-8"))
@@ -241,7 +241,7 @@ def test_auth_add_non_registry_configured_provider_preserves_endpoint(
         base_url="https://private.example/v1",
     )
 
-    from hermes_cli.auth_commands import auth_add_command
+    from aither_cli.auth_commands import auth_add_command
 
     auth_add_command(
         type(
@@ -286,7 +286,7 @@ def test_auth_list_includes_non_registry_configured_provider(
         },
     )
 
-    from hermes_cli.auth_commands import auth_list_command
+    from aither_cli.auth_commands import auth_list_command
 
     auth_list_command(type("Args", (), {"provider": None})())
 
@@ -329,7 +329,7 @@ def test_auth_list_shows_the_model_cooldowns_that_refuse_a_credential(tmp_path, 
         tmp_path, monkeypatch, {"gpt-5.6-sol": 365 * 86400, "gpt-5.5": 3 * 3600 + 120})
 
     from agent.credential_pool import load_pool
-    from hermes_cli.auth_commands import auth_list_command
+    from aither_cli.auth_commands import auth_list_command
 
     auth_list_command(type("Args", (), {"provider": "openai-codex"})())
     out = capsys.readouterr().out
@@ -352,7 +352,7 @@ def test_auth_list_is_unchanged_without_an_active_model_cooldown(tmp_path, monke
     exactly as before, with no reset hint."""
     _codex_pool_with_model_cooldowns(tmp_path, monkeypatch, {"gpt-5.6-sol": -60})
 
-    from hermes_cli.auth_commands import auth_list_command
+    from aither_cli.auth_commands import auth_list_command
 
     auth_list_command(type("Args", (), {"provider": "openai-codex"})())
     out = capsys.readouterr().out
@@ -372,7 +372,7 @@ def test_interactive_auth_add_normalizes_display_name_to_provider_key(
         tmp_path, provider_key="groq-cloud", name="Groq Enterprise"
     )
 
-    from hermes_cli import auth_commands
+    from aither_cli import auth_commands
 
     answers = iter(["Groq Enterprise", "primary"])
     monkeypatch.setattr(auth_commands, "line_input", lambda _prompt: next(answers))
@@ -397,7 +397,7 @@ def test_auth_add_explicit_custom_provider_keeps_prefixed_pool_key(
         base_url="https://proxy.example/v1",
     )
 
-    from hermes_cli.auth_commands import auth_add_command
+    from aither_cli.auth_commands import auth_add_command
 
     class _Args:
         provider = "custom:groq"
@@ -422,8 +422,8 @@ def test_auth_add_nous_sign_in_that_ends_unapproved_exits_with_guidance_not_a_tr
     refused the code), not AuthError: both are outcomes the user is told about, never a crash."""
     import types
 
-    from hermes_cli.auth_commands import auth_add_command
-    from hermes_cli.auth_error_copy import DeviceCodeExpired, device_flow_error
+    from aither_cli.auth_commands import auth_add_command
+    from aither_cli.auth_error_copy import DeviceCodeExpired, device_flow_error
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
@@ -433,7 +433,7 @@ def test_auth_add_nous_sign_in_that_ends_unapproved_exits_with_guidance_not_a_tr
     def login(**_kwargs):
         raise endings[ending]
 
-    monkeypatch.setattr("hermes_cli.auth._nous_device_code_login", login)
+    monkeypatch.setattr("aither_cli.auth._nous_device_code_login", login)
     args = types.SimpleNamespace(provider="nous", auth_type="oauth", api_key=None, label=None, portal_url=None,
                                  inference_url=None, client_id=None, scope=None, no_browser=True, timeout=None,
                                  insecure=False, ca_bundle=None)
@@ -449,7 +449,7 @@ def test_auth_add_nous_oauth_persists_pool_entry(tmp_path, monkeypatch):
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
     token = _jwt_with_email("nous@example.com")
     monkeypatch.setattr(
-        "hermes_cli.auth._nous_device_code_login",
+        "aither_cli.auth._nous_device_code_login",
         lambda **kwargs: {
             "portal_base_url": "https://portal.example.com",
             "inference_base_url": "https://inference.example.com/v1",
@@ -471,7 +471,7 @@ def test_auth_add_nous_oauth_persists_pool_entry(tmp_path, monkeypatch):
         },
     )
 
-    from hermes_cli.auth_commands import auth_add_command
+    from aither_cli.auth_commands import auth_add_command
 
     class _Args:
         provider = "nous"
@@ -526,7 +526,7 @@ def test_auth_add_nous_oauth_honors_custom_label(tmp_path, monkeypatch):
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
     token = _jwt_with_email("nous@example.com")
     monkeypatch.setattr(
-        "hermes_cli.auth._nous_device_code_login",
+        "aither_cli.auth._nous_device_code_login",
         lambda **kwargs: {
             "portal_base_url": "https://portal.example.com",
             "inference_base_url": "https://inference.example.com/v1",
@@ -548,7 +548,7 @@ def test_auth_add_nous_oauth_honors_custom_label(tmp_path, monkeypatch):
         },
     )
 
-    from hermes_cli.auth_commands import auth_add_command
+    from aither_cli.auth_commands import auth_add_command
 
     class _Args:
         provider = "nous"
@@ -612,9 +612,9 @@ def test_auth_add_codex_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch
             },
         ]
     )
-    monkeypatch.setattr("hermes_cli.auth._codex_device_code_login", lambda: next(logins))
+    monkeypatch.setattr("aither_cli.auth._codex_device_code_login", lambda: next(logins))
 
-    from hermes_cli.auth_commands import auth_add_command
+    from aither_cli.auth_commands import auth_add_command
     from agent.credential_pool import load_pool
 
     class _Args:
@@ -665,8 +665,8 @@ def _add_codex_twice(tmp_path, monkeypatch, capsys, second_token: str) -> str:
         {"tokens": {"access_token": _codex_jwt("me@example.com", "acct-A", "user-1"), "refresh_token": "rt-1"}, **codex_login},
         {"tokens": {"access_token": second_token, "refresh_token": "rt-2"}, **codex_login},
     ])
-    monkeypatch.setattr("hermes_cli.auth._codex_device_code_login", lambda: next(logins))
-    from hermes_cli.auth_commands import auth_add_command
+    monkeypatch.setattr("aither_cli.auth._codex_device_code_login", lambda: next(logins))
+    from aither_cli.auth_commands import auth_add_command
 
     class _Args:
         provider = "openai-codex"
@@ -698,7 +698,7 @@ def test_codex_auth_status_reports_pool_only_credential(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path, _codex_pool_only_store())
 
-    from hermes_cli.auth import get_codex_auth_status
+    from aither_cli.auth import get_codex_auth_status
 
     status = get_codex_auth_status()
 
@@ -710,7 +710,7 @@ def test_codex_runtime_pool_only_rate_limit_is_not_missing_auth(tmp_path, monkey
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path, _codex_pool_only_store(exhausted=True))
 
-    from hermes_cli.auth import AuthError, CODEX_RATE_LIMITED_CODE, resolve_codex_runtime_credentials
+    from aither_cli.auth import AuthError, CODEX_RATE_LIMITED_CODE, resolve_codex_runtime_credentials
 
     with pytest.raises(AuthError) as exc_info:
         resolve_codex_runtime_credentials()
@@ -762,11 +762,11 @@ def test_auth_add_xai_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch):
         ]
     )
     monkeypatch.setattr(
-        "hermes_cli.auth._xai_oauth_device_code_login",
+        "aither_cli.auth._xai_oauth_device_code_login",
         lambda **kwargs: next(logins),
     )
 
-    from hermes_cli.auth_commands import auth_add_command
+    from aither_cli.auth_commands import auth_add_command
     from agent.credential_pool import load_pool
 
     class _Args:
@@ -845,7 +845,7 @@ def test_auth_remove_reindexes_priorities(tmp_path, monkeypatch):
         },
     )
 
-    from hermes_cli.auth_commands import auth_remove_command
+    from aither_cli.auth_commands import auth_remove_command
 
     class _Args:
         provider = "anthropic"
@@ -946,7 +946,7 @@ def test_auth_remove_digit_target_is_an_index_not_a_label(tmp_path, monkeypatch)
     index, entry, error = pool.resolve_target("9" * 5000)
     assert index is None and error is not None
 
-    from hermes_cli.auth_commands import auth_remove_command
+    from aither_cli.auth_commands import auth_remove_command
 
     class _Args:
         provider = "anthropic"
@@ -979,9 +979,9 @@ def test_auth_remove_prefers_exact_stored_alias_pool(tmp_path, monkeypatch):
         },
     )
     (hermes_home / ".env").write_text("BAR_API_KEY=bar-env-secret\n", encoding="utf-8")
-    monkeypatch.setattr("hermes_cli.auth._plugin_aliases", lambda: {"foo": "bar"})
+    monkeypatch.setattr("aither_cli.auth._plugin_aliases", lambda: {"foo": "bar"})
 
-    from hermes_cli.auth_commands import auth_remove_command
+    from aither_cli.auth_commands import auth_remove_command
 
     auth_remove_command(type("Args", (), {"provider": "foo", "target": "1"})())
 
@@ -1010,9 +1010,9 @@ def test_auth_list_alias_filter_shows_the_pool_remove_edits(tmp_path, monkeypatc
             },
         },
     )
-    monkeypatch.setattr("hermes_cli.auth._plugin_aliases", lambda: {"foo": "bar"})
+    monkeypatch.setattr("aither_cli.auth._plugin_aliases", lambda: {"foo": "bar"})
 
-    from hermes_cli.auth_commands import auth_list_command, auth_refresh_command, auth_remove_command
+    from aither_cli.auth_commands import auth_list_command, auth_refresh_command, auth_remove_command
 
     auth_list_command(type("Args", (), {"provider": "foo"})())
     listed_first = next(line for line in capsys.readouterr().out.splitlines() if "#1" in line)
@@ -1035,7 +1035,7 @@ def test_auth_refresh_alias_oauth_pool_names_the_provider_that_renews_it(tmp_pat
     _write_auth_store(tmp_path, {"version": 1, "providers": {},
                                  "credential_pool": {"openai-codex": [row("c1")], "codex": [row("a1")]}})
     from agent.credential_pool import CredentialPool
-    from hermes_cli.auth_commands import auth_refresh_command
+    from aither_cli.auth_commands import auth_refresh_command
 
     monkeypatch.setattr(CredentialPool, "try_refresh_matching",
                         lambda *a, **k: pytest.fail("refresh must not run on an alias pool"))
@@ -1061,7 +1061,7 @@ def test_auth_remove_builtin_pool_beside_same_named_custom_provider(tmp_path, mo
     (hermes_home / "config.yaml").write_text(
         "custom_providers:\n  - name: Fireworks\n    base_url: http://127.0.0.1:9/v1\n")
 
-    from hermes_cli.main import main
+    from aither_cli.main import main
 
     monkeypatch.setattr(sys, "argv", ["hermes", "auth", "remove", "fireworks", "1"])
     main()
@@ -1091,7 +1091,7 @@ def test_auth_add_builtin_name_shared_with_a_custom_provider_names_the_custom_sp
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
     (hermes_home / "config.yaml").write_text(custom_config)
 
-    from hermes_cli.main import main
+    from aither_cli.main import main
 
     monkeypatch.setattr(sys, "argv", ["hermes", "auth", "add", "OpenRouter", "--api-key", "sk-proxy", "--label", "p"])
     main()
@@ -1117,11 +1117,11 @@ def test_interactive_remove_prefers_exact_stored_alias_pool(tmp_path, monkeypatc
             },
         },
     )
-    monkeypatch.setattr("hermes_cli.auth._plugin_aliases", lambda: {"foo": "bar"})
+    monkeypatch.setattr("aither_cli.auth._plugin_aliases", lambda: {"foo": "bar"})
     answers = iter(("Foo", "1"))  # the pool `auth list` shows, matched regardless of case
-    monkeypatch.setattr("hermes_cli.auth_commands._ask", lambda *args: next(answers))
+    monkeypatch.setattr("aither_cli.auth_commands._ask", lambda *args: next(answers))
 
-    from hermes_cli.auth_commands import _interactive_remove
+    from aither_cli.auth_commands import _interactive_remove
 
     _interactive_remove()
 
@@ -1139,7 +1139,7 @@ def test_auth_remove_codex_migrates_legacy_dict_suppression(tmp_path, monkeypatc
     store["suppressed_sources"] = {"openai-codex": {"legacy": True}}
     _write_auth_store(tmp_path, store)
 
-    from hermes_cli.auth_commands import auth_remove_command
+    from aither_cli.auth_commands import auth_remove_command
 
     class _Args:
         provider = "openai-codex"
@@ -1195,7 +1195,7 @@ def test_clear_provider_auth_removes_provider_pool_entries(tmp_path, monkeypatch
         },
     )
 
-    from hermes_cli.auth import clear_provider_auth
+    from aither_cli.auth import clear_provider_auth
 
     assert clear_provider_auth("anthropic") is True
 
@@ -1224,7 +1224,7 @@ def test_logout_resets_codex_config_when_auth_state_already_cleared(tmp_path, mo
     )
 
     from types import SimpleNamespace
-    from hermes_cli.auth import logout_command
+    from aither_cli.auth import logout_command
 
     logout_command(SimpleNamespace(provider="openai-codex"))
 
@@ -1249,8 +1249,8 @@ def test_auth_logout_clears_the_provider_auth_add_accepts_under_that_name(
               if custom_name else "")
     (hermes_home / "config.yaml").write_text(f"{custom}model:\n  provider: {provider}\n")
 
-    from hermes_cli.auth import _load_auth_store
-    from hermes_cli.main import main
+    from aither_cli.auth import _load_auth_store
+    from aither_cli.main import main
 
     monkeypatch.setattr(sys, "argv", ["hermes", "auth", "logout", typed])
     main()
@@ -1266,7 +1266,7 @@ def test_unsuppress_credential_source_clears_marker(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path, {"version": 1})
 
-    from hermes_cli.auth import suppress_credential_source, unsuppress_credential_source, is_source_suppressed
+    from aither_cli.auth import suppress_credential_source, unsuppress_credential_source, is_source_suppressed
 
     suppress_credential_source("openai-codex", "device_code")
     assert is_source_suppressed("openai-codex", "device_code") is True
@@ -1285,7 +1285,7 @@ def test_unsuppress_credential_source_preserves_other_markers(tmp_path, monkeypa
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path, {"version": 1})
 
-    from hermes_cli.auth import (
+    from aither_cli.auth import (
         suppress_credential_source,
         unsuppress_credential_source,
         is_source_suppressed,
@@ -1370,7 +1370,7 @@ def test_auth_remove_env_seeded_dotenv_with_bom_no_shell_hint(tmp_path, monkeypa
     )
 
     from types import SimpleNamespace
-    from hermes_cli.auth_commands import auth_remove_command
+    from aither_cli.auth_commands import auth_remove_command
     auth_remove_command(SimpleNamespace(provider="deepseek", target="1"))
 
     out = capsys.readouterr().out
@@ -1386,10 +1386,10 @@ def test_auth_add_openrouter_oauth_persists_pkce_key_without_touching_api_key_de
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
-    monkeypatch.setattr("hermes_cli.auth._openrouter_pkce_login", lambda **kw: {"api_key": "sk-or-v1-from-pkce"})
+    monkeypatch.setattr("aither_cli.auth._openrouter_pkce_login", lambda **kw: {"api_key": "sk-or-v1-from-pkce"})
 
-    from hermes_cli.auth import resolve_provider
-    from hermes_cli.auth_commands import auth_add_command
+    from aither_cli.auth import resolve_provider
+    from aither_cli.auth_commands import auth_add_command
 
     class _Oauth:
         provider = "openrouter"
@@ -1426,7 +1426,7 @@ def test_openrouter_loopback_callback_binds_nonce_path_and_rejects_forged_redire
     import urllib.parse
     import urllib.request
 
-    import hermes_cli.auth_openrouter as orm
+    import aither_cli.auth_openrouter as orm
 
     seen: dict = {}
 
@@ -1468,7 +1468,7 @@ def test_auth_list_shows_a_signed_out_login_as_out_of_rotation(tmp_path, monkeyp
          "last_error_reason": "invalid_token"},
         {**row, "id": "live01", "label": "home", "priority": 1, "access_token": "tok2"}]}})
 
-    from hermes_cli.auth_commands import auth_list_command
+    from aither_cli.auth_commands import auth_list_command
 
     auth_list_command(type("Args", (), {"provider": "openrouter"})())
 

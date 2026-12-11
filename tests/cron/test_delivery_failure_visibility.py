@@ -27,7 +27,7 @@ def test_cron_runs_prints_each_runs_delivery_outcome(tmp_path, monkeypatch, caps
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     refused = executions.create_execution("runs-job", source="builtin")
     executions.finish_execution(refused["id"], success=True, delivery_outcome="failed")
-    from hermes_cli.cron import cron_runs
+    from aither_cli.cron import cron_runs
 
     cron_runs("runs-job", limit=10)
 

@@ -6,7 +6,7 @@ from contextlib import suppress
 from typing import Any
 
 from gateway.systemd_scope import _is_supervised_gateway_process, _stop_systemd_unit
-from hermes_cli.process_identity import own_process_groups, release_process_groups, spawn_owned
+from aither_cli.process_identity import own_process_groups, release_process_groups, spawn_owned
 
 
 class ProcessOwnershipMixin:

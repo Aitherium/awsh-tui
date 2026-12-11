@@ -16,8 +16,8 @@ from agent.image_gen_provider import DEFAULT_ASPECT_RATIO, resolve_aspect_ratio,
 from plugins.image_gen._common import (
     StaticImageGenProvider, catalog_rows, collect_source_images, error_factory,
     load_image_gen_config, materialize_image, post_json)
-from hermes_cli.auth_xai import resolve_xai_http_credentials
-from hermes_cli.version_info import hermes_user_agent
+from aither_cli.auth_xai import resolve_xai_http_credentials
+from aither_cli.version_info import hermes_user_agent
 from .storage import (
     build_xai_storage_options, maybe_mark_xai_storage_notice_seen, read_xai_imagine_storage_config,
     xai_storage_notice_text)

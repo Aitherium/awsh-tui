@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import pytest
 
 from agent.prompt_builder import SKILLS_GUIDANCE
-from hermes_cli import sessions_cmd
-from hermes_cli.sessions_cmd import _cmd_repair_prompts
+from aither_cli import sessions_cmd
+from aither_cli.sessions_cmd import _cmd_repair_prompts
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_read import session_row
 from tests.fixtures.storage_seed import seed_session

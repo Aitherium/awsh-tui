@@ -14,7 +14,7 @@ from datetime import datetime
 
 import hermes_yaml as yaml
 
-from hermes_cli.cli_commands_mixin import CLICommandsMixin
+from aither_cli.cli_commands_mixin import CLICommandsMixin
 
 
 class _Stub(CLICommandsMixin):

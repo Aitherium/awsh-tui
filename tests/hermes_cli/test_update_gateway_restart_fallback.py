@@ -16,10 +16,10 @@ Windows post-update path already uses for exactly this case.
 
 import pytest
 
-from hermes_cli import gateway
+from aither_cli import gateway
 
 
-_ARGV = ["python", "-m", "hermes_cli.main", "gateway", "run"]
+_ARGV = ["python", "-m", "aither_cli.main", "gateway", "run"]
 
 
 def _stub_argv(monkeypatch, argv):
@@ -120,7 +120,7 @@ def test_external_supervisor_still_short_circuits_before_any_replay(monkeypatch)
     )
 
 
-_ON_DEMAND = ["python", "-m", "hermes_cli.main", "--profile", "default", "gateway", "run", "--quiet", "--idle-exit"]
+_ON_DEMAND = ["python", "-m", "aither_cli.main", "--profile", "default", "gateway", "run", "--quiet", "--idle-exit"]
 
 
 def _watcher_argv(monkeypatch, old_argv, profile="default"):
@@ -138,7 +138,7 @@ def test_an_on_demand_gateway_is_restarted_on_demand(monkeypatch):
     it: the profile restart dropped the flag, which made a temporary process permanent."""
     run = _watcher_argv(monkeypatch, list(_ON_DEMAND))
     assert run[-5:] == ["gateway", "run", "--replace", "--quiet", "--idle-exit"]
-    named = _watcher_argv(monkeypatch, ["python", "-m", "hermes_cli.main", "--profile", "work", "gateway", "run",
+    named = _watcher_argv(monkeypatch, ["python", "-m", "aither_cli.main", "--profile", "work", "gateway", "run",
                                         "--quiet", "--idle-exit"], profile="work")
     assert named[-7:] == ["--profile", "work", "gateway", "run", "--replace", "--quiet", "--idle-exit"]
 
@@ -162,6 +162,6 @@ def test_the_cmdline_replay_keeps_an_on_demand_gateways_flags(monkeypatch):
 
 
 def test_the_on_demand_flags_are_the_ones_an_on_demand_start_uses():
-    from hermes_cli.gateway_runtime_start import ON_DEMAND_RUN_FLAGS
+    from aither_cli.gateway_runtime_start import ON_DEMAND_RUN_FLAGS
     assert ON_DEMAND_RUN_FLAGS == ("--quiet", "--idle-exit")
     assert gateway._gateway_run_args_for_profile("default", idle_exit=True)[-2:] == list(ON_DEMAND_RUN_FLAGS)

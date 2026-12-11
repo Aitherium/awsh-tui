@@ -413,7 +413,7 @@ def test_enabling_core_satisfied_plugin_skips_venv_rebuild_and_never_piggybacks_
     Enabling a plugin whose dep is ONLY installed by another plugin still joins the workspace and
     triggers a rebuild so removing the first plugin can never break the second."""
     import importlib
-    from hermes_cli import plugins_admission as admission
+    from aither_cli import plugins_admission as admission
     from pm.environments import runtime_facts_path, selected_venv
     from pm.install import sync_venv, venv_is_current
     from pm.lock import Facts
@@ -524,7 +524,7 @@ def test_incompatible_requires_python_with_core_satisfied_dep_is_still_refused_a
 ):
     """Skipping rebuild for core-satisfied deps must never bypass ``requires-python`` refusal."""
     import importlib
-    from hermes_cli import plugins_admission as admission
+    from aither_cli import plugins_admission as admission
     import pm.paths
 
     wheels = tmp_path / "wheels"
@@ -566,7 +566,7 @@ def test_sealed_bundle_first_launch_default_plugin_skips_uv_and_cache_seed(tmp_p
     """On a sealed bundle with baked store facts and payload_venv, enabling a core-satisfied plugin
     must skip Venv.apply and never touch uv_cache_dir() (zero uv-cache seed copy)."""
     import importlib
-    from hermes_cli import plugins_admission as admission
+    from aither_cli import plugins_admission as admission
     from pm.environments import site_packages
     from pm.lock import Facts
     from pm.packages import Venv
@@ -650,7 +650,7 @@ def test_sealed_bundle_first_launch_default_plugin_skips_uv_and_cache_seed(tmp_p
 
 
 def test_consent_and_update_skip_prompt_for_core_satisfied_deps_while_summary_stays_accurate(tmp_path, monkeypatch):
-    from hermes_cli import plugins_cmd_install, plugins_transaction
+    from aither_cli import plugins_cmd_install, plugins_transaction
 
     plugin = _write_plugin(
         tmp_path / "sat-plug",
@@ -696,7 +696,7 @@ def test_consent_and_update_skip_prompt_for_core_satisfied_deps_while_summary_st
             'dependencies = ["langfuse==4.15.2"]\n'
         ),
     )
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
 
     with pytest.raises(plugins_cmd.PluginOperationError, match="langfuse==4.15.2"):
         plugins_transaction._refresh_declared_dependencies(
@@ -788,7 +788,7 @@ def test_core_satisfied_plugin_constraints_survive_when_another_plugin_forces_sh
     but when plugin B (unsatisfied ``idna==3.18``) forces a shared solve, BOTH A and B stay in
     ``members`` so uv catches the conflict instead of downgrading ``idna`` and breaking A."""
     import importlib
-    from hermes_cli import plugins_admission as admission
+    from aither_cli import plugins_admission as admission
     from pm.install import sync_venv
     from pm.publication import candidate_members
     import pm.paths

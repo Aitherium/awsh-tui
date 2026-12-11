@@ -79,7 +79,7 @@ def plugin(tmp_path, monkeypatch):
 
 def _forced_sweep():
     """What the gateway's ``reload-plugins`` verb runs after an install / enable / update."""
-    from hermes_cli.plugins import PluginManager
+    from aither_cli.plugins import PluginManager
 
     manager = PluginManager()
     manager.discover_and_load(force=True)
@@ -125,7 +125,7 @@ def test_a_rolled_back_release_serves_again_after_its_successor(plugin):
 
 
 def test_a_broken_update_keeps_the_previous_version_and_says_so(plugin):
-    from hermes_cli.plugins_activation import activation_hint, find_activation, plugin_activation_summary
+    from aither_cli.plugins_activation import activation_hint, find_activation, plugin_activation_summary
     from providers import get_provider_profile
     from tui_gateway.contracts.tools_mcp_plugins import PluginActivation
 

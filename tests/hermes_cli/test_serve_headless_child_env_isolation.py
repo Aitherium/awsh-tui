@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.gateway_restart_env import restart_watcher_env
-from hermes_cli.gateway_runtime_start import strip_supervisor_markers
+from aither_cli.gateway_restart_env import restart_watcher_env
+from aither_cli.gateway_runtime_start import strip_supervisor_markers
 from terminal_backends import local
 from tests.tools._child_env_fixtures import child_env as child_env  # noqa: PLC0414 -- pytest fixture import
 from tests.tools._child_env_fixtures import observe_terminal
@@ -86,7 +86,7 @@ def test_agent_terminal_child_does_not_inherit_serve_headless(tmp_path, monkeypa
 @pytest.mark.spawns_gateway_lookalike
 def test_unmanaged_daemon_spawn_drops_serve_headless(tmp_path, monkeypatch):
     """spawn_unmanaged_gateway strips HERMES_SERVE_HEADLESS without mutating parent env."""
-    from hermes_cli import gateway_runtime_start as start
+    from aither_cli import gateway_runtime_start as start
 
     home = tmp_path / "home"
     home.mkdir(mode=0o700)

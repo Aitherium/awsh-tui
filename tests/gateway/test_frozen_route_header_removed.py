@@ -75,7 +75,7 @@ def _prepared_client(config):
     from gateway.session_worker_construct import route_runtime
     from run_agent import AIAgent
     runtime, _ = route_runtime(SimpleNamespace(request_json='{}'), config, 'm1', None, fallback=False)
-    with patch('hermes_cli.config.load_config', return_value=config), \
+    with patch('aither_cli.config.load_config', return_value=config), \
             patch('agent.process_bootstrap.OpenAI', return_value=MagicMock()):
         agent = AIAgent(model='m1', quiet_mode=True, skip_context_files=True, skip_memory=True,
                         **_runtime_agent_kwargs(runtime))

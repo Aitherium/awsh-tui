@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import pytest
 
-from hermes_cli.auth import (
+from aither_cli.auth import (
     AuthError,
     DEFAULT_CODEX_BASE_URL,
     _read_codex_tokens,
@@ -388,7 +388,7 @@ def _patch_httpx(monkeypatch, response):
     def _factory(*args, **kwargs):
         return _StubHTTPClient(response)
 
-    monkeypatch.setattr("hermes_cli.auth.httpx.Client", _factory)
+    monkeypatch.setattr("aither_cli.auth.httpx.Client", _factory)
 
 
 def test_refresh_429_classified_as_quota_not_auth_failure(monkeypatch):
@@ -398,7 +398,7 @@ def test_refresh_429_classified_as_quota_not_auth_failure(monkeypatch):
     dedicated rate-limit code so callers surface a "retry later" notice rather
     than a misleading "run hermes auth".
     """
-    from hermes_cli.auth import (
+    from aither_cli.auth import (
         CODEX_RATE_LIMITED_CODE,
         format_auth_error,
         is_rate_limited_auth_error,
@@ -426,7 +426,7 @@ def test_refresh_429_classified_as_quota_not_auth_failure(monkeypatch):
 
 def test_refresh_429_without_retry_after_header(monkeypatch):
     """429 without a Retry-After header still classifies as quota, no relogin."""
-    from hermes_cli.auth import CODEX_RATE_LIMITED_CODE
+    from aither_cli.auth import CODEX_RATE_LIMITED_CODE
 
     response = _StubHTTPResponse(429, {"error": "rate_limited"})
     _patch_httpx(monkeypatch, response)
@@ -476,8 +476,8 @@ def _deny_singleton_refresh(monkeypatch, *, relogin: bool = True) -> list:
     """Make the singleton refresh fail like the wire would: terminally (invalid_grant, relogin)
     or transiently (a 429 throttle whose stored token is still valid). Returns the refresh tokens
     sent; this process starts with no remembered rejections."""
-    from hermes_cli.auth import CODEX_RATE_LIMITED_CODE
-    monkeypatch.setattr("hermes_cli.auth_codex._TERMINALLY_REJECTED_CODEX_GRANTS", set(), raising=False)
+    from aither_cli.auth import CODEX_RATE_LIMITED_CODE
+    monkeypatch.setattr("aither_cli.auth_codex._TERMINALLY_REJECTED_CODEX_GRANTS", set(), raising=False)
     sent: list = []
 
     def _fail(access_token, refresh_token, *, timeout_seconds=20.0, **_kwargs):
@@ -488,7 +488,7 @@ def _deny_singleton_refresh(monkeypatch, *, relogin: bool = True) -> list:
             provider="openai-codex",
             code="codex_invalid_grant" if relogin else CODEX_RATE_LIMITED_CODE,
             relogin_required=relogin)
-    monkeypatch.setattr("hermes_cli.auth.refresh_codex_oauth_pure", _fail)
+    monkeypatch.setattr("aither_cli.auth.refresh_codex_oauth_pure", _fail)
     return sent
 
 
@@ -581,7 +581,7 @@ def test_terminal_singleton_refresh_failure_skips_a_rejected_survivor(tmp_path, 
     }), encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
-    monkeypatch.setattr("hermes_cli.auth_codex._TERMINALLY_REJECTED_CODEX_GRANTS", set(), raising=False)
+    monkeypatch.setattr("aither_cli.auth_codex._TERMINALLY_REJECTED_CODEX_GRANTS", set(), raising=False)
     sent = []
     fresh = _expired_codex_jwt(4102444800)  # year 2100: not expiring
 
@@ -592,7 +592,7 @@ def test_terminal_singleton_refresh_failure_skips_a_rejected_survivor(tmp_path, 
                             code="invalid_grant", relogin_required=True)
         return {"access_token": fresh, "refresh_token": "row2-rt-next", "last_refresh": "2026-12-01T00:00:00Z"}
 
-    monkeypatch.setattr("hermes_cli.auth.refresh_codex_oauth_pure", _token_endpoint)
+    monkeypatch.setattr("aither_cli.auth.refresh_codex_oauth_pure", _token_endpoint)
 
     resolved = resolve_codex_runtime_credentials()
     assert (resolved["api_key"], resolved["source"]) == (fresh, "credential_pool")
@@ -618,7 +618,7 @@ def test_transient_singleton_refresh_failure_does_not_use_pool(tmp_path, monkeyp
 
     with pytest.raises(AuthError) as exc_info:
         resolve_codex_runtime_credentials()
-    from hermes_cli.auth import CODEX_RATE_LIMITED_CODE
+    from aither_cli.auth import CODEX_RATE_LIMITED_CODE
     assert exc_info.value.code == CODEX_RATE_LIMITED_CODE
     assert exc_info.value.relogin_required is False
 

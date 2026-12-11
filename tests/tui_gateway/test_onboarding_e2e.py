@@ -15,7 +15,7 @@ from agent import onboarding_record
 from agent.inline_tool_executors import INLINE_TOOL_EXECUTORS, InlineToolContext
 from agent.onboarding import observe_tool_result
 from session_rules.onboarding_flow import Facts
-from hermes_cli.config import read_user_config_raw
+from aither_cli.config import read_user_config_raw
 from persistence.conversation.sessions import NewSession
 from tui_gateway import server, server_requests
 

@@ -325,7 +325,7 @@ class ManagedWorker:
             return
         try:
             proc = psutil.Process(self.worker[0])
-            from hermes_cli.process_identity import worker_birth
+            from aither_cli.process_identity import worker_birth
             if worker_birth(proc) == self.worker[1]:
                 (proc.kill if kill else proc.terminate)()
         except psutil.Error:
@@ -664,7 +664,7 @@ def _unsupported_command_result(row):
     if not isinstance(text, str):
         return None
     from gateway.platforms.event import MessageEvent
-    from hermes_cli.commands import resolve_command
+    from aither_cli.commands import resolve_command
     name = MessageEvent(text=text).get_command()
     command = resolve_command(name) if name else None
     if command is None or command.name != 'moa':

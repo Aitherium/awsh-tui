@@ -939,7 +939,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     p.add_argument(
         "--all",
         action="store_true",
-        help="Scan the full repository (hermes_cli/, gateway/, tools/, cron/, etc.).",
+        help="Scan the full repository (aither_cli/, gateway/, tools/, cron/, etc.).",
     )
     p.add_argument(
         "--diff",
@@ -999,7 +999,7 @@ def _scan_and_format(
 
 
 ALL_ROOTS = (
-    "hermes_cli", "gateway", "tools", "browser", "speech", "approval", "bots",
+    "aither_cli", "gateway", "tools", "browser", "speech", "approval", "bots",
     "terminal_backends", "cron", "agent", "plugins", "scripts", "acp_adapter",
 )
 

@@ -11,9 +11,9 @@ from concurrent.futures import Future
 import pytest
 
 from agent.secret_scope import reset_secret_scope, set_secret_scope
-from hermes_cli import linear_issue_preview as lp
-from hermes_cli import web_server
-from hermes_cli.web_routers import linear as linear_router
+from aither_cli import linear_issue_preview as lp
+from aither_cli import web_server
+from aither_cli.web_routers import linear as linear_router
 
 pytest.importorskip("starlette.testclient")
 from starlette.testclient import TestClient

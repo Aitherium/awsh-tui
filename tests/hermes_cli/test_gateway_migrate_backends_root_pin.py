@@ -18,8 +18,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_plan as plan
-from hermes_cli import gateway_migrate_backends_windows as win
+from aither_cli import gateway_migrate_backends_plan as plan
+from aither_cli import gateway_migrate_backends_windows as win
 
 _POSIX = pytest.mark.platforms("linux", "macos")  # runs the printed line through /bin/sh
 
@@ -27,7 +27,7 @@ _REPO = Path(__file__).resolve().parents[2]
 _FAKE = """#!{python}
 import json, os, sys
 sys.path.insert(0, {repo!r})
-from hermes_cli.profiles import resolve_profile_env
+from aither_cli.profiles import resolve_profile_env
 args = sys.argv[1:]
 name = args[args.index("-p") + 1] if "-p" in args else None
 home = resolve_profile_env(name) if name else os.environ.get("HERMES_HOME")
@@ -135,7 +135,7 @@ def test_the_windows_recipe_pins_the_root_on_every_hermes_line(team_root):
 
 @_POSIX
 def test_the_windows_status_branch_still_reads_as_three_pinned_commands(team_root):
-    from tests.hermes_cli.test_gateway_migrate_backends_steps_wording import _groups
+    from tests.aither_cli.test_gateway_migrate_backends_steps_wording import _groups
     home = str(team_root.root / "profiles" / "work")
     item = SimpleNamespace(supervisor="scheduled-task", unit="Hermes Dashboard", unit_path=None, pid=11)
 

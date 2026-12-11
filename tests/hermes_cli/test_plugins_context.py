@@ -1,13 +1,13 @@
-"""PluginContext lives in hermes_cli/plugins_context.py and stays importable and patchable through
-the hermes_cli.plugins facade."""
+"""PluginContext lives in aither_cli/plugins_context.py and stays importable and patchable through
+the aither_cli.plugins facade."""
 
 import logging
 import typing
 
 import pytest
 
-import hermes_cli.plugins as plugins_mod
-from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
+import aither_cli.plugins as plugins_mod
+from aither_cli.plugins import PluginContext, PluginManager, PluginManifest
 
 
 def test_ctx_methods_still_read_patches_on_the_facade(monkeypatch):

@@ -16,7 +16,7 @@ import os
 
 import pytest
 
-from hermes_cli.auth import (
+from aither_cli.auth import (
     get_auth_status,
     get_external_process_provider_status,
     resolve_external_process_provider_credentials,
@@ -39,7 +39,7 @@ def acme_acp(tmp_path, monkeypatch):
     import providers
     from pathlib import Path
 
-    from hermes_cli import auth
+    from aither_cli import auth
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
@@ -199,7 +199,7 @@ def test_explicit_filter_keeps_signed_in_external_process_row(tmp_path, monkeypa
     # A verified CLI login leaves no trace in active_provider/config/env —
     # the explicit-only desktop filter must treat it like the Anthropic OAuth
     # carve-out and keep the row.
-    from hermes_cli.inventory import _filter_explicit_provider_rows
+    from aither_cli.inventory import _filter_explicit_provider_rows
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(acme_acp, "evidence", (True, "~/.acme/credentials.json"), raising=False)
@@ -218,7 +218,7 @@ def test_explicit_filter_drops_unverified_external_process_row(tmp_path, monkeyp
     # Merely having the executable on PATH is ambient discovery, not an
     # explicit configuration — the desktop filter keeps its narrower contract
     # for a profile whose CLI exposes readable token stores (none here).
-    from hermes_cli.inventory import _filter_explicit_provider_rows
+    from aither_cli.inventory import _filter_explicit_provider_rows
 
     monkeypatch.setenv("HOME", str(tmp_path))  # no credential stores
     monkeypatch.setattr(acme_acp, "evidence", (False, None), raising=False)
@@ -236,7 +236,7 @@ def test_explicit_filter_drops_unverified_external_process_row(tmp_path, monkeyp
 
 
 def test_cli_command_reflects_configured_executable(tmp_path, monkeypatch, acme_acp):
-    from hermes_cli.web_server_oauth import _external_process_cli_command
+    from aither_cli.web_server_oauth import _external_process_cli_command
 
     fake = tmp_path / ("acme.exe" if os.name == "nt" else "acme")
     fake.write_text("", encoding="utf-8")
@@ -249,20 +249,20 @@ def test_cli_command_reflects_configured_executable(tmp_path, monkeypatch, acme_
 
 
 def test_cli_command_untouched_for_non_external_providers(acme_acp):
-    from hermes_cli.web_server_oauth import _external_process_cli_command
+    from aither_cli.web_server_oauth import _external_process_cli_command
 
     assert _external_process_cli_command("nous", "hermes auth add nous") == "hermes auth add nous"
 
 
 def test_cli_command_default_when_no_override(monkeypatch, acme_acp):
-    from hermes_cli.web_server_oauth import _external_process_cli_command
+    from aither_cli.web_server_oauth import _external_process_cli_command
 
     assert _external_process_cli_command("acme-acp", "acme login") == "acme login"
 
 
 def _fake_external_process_plugin(monkeypatch, provider_id="fake-agy"):
     """Register a plugin external-process provider (command ``agy``) in the auth registry."""
-    from hermes_cli import auth as auth_mod
+    from aither_cli import auth as auth_mod
 
     monkeypatch.setitem(
         auth_mod.PROVIDER_REGISTRY, provider_id,
@@ -271,7 +271,7 @@ def _fake_external_process_plugin(monkeypatch, provider_id="fake-agy"):
         auth_mod, "get_external_process_provider_status",
         lambda pid: {"configured": True, "provider": pid, "command": "agy",
                      "resolved_command": "/usr/local/bin/agy"})
-    from hermes_cli import auth_plugin_providers as ap
+    from aither_cli import auth_plugin_providers as ap
 
     profile = ProviderProfile(name=provider_id, auth_type="external_process", process_command="agy")
     monkeypatch.setattr(ap, "plugin_profile", lambda provider: profile if provider == provider_id else None)
@@ -282,7 +282,7 @@ def test_cli_command_never_swaps_cli_into_hermes_template(monkeypatch):
     """A handler-less external-process plugin never renders ``agy auth add <slug>``: that is a
     Hermes command template with another CLI's executable pasted on top — neither side can run
     it. The dialog must point at the provider CLI instead (#136071)."""
-    from hermes_cli.web_server_oauth import _external_process_cli_command
+    from aither_cli.web_server_oauth import _external_process_cli_command
 
     provider_id = _fake_external_process_plugin(monkeypatch)
 
@@ -296,7 +296,7 @@ def test_cli_command_for_handlerless_plugin_is_runnable(monkeypatch):
     """The dialog shows the command with a ``$`` and a Copy button, so it must be one a shell runs:
     with no login command from the plugin, the same re-login every other surface gives, not a comment line."""
     from agent.turn_failure_copy import oauth_relogin_command
-    from hermes_cli.web_server_oauth import _external_process_cli_command
+    from aither_cli.web_server_oauth import _external_process_cli_command
 
     provider_id = _fake_external_process_plugin(monkeypatch)
 
@@ -310,10 +310,10 @@ def test_cli_command_for_handlerless_plugin_is_runnable(monkeypatch):
 def test_cli_command_is_the_plugins_own_login_when_it_declares_one(monkeypatch, tmp_path):
     """A plugin that declares its CLI's login (``login_args``) gets exactly that command: signing in
     must not run ``hermes model``, which also makes the provider the default."""
-    from hermes_cli.web_server_oauth import _external_process_cli_command
+    from aither_cli.web_server_oauth import _external_process_cli_command
 
     provider_id = _fake_external_process_plugin(monkeypatch)
-    from hermes_cli import auth_plugin_providers as ap
+    from aither_cli import auth_plugin_providers as ap
 
     exe = tmp_path / "agy tools" / "agy"
     exe.parent.mkdir()
@@ -329,8 +329,8 @@ def test_cli_command_is_the_plugins_own_login_when_it_declares_one(monkeypatch, 
 def test_cli_command_keeps_hermes_template_when_plugin_owns_auth(monkeypatch):
     """With an ``auth_handler`` the plugin really answers ``hermes auth add``; the executable
     must NOT be swapped into Hermes' own command."""
-    from hermes_cli import auth_plugin_providers as ap
-    from hermes_cli.web_server_oauth import _external_process_cli_command
+    from aither_cli import auth_plugin_providers as ap
+    from aither_cli.web_server_oauth import _external_process_cli_command
 
     provider_id = _fake_external_process_plugin(monkeypatch)
     monkeypatch.setattr(ap, "plugin_auth_handler", lambda provider: lambda action, args: True)

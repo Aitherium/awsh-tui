@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from gateway.run_shutdown import _log_suppressed
-from hermes_cli.profile_env import invalidate_env_file_cache, load_env_file
+from aither_cli.profile_env import invalidate_env_file_cache, load_env_file
 
 logger = logging.getLogger(__name__)
 
@@ -106,7 +106,7 @@ def _platform_owner(name: str) -> str:
     registered entry's ``plugin_name``, "" without one. Never loads or resolves the entry. Call inside
     ``settled_plugin_registrations()``."""
     from gateway.platform_registry import platform_registry
-    from hermes_cli.plugins import get_plugin_manager
+    from aither_cli.plugins import get_plugin_manager
     held = next((r for r in reversed(get_plugin_manager()._registration_order)
                  if r.active and r.kind == "platform" and r.key == name), None)
     if held is not None and held.plugin_key:
@@ -133,7 +133,7 @@ def platform_build_print(platform: Any, platform_config: Any, home: Optional[Pat
     (None: config only). Blocking (reads ``.env``, may resolve a deferred plugin entry, runs the entry's
     requirements probe): run off-loop."""
     from gateway.platform_registry import platform_registry
-    from hermes_cli.plugins import settled_plugin_registrations
+    from aither_cli.plugins import settled_plugin_registrations
     # Read between sweeps: mid force-reload (another plugin installed or enabled) every plugin platform is
     # briefly unregistered, which read as "changed" and restarted live adapters nothing touched.
     with settled_plugin_registrations():
@@ -146,7 +146,7 @@ def platform_build_print(platform: Any, platform_config: Any, home: Optional[Pat
     config = _digest([settings, registered, owner])
     if home is None:
         return BuildPrint(config)
-    from hermes_cli.profile_channels import platform_env_prefixes
+    from aither_cli.profile_channels import platform_env_prefixes
     skip = _runner_read_env(entry)
     prefixes = platform_env_prefixes(platform.value)
     owned = {k: v for k, v in load_env_file(Path(home) / ".env").items()
@@ -564,7 +564,7 @@ class GatewayPlatformReconcileMixin:
         the default profile's own secrets (a secondary may own the token instead)."""
         from gateway.config import Platform
         from gateway.run import _platform_has_bot_credential
-        from hermes_cli.pool_claim import is_pool_unclaimed
+        from aither_cli.pool_claim import is_pool_unclaimed
         if not platform_config.enabled or (platform is Platform.RELAY and is_pool_unclaimed()):
             return False  # an unclaimed warm-pool slot has no login to provision the relay with
         return not self._multiplex_on() or _platform_has_bot_credential(platform, platform_config)
@@ -852,7 +852,7 @@ class GatewayPlatformReconcileMixin:
         """Wait until no in-flight turn is answered by ``adapter`` (the bot that received it, whatever
         profile it routed to), bounded by ``agent.restart_drain_timeout``: a retired adapter delivers the
         reply it owes. A turn with no known source counts when it runs on the same platform."""
-        from hermes_cli.gateway import _get_restart_drain_timeout
+        from aither_cli.gateway import _get_restart_drain_timeout
         deadline = time.monotonic() + await asyncio.to_thread(_get_restart_drain_timeout)
 
         def _answers(key: str) -> bool:

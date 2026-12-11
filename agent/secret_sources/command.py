@@ -3,7 +3,7 @@
 The helper (``keepassxc-cli``, ``secret-tool``, a script that cats a tmpfs env
 file, ...) comes from ``secrets.command`` in ``config.yaml`` — NEVER from
 ``.env``, which holds only secret values. Its stdout is parsed as a KEY=VALUE
-map through :func:`hermes_cli.dotenv_parser.parse_dotenv_bindings_text`
+map through :func:`aither_cli.dotenv_parser.parse_dotenv_bindings_text`
 (standard ``python-dotenv`` quoting, double-quoted escapes, and ``#`` comments,
 with ``${VAR}`` values left literal and unparseable lines skipped silently).
 
@@ -114,7 +114,7 @@ def _run_helper(command: str, secret_key: str, timeout_seconds: float, max_outpu
 
 def _parse_dotenv_map(stdout: str) -> dict[str, str]:
     """Parse a KEY=VALUE blob via ``dotenv_parser``; comments and non-env lines are skipped silently."""
-    from hermes_cli.dotenv_parser import parse_dotenv_bindings_text
+    from aither_cli.dotenv_parser import parse_dotenv_bindings_text
 
     out: dict[str, str] = {}
     for binding in parse_dotenv_bindings_text(stdout):

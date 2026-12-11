@@ -11,7 +11,7 @@ import json
 
 import httpx
 
-from hermes_cli import doctor, doctor_connectivity as dc
+from aither_cli import doctor, doctor_connectivity as dc
 from hermes_constants import get_hermes_home
 
 _GW = "https://gw.corp.example"

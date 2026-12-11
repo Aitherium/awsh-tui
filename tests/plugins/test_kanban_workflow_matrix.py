@@ -15,9 +15,9 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from hermes_cli import kanban_db as kb
-from hermes_cli import kanban_db_connect as kbc
-from hermes_cli import kanban_workflow as kw
+from aither_cli import kanban_db as kb
+from aither_cli import kanban_db_connect as kbc
+from aither_cli import kanban_workflow as kw
 
 W = kw.DEFAULT_WORKFLOW
 

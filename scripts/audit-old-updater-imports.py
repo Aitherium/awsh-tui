@@ -42,11 +42,11 @@ are recorded. Unresolved expressions remain visible for manual review:
   This is the most dangerous load in the whole flow and it looks like
   nothing to an import walker. ``_UPDATE_RUNTIME_RELOAD_MODULES`` and
   ``_reload_config_modules`` reload ``hermes_constants``,
-  ``hermes_cli.config`` and friends by name. Treated as a whole-module
+  ``aither_cli.config`` and friends by name. Treated as a whole-module
   requirement.
 * ``getattr(module, "name")`` — a symbol requirement with no import
   statement. ``managed_uv._windows_runtime_holders`` looks up
-  ``_detect_venv_python_processes`` on ``hermes_cli.main`` this way, and
+  ``_detect_venv_python_processes`` on ``aither_cli.main`` this way, and
   silently refuses the update when it is absent.
 * ``importlib.import_module(x)`` with a non-literal argument — cannot be
   resolved statically. Reported as UNRESOLVED rather than ignored.
@@ -105,9 +105,9 @@ from hermes_agent.compat.paths import tree_moves
 # Known entrypoint seeds, not a history path filter. Discovery also scans
 # every reachable Python blob for entrypoint definitions at other addresses.
 UPDATE_MODULE_CANDIDATES = (
-    "hermes_cli/main.py",
-    "hermes_cli/subcommands/update.py",
-    "hermes_cli/update_cmd.py",
+    "aither_cli/main.py",
+    "aither_cli/subcommands/update.py",
+    "aither_cli/update_cmd.py",
 )
 
 # Known post-swap helpers: every function counts. Historical filenames are
@@ -115,13 +115,13 @@ UPDATE_MODULE_CANDIDATES = (
 # and statically referenced imported functions (including extractions).
 # This list is a conservative seed, not the universe of audited paths.
 POST_SWAP_HELPER_MODULES = (
-    "hermes_cli/post_update.py",
-    "hermes_cli/update_lock.py",
+    "aither_cli/post_update.py",
+    "aither_cli/update_lock.py",
     # Read every historical home of these helpers.
-    "hermes_cli/backup.py",
-    "hermes_cli/backup_restore.py",
-    "hermes_cli/managed_uv.py",
-    "hermes_cli/psutil_android.py",
+    "aither_cli/backup.py",
+    "aither_cli/backup_restore.py",
+    "aither_cli/managed_uv.py",
+    "aither_cli/psutil_android.py",
     # Diagnostic tree audits also inspect the PM updater. These seeds do
     # not extend the historical cutoff: files absent there are skipped.
     "pm/__init__.py",
@@ -141,8 +141,8 @@ POST_SWAP_HELPER_MODULES = (
 # Historical module-object calls that need explicit review, not a guessed
 # receiver type. Keep the witness so regeneration cannot discard the contract.
 REVIEWED_DYNAMIC_LOADS = (
-    ("hermes_cli._subprocess_compat", "run", "2ecca1e7d3e7",
-     "hermes_cli/managed_uv.py:_install_uv_windows"),
+    ("aither_cli._subprocess_compat", "run", "2ecca1e7d3e7",
+     "aither_cli/managed_uv.py:_install_uv_windows"),
 )
 
 # Only OUR packages matter: a third-party import is pinned by the
@@ -151,7 +151,7 @@ FIRST_PARTY_ROOTS = frozenset(
     {
         "agent",
         "gateway",
-        "hermes_cli",
+        "aither_cli",
         "hermes_constants",
         "hermes_state",
         "installation",
@@ -218,7 +218,7 @@ def _called_names(node: ast.AST) -> set[str]:
 
     Covers the three shapes this codebase uses: ``foo()``,
     ``module.foo()``, and ``_m().foo()`` — update_cmd's lazy
-    ``hermes_cli.main`` handle, which re-exports these same helpers.
+    ``aither_cli.main`` handle, which re-exports these same helpers.
     Attribute calls that are not ours simply find no match in the
     module's own function table.
     """
@@ -413,7 +413,7 @@ def _requirements_in(
 def _module_of(node: ast.AST) -> str | None:
     """Best-effort: which module a getattr target refers to.
 
-    Handles the one real shape — ``sys.modules.get("hermes_cli.main")``
+    Handles the one real shape — ``sys.modules.get("aither_cli.main")``
     stashed in a local and then getattr'd (managed_uv does exactly this).
     """
     if isinstance(node, ast.Call):
@@ -929,7 +929,7 @@ def _audit_versions(index: HistoryIndex, entrypaths: set[str], read_sources, *, 
         enqueue(path, set(UPDATE_ENTRYPOINTS))
     for path in sorted(set(POST_SWAP_HELPER_MODULES) | {
         p for p in index.versions
-        if p.startswith("hermes_cli/update_cmd_") and p.endswith(".py")
+        if p.startswith("aither_cli/update_cmd_") and p.endswith(".py")
     }):
         enqueue(path, None)
 
@@ -1085,7 +1085,7 @@ def resolve_in_tree(module: str, symbol: str | None, root: Path) -> tuple[bool, 
     if symbol is None:
         return True, ""
 
-    # `from hermes_cli import gateway_windows` names a SUBMODULE, not an
+    # `from aither_cli import gateway_windows` names a SUBMODULE, not an
     # attribute of the package body.
     submodule = root / rel / symbol
     if submodule.with_suffix(".py").is_file() or (submodule / "__init__.py").is_file():

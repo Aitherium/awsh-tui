@@ -27,7 +27,7 @@ import sqlite_support
 import storage_errors
 import storage_limits
 import storage_user_copy
-from hermes_cli.session_export import to_legacy_export_dict
+from aither_cli.session_export import to_legacy_export_dict
 from persistence.conversation.messages import ConversationRequest, ResumeTooLarge, TranscriptRead, TranscriptView
 from persistence.conversation.search import SearchSort
 from persistence.conversation.sessions import (
@@ -305,7 +305,7 @@ def test_a_diverted_transcript_lands_in_the_profiles_sessions_folder(quiet):
 
 
 def test_the_plugin_api_lists_each_carried_name_and_not_the_whole_module():
-    data = json.loads((REPO_ROOT / "hermes_cli" / "data" / "plugin_api.json").read_text(encoding="utf-8-sig"))
+    data = json.loads((REPO_ROOT / "aither_cli" / "data" / "plugin_api.json").read_text(encoding="utf-8-sig"))
     entries = {entry for group in data["groups"] for entry in group["entries"]}
     assert "hermes_state" not in entries
     assert {entry.partition(":")[2] for entry in entries if entry.startswith("hermes_state:")} == set(
@@ -313,7 +313,7 @@ def test_the_plugin_api_lists_each_carried_name_and_not_the_whole_module():
 
 
 def test_validate_flags_a_name_the_stand_in_does_not_carry(tmp_path):
-    from hermes_cli.plugin_validate_private_imports import private_import_findings
+    from aither_cli.plugin_validate_private_imports import private_import_findings
 
     plugin = tmp_path / "legacy"
     plugin.mkdir()
@@ -352,7 +352,7 @@ def test_the_registry_stand_in_lends_a_session_db_that_reads_gateway_sessions(mo
 
 
 def test_the_plugin_api_lists_the_registry_stand_ins_names():
-    data = json.loads((REPO_ROOT / "hermes_cli" / "data" / "plugin_api.json").read_text(encoding="utf-8-sig"))
+    data = json.loads((REPO_ROOT / "aither_cli" / "data" / "plugin_api.json").read_text(encoding="utf-8-sig"))
     entries = {entry for group in data["groups"] for entry in group["entries"]}
     assert {entry for entry in entries if entry.startswith("hermes_state_registry")} == {
         "hermes_state_registry:acquire", "hermes_state_registry:release", "hermes_state_registry:release_or_close"}
@@ -381,8 +381,8 @@ def test_the_first_name_used_warns_once_naming_its_replacement_and_the_removal_r
 
 
 def test_the_stand_in_is_removed_before_its_removal_release_ships(monkeypatch):
-    from hermes_cli import version_info
-    from hermes_cli.plugins_manifest import running_hermes_version, version_satisfies
+    from aither_cli import version_info
+    from aither_cli.plugins_manifest import running_hermes_version, version_satisfies
 
     monkeypatch.setattr(version_info, "_cached_version_info", None)  # the suite's conftest seeds "unknown"
     running = running_hermes_version()
@@ -394,7 +394,7 @@ def test_the_stand_in_is_removed_before_its_removal_release_ships(monkeypatch):
         "the session_db= argument "
         "plugin context engines get (context_engine_session_db and close_context_engine_session_db in "
         "agent/conversation_compression.py, and their callers); _REMOVED_STORE_PRIVATE_METHODS in "
-        "hermes_cli/plugin_validate_private_imports.py; the hermes_state entries in hermes_cli/data/plugin_api.json "
+        "aither_cli/plugin_validate_private_imports.py; the hermes_state entries in aither_cli/data/plugin_api.json "
         "and apps/docs/content/en/developer-guide/plugins/public-api.md; the section \"hermes_state deprecated: use the "
         "storage interface\" in apps/docs/content/en/developer-guide/plugins/index.md and session_db in "
         "apps/docs/content/en/developer-guide/context-engine-plugin.md.")

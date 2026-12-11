@@ -19,10 +19,10 @@ from approval.context import (
     get_current_session_key,
 )
 from approval.prompt import request_elicitation_consent
-from hermes_cli.config import load_config, require_env_writable, save_config, save_env_value
-from hermes_cli.mcp_config import _get_mcp_servers, _probe_single_server, _remove_mcp_server, _save_mcp_server
-from hermes_cli.plugins import discover_plugins, get_plugin_manager
-from hermes_cli.web_routers._common import config_write_scope
+from aither_cli.config import load_config, require_env_writable, save_config, save_env_value
+from aither_cli.mcp_config import _get_mcp_servers, _probe_single_server, _remove_mcp_server, _save_mcp_server
+from aither_cli.plugins import discover_plugins, get_plugin_manager
+from aither_cli.web_routers._common import config_write_scope
 from hermes_constants import get_hermes_home
 from tools.connectors.mcp_launch import launch_target
 from tools.connectors.mcp_oauth import fence_server_mutation, server_mutation_guard

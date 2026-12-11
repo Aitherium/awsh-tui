@@ -48,7 +48,7 @@ class _Kernel:
         real_path = cgroup_cleanup.Path
         monkeypatch.setattr(cgroup_cleanup, "Path",
                             lambda p: self.self_cgroup if p == "/proc/self/cgroup" else real_path(p))
-        monkeypatch.setattr("hermes_cli.process_identity._live_boot_id", lambda: self.boot_id)
+        monkeypatch.setattr("aither_cli.process_identity._live_boot_id", lambda: self.boot_id)
 
     def set(self, *, host: int | None, cgroup: int | None, cgroup_line: str = _CGROUP_V2) -> None:
         if host is not None:

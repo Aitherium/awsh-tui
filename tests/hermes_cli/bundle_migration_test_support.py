@@ -33,9 +33,9 @@ def _init_source_repo(
 ) -> str:
     """Create a real git checkout of a minimal Hermes source tree with origin/main."""
     repo.mkdir(parents=True, exist_ok=True)
-    (repo / "hermes_cli").mkdir(parents=True, exist_ok=True)
-    (repo / "hermes_cli" / "__init__.py").write_text(f'__version__ = "{version}"\n', encoding="utf-8")
-    (repo / "hermes_cli" / "main.py").write_text("def main(): return 0\n", encoding="utf-8")
+    (repo / "aither_cli").mkdir(parents=True, exist_ok=True)
+    (repo / "aither_cli" / "__init__.py").write_text(f'__version__ = "{version}"\n', encoding="utf-8")
+    (repo / "aither_cli" / "main.py").write_text("def main(): return 0\n", encoding="utf-8")
     (repo / "pyproject.toml").write_text(f'[project]\nname = "hermes-agent"\nversion = "{version}"\n', encoding="utf-8")
 
     _git(repo, "init", "-b", "main")
@@ -53,8 +53,8 @@ def _init_source_repo(
 
 
 def _seed_hermes_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
-    import hermes_cli.bundle_migration.inspect as inspect_mod
-    import hermes_cli.bundle_migration.launchers as launchers_mod
+    import aither_cli.bundle_migration.inspect as inspect_mod
+    import aither_cli.bundle_migration.launchers as launchers_mod
 
     fake_home = tmp_path / "userhome"
     fake_home.mkdir()

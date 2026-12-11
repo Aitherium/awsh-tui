@@ -1,7 +1,7 @@
 """The config UI offers the same wake providers the runtime resolves."""
 
-from hermes_cli.config import load_config
-from hermes_cli.web_server_config import _schema_with_dynamic_provider_options
+from aither_cli.config import load_config
+from aither_cli.web_server_config import _schema_with_dynamic_provider_options
 from speech.wake_word.listener import _PROVIDERS, _provider
 
 

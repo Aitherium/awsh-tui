@@ -42,7 +42,7 @@ class LiveGateway:
 
 def run_cli(env: dict, *argv: str, stdin: str | None = None, timeout: float = 120) -> subprocess.CompletedProcess:
     """``hermes <argv>`` with *env*, stdout and stderr merged."""
-    return subprocess.run([sys.executable, "-m", "hermes_cli.main", *argv], cwd=REPO_ROOT, env=env, input=stdin,
+    return subprocess.run([sys.executable, "-m", "aither_cli.main", *argv], cwd=REPO_ROOT, env=env, input=stdin,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout, check=False)
 
 
@@ -56,7 +56,7 @@ def hook(event, args):
         log.write(json.dumps(str(args[1])) + "\\n")
 sys.addaudithook(hook)
 sys.argv = ["hermes", *sys.argv[2:]]
-runpy.run_module("hermes_cli.main", run_name="__main__", alter_sys=True)
+runpy.run_module("aither_cli.main", run_name="__main__", alter_sys=True)
 """
 
 

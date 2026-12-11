@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from hermes_cli.runtime_provider import frozen_runtime_config, resolve_runtime_provider
+from aither_cli.runtime_provider import frozen_runtime_config, resolve_runtime_provider
 
 ANTHROPIC_HOST = "https://api.anthropic.com"
 # Concatenated: push protection rejects token-shaped literals (see the Foundry pool tests).

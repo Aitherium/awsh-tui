@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.source_completion import complete_source_checkout, main
-from hermes_cli.source_stamp import write_source_stamp
-from hermes_cli.update_lock import UpdateLock
+from aither_cli.source_completion import complete_source_checkout, main
+from aither_cli.source_stamp import write_source_stamp
+from aither_cli.update_lock import UpdateLock
 from tests.waiting import wait_until
 
 
@@ -35,9 +35,9 @@ def _repo(tmp_path: Path) -> Path:
 
 
 def _completion_dependencies(monkeypatch, maintenance):
-    monkeypatch.setattr("hermes_cli.venv_sync.publish_launchers", lambda root: None)
-    monkeypatch.setattr("hermes_cli.source_build.build_update_products", lambda root, *, desktop, after_dependencies=None: None)
-    monkeypatch.setattr("hermes_cli.update_cmd_maint._run_post_update_maintenance", maintenance)
+    monkeypatch.setattr("aither_cli.venv_sync.publish_launchers", lambda root: None)
+    monkeypatch.setattr("aither_cli.source_build.build_update_products", lambda root, *, desktop, after_dependencies=None: None)
+    monkeypatch.setattr("aither_cli.update_cmd_maint._run_post_update_maintenance", maintenance)
 
 
 def test_successful_source_completion_writes_checkout_identity(tmp_path, monkeypatch):
@@ -60,7 +60,7 @@ def test_failed_source_completion_does_not_publish_identity(tmp_path, monkeypatc
     def broken_build(root, *, desktop, after_dependencies=None):
         raise RuntimeError("web UI build: npm exited 1")
 
-    monkeypatch.setattr("hermes_cli.source_build.build_update_products", broken_build)
+    monkeypatch.setattr("aither_cli.source_build.build_update_products", broken_build)
     owed: list = []
     assert not complete_source_checkout(root, desktop=False, assume_yes=True, followups=owed)
     # The tail is owed, so the checkout identity is not published.
@@ -82,7 +82,7 @@ def test_unsafe_sqlite_withholds_success_but_not_the_finished_tail(tmp_path, mon
 def _sandboxed_marker(tmp_path, monkeypatch):
     """Point every update-lock reader at a marker inside this test's sandbox."""
     marker = tmp_path / ".hermes-update-in-progress"
-    monkeypatch.setattr("hermes_cli.update_lock.update_marker_path", lambda: marker)
+    monkeypatch.setattr("aither_cli.update_lock.update_marker_path", lambda: marker)
     return marker
 
 
@@ -108,13 +108,13 @@ def test_completion_holds_the_update_lock_during_the_tail(tmp_path, monkeypatch)
     seen = {}
 
     def build(_root, *, desktop, after_dependencies=None):
-        from hermes_cli.update_lock import read_live_update
+        from aither_cli.update_lock import read_live_update
 
         seen["holder"] = read_live_update()
 
-    monkeypatch.setattr("hermes_cli.source_build.build_update_products", build)
-    monkeypatch.setattr("hermes_cli.venv_sync.publish_launchers", lambda root: None)
-    monkeypatch.setattr("hermes_cli.update_cmd_maint._run_post_update_maintenance", lambda **_kwargs: True)
+    monkeypatch.setattr("aither_cli.source_build.build_update_products", build)
+    monkeypatch.setattr("aither_cli.venv_sync.publish_launchers", lambda root: None)
+    monkeypatch.setattr("aither_cli.update_cmd_maint._run_post_update_maintenance", lambda **_kwargs: True)
 
     assert complete_source_checkout(root, desktop=False, assume_yes=True)
 
@@ -138,8 +138,8 @@ def test_installer_tail_waits_for_a_running_update_then_completes(tmp_path, monk
     the gateway's background child (the default-plugin installer, relaunched onto the new code)
     held the lock for the same completion, instead of waiting for it to finish."""
     root = _repo(tmp_path)
-    (root / "hermes_cli").mkdir()
-    (root / "hermes_cli" / "source_completion.py").touch()
+    (root / "aither_cli").mkdir()
+    (root / "aither_cli" / "source_completion.py").touch()
     marker = _sandboxed_marker(tmp_path, monkeypatch)
     _completion_dependencies(monkeypatch, lambda **_kwargs: True)
     monkeypatch.setattr("pm.environments.activate_dependencies", lambda root: None)
@@ -202,12 +202,12 @@ def test_completion_runs_under_a_parents_claim_without_releasing_it(tmp_path):
         "import json, sys\n"
         f"sys.path.insert(0, {str(Path(__file__).resolve().parents[2])!r})\n"
         "from pathlib import Path\n"
-        "import hermes_cli.source_build, hermes_cli.update_cmd_maint, hermes_cli.update_lock, hermes_cli.venv_sync\n"
-        "from hermes_cli.source_completion import complete_source_checkout\n"
-        "hermes_cli.venv_sync.publish_launchers = lambda root: None\n"
-        "hermes_cli.source_build.build_update_products = lambda root, *, desktop, after_dependencies=None: None\n"
-        "hermes_cli.update_cmd_maint._run_post_update_maintenance = lambda **_kwargs: True\n"
-        f"hermes_cli.update_lock.update_marker_path = lambda: Path({str(marker)!r})\n"
+        "import aither_cli.source_build, aither_cli.update_cmd_maint, aither_cli.update_lock, aither_cli.venv_sync\n"
+        "from aither_cli.source_completion import complete_source_checkout\n"
+        "aither_cli.venv_sync.publish_launchers = lambda root: None\n"
+        "aither_cli.source_build.build_update_products = lambda root, *, desktop, after_dependencies=None: None\n"
+        "aither_cli.update_cmd_maint._run_post_update_maintenance = lambda **_kwargs: True\n"
+        f"aither_cli.update_lock.update_marker_path = lambda: Path({str(marker)!r})\n"
         f"print(json.dumps(complete_source_checkout(Path({str(root)!r}), desktop=False, assume_yes=True)))\n"
     )
     parent = (
@@ -258,7 +258,7 @@ def test_publishing_checkout_identity_never_invents_an_installer_receipt(tmp_pat
 def test_shallow_checkout_publishes_its_release_after_fetching_the_commit_graph(tmp_path):
     # Pre-PM installers cloned --depth 1; the completion fetches commits (not trees) so
     # the stamp can still name the release the checkout is built on.
-    from hermes_cli.gitlock import fetch_full_commit_graph
+    from aither_cli.gitlock import fetch_full_commit_graph
 
     server = _repo(tmp_path)
     subprocess.run(["git", "config", "uploadpack.allowFilter", "true"], cwd=server, check=True)
@@ -278,7 +278,7 @@ def test_shallow_checkout_publishes_its_release_after_fetching_the_commit_graph(
 
 
 def test_full_checkout_refreshes_release_tags_before_publishing_identity(tmp_path):
-    from hermes_cli.gitlock import fetch_full_commit_graph
+    from aither_cli.gitlock import fetch_full_commit_graph
 
     server = _repo(tmp_path)
     env = {"HOME": str(tmp_path), "PATH": os.environ["PATH"]}

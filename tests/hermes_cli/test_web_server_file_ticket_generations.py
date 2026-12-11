@@ -19,8 +19,8 @@ import pytest
 import uvicorn
 from starlette.responses import FileResponse
 
-from hermes_cli import web_server, web_server_file_tickets
-from hermes_cli.web_routers import files
+from aither_cli import web_server, web_server_file_tickets
+from aither_cli.web_routers import files
 from hermes_constants import mark_named_profile_deleted
 
 

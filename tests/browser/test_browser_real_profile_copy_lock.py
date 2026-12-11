@@ -28,7 +28,7 @@ _REPO = Path(__file__).resolve().parents[2]
 _SESSION = textwrap.dedent("""\
     import json, os, sys, time
     from unittest.mock import patch
-    import hermes_cli.browser_connect as bc
+    import aither_cli.browser_connect as bc
     from browser import lightpanda as browser_lightpanda, session as browser_session, session_cloud as browser_session_cloud
     from browser import session_real_profile as rp
     chrome, src, log, gate = sys.argv[1:5]

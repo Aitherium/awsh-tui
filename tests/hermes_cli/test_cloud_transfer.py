@@ -29,7 +29,7 @@ def cloud_agent(tmp_path, monkeypatch):
     from fastapi import FastAPI, Request
     from fastapi.responses import JSONResponse
 
-    from hermes_cli.web_routers import transfer as routes
+    from aither_cli.web_routers import transfer as routes
 
     home = tmp_path / "cloud"
     home.mkdir()
@@ -62,7 +62,7 @@ def cloud_agent(tmp_path, monkeypatch):
 
 
 def test_the_copy_survives_an_expired_pass_and_a_lost_tail(cloud_agent, tmp_path, monkeypatch):
-    from hermes_cli.cloud_agents import transfer
+    from aither_cli.cloud_agents import transfer
 
     url, home, _seen = cloud_agent
     minted: list[str] = []
@@ -128,8 +128,8 @@ def portal():
 
 
 def test_a_retried_create_reuses_its_key_and_waits_for_the_dashboard(portal, monkeypatch):
-    from hermes_cli.cloud_agents import accounts, transfer
-    from hermes_cli.cloud_agents.portal import Session
+    from aither_cli.cloud_agents import accounts, transfer
+    from aither_cli.cloud_agents.portal import Session
 
     session = Session("install-token", f"http://127.0.0.1:{portal.server_address[1]}")
     monkeypatch.setattr(accounts, "session_for", lambda _account: (object(), session))
@@ -150,7 +150,7 @@ def test_the_backup_a_transfer_sends_carries_every_job_paused(tmp_path, monkeypa
     import zipfile
 
     from cron import jobs as cron_jobs
-    from hermes_cli.cloud_agents import transfer
+    from aither_cli.cloud_agents import transfer
 
     home = tmp_path / ".hermes"
     (home / "profiles" / "work").mkdir(parents=True)
@@ -181,8 +181,8 @@ def test_a_restore_that_may_finish_on_a_second_run_lists_only_its_skipped_files_
     from argparse import Namespace
     from pathlib import Path
 
-    from hermes_cli.backup import run_import
-    from hermes_cli.cloud_agents.transfer import failure_text
+    from aither_cli.backup import run_import
+    from aither_cli.cloud_agents.transfer import failure_text
 
     home = tmp_path / "cloud"
     (home / ".hermes").mkdir(parents=True)
@@ -223,7 +223,7 @@ def test_a_failed_transfer_says_a_retry_finishes_it_only_when_nothing_else_went_
     """Running the transfer again may finish it only when the import's closing line (its last
     non-empty line) says every file it left out may be restored by that second run; the same text
     anywhere else in the log does not count. Otherwise the failure text is the import's own list."""
-    from hermes_cli.cloud_agents.transfer import failure_text
+    from aither_cli.cloud_agents.transfer import failure_text
 
     warnings = ["  Warnings (2 files skipped):", "  a: [Errno 13] Permission denied",
                 "  _external/.m/b: left out because no memory provider installed when this import started declares "

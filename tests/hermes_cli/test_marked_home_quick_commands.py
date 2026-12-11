@@ -20,7 +20,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import profiles_run_elsewhere as pre
+from aither_cli import profiles_run_elsewhere as pre
 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 PLUGIN = "sandbox-plugin"

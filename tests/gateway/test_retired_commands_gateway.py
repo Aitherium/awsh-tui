@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from gateway.session import build_session_key
-from hermes_cli.commands import RETIRED_COMMANDS, retired_command_notice
+from aither_cli.commands import RETIRED_COMMANDS, retired_command_notice
 from tests.gateway.test_unknown_command import _make_event, _make_runner, _make_source
 
 

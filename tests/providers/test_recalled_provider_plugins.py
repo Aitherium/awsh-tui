@@ -91,7 +91,7 @@ def test_a_recalled_provider_plugin_is_not_imported(hermes_home, caplog, layout)
 
 
 def test_an_install_made_with_allow_removed_keeps_loading(hermes_home):
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
 
     marker = _write_plugin(hermes_home / "plugins" / "exemptprov", "exemptprov")
     plugins_cmd._write_install_metadata({"exemptprov": {"source": "file:///src/exemptprov", "allow_removed": True}})
@@ -112,7 +112,7 @@ def test_bundled_providers_are_not_checked(hermes_home):
 
 @pytest.mark.platforms("any")  # the host is a child process: its env/home resolution is per-OS
 def test_a_recalled_provider_plugin_never_runs_in_the_plugin_host(hermes_home):
-    from hermes_cli import plugins as plugins_mod
+    from aither_cli import plugins as plugins_mod
 
     marker = _write_plugin(hermes_home / "plugins" / "hostedrecalled", "hostedrecalled")
     kept = _write_plugin(hermes_home / "plugins" / "hostedkept", "hostedkept")
@@ -158,7 +158,7 @@ def test_a_cached_catalog_that_is_not_an_object_does_not_stop_provider_lookup(he
 
 @pytest.mark.parametrize("value", sorted(_NOT_AN_OBJECT))
 def test_the_general_loader_loads_an_enabled_plugin_beside_such_a_cache(hermes_home, value):
-    from hermes_cli.plugins import PluginManager
+    from aither_cli.plugins import PluginManager
 
     plugin_dir = hermes_home / "plugins" / "generalplug"
     plugin_dir.mkdir(parents=True)
@@ -196,7 +196,7 @@ def test_a_removal_entry_with_a_malformed_repo_url_does_not_stop_provider_lookup
 
 
 def test_the_general_loader_loads_an_enabled_plugin_beside_a_malformed_repo_url(hermes_home):
-    from hermes_cli.plugins import PluginManager
+    from aither_cli.plugins import PluginManager
 
     plugin_dir = hermes_home / "plugins" / "generalplug"
     plugin_dir.mkdir(parents=True)

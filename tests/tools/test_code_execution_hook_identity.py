@@ -30,7 +30,7 @@ def hook_calls():
         calls.append((tool_name, hook_kwargs))
         return None, None
 
-    with patch("hermes_cli.plugins._dispatch_pre_tool_call_hooks", side_effect=_record):
+    with patch("aither_cli.plugins._dispatch_pre_tool_call_hooks", side_effect=_record):
         yield calls
 
 

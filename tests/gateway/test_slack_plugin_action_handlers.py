@@ -63,7 +63,7 @@ _slack_mod.SLACK_AVAILABLE = True
 from gateway.config import PlatformConfig
 from plugins.platforms.slack.adapter import SlackAdapter
 
-from hermes_cli.plugins import (
+from aither_cli.plugins import (
     PluginContext,
     PluginManager,
     PluginManifest,
@@ -187,7 +187,7 @@ def _connect_with_recording_app(
          patch.dict(os.environ, {"SLACK_APP_TOKEN": "xapp-fake"}), \
          patch("gateway.status.acquire_scoped_lock", return_value=(True, None)), \
          patch("gateway.status_scoped_locks.release_scoped_lock"), \
-         patch("hermes_cli.plugins.get_plugin_manager", return_value=fake_mgr), \
+         patch("aither_cli.plugins.get_plugin_manager", return_value=fake_mgr), \
          patch("asyncio.create_task"):
         result = asyncio.run(adapter.connect())
 
@@ -253,7 +253,7 @@ class TestSlackAdapterPluginActionWiring:
              patch.dict(os.environ, {"SLACK_APP_TOKEN": "xapp-fake"}), \
              patch("gateway.status.acquire_scoped_lock", return_value=(True, None)), \
              patch("gateway.status_scoped_locks.release_scoped_lock"), \
-             patch("hermes_cli.plugins.get_plugin_manager",
+             patch("aither_cli.plugins.get_plugin_manager",
                    side_effect=RuntimeError("plugins broken")), \
              patch("asyncio.create_task"):
             result = asyncio.run(adapter.connect())

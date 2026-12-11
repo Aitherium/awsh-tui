@@ -213,7 +213,7 @@ class TestCoverageGaps:
         """get_clarify_timeout returns the 90s default when load_config raises."""
         from approval import clarify_gateway as cm
 
-        monkeypatch.setattr("hermes_cli.config.load_config",
+        monkeypatch.setattr("aither_cli.config.load_config",
                             lambda: (_ for _ in ()).throw(RuntimeError("boom")))
         assert cm.get_clarify_timeout() == 90
 

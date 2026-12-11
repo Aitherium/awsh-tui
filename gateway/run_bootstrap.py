@@ -47,13 +47,13 @@ STOP_PATH_MODULES = (
     "gateway.restart_when_idle", "gateway.run_api", "gateway.session_acp_lifecycle",
     "gateway.session_hosted_service", "gateway.session_llm_oneshot", "gateway.shutdown_flush", "gateway.status",
     "gateway.stuck_loop_counts",
-    "hermes_cli._launchers", "hermes_cli.nous_auth_keepalive", "hermes_cli.observability.shared_metrics_process",
+    "aither_cli._launchers", "aither_cli.nous_auth_keepalive", "aither_cli.observability.shared_metrics_process",
     "persistence_assembly",
     "agent.subagents.background", "browser.session_lifecycle", "terminal_backends.environment",
     "terminal_backends.local", "terminal_backends.process_registry", "terminal_backends.lifecycle",
     "agent.subagents.resumable", "persistence.sqlite.services", "browser.session",
     "browser.session_cloud", "browser.launcher", "tui_gateway.launch_profile_policy",
-    "hermes_cli.update_pause_record", "hermes_cli.plugins_session_env", "agent.terminal_env_registry",
+    "aither_cli.update_pause_record", "aither_cli.plugins_session_env", "agent.terminal_env_registry",
 )
 
 
@@ -188,10 +188,10 @@ def _start_gateway_configure_logging(verbosity: Optional[int]) -> None:
 
     def _security_audit() -> None:
         # Warn-on-load, never blocks: surfaces root / weak-SSH / unauthenticated-listener exposure.
-        from hermes_cli.security_audit_startup import log_startup_security_warnings
+        from aither_cli.security_audit_startup import log_startup_security_warnings
 
         def _raw_cfg():
-            from hermes_cli.config import read_raw_config
+            from aither_cli.config import read_raw_config
             return read_raw_config()
 
         log_startup_security_warnings(hermes_home=_hermes_home, config=_best_effort(_raw_cfg))
@@ -304,7 +304,7 @@ def _start_gateway_claim_pid_file(force: bool = False) -> bool:
         return False
     atexit.register(remove_pid_file)
     atexit.register(release_gateway_runtime_lock)
-    from hermes_cli.gateway_multiplex_mode import publish_pending_multiplex_decision
+    from aither_cli.gateway_multiplex_mode import publish_pending_multiplex_decision
     publish_pending_multiplex_decision()
     _claim_host_gateway_role(force=force)
     return True
@@ -364,7 +364,7 @@ async def _start_gateway_start_control_socket(runner):
             force = params.get("force") is True
             only_if_draining = params.get("only_if_draining") is True
             try:
-                from hermes_cli.gateway import _get_restart_drain_timeout
+                from aither_cli.gateway import _get_restart_drain_timeout
                 _drain = 0.0 if force else float(_get_restart_drain_timeout())
             except Exception:
                 _drain = 30.0
@@ -436,7 +436,7 @@ async def _start_gateway_start_control_socket(runner):
                 result = {"pending": True, "served_profiles": runner.served_profile_names()}
             return {"multiplex": bool(getattr(runner.config, "multiplex_profiles", False)), **result}
 
-        from hermes_cli.pool_claim import is_pool_unclaimed
+        from aither_cli.pool_claim import is_pool_unclaimed
         pool_verbs = {}
         if is_pool_unclaimed():  # a warm-pool slot only: what its claim route asks of this gateway
             from gateway.pool_claim import apply_claim_verb
@@ -496,7 +496,7 @@ def _start_gateway_start_cron_and_housekeeping(runner):
     from cron.scheduler_provider import disarm_external_schedules, effective_cron_scheduler, resolve_cron_scheduler
     cron_stop = threading.Event()
     # An unclaimed warm-pool slot's ticker has its own stop: the claim swaps the scheduler under housekeeping.
-    from hermes_cli.pool_claim import is_pool_unclaimed
+    from aither_cli.pool_claim import is_pool_unclaimed
     runner._cron_ticker_stop = ticker_stop = threading.Event() if is_pool_unclaimed() else cron_stop
     # ONE gateway process per host multiplexes every profile, so its cron ticker owns EVERY
     # profile's store — `gateway.multiplex_profiles` gates adapters, not cron. Gating the tick set
@@ -592,7 +592,7 @@ async def _start_gateway_shutdown_tail(
             logger.debug("Control socket stop failed (non-fatal)", exc_info=True)
 
     def _stop_keepalive() -> None:
-        from hermes_cli.nous_auth_keepalive import stop_nous_auth_keepalive
+        from aither_cli.nous_auth_keepalive import stop_nous_auth_keepalive
         stop_nous_auth_keepalive()
 
     _best_effort(_stop_keepalive)
@@ -645,9 +645,9 @@ def _launch_home_may_multiplex(config=None) -> bool:
     name = profile_name_for_home(get_hermes_home())
     if name in (None, "default"):
         return True
-    from hermes_cli.gateway_multiplex_mode import explicit_multiplex_flag
+    from aither_cli.gateway_multiplex_mode import explicit_multiplex_flag
     if config is not None and not explicit_multiplex_flag(get_hermes_home()):
-        from hermes_cli.gateway_multiplex_mode import MultiplexDecision, log_multiplex_decision
+        from aither_cli.gateway_multiplex_mode import MultiplexDecision, log_multiplex_decision
         decision = MultiplexDecision(
             False, "guard",
             f"profile {name!r} launched the gateway, and only the default profile runs the multiplexer "
@@ -692,10 +692,10 @@ def _reload_config_keeping_multiplex_verdict(first: GatewayConfig) -> GatewayCon
 
 def _refuse_profile_run_elsewhere() -> None:
     """Exit 78 before reading any config when a plugin runs this profile's backend elsewhere
-    (``hermes_cli.profiles_run_elsewhere``). The host gateway runs as the default profile, so a
+    (``aither_cli.profiles_run_elsewhere``). The host gateway runs as the default profile, so a
     marked ``default`` keeps it down; a marked named profile is also left out of its served set."""
     from gateway.run import get_hermes_home
-    from hermes_cli.profiles_run_elsewhere import run_elsewhere_for_home
+    from aither_cli.profiles_run_elsewhere import run_elsewhere_for_home
     elsewhere = run_elsewhere_for_home(get_hermes_home())
     if elsewhere is None:
         return
@@ -757,7 +757,7 @@ def _start_gateway_reserve_profiles(profile_homes) -> bool:
         # verdict (gateway.multiplex_profiles), not a transient fault: exit EX_CONFIG so systemd's
         # RestartPreventExitStatus=78 parks the unit instead of restart-looping (#51228, #97120).
         # Any other same-user contender keeps the ordinary "already running" exit 1.
-        from hermes_cli.gateway import named_profile_served_by_running_multiplexer
+        from aither_cli.gateway import named_profile_served_by_running_multiplexer
         if named_profile_served_by_running_multiplexer():
             from gateway.restart import GATEWAY_FATAL_CONFIG_EXIT_CODE
             from gateway.run import _write_runtime_status_quiet
@@ -805,7 +805,7 @@ async def _start_gateway_listener_and_runner(
     )
     from gateway.run_common import abort_startup_if_shutdown_requested, startup_should_abort
     from gateway.run_runtime_listener import WEBAPP_ADDRESS_WAIT_SECONDS, start_gateway_runtime_api
-    from hermes_cli.web_server_boundary import DashboardAuthRefusal
+    from aither_cli.web_server_boundary import DashboardAuthRefusal
     try:
         # A client's own idle-exit gateway (TUI, chat -q) has that client waiting on a hard start budget
         # (Ink's is 30 s), and the boot race the address wait covers is a supervised unit's.
@@ -840,7 +840,7 @@ async def _start_gateway_listener_and_runner(
         return record_startup()
 
     def _start_keepalive() -> None:
-        from hermes_cli.nous_auth_keepalive import start_nous_auth_keepalive
+        from aither_cli.nous_auth_keepalive import start_nous_auth_keepalive
         start_nous_auth_keepalive()
 
     _unclean_exit = _best_effort(_lifecycle_record_startup, "Lifecycle ledger startup record failed: %s")
@@ -900,7 +900,7 @@ def _start_gateway_early_environment_probe() -> None:
     """Background-start the host toolchain probe the warm-up and first prompt read (idempotent;
     honours ``agent.environment_probe: false``). Never raises: the warm-up still runs it lazily."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from aither_cli.config import load_config_readonly
         agent_cfg = load_config_readonly().get("agent")
         if isinstance(agent_cfg, dict) and not agent_cfg.get("environment_probe", True):
             return
@@ -958,11 +958,11 @@ async def _start_gateway_runtime(config: Optional[GatewayConfig] = None, replace
     )
     _refuse_profile_run_elsewhere()
     _start_gateway_own_process_env()
-    from hermes_cli.update_proxy_env import restore_user_proxy_env
+    from aither_cli.update_proxy_env import restore_user_proxy_env
     restore_user_proxy_env()  # a gateway an update restarted keeps the user's proxy env, not the update's
     _start_gateway_resolve_terminal_cwd()
 
-    from hermes_cli.resource_limits import apply_nofile_soft_limit
+    from aither_cli.resource_limits import apply_nofile_soft_limit
     apply_nofile_soft_limit()
 
     # Snapshot the revision while sys.modules matches disk so a later `git pull` is detected safely.

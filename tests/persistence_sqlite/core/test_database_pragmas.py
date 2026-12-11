@@ -99,7 +99,7 @@ class TestApplyDatabasePragmas:
     @staticmethod
     def _patch_cfg(monkeypatch, cfg):
         monkeypatch.setattr(
-            "hermes_cli.config.load_config_readonly",
+            "aither_cli.config.load_config_readonly",
             lambda: cfg,
         )
 

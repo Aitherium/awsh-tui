@@ -142,7 +142,7 @@ _HELD: dict[Path, Callable[[], None]] = {}
 
 
 def _hold_for_children(environment: Path) -> None:
-    from hermes_cli.runtime_state import lease_directory
+    from aither_cli.runtime_state import lease_directory
 
     if environment not in _HELD:
         _HELD[environment] = lease_directory(environment)
@@ -197,7 +197,7 @@ def prepare_runtime(uv: Path, python: Path, root: Path, *, offline: bool = False
 def lease_current_runtime() -> None:
     """Pin the PM runtime this process runs from so the collector leaves it alone."""
     if (Path(sys.prefix) / "pm-runtime.json").is_file():
-        from hermes_cli.runtime_state import lease_directory
+        from aither_cli.runtime_state import lease_directory
 
         lease_directory(Path(sys.prefix))
 
@@ -210,7 +210,7 @@ def collect_runtime_generations(root: Path) -> list[Path]:
     once every worker launched from it has exited; generations published before leases
     existed stay, as the application collector keeps its own.
     """
-    from hermes_cli.runtime_state import collect_lease_dirs, leases_held
+    from aither_cli.runtime_state import collect_lease_dirs, leases_held
 
     generations = root / "generations"
     removed: list[Path] = []

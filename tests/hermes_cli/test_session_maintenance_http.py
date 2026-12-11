@@ -4,7 +4,7 @@ import pytest
 from fastapi import FastAPI
 
 from gateway.runtime_ownership import ProfileOwnership
-from hermes_cli.web_routers.sessions import manage_router
+from aither_cli.web_routers.sessions import manage_router
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_read import session_row
 from tests.fixtures.storage_seed import seed_session

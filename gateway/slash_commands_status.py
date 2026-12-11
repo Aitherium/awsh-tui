@@ -16,7 +16,7 @@ from agent.i18n import t
 from gateway.config import Platform
 from gateway.platforms.event import MessageEvent
 from gateway.session_transcript import TranscriptReadError
-from hermes_cli.status_report import build_status_fields
+from aither_cli.status_report import build_status_fields
 
 # Log-record parity with gateway/run.py and the origin module.
 logger = logging.getLogger("gateway.run")
@@ -64,7 +64,7 @@ def _lookup_failure_reply(result) -> str | None:
     """The one /billing verdict for a billing lookup (credits view or subscription state): an outage →
     retry, a refused/missing credential → sign in again, else None (render the result). ``None`` is a
     crash inside the lookup, which is not a logout."""
-    from hermes_cli.nous_billing import BillingLookupFailure
+    from aither_cli.nous_billing import BillingLookupFailure
     if result is None or result.failure is BillingLookupFailure.RETRYABLE:
         return t("gateway.topup.billing_unreachable")
     return None if result.logged_in else t("gateway.credits.not_logged_in")
@@ -388,7 +388,7 @@ class GatewayStatusCommandsMixin:
         """What /egress shows, under the owning profile (slash dispatch does not bind it on a
         multiplexed runner); empty when that profile never set the egress proxy up or the caller
         lacks the ``status-egress`` permission."""
-        from hermes_cli.status_report import egress_status_lines
+        from aither_cli.status_report import egress_status_lines
         if self._check_slash_access(source, "status-egress"):
             return []
         try:
@@ -401,7 +401,7 @@ class GatewayStatusCommandsMixin:
     def _egress_status_text(self, source) -> str:
         """The egress proxy status under the owning profile: /status's answer to a caller admitted by
         ``status-egress`` alone (what /egress showed)."""
-        from hermes_cli.proxy_cli import format_status_text
+        from aither_cli.proxy_cli import format_status_text
         with self._profile_scope_for_source(source):
             return format_status_text()
 

@@ -14,8 +14,8 @@ from agent.secret_sources.registry import _active_profile_name
 from bots import relay, roster_probe
 from gateway import hosted_rooms
 from gateway.status import _profile_name_for_home
-from hermes_cli import service_manager
-from hermes_cli.setup_platforms import _profile_name_from_hermes_home
+from aither_cli import service_manager
+from aither_cli.setup_platforms import _profile_name_from_hermes_home
 from persistence.sqlite.gateway._hosted_store import shared_state_path
 from persistence_assembly import profile_scope
 from terminal_backends.local_pythonpath import _build_hermes_repo_root_aliases

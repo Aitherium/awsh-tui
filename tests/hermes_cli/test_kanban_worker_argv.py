@@ -14,10 +14,10 @@ from pathlib import Path
 import pytest
 
 from cron import scheduler_worker_env
-from hermes_cli._startup_fast import project_root_str
-from hermes_cli import kanban_db as kb
-from hermes_cli import kanban_db_dispatch as dispatch
-from hermes_cli.kanban_db import Task
+from aither_cli._startup_fast import project_root_str
+from aither_cli import kanban_db as kb
+from aither_cli import kanban_db_dispatch as dispatch
+from aither_cli.kanban_db import Task
 
 
 def _task() -> Task:
@@ -64,7 +64,7 @@ def _spawn_in_workspace(tmp_path, monkeypatch, files):
     monkeypatch.setattr(subprocess, "Popen", lambda cmd, **kw: spawned.append((cmd, kw, real_popen(cmd, **kw))) or spawned[-1][2])
 
     dispatch._default_spawn(task, str(workspace))
-    _, kw, proc = next(s for s in spawned if "hermes_cli.kanban_worker_client" in s[0])
+    _, kw, proc = next(s for s in spawned if "aither_cli.kanban_worker_client" in s[0])
     try:
         proc.wait(timeout=60)
     finally:
@@ -101,12 +101,12 @@ def test_spawned_worker_pythonpath_never_resolves_into_its_workspace(
         tmp_path, monkeypatch, pythonpath, purelib, expected):
     """CPython resolves empty and relative PYTHONPATH entries against the cwd, which for the worker is
     the task workspace: a workspace ``selectors.py`` crashed the worker at boot, and a workspace
-    ``hermes_cli/`` hid the real client."""
+    ``aither_cli/`` hid the real client."""
     paths = {"dispatcher": str(tmp_path / "dispatcher"), "extra": str(tmp_path / "extra")}
     monkeypatch.setenv("PYTHONPATH", pythonpath.format(**paths))
     if purelib:
         monkeypatch.setattr(scheduler_worker_env, "_installed_purelib", lambda: Path(_REPO).resolve())
-    files = ["hermes_bootstrap.py", "inspect.py", "selectors.py", "hermes_cli/__init__.py"]
+    files = ["hermes_bootstrap.py", "inspect.py", "selectors.py", "aither_cli/__init__.py"]
     workspace, log, env = _spawn_in_workspace(tmp_path, monkeypatch, files)
 
     assert env["PYTHONPATH"].split(os.pathsep) == [e.format(**paths) for e in expected]

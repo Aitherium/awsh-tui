@@ -31,7 +31,7 @@ async def _make_authority(tmp_path, monkeypatch, *, extra_config: str = ""):
     from gateway.config import GatewayConfig
     from gateway.session import SessionStore
     from gateway.session_authority import initialize_session_authority
-    from hermes_cli import banner
+    from aither_cli import banner
     from utils import files as files_mod
 
     home = tmp_path / "home"
@@ -391,7 +391,7 @@ async def test_cached_inventory_refreshes_volatile_branch_project_and_update_fie
     """Cache hits must still reflect live git branch, project, and update_behind changes."""
     from gateway import session_local_inventory
     from gateway.session_controls import AuthorityConnection
-    from hermes_cli import banner
+    from aither_cli import banner
     from tui_gateway import git_probe
 
     branch = ["main"]

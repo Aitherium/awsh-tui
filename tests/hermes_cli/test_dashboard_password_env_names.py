@@ -10,7 +10,7 @@ import pytest
 
 import hermes_yaml as yaml
 from plugins.dashboard_auth.basic import _verify_password
-from tests.hermes_cli.live_gateway import home_env, run_cli, write_config
+from tests.aither_cli.live_gateway import home_env, run_cli, write_config
 
 PASSWORD_ENV = "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD"
 USERNAME_ENV = "HERMES_DASHBOARD_BASIC_AUTH_USERNAME"
@@ -30,7 +30,7 @@ def _lower_case_home(tmp_path):
 
 @pytest.mark.platforms("posix")
 def test_on_posix_a_lower_case_name_is_another_variable_and_stays(tmp_path):
-    from hermes_cli.dashboard_password import _checkout_refusal, _clear_dotenv_shadows, _current_username
+    from aither_cli.dashboard_password import _checkout_refusal, _clear_dotenv_shadows, _current_username
     home, project_env = _lower_case_home(tmp_path)
     before = (home / ".env").read_text()
     assert _current_username() == ""
@@ -42,7 +42,7 @@ def test_on_posix_a_lower_case_name_is_another_variable_and_stays(tmp_path):
 def test_a_quoted_key_at_home_does_not_hide_the_checkouts_override(tmp_path):
     """The loader reads ``'KEY'=v`` as KEY, but this home's cleanup (exact names) does not remove that line,
     so the checkout's own KEY only fills a gap that is not there: still refused, as it always was."""
-    from hermes_cli.dashboard_password import _checkout_refusal
+    from aither_cli.dashboard_password import _checkout_refusal
     home = tmp_path / "home"
     home.mkdir()
     (home / ".env").write_text(f"'{PASSWORD_ENV}'=throwaway-old\n")
@@ -62,7 +62,7 @@ def _env_files(tmp_path, home_text: str, checkout_text: str = "OTHER_KEY=x\n"):
 @pytest.mark.parametrize("spelled", ["hermes_dashboard_basic_auth_password", "Hermes_Dashboard_Basic_Auth_Password",
                                      "hermes_dashboard_basic_auth_username", "HERMES_DASHBOARD_BASIC_AUTH_UserName"])
 def test_on_windows_an_override_spelled_in_another_case_is_refused_by_file_line_and_spelling(tmp_path, spelled):
-    from hermes_cli.dashboard_password import _case_variant_refusal
+    from aither_cli.dashboard_password import _case_variant_refusal
     home_env_file, checkout_env = _env_files(tmp_path, f"OTHER_KEY=a\n{spelled}=throwaway-secret-value\n")
     refusal = _case_variant_refusal([home_env_file, checkout_env], is_windows=True)
     assert refusal is not None
@@ -73,7 +73,7 @@ def test_on_windows_an_override_spelled_in_another_case_is_refused_by_file_line_
 
 
 def test_on_windows_the_checkouts_env_is_checked_too_and_every_line_is_named(tmp_path):
-    from hermes_cli.dashboard_password import _case_variant_refusal
+    from aither_cli.dashboard_password import _case_variant_refusal
     home_env_file, checkout_env = _env_files(
         tmp_path, f"{PASSWORD_ENV}=throwaway-a\nhermes_dashboard_basic_auth_username=throwaway-b\n",
         "x=1\nexport hermes_dashboard_basic_auth_password=throwaway-c\nHermes_Dashboard_Basic_Auth_Username=\n")
@@ -90,7 +90,7 @@ def test_on_windows_the_checkouts_env_is_checked_too_and_every_line_is_named(tmp
     "# hermes_dashboard_basic_auth_password=throwaway\nhermes_dashboard_basic_auth_username\n",
 ])
 def test_on_windows_the_canonical_spelling_and_other_names_are_not_refused(tmp_path, text):
-    from hermes_cli.dashboard_password import _case_variant_refusal
+    from aither_cli.dashboard_password import _case_variant_refusal
     home_env_file, checkout_env = _env_files(tmp_path, text, text)
     assert _case_variant_refusal([home_env_file, checkout_env, tmp_path / "absent.env"], is_windows=True) is None
 
@@ -98,7 +98,7 @@ def test_on_windows_the_canonical_spelling_and_other_names_are_not_refused(tmp_p
 def test_on_windows_a_look_alike_line_inside_a_quoted_value_is_refused_too(tmp_path):
     """Lines are read one at a time, as this command reads its ``.env``: a ``p=...`` line inside a quoted
     multi-line value counts. A refusal is safe; renaming or deleting it is the user's call."""
-    from hermes_cli.dashboard_password import _case_variant_refusal
+    from aither_cli.dashboard_password import _case_variant_refusal
     home_env_file, checkout_env = _env_files(
         tmp_path, 'NOTE="first\nhermes_dashboard_basic_auth_password=text\n"\n')
     assert f"{home_env_file} line 2 (hermes_dashboard_basic_auth_password)" in (
@@ -108,7 +108,7 @@ def test_on_windows_a_look_alike_line_inside_a_quoted_value_is_refused_too(tmp_p
 def test_on_windows_a_look_alike_key_that_opens_a_quoted_multi_line_value_is_refused(tmp_path):
     """The opening line of a multi-line value does not tokenize on its own, but it still assigns the
     key, and Windows reads it as the upper-case override."""
-    from hermes_cli.dashboard_password import _case_variant_refusal
+    from aither_cli.dashboard_password import _case_variant_refusal
     home_env_file, checkout_env = _env_files(
         tmp_path, 'hermes_dashboard_basic_auth_password="first\nsecond"\n')
     assert f"{home_env_file} line 1 (hermes_dashboard_basic_auth_password)" in (
@@ -116,7 +116,7 @@ def test_on_windows_a_look_alike_key_that_opens_a_quoted_multi_line_value_is_ref
 
 
 def test_off_windows_the_case_check_does_not_run(tmp_path):
-    from hermes_cli.dashboard_password import _case_variant_refusal
+    from aither_cli.dashboard_password import _case_variant_refusal
     home_env_file, checkout_env = _env_files(tmp_path, "hermes_dashboard_basic_auth_password=throwaway\n",
                                              "Hermes_Dashboard_Basic_Auth_Username=throwaway\n")
     assert _case_variant_refusal([home_env_file, checkout_env], is_windows=False) is None
@@ -134,7 +134,7 @@ def _managed_env(tmp_path, monkeypatch, text: str):
 def test_on_windows_the_administrators_env_is_checked_and_the_line_is_left_to_the_administrator(
         tmp_path, monkeypatch):
     """The managed ``.env`` loads last, with override: a lower-case key there wins on Windows too."""
-    from hermes_cli.dashboard_password import _case_variant_refusal
+    from aither_cli.dashboard_password import _case_variant_refusal
     managed_env = _managed_env(tmp_path, monkeypatch, "OTHER_KEY=a\nhermes_dashboard_basic_auth_password=throwaway\n")
     home_env_file, checkout_env = _env_files(tmp_path, "OTHER_KEY=x\n")
     refusal = _case_variant_refusal([home_env_file, checkout_env], is_windows=True)
@@ -146,8 +146,8 @@ def test_on_windows_the_administrators_env_is_checked_and_the_line_is_left_to_th
 
 
 def test_on_windows_the_canonical_spelling_in_the_administrators_env_keeps_its_own_refusal(tmp_path, monkeypatch):
-    from hermes_cli import managed_scope
-    from hermes_cli.dashboard_password import _case_variant_refusal, _shadow_refusal
+    from aither_cli import managed_scope
+    from aither_cli.dashboard_password import _case_variant_refusal, _shadow_refusal
     _managed_env(tmp_path, monkeypatch, f"{PASSWORD_ENV}=throwaway-pinned\n")
     managed_scope.invalidate_managed_cache()
     assert _case_variant_refusal(list(_env_files(tmp_path, "OTHER_KEY=x\n")), is_windows=True) is None
@@ -155,7 +155,7 @@ def test_on_windows_the_canonical_spelling_in_the_administrators_env_keeps_its_o
 
 
 def test_off_windows_the_administrators_env_is_not_read(tmp_path, monkeypatch):
-    from hermes_cli.dashboard_password import _case_variant_refusal
+    from aither_cli.dashboard_password import _case_variant_refusal
     from pathlib import Path
     _managed_env(tmp_path, monkeypatch, "hermes_dashboard_basic_auth_password=throwaway\n")
     read, real_read = [], Path.read_bytes

@@ -170,7 +170,7 @@ def _resolve_allow_private_urls() -> bool:
         # The profile's own keys, not the managed scope laid over them: it pinned neither spelling
         # (decided above), and a null there, which pins nothing, would erase the profile's value.
         # health: allow HX018 -- the SSRF guard reads the profile's own allow_private_urls keys
-        from hermes_cli.config import read_raw_config
+        from aither_cli.config import read_raw_config
         cfg = read_raw_config()
         for section in ("security", "browser"):  # preferred, then legacy
             block = cfg.get(section, {})
@@ -191,7 +191,7 @@ def _managed_allow_private_urls() -> Optional[bool]:
     """
     try:
         # health: allow HX018 -- a managed pin of allow_private_urls outranks the env and the profile
-        from hermes_cli.managed_scope import apply_managed_overlay
+        from aither_cli.managed_scope import apply_managed_overlay
     except ImportError:
         return None  # managed scope unavailable (early import): nothing is pinned
     managed = apply_managed_overlay({})  # fail-open: {} without a scope or when its file cannot be read
@@ -211,9 +211,9 @@ def _policy_config() -> dict:
     value. Raises like ``read_raw_config()``; the callers keep their secure defaults on failure.
     """
     # health: allow HX018 -- the SSRF policy keys (fake_ip_ranges, allow_private_urls) live in config.yaml
-    from hermes_cli.config import read_raw_config
+    from aither_cli.config import read_raw_config
     # health: allow HX018 -- managed scope is laid over those policy keys as load_config() lays it
-    from hermes_cli.managed_scope import apply_managed_overlay
+    from aither_cli.managed_scope import apply_managed_overlay
 
     return apply_managed_overlay(read_raw_config())
 

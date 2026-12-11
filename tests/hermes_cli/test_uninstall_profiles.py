@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import gui_uninstall, uninstall
+from aither_cli import gui_uninstall, uninstall
 
 
 @pytest.fixture

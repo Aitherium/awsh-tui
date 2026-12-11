@@ -36,8 +36,8 @@ def server():
         "sys.modules",
         {
             "hermes_constants": MagicMock(get_hermes_home=MagicMock(return_value="/tmp/hermes_test")),
-            "hermes_cli.env_loader": MagicMock(),
-            "hermes_cli.banner": MagicMock(),
+            "aither_cli.env_loader": MagicMock(),
+            "aither_cli.banner": MagicMock(),
             "hermes_state": MagicMock(),
         },
     ):

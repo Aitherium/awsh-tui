@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 import pytest
-from hermes_cli import main_tui_launch, session_worktree
+from aither_cli import main_tui_launch, session_worktree
 
 
 def _args(**overrides):
@@ -27,7 +27,7 @@ def _raise_exit(rc):
 
 @pytest.fixture
 def main_mod(monkeypatch):
-    import hermes_cli.main as mod
+    import aither_cli.main as mod
 
     monkeypatch.setattr(mod, "_has_any_provider_configured", lambda: True)
     return mod

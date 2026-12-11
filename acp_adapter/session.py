@@ -594,8 +594,8 @@ class SessionManager:
 
         from run_agent import AIAgent
         from agent.skill_utils import parse_config_string_list
-        from hermes_cli.config import load_config
-        from hermes_cli.runtime_provider import resolve_runtime_provider
+        from aither_cli.config import load_config
+        from aither_cli.runtime_provider import resolve_runtime_provider
         from tools.toolsets import _get_platform_tools, enabled_mcp_server_names
         from hermes_constants import resolve_reasoning_config
 
@@ -636,7 +636,7 @@ class SessionManager:
         requested = requested_provider or config_provider
         if requested == "custom" and base_url:
             from agent.custom_entry_pool import bare_custom_withheld
-            from hermes_cli.runtime_provider_custom import find_custom_provider_identity, routed_custom_identity
+            from aither_cli.runtime_provider_custom import find_custom_provider_identity, routed_custom_identity
             try:
                 # Entries sharing one relay URL differ by key and model: the one serving the row's
                 # model owns it, not the first on the URL (#143568). A bare block with its own key
@@ -680,7 +680,7 @@ class SessionManager:
         # Bounded by ``mcp_discovery_timeout`` (config.yaml, ~1.5s); late servers are
         # picked up by HermesACPAgent._schedule_mcp_late_refresh.
         try:
-            from hermes_cli.mcp_startup import ensure_mcp_discovery_before_agent_build
+            from aither_cli.mcp_startup import ensure_mcp_discovery_before_agent_build
 
             ensure_mcp_discovery_before_agent_build(logger=logger, thread_name="acp-mcp-discovery")
         except Exception:

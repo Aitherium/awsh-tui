@@ -15,7 +15,7 @@ import pytest
 
 from gateway.config import Platform
 from gateway.run_turn_runner import _resolution_failure_reply
-from hermes_cli.auth import AuthError, get_active_provider, resolve_provider
+from aither_cli.auth import AuthError, get_active_provider, resolve_provider
 
 FIX = ("Profile 'eve' has no model provider set. Provider selection is per profile: run "
        "`hermes -p eve model` or set model.provider in {home}/config.yaml.")
@@ -67,9 +67,9 @@ def _wrapped(exc: AuthError) -> RuntimeError:
 
 
 def test_cli_first_run_guard_names_the_profile(bare_profile_under_working_root, capsys, monkeypatch):
-    from hermes_cli import main as main_mod
+    from aither_cli import main as main_mod
 
-    monkeypatch.setattr("hermes_cli.setup.is_interactive_stdin", lambda: False)
+    monkeypatch.setattr("aither_cli.setup.is_interactive_stdin", lambda: False)
     with pytest.raises(SystemExit):
         main_mod._first_run_setup_guard(None)
 

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from agent.turn_author import TURN_AUTHOR_ENV
-from hermes_cli.subcommands import peer as peer_cmd
+from aither_cli.subcommands import peer as peer_cmd
 
 
 # ── target parsing ───────────────────────────────────────────────────────────
@@ -751,7 +751,7 @@ def test_request_non_json_error_sanitized(monkeypatch):
     def _fake_open(req, timeout=None):
         yield _Resp()
 
-    import hermes_cli.urllib_security as us
+    import aither_cli.urllib_security as us
     monkeypatch.setattr(us, "open_credentialed_url", _fake_open)
     with pytest.raises(RuntimeError) as ei:
         peer_cmd._request("http://x/v1/x", "k")

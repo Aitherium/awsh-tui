@@ -34,7 +34,7 @@ _RETIRED_COMMAND_KEYS = {"subgoal": "goal-add", "codex-runtime": "model-runtime"
 
 def display_command(key: str) -> str:
     """``/name`` for a command, or the invocation a folded permission key admits (never the key)."""
-    from hermes_cli.commands import FOLDED_PERMISSION_FORMS
+    from aither_cli.commands import FOLDED_PERMISSION_FORMS
     return FOLDED_PERMISSION_FORMS.get(key, f"/{key}")
 
 
@@ -46,10 +46,10 @@ def invocation_keys(canonical: str, args: str) -> tuple[str, ...]:
     stay on the always-allowed /help: its handler falls back to the one-page help without
     ``help-pages``."""
     if canonical == "goal":
-        from hermes_cli.goal_command import is_subgoal_form
+        from aither_cli.goal_command import is_subgoal_form
         return ("goal-add",) if is_subgoal_form(args) else (canonical,)
     if canonical == "model":
-        from hermes_cli.codex_runtime_switch import runtime_flag_args
+        from aither_cli.codex_runtime_switch import runtime_flag_args
         return ("model-runtime",) if runtime_flag_args(args) is not None else (canonical,)
     if canonical == "status":
         return ("status", "status-egress")

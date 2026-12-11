@@ -17,15 +17,15 @@ from typing import Awaitable, Callable, Sequence
 
 from agent.file_safety import HOME_CREDENTIAL_DIRS, deny_key, deny_path_under
 from agent.model_metadata import CHARS_PER_TOKEN, estimate_tokens_rough
-from hermes_cli._subprocess_compat import (
+from aither_cli._subprocess_compat import (
     FILTER_DISCOVERY_FAILED,
     IS_WINDOWS,
     harden_git_argv,
     workspace_git,
     windows_hide_flags,
 )
-from hermes_cli.sqlite_safe_read import LiveConnectionError, offline_file_access
-from hermes_cli.sizefmt import format_bytes
+from aither_cli.sqlite_safe_read import LiveConnectionError, offline_file_access
+from aither_cli.sizefmt import format_bytes
 from hermes_platform.resolver.git import inspect_git
 
 # ── Plugin context-reference provider API ────────────────────────────────────

@@ -12,10 +12,10 @@ import pytest
 from fastapi import FastAPI, HTTPException, Request
 from starlette.testclient import TestClient
 
-from hermes_cli import web_server_mcp
-from hermes_cli.web_routers import mcp as mcp_router
-from hermes_cli.web_routers import webapp_relay_proxy
-from tests.hermes_cli.test_webapp_socket_tickets import _SESSION, serve_webapp
+from aither_cli import web_server_mcp
+from aither_cli.web_routers import mcp as mcp_router
+from aither_cli.web_routers import webapp_relay_proxy
+from tests.aither_cli.test_webapp_socket_tickets import _SESSION, serve_webapp
 from tests.waiting import wait_until
 
 
@@ -220,7 +220,7 @@ def test_poll_and_cancel_without_profile_only_reach_this_homes_flows(mcp_webapp)
 
 
 def test_user_config_ignored_blocks_config_server_oauth_before_starting_worker(mcp_webapp, monkeypatch):
-    from hermes_cli import config_backend
+    from aither_cli import config_backend
 
     monkeypatch.setattr(config_backend, "user_config_ignored", lambda: True)
     resp = mcp_webapp.browser.post("/api/mcp/servers/reports/auth")
@@ -229,7 +229,7 @@ def test_user_config_ignored_blocks_config_server_oauth_before_starting_worker(m
 
 
 def test_relayed_saved_connection_routes_oauth_start_and_poll_to_gateway_b(tmp_path, monkeypatch):
-    from hermes_cli import gateway_connections
+    from aither_cli import gateway_connections
 
     served = serve_webapp(tmp_path, monkeypatch)
     remote_token = "remote-b-token-0123456789"

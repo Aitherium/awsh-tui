@@ -29,8 +29,8 @@ import pytest
 from starlette.requests import Request
 from starlette.testclient import TestClient
 
-from tests.hermes_cli.test_web_host_terminal_persistence import metadata
-from tests.hermes_cli.test_webapp_socket_tickets import _TOKEN, serve_webapp
+from tests.aither_cli.test_web_host_terminal_persistence import metadata
+from tests.aither_cli.test_webapp_socket_tickets import _TOKEN, serve_webapp
 
 WEBAPP = "http://127.0.0.1:9119"
 GATED_WEBAPP = "https://webapp.example.com"
@@ -40,12 +40,12 @@ USER, PASSWORD = "owner", "throwaway-test-password"
 @pytest.fixture
 def loopback_webapp(tmp_path, monkeypatch):
     """Loopback gateway-hosted Webapp with basic_auth and stub OAuth registered."""
-    from hermes_cli import webapp_sign_in
-    from hermes_cli.dashboard_auth import clear_providers, register_provider
-    from hermes_cli.dashboard_auth.routes import _reset_password_rate_limit
-    from hermes_cli.dashboard_auth.ws_tickets import _reset_for_tests
+    from aither_cli import webapp_sign_in
+    from aither_cli.dashboard_auth import clear_providers, register_provider
+    from aither_cli.dashboard_auth.routes import _reset_password_rate_limit
+    from aither_cli.dashboard_auth.ws_tickets import _reset_for_tests
     from plugins.dashboard_auth.basic import BasicAuthProvider, hash_password
-    from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
+    from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider
 
     webapp = serve_webapp(tmp_path, monkeypatch)
     dist = tmp_path / "dist-webapp"
@@ -61,7 +61,7 @@ def loopback_webapp(tmp_path, monkeypatch):
     monkeypatch.setattr(state, "webapp_home", tmp_path / ".hermes", raising=False)
     monkeypatch.setattr(state, "webapp_window_tickets", {}, raising=False)
     monkeypatch.setattr(state, "listener_public_url", "", raising=False)
-    monkeypatch.setattr("hermes_cli.dashboard_auth.prefix.resolve_public_url", lambda *_a, **_kw: "")
+    monkeypatch.setattr("aither_cli.dashboard_auth.prefix.resolve_public_url", lambda *_a, **_kw: "")
 
     _reset_for_tests()
     webapp_sign_in._reset_for_tests()
@@ -84,7 +84,7 @@ def loopback_webapp(tmp_path, monkeypatch):
 
 
 def _gateway_suffix(app) -> str:
-    from hermes_cli import webapp_sign_in
+    from aither_cli import webapp_sign_in
 
     dummy = Request({"type": "http", "method": "GET", "path": "/", "headers": [], "app": app})
     return webapp_sign_in.cookie_gateway(dummy)
@@ -119,7 +119,7 @@ def _mint_replayed_cookies(loopback_webapp, *, provider: str) -> dict[str, str]:
 
 
 def test_loopback_webapp_login_page_explains_hermes_webapp_without_forms(loopback_webapp):
-    from hermes_cli.dashboard_auth import clear_providers
+    from aither_cli.dashboard_auth import clear_providers
 
     browser = loopback_webapp.browser()
     for path in ("/login", "/login?next=%2Fsessions"):
@@ -153,7 +153,7 @@ def test_loopback_webapp_login_page_explains_hermes_webapp_without_forms(loopbac
 
 
 def test_loopback_webapp_password_login_refuses_without_setting_cookies(loopback_webapp):
-    from hermes_cli.dashboard_auth.cookies import encode_pkce_payload
+    from aither_cli.dashboard_auth.cookies import encode_pkce_payload
 
     gw = _gateway_suffix(loopback_webapp.server.app)
 
@@ -184,7 +184,7 @@ def test_loopback_webapp_oauth_login_start_refuses_without_setting_cookies(loopb
 
 
 def test_loopback_webapp_oauth_callback_refuses_without_setting_cookies(loopback_webapp):
-    from hermes_cli.dashboard_auth.cookies import encode_pkce_payload
+    from aither_cli.dashboard_auth.cookies import encode_pkce_payload
 
     gw = _gateway_suffix(loopback_webapp.server.app)
     started = loopback_webapp.stub.start_login(redirect_uri=f"{WEBAPP}/auth/callback")
@@ -336,9 +336,9 @@ def test_gateway_dashboard_mount_loopback_webapp_stays_launch_link_only(tmp_path
     sign-ins with hermes webapp guidance, and authorizes launch-link tokens."""
     from gateway.run_api import GatewayDashboardMount
     from gateway.webapp_listener import WebappMount
-    from hermes_cli import web_server, webapp_sign_in
-    from hermes_cli.dashboard_auth import clear_providers, register_provider
-    from hermes_cli.dashboard_auth.routes import _reset_password_rate_limit
+    from aither_cli import web_server, webapp_sign_in
+    from aither_cli.dashboard_auth import clear_providers, register_provider
+    from aither_cli.dashboard_auth.routes import _reset_password_rate_limit
     from hermes_constants import get_hermes_home
     from plugins.dashboard_auth.basic import BasicAuthProvider, hash_password
 

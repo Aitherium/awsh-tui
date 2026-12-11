@@ -20,7 +20,7 @@ from starlette.routing import Route, WebSocketRoute
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocket
 
-from tests.hermes_cli.test_webapp_socket_tickets import _SESSION, serve_webapp
+from tests.aither_cli.test_webapp_socket_tickets import _SESSION, serve_webapp
 from tests.waiting import async_wait_until, wait_until
 
 _WORKERS = 4
@@ -30,9 +30,9 @@ _WORKERS = 4
 def unanswered(tmp_path, monkeypatch):
     """The loopback Webapp. Every SSH master it opens waits for ``answer``, then times out the way
     ``ssh`` does; ``dials`` lists the hosts dialed and ``asked`` counts the relay's resolutions."""
-    from hermes_cli import gateway_connections_ssh as ssh
-    from hermes_cli import webapp_relay_target as reach
-    from hermes_cli.gateway_connections_ssh_transport import SshReachError
+    from aither_cli import gateway_connections_ssh as ssh
+    from aither_cli import webapp_relay_target as reach
+    from aither_cli.gateway_connections_ssh_transport import SshReachError
 
     served = serve_webapp(tmp_path, monkeypatch)
     served.dials, served.asked, served.answer = [], [], threading.Event()
@@ -60,7 +60,7 @@ def unanswered(tmp_path, monkeypatch):
 
 
 def _save_ssh(host: str) -> str:
-    from hermes_cli import gateway_connections as store
+    from aither_cli import gateway_connections as store
 
     saved, _registry = store.save_connection({"kind": "ssh", "label": f"Gone {host}", "host": host, "user": "operator"})
     return saved["id"]
@@ -94,7 +94,7 @@ def test_unanswered_saved_gateways_leave_the_default_executor_to_this_gateways_o
 
 
 def test_requests_waiting_on_one_dial_never_dial_a_removed_gateway_again(unanswered):
-    from hermes_cli import gateway_connections as store
+    from aither_cli import gateway_connections as store
 
     cid = _save_ssh("192.0.2.1")
 
@@ -117,7 +117,7 @@ def test_requests_waiting_on_one_dial_never_dial_a_removed_gateway_again(unanswe
 
 
 def test_a_caller_that_gives_up_leaves_the_shared_resolution_to_the_others(unanswered, monkeypatch):
-    from hermes_cli import webapp_relay_target as reach
+    from aither_cli import webapp_relay_target as reach
 
     busy, cid = _save_ssh("192.0.2.1"), _save_ssh("192.0.2.2")
     monkeypatch.setattr(reach, "_POOL", ThreadPoolExecutor(1))
@@ -145,7 +145,7 @@ def _free_port() -> int:
 def test_a_saved_ssh_gateway_relays_profiles_and_websocket_with_its_tunnel_token(tmp_path, monkeypatch):
     import uvicorn
 
-    from hermes_cli import gateway_connections_ssh as ssh
+    from aither_cli import gateway_connections_ssh as ssh
 
     served = serve_webapp(tmp_path, monkeypatch)
     cid = _save_ssh("box.example")
@@ -201,8 +201,8 @@ def test_a_saved_ssh_gateway_relays_profiles_and_websocket_with_its_tunnel_token
 
 
 def test_an_ssh_unsupported_platform_refusal_relays_its_reason_as_409(tmp_path, monkeypatch):
-    from hermes_cli import gateway_connections_ssh as ssh
-    from hermes_cli.gateway_connections_ssh_transport import SshReachError
+    from aither_cli import gateway_connections_ssh as ssh
+    from aither_cli.gateway_connections_ssh_transport import SshReachError
 
     served = serve_webapp(tmp_path, monkeypatch)
     cid = _save_ssh("box.example")

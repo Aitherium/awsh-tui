@@ -8,7 +8,7 @@ import pytest
 
 from gateway.run import GatewayRunner
 from gateway.session_automation import route_wake_identity
-from hermes_cli import goals
+from aither_cli import goals
 
 KEY = "agent:main:telegram:dm:1"
 
@@ -38,7 +38,7 @@ def _runner():
 
 def _queued_tick(runner, sid):
     """A Telegram loop whose tick is claimed; returns ``(claim token, the identity its turn is admitted as)``."""
-    from hermes_cli.loops import LoopManager, dispatch_loop_command
+    from aither_cli.loops import LoopManager, dispatch_loop_command
 
     mgr = LoopManager(sid)
     dispatch_loop_command(mgr, "1m check CI")
@@ -50,7 +50,7 @@ def _queued_tick(runner, sid):
 
 
 def test_the_reply_a_tick_queued_behind_does_not_complete_it(home):
-    from hermes_cli.loops import LoopManager
+    from aither_cli.loops import LoopManager
 
     runner = _runner()
     turn_id, _identity = _queued_tick(runner, "sid-q")
@@ -77,7 +77,7 @@ def test_the_reply_a_tick_queued_behind_does_not_complete_it(home):
 
 def test_a_queued_tick_dropped_before_it_ran_is_released(home, monkeypatch):
     from gateway import session_authorities, session_persistence
-    from hermes_cli.loops import LoopManager
+    from aither_cli.loops import LoopManager
 
     runner = _runner()
     _token, identity = _queued_tick(runner, "sid-c")
@@ -101,7 +101,7 @@ def test_a_queued_tick_dropped_before_it_ran_is_released(home, monkeypatch):
 
 def test_the_tick_claim_and_its_turn_are_one_write(home):
     """P1-b: no window in which the tick is claimed but its turn is unnamed (any reply could complete it)."""
-    from hermes_cli.loops import LoopManager, dispatch_loop_command
+    from aither_cli.loops import LoopManager, dispatch_loop_command
 
     dispatch_loop_command(LoopManager("sid-w"), "1m check CI")
     mgr = LoopManager("sid-w")
@@ -112,7 +112,7 @@ def test_the_tick_claim_and_its_turn_are_one_write(home):
 
 def test_a_stale_manager_never_restores_a_replaced_loop(home):
     """P1-b: the tick lifecycle writes are compare-and-set against the row the manager read."""
-    from hermes_cli.loops import LoopManager, dispatch_loop_command
+    from aither_cli.loops import LoopManager, dispatch_loop_command
 
     dispatch_loop_command(LoopManager("sid-r"), "1m old loop")
     old = LoopManager("sid-r")
@@ -132,7 +132,7 @@ def test_a_stale_manager_never_restores_a_replaced_loop(home):
 def test_a_stopped_or_replaced_loop_drops_its_unstarted_tick_turn(home):
     """P1-a: the turn a tick was admitted as runs only while its loop still holds that claim."""
     from gateway.run_loop_acceptance import loop_tick_is_current
-    from hermes_cli.loops import LoopManager, dispatch_loop_command
+    from aither_cli.loops import LoopManager, dispatch_loop_command
 
     runner = _runner()
 
@@ -153,7 +153,7 @@ def test_a_stopped_or_replaced_loop_drops_its_unstarted_tick_turn(home):
 
 def test_worker_compression_keeps_the_tick_claim(home):
     """P1-c: the compression migration's codec round-trips the claim (and the heartbeat form's quiet flag)."""
-    from hermes_cli.loops import LoopManager, dispatch_loop_command
+    from aither_cli.loops import LoopManager, dispatch_loop_command
     from persistence.sqlite.workers._compression import _migrate_worker_automation
 
     dispatch_loop_command(LoopManager("parent-1"), "1m check CI --later --forever")

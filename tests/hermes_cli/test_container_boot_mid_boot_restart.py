@@ -8,15 +8,15 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.container_boot import reconcile_profile_gateways
+from aither_cli.container_boot import reconcile_profile_gateways
 
 pytestmark = pytest.mark.platforms("linux")
 
 
 @pytest.fixture(autouse=True)
 def _hermetic(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("hermes_cli.container_boot._read_container_argv", lambda: ())
-    monkeypatch.setattr("hermes_cli.service_manager._chown_hermes", lambda path: None)
+    monkeypatch.setattr("aither_cli.container_boot._read_container_argv", lambda: ())
+    monkeypatch.setattr("aither_cli.service_manager._chown_hermes", lambda path: None)
 
 
 @pytest.mark.parametrize("seeded, expected", [("running", "started"), ("stopped", "registered")])

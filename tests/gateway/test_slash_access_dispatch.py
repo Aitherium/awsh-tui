@@ -408,7 +408,7 @@ def test_routed_whatsapp_admin_resolves_against_the_receiving_bridge(tmp_path, m
 async def test_non_admin_denied_a_plugin_command_under_either_separator(monkeypatch, typed):
     """The access check sees the registered plugin name however it was typed: `/my-tool` reaches
     plugin `my_tool` (separator folding) only through the same gate `/my_tool` meets."""
-    from hermes_cli import plugins as plugins_mod
+    from aither_cli import plugins as plugins_mod
     ran = []
     monkeypatch.setattr(plugins_mod, "get_plugin_commands", lambda: {"my_tool": {"description": "probe"}})
     monkeypatch.setattr(plugins_mod, "get_plugin_command_handler",
@@ -603,7 +603,7 @@ async def test_codex_runtime_grant_runs_model_runtime_but_not_a_model_switch():
 
 @pytest.mark.asyncio
 async def test_egress_grant_answers_status_with_the_egress_proxy_status_only(monkeypatch):
-    from hermes_cli import proxy_cli
+    from aither_cli import proxy_cli
     monkeypatch.setattr(proxy_cli, "format_status_text", lambda: "EGRESS-STATUS")
     runner = _gated(["egress"])
     src = _make_source(user_id="999")
@@ -644,7 +644,7 @@ async def test_help_shows_a_parent_grant_without_the_forms_folded_into_it():
 
 def test_every_folded_hint_names_a_live_hint_alternative():
     """A registry wording change that orphans a folded alternative fails here, never silently in help."""
-    from hermes_cli.commands import COMMAND_REGISTRY, FOLDED_PERMISSION_FORMS, _hint_for
+    from aither_cli.commands import COMMAND_REGISTRY, FOLDED_PERMISSION_FORMS, _hint_for
 
     owners = [cmd for cmd in COMMAND_REGISTRY if cmd.folded_hints]
     assert {key for cmd in owners for key, _ in cmd.folded_hints} <= set(FOLDED_PERMISSION_FORMS)

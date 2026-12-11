@@ -556,7 +556,7 @@ class TestCustomProviderVisionAlias:
 
         A named custom provider (``model.provider: my-vllm``) is rewritten to
         the runtime value ``provider="custom"`` by
-        ``hermes_cli/runtime_provider.py``. The resolver must still match the
+        ``aither_cli/runtime_provider.py``. The resolver must still match the
         ``my-vllm`` entry via the ``model.provider`` candidate and honour the
         ``vision`` alias.
         """
@@ -708,12 +708,12 @@ class TestClaudeOpusImageRoutingVariants:
     @pytest.mark.parametrize("alias", ["nous", "nous-portal", "nousresearch"])
     def test_nous_aliases_consult_portal_catalog(self, alias):
         with patch("agent.models_dev.fetch_models_dev", return_value={}), patch(
-            "hermes_cli.models_reasoning_caps.nous_model_supports_vision", return_value=True
+            "aither_cli.models_reasoning_caps.nous_model_supports_vision", return_value=True
         ):
             assert decide_image_input_mode(alias, "anthropic/claude-opus-4.8", {}) == "native"
         # Off-Portal custom base_url still stays unknown per aff0a779261.
         with patch("agent.models_dev.fetch_models_dev", return_value={}), patch(
-            "hermes_cli.models_reasoning_caps.nous_model_supports_vision", return_value=True
+            "aither_cli.models_reasoning_caps.nous_model_supports_vision", return_value=True
         ):
             assert decide_image_input_mode(
                 alias, "anthropic/claude-opus-4.8", {"model": {"base_url": "https://elsewhere.example.test/v1"}}
@@ -749,7 +749,7 @@ class TestClaudeOpusImageRoutingVariants:
         from agent.auxiliary_client import scoped_runtime_main
 
         with patch("agent.models_dev.fetch_models_dev", return_value={}), patch(
-            "hermes_cli.models_reasoning_caps.nous_model_supports_vision", return_value=True
+            "aither_cli.models_reasoning_caps.nous_model_supports_vision", return_value=True
         ):
             with scoped_runtime_main({
                 "provider": "nous-portal",

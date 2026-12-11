@@ -11,16 +11,16 @@ import subprocess
 
 import pytest
 
-from hermes_cli import gateway as gw
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli import gateway_migrate_backends_host as backends_host
-from hermes_cli.gateway_migrate_backends_host import SystemHost
-from tests.hermes_cli.gateway_migrate_backends_apply.test_launcher_templates import (
+from aither_cli import gateway as gw
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli import gateway_migrate_backends_host as backends_host
+from aither_cli.gateway_migrate_backends_host import SystemHost
+from tests.aither_cli.gateway_migrate_backends_apply.test_launcher_templates import (
     TemplateHost,
     _dotenv,
     _template_blockers,
 )
-from tests.hermes_cli.test_gateway_migrate_backends_apply import _plan
+from tests.aither_cli.test_gateway_migrate_backends_apply import _plan
 
 _TEMPLATE = "HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin\nHERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${SOMEVAR}\n"
 
@@ -167,7 +167,7 @@ class RealUnitsHost(FirstMoveHost):
         return SystemHost.unit_launcher_env(self, unit, scope)
 
     def backends(self):
-        from hermes_cli.gateway_migrate_backends import BackendItem
+        from aither_cli.gateway_migrate_backends import BackendItem
         return [BackendItem(supervisor="systemd", running=False, unit="hermes-dashboard.service", scope="user",
                             state="enabled", argv=list(self.argv))]
 
@@ -215,7 +215,7 @@ def test_a_unit_that_unsets_its_hermes_home_is_not_this_homes(home, capsys, monk
 
 @pytest.mark.parametrize("kind", ["systemd", "launchd"])
 def test_a_gateway_service_the_installer_cannot_generate_is_unknown(home, monkeypatch, no_gateway_unit, kind):
-    from hermes_cli import gateway_launchd
+    from aither_cli import gateway_launchd
 
     def fail():
         raise OSError("unreadable")

@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from hermes_cli.sqlite_safe_read import UntrackableConnectionError, connect_tracked
+from aither_cli.sqlite_safe_read import UntrackableConnectionError, connect_tracked
 from persistence.housekeeping.maintenance import SESSION_PROJECTION_FIELDS
 from sqlite_support import read_only_db_uri
 

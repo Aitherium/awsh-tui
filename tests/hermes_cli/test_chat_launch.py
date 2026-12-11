@@ -1,16 +1,16 @@
-"""``hermes_cli.chat_launch``: what a plugin's own chat launcher calls around its client process."""
+"""``aither_cli.chat_launch``: what a plugin's own chat launcher calls around its client process."""
 import json
 import os
 import subprocess
 
 import pytest
 
-from hermes_cli.main import PROJECT_ROOT
+from aither_cli.main import PROJECT_ROOT
 from tests.fixtures.child_env import hermes_child_env
 
 
 def test_exit_summary_names_the_launchers_command(tmp_path, monkeypatch, capsys):
-    from hermes_cli.chat_launch import print_exit_summary
+    from aither_cli.chat_launch import print_exit_summary
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session
     home = tmp_path / '.hermes'
@@ -33,7 +33,7 @@ def test_exit_summary_names_the_launchers_command(tmp_path, monkeypatch, capsys)
 
 
 def test_hermes_command_runs_this_install_without_pythonpath(tmp_path):
-    from hermes_cli.chat_launch import hermes_command
+    from aither_cli.chat_launch import hermes_command
     home = tmp_path / '.hermes'
     home.mkdir()
     (home / 'config.yaml').write_text('updates:\n  check: false\n', encoding='utf-8')
@@ -47,8 +47,8 @@ def test_hermes_command_runs_this_install_without_pythonpath(tmp_path):
 
 @pytest.mark.platforms('windows')  # only Windows publishes the launcher as hermes.exe or hermes.cmd
 def test_hermes_command_starts_with_a_file_windows_can_start(tmp_path, monkeypatch):
-    from hermes_cli import main
-    from hermes_cli.chat_launch import hermes_command
+    from aither_cli import main
+    from aither_cli.chat_launch import hermes_command
     store = tmp_path / 'store'
     python = store / 'py' / 'python.exe'
     python.parent.mkdir(parents=True)

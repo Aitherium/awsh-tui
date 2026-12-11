@@ -103,5 +103,5 @@ def test_a_hardline_verb_found_before_the_budget_ran_out_still_hard_refuses(tail
 
 
 def test_approvals_suggest_never_proposes_an_unread_command():
-    from hermes_cli.approvals_suggest import is_unsafe_class
+    from aither_cli.approvals_suggest import is_unsafe_class
     assert is_unsafe_class(_SCAN_INCOMPLETE_DESCRIPTION)

@@ -231,7 +231,7 @@ def is_kanban_owned_session(holder: StoreHolder, session_id: str) -> bool:
     compression chain (``_resume_lineage_ids``) — exactly the rows a resume loads — so a
     worker transcript stays kanban-owned across rotations, while a delegate/branch child
     of a worker (a DIFFERENT conversation) is not swept in. Plain classification, not a
-    gate: the resume-time guard (``hermes_cli/kanban_resume_guard.py``) owns the decision
+    gate: the resume-time guard (``aither_cli/kanban_resume_guard.py``) owns the decision
     and the dispatcher-owned exemption."""
     from persistence.sqlite.conversation._store.messages import _resume_lineage_ids
     lineage = _resume_lineage_ids(holder, session_id)

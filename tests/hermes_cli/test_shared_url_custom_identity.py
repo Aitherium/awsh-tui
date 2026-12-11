@@ -8,7 +8,7 @@ the URL: resuming onto the first one bills its key for a model it never declared
 
 import json
 
-from hermes_cli.runtime_provider import canonical_custom_identity, resolve_runtime_provider
+from aither_cli.runtime_provider import canonical_custom_identity, resolve_runtime_provider
 
 RELAY = "https://relay.example.test/v1"
 CONFIG = {

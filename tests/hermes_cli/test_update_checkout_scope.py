@@ -18,10 +18,10 @@ from types import SimpleNamespace
 import psutil
 import pytest
 
-import hermes_cli.gateway as gateway_cli
-from hermes_cli import update_cmd_fleet as fleet
-from hermes_cli import update_launch_files
-from hermes_cli.update_receipt import _updater_code_root as _maybe_root
+import aither_cli.gateway as gateway_cli
+from aither_cli import update_cmd_fleet as fleet
+from aither_cli import update_launch_files
+from aither_cli.update_receipt import _updater_code_root as _maybe_root
 from tests.waiting import wait_until
 
 
@@ -34,8 +34,8 @@ STALE = "RestartSec=30\n"
 
 
 def _checkout(path: Path) -> Path:
-    (path / "hermes_cli").mkdir(parents=True)
-    (path / "hermes_cli" / "main.py").write_text("", encoding="utf-8")
+    (path / "aither_cli").mkdir(parents=True)
+    (path / "aither_cli" / "main.py").write_text("", encoding="utf-8")
     return path
 
 
@@ -53,7 +53,7 @@ def account(tmp_path, monkeypatch):
     root = tmp_path / ".hermes"
     scratch = root / "cache" / "scratch" / "worktree-home"
     scratch.mkdir(parents=True)
-    monkeypatch.setattr("hermes_cli.update_receipt._profile_homes", lambda: [("default", root)])
+    monkeypatch.setattr("aither_cli.update_receipt._profile_homes", lambda: [("default", root)])
     monkeypatch.setattr(gateway_cli, "supports_systemd_services", lambda: True)
     monkeypatch.setattr(gateway_cli, "generate_systemd_unit", lambda system=False, run_as_user=None: "[Service]\nRestartSec=5\n")
     monkeypatch.setattr(gateway_cli, "_prepare_service_launcher", lambda **kw: None)
@@ -117,17 +117,17 @@ def test_ancestor_gateway_of_another_checkout_is_never_signalled(tmp_path, monke
     # checkout's venv): the source it runs, not the interpreter, decides the checkout.
     shared_venv_python = str(_updater_code_root() / ".venv" / "bin" / "python")
     gateway = subprocess.Popen([shared_venv_python, "-c", "import time; time.sleep(60)",
-                                str(code_root / "hermes_cli" / "main.py")], executable=sys.executable)
+                                str(code_root / "aither_cli" / "main.py")], executable=sys.executable)
     real_kill = os.kill  # the test records os.kill below; the stand-in gateway still has to die
     try:
         # Popen returns at fork; until exec the child still shows pytest's argv, which names no
         # checkout, so the scope check would read the stand-in as this update's own gateway.
-        wait_until(lambda: str(code_root / "hermes_cli" / "main.py") in psutil.Process(gateway.pid).cmdline(),
+        wait_until(lambda: str(code_root / "aither_cli" / "main.py") in psutil.Process(gateway.pid).cmdline(),
                    what="the stand-in gateway to exec its argv")
         signalled: list[int] = []
         monkeypatch.setattr(gateway_cli, "_is_pid_ancestor_of_current_process", lambda pid: pid == gateway.pid)
         monkeypatch.setattr(gateway_cli, "_request_gateway_self_restart", lambda pid: signalled.append(pid) or True)
-        monkeypatch.setattr("hermes_cli.update_fleet_scope.gateway_pid_home", lambda pid: None)
+        monkeypatch.setattr("aither_cli.update_fleet_scope.gateway_pid_home", lambda pid: None)
 
         result = fleet._drain_or_signal_gateway_for_update(gateway.pid, 5.0, "hermes-gateway")
         assert (result, signalled) == ((True, [gateway.pid]) if own else (False, []))

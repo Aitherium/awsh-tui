@@ -15,17 +15,17 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli.gateway_migrate_backends import BackendItem
-from hermes_cli.gateway_migrate_backends_plan import manual_steps
-from tests.hermes_cli.test_gateway_migrate_backends_apply import _BACKEND_PID, _PASSWORD, FakeHost, _args, _files
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli.gateway_migrate_backends import BackendItem
+from aither_cli.gateway_migrate_backends_plan import manual_steps
+from tests.aither_cli.test_gateway_migrate_backends_apply import _BACKEND_PID, _PASSWORD, FakeHost, _args, _files
 
 
 @pytest.fixture(autouse=True)
 def _standard_root(monkeypatch):
     """The homes here stand for the user's standard Hermes root, so steps say `hermes -p NAME`; the root
     pin for any other root is tested in test_gateway_migrate_backends_root_pin.py."""
-    monkeypatch.setattr("hermes_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
+    monkeypatch.setattr("aither_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
 
 _LABEL = "local.hermes-dashboard"
 _DOMAIN = "gui/501"
@@ -491,7 +491,7 @@ def test_interrupted_old_stop_records_unknown_stop_state_and_safe_manual_steps(h
 
 
 def test_restart_hint_uses_shared_system_launchd_check(plist):
-    from hermes_cli.gateway_migrate_backends_plan import BackendPlan, _restart_hint
+    from aither_cli.gateway_migrate_backends_plan import BackendPlan, _restart_hint
 
     daemon = BackendPlan(home="/tmp/h", rec={
         "supervisor": "launchd", "unit": _SYSTEM_LABEL,

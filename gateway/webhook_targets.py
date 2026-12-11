@@ -20,7 +20,7 @@ def is_known_platform(name: str) -> bool:
     Without the plugin, the send fails naming the install (webhook ``_deliver_cross_platform``)."""
     if name in BUILTIN_DELIVER_PLATFORMS:
         return True
-    from hermes_cli.left_core_migration import LEFT_CORE
+    from aither_cli.left_core_migration import LEFT_CORE
     if any(f.platform == name for f in LEFT_CORE):
         return True
     with suppress(Exception):

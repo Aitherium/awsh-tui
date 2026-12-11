@@ -37,7 +37,7 @@ def _seeded_store():
 
 
 def test_gateway_session_store_reader_carries_an_unopened_handle(connects):
-    from hermes_cli.gateway_session_store import GatewaySessionStore
+    from aither_cli.gateway_session_store import GatewaySessionStore
 
     path = _seeded_store()
     before = len(connects)
@@ -58,7 +58,7 @@ def test_gateway_session_store_reader_carries_an_unopened_handle(connects):
 
 def test_label_reader_and_insights_keep_the_handle_they_are_given(connects):
     from agent.insights import InsightsEngine
-    from hermes_cli.gateway_session_store import SurfaceLabelReader
+    from aither_cli.gateway_session_store import SurfaceLabelReader
 
     path = _seeded_store()
     with open_persistence_reader(path) as persistence:
@@ -69,7 +69,7 @@ def test_label_reader_and_insights_keep_the_handle_they_are_given(connects):
 
 
 def test_the_label_reader_reads_nothing_when_its_handle_cannot_open(failing_opens):
-    from hermes_cli.gateway_session_store import GatewaySessionStore
+    from aither_cli.gateway_session_store import GatewaySessionStore
 
     # The name bound at import is the real open: the store file exists before the patched reader fails.
     open_persistence(profile_scope(home=get_hermes_home()), eager=True).close()

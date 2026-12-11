@@ -343,7 +343,7 @@ def test_supervised_gateway_gets_the_hermes_local_bin_after_the_venv_bin(
     """with-contenv restores the image PATH (no data-volume dir); the run script decides and drops
     with absolute tools, and the gateway, which runs as hermes, finds ~/.local/bin tools ahead of
     the system dirs, as before."""
-    from hermes_cli.service_manager import S6ServiceManager
+    from aither_cli.service_manager import S6ServiceManager
 
     h = _Harness(tmp_path)
     # Stands in for the hermes user's ~/.local/bin: its id / s6-setuidgid must never run.
@@ -381,7 +381,7 @@ def test_supervised_gateway_gets_the_hermes_local_bin_after_the_venv_bin(
 def test_supervised_gateway_runs_the_hermes_from_a_path_override(tmp_path: Path, uid: str) -> None:
     """A PATH passed to register_profile_gateway is the gateway's PATH, as given: its hermes runs,
     while the user check and the drop still use the absolute tools."""
-    from hermes_cli.service_manager import S6ServiceManager
+    from aither_cli.service_manager import S6ServiceManager
 
     h = _Harness(tmp_path)
     _forwarding_drop(h.fake)
@@ -411,7 +411,7 @@ def test_supervised_gateway_runs_the_hermes_from_a_path_override(tmp_path: Path,
 @pytest.mark.parametrize("uid", ["0", "10000"])
 def test_supervised_gateway_path_override_survives_the_image_shim(tmp_path: Path, uid: str) -> None:
     """An override whose ``hermes`` is the image shim still reaches the real binary as given."""
-    from hermes_cli.service_manager import S6ServiceManager
+    from aither_cli.service_manager import S6ServiceManager
 
     h = _Harness(tmp_path)
     drop = h.fake / "s6-setuidgid"  # the real drop leaves the child running as hermes

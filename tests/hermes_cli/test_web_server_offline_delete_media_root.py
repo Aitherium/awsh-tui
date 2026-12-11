@@ -10,7 +10,7 @@ import json
 from gateway.owner_identity import host_owner_subject
 from gateway.session_contract import SessionActor
 from gateway.session_ingress_media import native_inputs_root
-from hermes_cli import web_server_sessions
+from aither_cli import web_server_sessions
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_holder import raw_holder
 from tests.fixtures.storage_seed import seed_session

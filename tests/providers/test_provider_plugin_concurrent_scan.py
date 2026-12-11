@@ -175,11 +175,11 @@ def _write_provider_plugin(home, name, init):
 
 def test_a_provider_installed_after_overlapping_scans_reaches_the_auth_registry(tmp_path, monkeypatch):
     """Scans on two threads overlap (A starts, B starts, A ends, B ends); a provider installed afterwards and
-    picked up by a forced refresh is mirrored into ``hermes_cli.auth``. Regression: each scan saved and
+    picked up by a forced refresh is mirrored into ``aither_cli.auth``. Regression: each scan saved and
     restored one shared "discovering" flag, so B restored the True it saw while A ran, and every later
     scan skipped the auth mirror as if still mid-discovery."""
     import providers
-    from hermes_cli import auth as auth_mod
+    from aither_cli import auth as auth_mod
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     home_a, home_b = tmp_path / "a", tmp_path / "b"

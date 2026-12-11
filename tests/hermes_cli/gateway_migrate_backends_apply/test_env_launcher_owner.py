@@ -15,17 +15,17 @@ import types
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli.gateway_migrate_backends import BackendItem
-from tests.hermes_cli.gateway_migrate_backends_apply.test_launcher_templates import (
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli.gateway_migrate_backends import BackendItem
+from tests.aither_cli.gateway_migrate_backends_apply.test_launcher_templates import (
     _LAUNCHER_ONLY,
     TemplateHost,
     _dotenv,
     _template_blockers,
 )
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost, _plan
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost, _plan
 
-_HERMES = "/venv/bin/python -m hermes_cli.main dashboard --no-open --host 127.0.0.1 --port 9119"
+_HERMES = "/venv/bin/python -m aither_cli.main dashboard --no-open --host 127.0.0.1 --port 9119"
 _TEMPLATE = "HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin\nHERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${SOMEVAR}\n"
 
 
@@ -234,8 +234,8 @@ def _notice_setup(tmp_path, monkeypatch, units: dict[str, tuple[str, str]]):
     """*units*: name -> (Environment= line, ExecStart). Returns (root, items by name)."""
     import pwd  # POSIX only, like these tests
 
-    import hermes_cli.gateway_migrate_backends_host as backends_host
-    from tests.hermes_cli.test_update_old_backend_notice import _standard_root
+    import aither_cli.gateway_migrate_backends_host as backends_host
+    from tests.aither_cli.test_update_old_backend_notice import _standard_root
 
     root = _standard_root(tmp_path, monkeypatch)
     # The account's home is tmp_path, so a unit that names no home of its own would run this one.
@@ -257,8 +257,8 @@ def _notice_setup(tmp_path, monkeypatch, units: dict[str, tuple[str, str]]):
 
 @pytest.mark.platforms("posix")  # the fake systemd reads POSIX unit paths
 def test_the_update_notice_names_neither_a_foreign_nor_an_unknown_env_line_unit(tmp_path, monkeypatch):
-    import hermes_cli.gateway_migrate_backends as backends
-    from hermes_cli.update_backend_notice import old_backend_notice
+    import aither_cli.gateway_migrate_backends as backends
+    from aither_cli.update_backend_notice import old_backend_notice
 
     root, items = _notice_setup(tmp_path, monkeypatch, {
         "hermes-dashboard-other.service": ("", f"/usr/bin/env HERMES_HOME=/srv/other {_HERMES}"),

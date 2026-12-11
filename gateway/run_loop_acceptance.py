@@ -45,7 +45,7 @@ async def loop_tick_is_current(runner: Any, event: Any, session_id: str) -> bool
         return True
 
     def owned() -> bool:
-        from hermes_cli.loops import LoopManager
+        from aither_cli.loops import LoopManager
         ids = dict.fromkeys(filter(None, (session_id, (getattr(event, "metadata", None) or {}).get("gateway_session_id"))))
         return any(LoopManager(session_id=sid).owns_tick(tick) for sid in ids)
 

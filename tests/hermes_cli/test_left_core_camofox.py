@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.left_core_migration as lcm
-from hermes_cli.left_core_migration import migrate as lcm_migrate
+import aither_cli.left_core_migration as lcm
+from aither_cli.left_core_migration import migrate as lcm_migrate
 import hermes_yaml as yaml
-from hermes_cli.config_defaults import DEFAULT_CONFIG
+from aither_cli.config_defaults import DEFAULT_CONFIG
 
 _CATALOG_ENTRY = """\
 name: camofox
@@ -41,7 +41,7 @@ def _fresh(monkeypatch, tmp_path):
     managed = tmp_path / "managed"
     managed.mkdir()
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
-    from hermes_cli import plugin_catalog
+    from aither_cli import plugin_catalog
     catalog = tmp_path / "catalog"
     catalog.mkdir()
     (catalog / "camofox.yaml").write_text(_CATALOG_ENTRY, encoding="utf-8")
@@ -232,7 +232,7 @@ def test_homes_are_islands_a_b_c_a(tmp_path):
 
 
 def _migrate_config(home: Path) -> None:
-    from hermes_cli.config import migrate_config
+    from aither_cli.config import migrate_config
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     token = set_hermes_home_override(home)
     try:
@@ -290,7 +290,7 @@ def test_the_config_yaml_an_env_only_conversion_creates_is_stamped(tmp_path, mon
     warns that the file predates the support floor nor makes the home look newer than the split."""
     import logging
 
-    from hermes_cli import post_update
+    from aither_cli import post_update
 
     home = _home(tmp_path, env=_SPLIT_ENV)
     assert _boot(home, monkeypatch) == ["camofox"]
@@ -310,7 +310,7 @@ def test_the_config_yaml_an_env_only_conversion_creates_is_stamped(tmp_path, mon
 def test_a_plain_save_stamping_an_unversioned_camofox_home_keeps_its_conversion(tmp_path, monkeypatch):
     """Any config write before the first left-core pass (`hermes config set`, a model switch) stamps an
     unstamped config.yaml at the current version without running the v52 step; the home still converts."""
-    from hermes_cli.config import load_config, save_config
+    from aither_cli.config import load_config, save_config
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "launch"))
     home = _home(tmp_path, env=_SPLIT_ENV, config={"platform_toolsets": _SPLIT_TOOLSETS})

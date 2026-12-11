@@ -14,19 +14,19 @@ import importlib.util
 import logging
 import shutil
 
-from tests.hermes_cli.plugin_worker_support import (
+from tests.aither_cli.plugin_worker_support import (
     boot as boot, isolated_python as isolated_python, plugin_world as plugin_world, publish_plugins)  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
 
 
 def test_discovery_loads_a_plugin_whose_dependencies_were_published_after_boot(plugin_world, boot, caplog):
-    from hermes_cli import plugins
+    from aither_cli import plugins
 
     world = plugin_world
     boot(publish_plugins(world, {"base": ["plugin-proof-dep==1.0"]}))
     publish_plugins(world, {"base": ["plugin-proof-dep==1.0"], "adds": ["plugin-proof-other"]})
     plugins._reset_plugin_managers_for_tests()
     try:
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aither_cli.plugins"):
             plugins.discover_plugins(force=True)
         loaded = plugins.get_plugin_manager()._plugins["adds"]
     finally:
@@ -77,7 +77,7 @@ def test_memory_setup_imports_a_provider_sdk_its_own_sync_published(plugin_world
     """`hermes memory setup honcho` publishes a generation carrying honcho-ai, then runs the provider's
     wizard in the same process: without adopting it, the wizard found the SDK missing and crashed."""
     import pm
-    from hermes_cli import memory_setup
+    from aither_cli import memory_setup
 
     world = plugin_world
     boot(publish_plugins(world, {"base": ["plugin-proof-dep==1.0"]}))

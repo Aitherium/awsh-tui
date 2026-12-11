@@ -1,5 +1,5 @@
 """An update that evicts one plugin tree disables that tree by its own registry key, never by the entry that
-enabled it: one ``plugins.enabled`` entry may name a working copy too (``hermes_cli.plugin_identity``)."""
+enabled it: one ``plugins.enabled`` entry may name a working copy too (``aither_cli.plugin_identity``)."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def _tree(home: Path, rel: str, name: str) -> Path:
 @pytest.mark.parametrize("failing", ["team/acme", "acme"])
 def test_evicting_one_of_two_same_named_trees_keeps_the_other_on(tmp_path, monkeypatch, failing):
     import hermes_constants
-    from hermes_cli.plugins_discovery import collect_directory_manifests, gate_manifest, resolve_manifest_winners
+    from aither_cli.plugins_discovery import collect_directory_manifests, gate_manifest, resolve_manifest_winners
     from pm.plugin_eviction import PluginEviction
     from pm.workspace import enabled_plugin_entries
 

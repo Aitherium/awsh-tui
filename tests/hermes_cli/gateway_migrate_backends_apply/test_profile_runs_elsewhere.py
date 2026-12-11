@@ -3,7 +3,7 @@
 ``hermes gateway migrate --backends --apply`` moves a home from the old ``hermes dashboard`` /
 ``hermes serve`` backend to the gateway: it writes ``.env`` and ``config.yaml``, installs and starts the
 gateway service and stops the old backend. For a profile a plugin runs elsewhere
-(``hermes_cli.profiles_run_elsewhere``) the gateway it would start exits 78, and the home's files are
+(``aither_cli.profiles_run_elsewhere``) the gateway it would start exits 78, and the home's files are
 written by the backend the plugin runs. So the move is blocked before anything changes, and the plan a
 person reads first says why.
 
@@ -23,10 +23,10 @@ import json
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli import profiles_run_elsewhere as pre
-from hermes_cli.gateway_migrate_backends import BackendItem
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost, Killed, _args, _files
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli import profiles_run_elsewhere as pre
+from aither_cli.gateway_migrate_backends import BackendItem
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost, Killed, _args, _files
 
 
 def test_the_fixture_home_is_moved_while_no_plugin_runs_it(home):
@@ -73,7 +73,7 @@ class ByHandHost(FakeHost):
 
     def backends(self):
         return [BackendItem(supervisor="manual", running=True, pid=4747, hermes_home=str(self.home), this_home=True,
-                            argv=[r"C:\hermes\python.exe", "-m", "hermes_cli.main", "serve", "--isolated", "--host",
+                            argv=[r"C:\hermes\python.exe", "-m", "aither_cli.main", "serve", "--isolated", "--host",
                                   "127.0.0.1", "--port", "47999"])]
 
 
@@ -143,9 +143,9 @@ def _record(home, kind: str) -> None:
 def _command(monkeypatch, home, **flags):
     """``hermes gateway migrate --backends`` with *flags*, through ``cmd_backends`` on a fresh fake host of
     *home*. Returns the exit code and that host."""
-    from hermes_cli import gateway_migrate_backends_lock as run_lock
+    from aither_cli import gateway_migrate_backends_lock as run_lock
     host = FakeHost(home)
-    monkeypatch.setattr("hermes_cli.gateway_migrate_backends_host.SystemHost", lambda _home: host)
+    monkeypatch.setattr("aither_cli.gateway_migrate_backends_host.SystemHost", lambda _home: host)
     try:
         with pytest.raises(SystemExit) as exited:
             engine.cmd_backends(_args(**flags))

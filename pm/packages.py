@@ -267,7 +267,7 @@ class Python(_BionicDebArm, BinaryPackage, DebPackage):
         binary = self.binary(staged, target)
         # Host and target both: signing needs codesign, and a bionic tree staged on a Mac is not ours to sign.
         if binary is not None and sys.platform == "darwin" and target.startswith("darwin"):
-            from hermes_cli.macos_signing import sign_managed_python
+            from aither_cli.macos_signing import sign_managed_python
 
             sign_managed_python(binary)
         # A .deb without the interpreter is verify()'s finding, not this step's.
@@ -1674,7 +1674,7 @@ class Chromium(Package):
         # Playwright launches without an executable_path (e.g. the
         # har-derived-api-client skill's `chromium.launch(channel="chromium")`)
         # find this build through the root; Hermes's own launcher asks
-        # hermes_cli.browser_runtime.chromium_executable() instead.
+        # aither_cli.browser_runtime.chromium_executable() instead.
         return {"PLAYWRIGHT_BROWSERS_PATH": str(entry.parent)}
 
 

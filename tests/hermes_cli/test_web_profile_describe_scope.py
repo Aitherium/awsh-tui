@@ -32,8 +32,8 @@ def homes(tmp_path, monkeypatch):
     """
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv(KEY_ENV, "dashboard-home-key")
-    from hermes_cli import profiles as profiles_mod
-    from hermes_cli.config import invalidate_env_cache
+    from aither_cli import profiles as profiles_mod
+    from aither_cli.config import invalidate_env_cache
 
     demo = profiles_mod.get_profile_dir("demo")
     demo.mkdir(parents=True, exist_ok=True)
@@ -68,7 +68,7 @@ def aux(monkeypatch):
 
 @pytest.fixture()
 def client(homes):
-    from hermes_cli import web_server
+    from aither_cli import web_server
 
     with TestClient(web_server.app, raise_server_exceptions=False) as c:
         c.headers["Authorization"] = f"Bearer {web_server._SESSION_TOKEN}"
@@ -107,7 +107,7 @@ def test_describe_auto_persists_under_the_profile_home(client, homes, aux):
     finally:
         secret_scope.set_multiplex_active(False)
 
-    from hermes_cli import profiles as profiles_mod
+    from aither_cli import profiles as profiles_mod
 
     assert profiles_mod.read_profile_meta(demo).get("description") == "a demo profile"
     assert not (root / "profile.yaml").exists()
@@ -127,7 +127,7 @@ def test_describe_auto_for_an_unknown_profile_is_still_a_404(client):
 def test_a_profile_named_current_uses_its_own_key(client, homes, aux):
     """``current`` is a legal profile name; on this path route it is that profile, never the alias
     for the dashboard's own profile (whose key would be charged instead)."""
-    from hermes_cli import profiles as profiles_mod
+    from aither_cli import profiles as profiles_mod
 
     current = profiles_mod.get_profile_dir("current")
     current.mkdir(parents=True, exist_ok=True)

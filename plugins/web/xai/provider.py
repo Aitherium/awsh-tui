@@ -13,8 +13,8 @@ import re
 from typing import Any, Dict, List, Optional
 
 from plugins.web._common import BaseWebSearchProvider, search_fail as _fail, search_ok, setup_schema, title_hit as _row
-from hermes_cli.auth_xai import has_xai_credentials, resolve_xai_http_credentials
-from hermes_cli.version_info import hermes_user_agent
+from aither_cli.auth_xai import has_xai_credentials, resolve_xai_http_credentials
+from aither_cli.version_info import hermes_user_agent
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +29,7 @@ _JSON_BLOCK_RE = re.compile(r"\{[\s\S]*\}", re.MULTILINE)
 def _load_xai_web_config() -> dict[str, Any]:
     """Read ``web.xai`` from config.yaml (returns {} on miss)."""
     try:
-        from hermes_cli.config import load_config
+        from aither_cli.config import load_config
         cfg = load_config()
         for key in ("web", "xai"):
             cfg = cfg.get(key) if isinstance(cfg, dict) else None

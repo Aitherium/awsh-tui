@@ -788,7 +788,7 @@ class TestHealthEndpoint:
             data = await resp.json()
             assert "version" in data
             assert isinstance(data["version"], str)
-            from hermes_cli.version_info import get_version_info
+            from aither_cli.version_info import get_version_info
             assert data["version"] == get_version_info().base_version
 
 
@@ -960,16 +960,16 @@ class TestToolsetsEndpoint:
         ]
         feature_snapshot = object()
         with patch(
-            "hermes_cli.tools_config._get_effective_configurable_toolsets",
+            "aither_cli.tools_config._get_effective_configurable_toolsets",
             return_value=fake_toolsets,
         ), patch(
             "tools.toolsets._get_platform_tools",
             return_value={"default"},
         ), patch(
-            "hermes_cli.tools_config.get_nous_subscription_features",
+            "aither_cli.tools_config.get_nous_subscription_features",
             return_value=feature_snapshot,
         ) as resolve_features, patch(
-            "hermes_cli.tools_config._toolset_has_keys",
+            "aither_cli.tools_config._toolset_has_keys",
             return_value=True,
         ) as has_keys, patch(
             "tools.toolsets.resolve_toolset",
@@ -1370,7 +1370,7 @@ class TestDeriveChatSessionId:
         """A gateway launched as ``work`` serves ``/p/work/`` and the bare route as ONE profile:
         both must derive one id, or the same conversation forks by URL."""
         import hermes_constants
-        from hermes_cli import profiles
+        from aither_cli import profiles
 
         work = tmp_path / "profiles" / "work"
         work.mkdir(parents=True)
@@ -2826,8 +2826,8 @@ class TestApiKeyStartupGuardFailsClosed:
         real_import = __import__
 
         def _blocked(name, *args, **kwargs):
-            if name == "hermes_cli.auth":
-                raise ImportError("simulated: hermes_cli.auth unavailable")
+            if name == "aither_cli.auth":
+                raise ImportError("simulated: aither_cli.auth unavailable")
             return real_import(name, *args, **kwargs)
 
         return patch("builtins.__import__", _blocked)
@@ -2979,7 +2979,7 @@ class TestCreateAgentModelRecovery:
         )
         monkeypatch.setattr("gateway.run._resolve_gateway_model", lambda: "")
         monkeypatch.setattr(
-            "hermes_cli.models.get_default_model_for_provider",
+            "aither_cli.models.get_default_model_for_provider",
             lambda provider: "gpt-5.5-codex" if provider == "openai-codex" else None,
         )
 

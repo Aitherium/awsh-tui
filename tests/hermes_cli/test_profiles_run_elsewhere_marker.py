@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import profiles_run_elsewhere as pre
+from aither_cli import profiles_run_elsewhere as pre
 
 
 @pytest.fixture
@@ -136,7 +136,7 @@ def test_the_refusal_names_the_marker_file_when_it_names_a_plugin(root):
 def test_a_file_where_the_marker_folder_belongs_runs_no_profile(root):
     """Only a missing folder means "nothing is marked". A regular file in its place is a folder that
     cannot be read: the host cannot tell which profiles are marked, so it runs none."""
-    from hermes_cli.profiles import profiles_to_serve
+    from aither_cli.profiles import profiles_to_serve
 
     assert pre.run_elsewhere("ops") is None  # missing folder: nothing is marked
     (root / "profiles_run_elsewhere").write_text("not a folder\n", encoding="utf-8")
@@ -277,7 +277,7 @@ def test_mark_still_publishes_where_the_filesystem_has_no_hard_links(root, monke
 
 def _private_import_warnings(tmp_path: Path, name: str, source: str) -> list[str]:
     import hermes_yaml as yaml
-    from hermes_cli.plugin_validate import validate_plugin_dir
+    from aither_cli.plugin_validate import validate_plugin_dir
 
     plugin = tmp_path / name
     plugin.mkdir()
@@ -314,11 +314,11 @@ def test_the_documented_marker_functions_are_public_plugin_api(tmp_path):
     """The user guide tells host-side plugin code to call these, so ``hermes plugins validate`` must
     not call them private. The rest of the module stays internal."""
     assert _private_import_warnings(tmp_path, "documented", (
-        "from hermes_cli.profiles_run_elsewhere import (\n"
+        "from aither_cli.profiles_run_elsewhere import (\n"
         "    clear_profile_run_elsewhere, mark_profile_run_elsewhere, run_elsewhere)\n")) == []
 
     [warning] = _private_import_warnings(tmp_path, "internal", (
-        "from hermes_cli.profiles_run_elsewhere import own_profile_dir_when_unlistable\n"
-        "from hermes_cli import profiles_run_elsewhere\n"))
-    assert "marker.py:1 hermes_cli.profiles_run_elsewhere.own_profile_dir_when_unlistable" in warning
-    assert "marker.py:2 hermes_cli.profiles_run_elsewhere" in warning
+        "from aither_cli.profiles_run_elsewhere import own_profile_dir_when_unlistable\n"
+        "from aither_cli import profiles_run_elsewhere\n"))
+    assert "marker.py:1 aither_cli.profiles_run_elsewhere.own_profile_dir_when_unlistable" in warning
+    assert "marker.py:2 aither_cli.profiles_run_elsewhere" in warning

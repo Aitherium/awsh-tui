@@ -9,7 +9,7 @@ import base64
 import json
 import time
 
-from hermes_cli.auth import DEFAULT_CODEX_BASE_URL
+from aither_cli.auth import DEFAULT_CODEX_BASE_URL
 
 
 def _jwt(offset_seconds: int) -> str:
@@ -20,7 +20,7 @@ def _jwt(offset_seconds: int) -> str:
 
 
 def _home(tmp_path, monkeypatch, entry: dict, *more: dict):
-    from hermes_cli import codex_models
+    from aither_cli import codex_models
 
     home = tmp_path / "hermes"
     home.mkdir()
@@ -41,7 +41,7 @@ def _entry(token: str, **extra) -> dict:
 
 
 def test_exhausted_pool_row_still_lists_live(tmp_path, monkeypatch):
-    from hermes_cli.models import _codex_catalog
+    from aither_cli.models import _codex_catalog
 
     token = _jwt(86400)
     seen = _home(tmp_path, monkeypatch, _entry(
@@ -55,7 +55,7 @@ def test_exhausted_pool_row_still_lists_live(tmp_path, monkeypatch):
 
 
 def test_expired_token_in_cooldown_does_not_list_live(tmp_path, monkeypatch):
-    from hermes_cli.models import _codex_catalog
+    from aither_cli.models import _codex_catalog
 
     seen = _home(tmp_path, monkeypatch, _entry(
         _jwt(-60), last_status="exhausted", last_error_code=429, last_error_reason="usage_limit_reached",
@@ -68,8 +68,8 @@ def test_expired_token_in_cooldown_does_not_list_live(tmp_path, monkeypatch):
 
 
 def test_expired_first_cooling_row_falls_through_to_a_live_one(tmp_path, monkeypatch):
-    from hermes_cli.codex_models import codex_catalog_credential_identity
-    from hermes_cli.models import _codex_catalog
+    from aither_cli.codex_models import codex_catalog_credential_identity
+    from aither_cli.models import _codex_catalog
 
     cooling = {"last_status": "exhausted", "last_error_code": 429,
                "last_error_reason": "usage_limit_reached", "last_error_reset_at": time.time() + 3 * 86400}

@@ -8,7 +8,7 @@ import threading
 
 import pytest
 
-from hermes_cli.dashboard_auth import ws_tickets
+from aither_cli.dashboard_auth import ws_tickets
 from tests.bot_desktop_lease import reset_lease
 
 
@@ -91,7 +91,7 @@ def test_a_viewer_opened_from_a_browser_tab_signs_out_with_that_tab(monkeypatch,
     so /api/display/ws closes the viewer when that browser signs out; a native client's carries none."""
     import asyncio
 
-    from hermes_cli import browser_credential, web_server, web_session_sockets
+    from aither_cli import browser_credential, web_server, web_session_sockets
     from bots.desktop import runtime
     from tui_gateway import server
 
@@ -367,7 +367,7 @@ def test_switch_sandbox_image_decides_only_a_pending_switch(monkeypatch, tmp_pat
     otherwise the decision is made through the same module the CLI offer uses and the fresh
     status rides back."""
     from tui_gateway import server
-    from hermes_cli import sandbox_image_switch as sw
+    from aither_cli import sandbox_image_switch as sw
     from bots.desktop import runtime
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))

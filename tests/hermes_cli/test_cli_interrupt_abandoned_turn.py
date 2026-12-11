@@ -19,7 +19,7 @@ from unittest.mock import patch
 
 import pytest
 
-from tests.hermes_cli.test_cli_interrupt_ack_race import _make_cli
+from tests.aither_cli.test_cli_interrupt_ack_race import _make_cli
 
 INTERRUPT = "operator note: stop and read notes.txt"
 COMPRESSED = [{"role": "user", "content": "[summary of 80 earlier messages]"},

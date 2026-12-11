@@ -259,7 +259,7 @@ def test_configured_client_binding_covers_servers_without_prm_and_pre_binding_si
 
 def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(hermes_home, monkeypatch) -> None:
     import argparse
-    from hermes_cli.mcp_config import _remove_mcp_server, _save_mcp_server, cmd_mcp_remove
+    from aither_cli.mcp_config import _remove_mcp_server, _save_mcp_server, cmd_mcp_remove
 
     as1, as2, origin = "https://as1.example.com", "https://as2.example.com", "https://mcp.example.com"
     tenant_a, tenant_b = f"{as1}/tenant-a", f"{as1}/tenant-b"  # two authorization servers on one host
@@ -343,7 +343,7 @@ def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(h
     srv.forget_binding_as_before_the_fix()
     tokens = HermesTokenStorage("removed")._tokens_path()
     tokens.write_text(json.dumps({**json.loads(tokens.read_text()), "hermes_issuer": as1}))
-    monkeypatch.setattr("hermes_cli.mcp_config._confirm", lambda *a, **k: True)
+    monkeypatch.setattr("aither_cli.mcp_config._confirm", lambda *a, **k: True)
     cmd_mcp_remove(argparse.Namespace(name="removed", as_json=True, yes=True))
     srv.current = as2
     srv.connect()
@@ -643,7 +643,7 @@ def test_configured_client_binding_is_never_replaced_by_evidence_from_a_concurre
     serializes them."""
     import threading
 
-    import hermes_cli.auth as auth_mod
+    import aither_cli.auth as auth_mod
     from tests.waiting import wait_until
 
     tenant_a, tenant_b = "https://as1.example.com/tenant-a", "https://as1.example.com/tenant-b"

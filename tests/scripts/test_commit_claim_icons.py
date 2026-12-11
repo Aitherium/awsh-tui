@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.update_channel import release_version
+from aither_cli.update_channel import release_version
 from scripts.bundles.desktop_inputs import identity_environment
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -26,7 +26,7 @@ def _write_yaml(path: Path, data: dict) -> None:
 
 
 def _install_config(repo: Path, channel: str) -> dict:
-    from hermes_cli.update_channel import install_id
+    from aither_cli.update_channel import install_id
 
     return {"update": {"installs": {install_id(repo): {"path": str(repo), "channel": channel}}}}
 
@@ -35,11 +35,11 @@ def _rest_client(repo: Path, root: Path, worker: Path, monkeypatch):
     from fastapi import FastAPI
     from starlette.testclient import TestClient
 
-    from hermes_cli import web_server_profiles
-    from hermes_cli.web_routers import actions
+    from aither_cli import web_server_profiles
+    from aither_cli.web_routers import actions
 
     monkeypatch.setenv("HERMES_HOME", str(root))
-    monkeypatch.setattr("hermes_cli.config.get_project_root", lambda: repo)
+    monkeypatch.setattr("aither_cli.config.get_project_root", lambda: repo)
     monkeypatch.setattr(actions, "_server_path", lambda _name: repo)
     monkeypatch.setattr(actions, "_dashboard_local_update_managed_externally", lambda: False)
     monkeypatch.setattr(actions, "detect_install_method", lambda _root: "git")
@@ -57,7 +57,7 @@ def _rest_client(repo: Path, root: Path, worker: Path, monkeypatch):
 @pytest.fixture
 def checkout_env(tmp_path, monkeypatch):
     import hermes_constants
-    from hermes_cli import github_api, source_check, source_releases
+    from aither_cli import github_api, source_check, source_releases
 
     fake_home = tmp_path / "userhome"
     root = fake_home / ".hermes"
@@ -163,7 +163,7 @@ def checkout_env(tmp_path, monkeypatch):
 
 
 def test_up_to_date_rest_check_exposes_root_track_across_channels_for_named_profile(checkout_env, monkeypatch):
-    from hermes_cli import source_releases
+    from aither_cli import source_releases
 
     env = checkout_env
     client = _rest_client(env.repo, env.root, env.worker, monkeypatch)
@@ -260,7 +260,7 @@ def test_up_to_date_rest_check_exposes_root_track_across_channels_for_named_prof
 
 def test_default_stable_pin_without_proof_is_not_reported_ahead(checkout_env, monkeypatch, tmp_path):
     """Forward-only keeps HEAD when it cannot prove HEAD contains the release; that pin is not proof."""
-    from hermes_cli import source_check
+    from aither_cli import source_check
 
     env = checkout_env
     shallow = tmp_path / "shallow-checkout"
@@ -277,7 +277,7 @@ def test_default_stable_pin_without_proof_is_not_reported_ahead(checkout_env, mo
 
     # What the previous checker cached for this same HEAD called the pin ahead; a plain check
     # (the 24 h cache path About uses) must not serve it.
-    from hermes_cli.update_channel import install_id
+    from aither_cli.update_channel import install_id
 
     (cache_file,) = env.root.rglob(f"source-checks/{install_id(shallow)}.json")
     cached = json.loads(cache_file.read_text(encoding="utf-8"))
@@ -296,7 +296,7 @@ def test_held_and_behind_rest_checks_include_track_metadata(checkout_env, monkey
     env = checkout_env
     client = _rest_client(env.repo, env.root, env.worker, monkeypatch)
 
-    monkeypatch.setattr("hermes_cli.source_check.check_for_updates", lambda **kw: {
+    monkeypatch.setattr("aither_cli.source_check.check_for_updates", lambda **kw: {
         "behind": 0,
         "held": "downgrade",
         "channel": "stable",
@@ -314,7 +314,7 @@ def test_held_and_behind_rest_checks_include_track_metadata(checkout_env, monkey
     assert held_body["source_version"] == "0.22.2"
     assert held_body["ahead_of_release"] is False
 
-    monkeypatch.setattr("hermes_cli.source_check.check_for_updates", lambda **kw: {
+    monkeypatch.setattr("aither_cli.source_check.check_for_updates", lambda **kw: {
         "behind": -1,
         "channel": "stable",
         "sourceVersion": "0.24.0",

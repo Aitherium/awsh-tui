@@ -1,4 +1,4 @@
-"""ProgramResumeReporter: one pane's OSC 7577 record (hermes_cli/program_resume.py)."""
+"""ProgramResumeReporter: one pane's OSC 7577 record (aither_cli/program_resume.py)."""
 
 import base64
 
@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-from hermes_cli.program_resume import ProgramResumeReporter
+from aither_cli.program_resume import ProgramResumeReporter
 
 _TOKEN = "dummy-token-replace-me"
 
@@ -19,7 +19,7 @@ def _argv(seq: str) -> list[str]:
 
 @pytest.fixture(autouse=True)
 def _no_claimed_token(monkeypatch):
-    from hermes_cli import terminal_notify
+    from aither_cli import terminal_notify
 
     monkeypatch.setattr(terminal_notify, "_claimed_osc7577_token", None)
 
@@ -42,7 +42,7 @@ def written(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _fresh_resume_prefix():
-    from hermes_cli import program_resume
+    from aither_cli import program_resume
 
     program_resume._cached_prefix.cache_clear()
     yield
@@ -50,9 +50,9 @@ def _fresh_resume_prefix():
 
 
 def _resume_env(monkeypatch, *, profile="default", argv0="/usr/local/bin/hermes", bin_path="/usr/local/bin/hermes"):
-    import hermes_cli.profiles as profiles_mod
-    import hermes_cli.relaunch as relaunch_mod
-    from hermes_cli import program_resume
+    import aither_cli.profiles as profiles_mod
+    import aither_cli.relaunch as relaunch_mod
+    from aither_cli import program_resume
 
     program_resume._cached_prefix.cache_clear()
     monkeypatch.setattr("sys.argv", [argv0])
@@ -77,7 +77,7 @@ def test_resume_argv_pins_the_profile_and_surface(monkeypatch):
 
 
 def test_resume_argv_names_a_profile_called_custom(monkeypatch):
-    import hermes_cli.profiles as profiles_mod
+    import aither_cli.profiles as profiles_mod
 
     pr = _resume_env(monkeypatch, profile="custom")
     monkeypatch.setattr(profiles_mod, "profile_matches_home", lambda name, home=None: True)
@@ -97,18 +97,18 @@ def test_bypass_launch_repeats_its_flag_and_reports_only_a_saved_session(monkeyp
 
 
 def test_resume_argv_uses_the_install_command_for_source_runs_and_bad_launchers(monkeypatch):
-    from hermes_cli.chat_launch import hermes_command
+    from aither_cli.chat_launch import hermes_command
 
     install = tuple(hermes_command())  # this install's launcher or inline bootstrap: no PYTHONPATH needed
     assert "-m" not in install
-    pr = _resume_env(monkeypatch, argv0="/src/hermes/hermes_cli/main.py")
+    pr = _resume_env(monkeypatch, argv0="/src/hermes/aither_cli/main.py")
     assert pr.resume_argv("s", "cli")[:len(install)] == install
     pr = _resume_env(monkeypatch, bin_path="./relative-hermes")
     assert pr.resume_argv("s", "cli")[:len(install)] == install
 
 
 def test_resume_argv_is_none_when_no_command_reaches_this_home(monkeypatch):
-    import hermes_cli.profiles as profiles_mod
+    import aither_cli.profiles as profiles_mod
 
     pr = _resume_env(monkeypatch, profile="custom")
     assert pr.resume_argv("s", "cli") is None
@@ -132,9 +132,9 @@ class _Store:
 
 
 def test_gateway_chat_view_reports_once_saved_and_never_when_finite(written, monkeypatch):
-    from hermes_cli.gateway_chat_view import GatewayChatView
+    from aither_cli.gateway_chat_view import GatewayChatView
 
-    from hermes_cli import terminal_notify
+    from aither_cli import terminal_notify
 
     monkeypatch.setattr(terminal_notify, "write_tty", written.append)
     monkeypatch.setattr("sys.stdout.isatty", lambda: True)
@@ -143,7 +143,7 @@ def test_gateway_chat_view_reports_once_saved_and_never_when_finite(written, mon
     class _DummyClient:
         pass
 
-    import hermes_cli.gateway_session_store as store_mod
+    import aither_cli.gateway_session_store as store_mod
 
     store = _Store()
     monkeypatch.setattr(store_mod, "session_store", lambda: store)
@@ -219,8 +219,8 @@ def test_silent_without_a_token(monkeypatch):
 
 
 def test_gateway_chat_view_honours_the_opt_out(written, monkeypatch):
-    from hermes_cli import terminal_notify
-    from hermes_cli.gateway_chat_view import GatewayChatView
+    from aither_cli import terminal_notify
+    from aither_cli.gateway_chat_view import GatewayChatView
 
     _resume_env(monkeypatch)
     monkeypatch.setattr(terminal_notify, "write_tty", written.append)
@@ -237,8 +237,8 @@ def test_gateway_chat_view_honours_the_opt_out(written, monkeypatch):
 def test_program_resume_enabled_reads_the_token_and_setting(written, monkeypatch):
     from argparse import Namespace
 
-    import hermes_cli.config_effective as effective
-    from hermes_cli import gateway_chat
+    import aither_cli.config_effective as effective
+    from aither_cli import gateway_chat
 
     for name in ("HERMES_SAFE_MODE", "HERMES_IGNORE_USER_CONFIG"):
         monkeypatch.delenv(name, raising=False)
@@ -253,8 +253,8 @@ def test_program_resume_enabled_reads_the_token_and_setting(written, monkeypatch
 def test_a_config_file_opt_out_writes_no_report(written, monkeypatch, tmp_path):
     from argparse import Namespace
 
-    from hermes_cli import gateway_chat
-    from hermes_cli.gateway_chat_view import GatewayChatView
+    from aither_cli import gateway_chat
+    from aither_cli.gateway_chat_view import GatewayChatView
 
     for name in ("HERMES_SAFE_MODE", "HERMES_IGNORE_USER_CONFIG"):
         monkeypatch.delenv(name, raising=False)
@@ -270,9 +270,9 @@ def _launch_tui_env(monkeypatch, *, profile):
     import sys
     from pathlib import Path
 
-    import hermes_cli.main as main_mod
-    import hermes_cli.profiles as profiles_mod
-    from hermes_cli import main_tui_launch, program_resume
+    import aither_cli.main as main_mod
+    import aither_cli.profiles as profiles_mod
+    from aither_cli import main_tui_launch, program_resume
 
     program_resume._cached_prefix.cache_clear()
     monkeypatch.setattr(main_mod, "_has_any_provider_configured", lambda: True)
@@ -308,7 +308,7 @@ def test_tui_launch_hands_the_token_only_with_a_reachable_resume_command(written
 
 
 def test_tui_launch_without_a_token_resolves_nothing(monkeypatch):
-    from hermes_cli import program_resume
+    from aither_cli import program_resume
 
     monkeypatch.delenv("OSC7577_TOKEN", raising=False)
     calls = []
@@ -319,7 +319,7 @@ def test_tui_launch_without_a_token_resolves_nothing(monkeypatch):
 
 
 def test_session_saved_separates_no_row_from_unreadable():
-    from hermes_cli.program_resume import session_saved
+    from aither_cli.program_resume import session_saved
 
     class _Store:
         def __init__(self, row=None, error=None):
@@ -355,7 +355,7 @@ ARGV0_CASES = [
 
 @pytest.mark.parametrize(("arg", "valid"), ARGV0_CASES)
 def test_argv0_rules_match_the_tui(arg, valid):
-    from hermes_cli.terminal_notify import _is_valid_osc7577_argv0
+    from aither_cli.terminal_notify import _is_valid_osc7577_argv0
 
     assert _is_valid_osc7577_argv0(arg) is valid
 
@@ -365,7 +365,7 @@ def test_gateway_chat_view_reports_again_after_sigcont(written, monkeypatch):
     import asyncio
     import signal
 
-    from hermes_cli.gateway_chat_view import GatewayChatView
+    from aither_cli.gateway_chat_view import GatewayChatView
 
     calls = []
     view = GatewayChatView(object(), {"stored_session_id": "gw-1", "messages": [{"role": "user"}]})
@@ -392,7 +392,7 @@ def classic(written, monkeypatch):
     """A HermesCLI with only what the OSC 7577 paths read, reporting into *written*."""
     import cli as cli_module
     from cli import HermesCLI
-    from hermes_cli import terminal_notify
+    from aither_cli import terminal_notify
 
     _resume_env(monkeypatch)
     monkeypatch.setattr(terminal_notify, "write_tty", written.append)
@@ -459,7 +459,7 @@ def test_gateway_chat_ctrl_d_on_an_empty_line_is_a_quit():
     from prompt_toolkit.output import DummyOutput
     from prompt_toolkit.shortcuts import PromptSession
 
-    from hermes_cli.gateway_chat_view import _quit_on_ctrl_d
+    from aither_cli.gateway_chat_view import _quit_on_ctrl_d
 
     def read(keys):
         with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
@@ -473,7 +473,7 @@ def test_gateway_chat_ctrl_d_on_an_empty_line_is_a_quit():
 def test_reporter_orders_a_threaded_report_before_the_users_clear(monkeypatch):
     import threading
 
-    from hermes_cli.program_resume import ProgramResumeReporter
+    from aither_cli.program_resume import ProgramResumeReporter
 
     monkeypatch.setenv("OSC7577_TOKEN", _TOKEN)
     written, entered, release = [], threading.Event(), threading.Event()
@@ -508,7 +508,7 @@ def test_a_data_dir_suffix_root_reports_nothing(monkeypatch):
 
 
 def test_reporter_resolves_a_callable_target_under_its_lock(monkeypatch):
-    from hermes_cli.program_resume import ProgramResumeReporter
+    from aither_cli.program_resume import ProgramResumeReporter
 
     monkeypatch.setenv("OSC7577_TOKEN", _TOKEN)
     written = []
@@ -525,7 +525,7 @@ def test_a_named_gateway_reports_nothing(monkeypatch):
 
 
 def test_the_env_load_claims_the_token_before_any_child_can_start(monkeypatch, tmp_path):
-    from hermes_cli import env_loader, terminal_notify
+    from aither_cli import env_loader, terminal_notify
 
     monkeypatch.setenv("OSC7577_TOKEN", _TOKEN)
     env_loader.load_hermes_dotenv(hermes_home=tmp_path)  # every entry point's first env step
@@ -545,8 +545,8 @@ def test_a_custom_hermes_root_reports_nothing(monkeypatch, tmp_path):
 def test_gateway_chat_bypass_flags_come_from_its_args(written, monkeypatch):
     from argparse import Namespace
 
-    from hermes_cli import terminal_notify
-    from hermes_cli.gateway_chat_view import GatewayChatView
+    from aither_cli import terminal_notify
+    from aither_cli.gateway_chat_view import GatewayChatView
 
     pr = _resume_env(monkeypatch)  # a gateway chat bypass launch sets no HERMES_SAFE_MODE
     monkeypatch.setattr(terminal_notify, "write_tty", written.append)

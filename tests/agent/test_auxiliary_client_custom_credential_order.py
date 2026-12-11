@@ -240,7 +240,7 @@ def test_named_entry_sends_the_main_turn_key_when_a_pool_row_and_key_env_both_ex
     """Main resolution takes a pooled key (`hermes auth add`) before the entry's key_env; aux took
     key_env first, so one provider/model/URL was billed to two different keys (#117743)."""
     from agent.credential_pool import PooledCredential, custom_provider_pool_key_candidates, load_pool
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     url = "https://proxy.example.test/v1"
     _declared_entry_home(tmp_path, monkeypatch, {"key_env": "ROUTE_KEY", "model": "m"})
@@ -261,7 +261,7 @@ def test_named_entry_side_task_follows_the_main_turn_row_of_a_round_robin_pool(t
     served from the client cache, sends the row the main turn runs on."""
     import agent.auxiliary_client as ac
     from agent.credential_pool import PooledCredential, custom_provider_pool_key_candidates, load_pool
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     url = "https://proxy.example.test/v1"
     _declared_entry_home(tmp_path, monkeypatch, {"key_env": "ROUTE_KEY", "model": "m"})

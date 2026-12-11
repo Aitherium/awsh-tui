@@ -1,6 +1,6 @@
 import pytest
 
-from hermes_cli.secret_prompt import _collect_masked_input, _posix_key_reader, masked_secret_prompt
+from aither_cli.secret_prompt import _collect_masked_input, _posix_key_reader, masked_secret_prompt
 
 
 def _run_collect(chars: str):

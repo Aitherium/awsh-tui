@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from hermes_cli.config import (
+from aither_cli.config import (
     _env_ref_snapshot,
     _env_ref_var_name,
     _expand_env_vars,

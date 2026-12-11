@@ -172,7 +172,7 @@ def _provider_for_home(home: Path) -> str:
 
     section: Any = None
     if hermes_home_key(home) == hermes_home_key(get_hermes_home()):
-        from hermes_cli.config import load_config_readonly
+        from aither_cli.config import load_config_readonly
 
         section = load_config_readonly().get("persistence")
     else:

@@ -16,8 +16,8 @@ import time
 
 import pytest
 
-from hermes_cli.profiles import _check_gateway_running
-from hermes_cli import web_server_sessions as wss
+from aither_cli.profiles import _check_gateway_running
+from aither_cli import web_server_sessions as wss
 
 pytestmark = pytest.mark.platforms("posix")  # POSIX flock holder
 
@@ -60,7 +60,7 @@ def archive_probe(tmp_path, monkeypatch):
     monkeypatch.setattr("persistence_assembly.open_persistence", _open_persistence)
     monkeypatch.setattr("session_retention.run_auto_archive", lambda store, **kwargs: archived.append(kwargs))
     monkeypatch.setattr(
-        "hermes_cli.config.load_config",
+        "aither_cli.config.load_config",
         lambda *a, **k: {"sessions": {"auto_archive": True, "min_interval_hours": 0}},
     )
     return tmp_path, opens, archived

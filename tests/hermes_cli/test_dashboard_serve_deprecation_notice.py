@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import main_dashboard
-from hermes_cli.subcommands import dashboard as dashboard_cmd
-from hermes_cli.subcommands.dashboard import DASHBOARD_DEPRECATION, SERVE_DEPRECATION, build_serve_parser
+from aither_cli import main_dashboard
+from aither_cli.subcommands import dashboard as dashboard_cmd
+from aither_cli.subcommands.dashboard import DASHBOARD_DEPRECATION, SERVE_DEPRECATION, build_serve_parser
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 _DRY_RUN = "`hermes gateway migrate --backends --apply --dry-run`"
@@ -77,7 +77,7 @@ def test_no_docs_copy_of_the_dashboard_wording_promises_a_move():
 
 def _help(*args: str) -> subprocess.CompletedProcess:
     env = dict(os.environ, PYTHONPATH=str(REPO_ROOT))
-    return subprocess.run([sys.executable, "-m", "hermes_cli.main", *args, "--help"], cwd=str(REPO_ROOT), env=env,
+    return subprocess.run([sys.executable, "-m", "aither_cli.main", *args, "--help"], cwd=str(REPO_ROOT), env=env,
                           capture_output=True, text=True, timeout=120, check=False)
 
 
@@ -125,7 +125,7 @@ def _start(tmp_path: Path, argv: list[str], *, tty: bool, **extra):
     import pty  # POSIX only: imported here so the module still collects (and skips) elsewhere
 
     master, slave = pty.openpty() if tty else (None, None)
-    proc = subprocess.Popen([sys.executable, "-m", "hermes_cli.main", *argv], cwd=str(REPO_ROOT),
+    proc = subprocess.Popen([sys.executable, "-m", "aither_cli.main", *argv], cwd=str(REPO_ROOT),
                             env=_env(tmp_path, **extra), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                             stderr=slave if tty else subprocess.PIPE, text=True)
     if tty:
@@ -146,7 +146,7 @@ def _start_merged(tmp_path: Path, argv: list[str], **extra):
     import pty  # POSIX only
 
     master, slave = pty.openpty()
-    proc = subprocess.Popen([sys.executable, "-m", "hermes_cli.main", *argv], cwd=str(REPO_ROOT),
+    proc = subprocess.Popen([sys.executable, "-m", "aither_cli.main", *argv], cwd=str(REPO_ROOT),
                             env=_env(tmp_path, **extra), stdin=subprocess.DEVNULL, stdout=slave, stderr=slave)
     os.close(slave)
     lines: list[str] = []

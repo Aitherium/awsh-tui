@@ -102,7 +102,7 @@ def test_ws_orphan_reap_tears_down_under_the_sessions_profile(served_home, monke
 def test_finalize_hook_reads_the_sessions_profile_secrets(served_home, monkeypatch):
     """``on_session_finalize`` plugins run on the same unscoped reaper thread as the memory commit (#150037):
     a plugin's ``get_secret`` must read the session's profile key, not fail closed or read the launch's."""
-    from hermes_cli import lifecycle
+    from aither_cli import lifecycle
     from tui_gateway import server
 
     _a, b = served_home

@@ -86,7 +86,7 @@ def test_unreadable_token_dir_keeps_a_public_portable_server_unauthenticated(hom
     """An uninspectable ``mcp-tokens/`` is no evidence of a sign-in: a portable server with no auth
     of its own keeps its public connection, while an explicitly configured OAuth server still
     surfaces the ``OSError`` (transient) instead of being parked as never signed in."""
-    from hermes_cli.mcp_config import apply_portable_server_overrides
+    from aither_cli.mcp_config import apply_portable_server_overrides
 
     storage = _signed_in(home, "sheets")
     with _locked(storage._tokens_path().parent):

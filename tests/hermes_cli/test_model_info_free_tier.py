@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import pytest
 
-from hermes_cli.config import load_config, save_config
-from tests.hermes_cli.anon_portal import claimed_trial, install_portal
+from aither_cli.config import load_config, save_config
+from tests.aither_cli.anon_portal import claimed_trial, install_portal
 
 # What a fresh install's config.yaml carries: cli-config.yaml.example's model section.
 _EXAMPLE_MODEL = {"default": "anthropic/claude-opus-4.6", "provider": "auto",
@@ -36,7 +36,7 @@ def _write_model(model: dict) -> None:
 
 
 def test_a_fresh_free_tier_install_reports_the_welcome_model(free_tier_install):
-    from hermes_cli.web_routers.models import get_model_info
+    from aither_cli.web_routers.models import get_model_info
 
     _write_model(_EXAMPLE_MODEL)
 
@@ -46,7 +46,7 @@ def test_a_fresh_free_tier_install_reports_the_welcome_model(free_tier_install):
 
 
 def test_an_explicit_provider_beside_the_free_tier_keeps_its_model(free_tier_install, monkeypatch):
-    from hermes_cli.web_routers.models import get_model_info
+    from aither_cli.web_routers.models import get_model_info
 
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
     _write_model(dict(_EXAMPLE_MODEL, provider="openrouter"))

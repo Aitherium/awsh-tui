@@ -1,4 +1,4 @@
-"""hermes_cli.tips reads its catalog through i18n: count follows the English catalog, text follows the
+"""aither_cli.tips reads its catalog through i18n: count follows the English catalog, text follows the
 active language, and a partial translation falls back to English per tip."""
 
 from __future__ import annotations
@@ -7,7 +7,7 @@ import pytest
 
 from agent import i18n
 from agent.i18n import t
-from hermes_cli import tips
+from aither_cli import tips
 
 
 @pytest.fixture(autouse=True)

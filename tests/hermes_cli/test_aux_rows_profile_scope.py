@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.plugins as plugins_mod
-from hermes_cli.plugins import PluginManager
-from hermes_cli.web_routers.models import get_auxiliary_models
+import aither_cli.plugins as plugins_mod
+from aither_cli.plugins import PluginManager
+from aither_cli.web_routers.models import get_auxiliary_models
 
 PROVIDER = "scope-fixture"
 PIN = {"provider": PROVIDER, "model": "m", "base_url": "process://scope-fixture"}

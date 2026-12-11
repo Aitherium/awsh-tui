@@ -18,7 +18,7 @@ import sys
 
 import pytest
 
-from hermes_cli import web_server
+from aither_cli import web_server
 
 _PLUGIN_API = '''
 from pathlib import Path
@@ -60,7 +60,7 @@ def dash(_isolate_hermes_home):
 
     from starlette.testclient import TestClient
 
-    from hermes_cli.web_server_dashboard import _invalidate_plugins_hub_cache, _mount_plugin_api_routes
+    from aither_cli.web_server_dashboard import _invalidate_plugins_hub_cache, _mount_plugin_api_routes
     from hermes_constants import get_hermes_home
 
     home = get_hermes_home()
@@ -318,7 +318,7 @@ def test_a_dashboard_name_of_a_bundled_platform_or_backend_plugin_is_not_registe
     dashboard by that name is not registered, and the log says what to change and what stays off."""
     imported = _install(dash.home, "tab-dir", bundled_name, yaml_name="tab-dir")
     _plugins(dash.home, enabled=["tab-dir", bundled_name])
-    with caplog.at_level("WARNING", logger="hermes_cli.web_server"):
+    with caplog.at_level("WARNING", logger="aither_cli.web_server"):
         dash.start()
 
     assert not imported.exists()
@@ -331,7 +331,7 @@ def test_a_dashboard_name_of_a_bundled_platform_or_backend_plugin_is_not_registe
 def test_a_dashboard_name_that_is_a_portable_plugins_name_is_not_registered(dash):
     """A flat portable plugin is keyed and turned on by its ``plugin.json`` name, so that name is its own
     even when its folder is named otherwise: another plugin's dashboard by that name is not registered."""
-    from hermes_cli.agent_plugins import PLUGIN_SCHEMA_V1
+    from aither_cli.agent_plugins import PLUGIN_SCHEMA_V1
 
     portable = dash.home / "plugins" / "porty-dir"
     portable.mkdir(parents=True)

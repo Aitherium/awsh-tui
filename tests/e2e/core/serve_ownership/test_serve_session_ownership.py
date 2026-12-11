@@ -1,7 +1,7 @@
 """Acceptance harness: ``hermes serve`` beside a running gateway that owns the same profile.
 
 Refs #145171 (EP-2, EP-3). A standalone ``hermes serve`` with ``dashboard.sessions`` unset pipes each
-``/api/ws`` socket to the gateway (``hermes_cli.web_server_session_relay``), so one cell each proves:
+``/api/ws`` socket to the gateway (``aither_cli.web_server_session_relay``), so one cell each proves:
 
 1. a prompt sent through serve's ``/api/ws`` is admitted through the gateway's session authority
    (a ``session_admissions`` row);
@@ -207,7 +207,7 @@ def scenario(tmp_path_factory: pytest.TempPathFactory):
     out, sinks, facts = open(log, "wb"), [], {}
 
     def spawn(*argv: str, **extra: str) -> subprocess.Popen:
-        return subprocess.Popen([python_exe(), "-m", "hermes_cli.main", *argv], cwd=str(home),
+        return subprocess.Popen([python_exe(), "-m", "aither_cli.main", *argv], cwd=str(home),
                                 env={**env, **extra}, stdin=subprocess.DEVNULL, stdout=out,
                                 stderr=subprocess.STDOUT)
     try:
@@ -274,7 +274,7 @@ def scenario(tmp_path_factory: pytest.TempPathFactory):
         pool_log, pool_token = root / "pool.log", secrets.token_urlsafe(24)
         with open(pool_log, "wb") as pool_out:
             pool = model.procs["pool"] = subprocess.Popen(
-                [python_exe(), "-m", "hermes_cli.main", "serve", "--host", "127.0.0.1", "--port", "0"],
+                [python_exe(), "-m", "aither_cli.main", "serve", "--host", "127.0.0.1", "--port", "0"],
                 cwd=str(home), stdin=subprocess.DEVNULL, stdout=pool_out, stderr=subprocess.STDOUT,
                 env={**env, "HERMES_DESKTOP": "1", "HERMES_DASHBOARD_SESSION_TOKEN": pool_token})
         pool_port = int(_poll(lambda: (m := re.search(rb"backend listening on [\d.]+:(\d+)", pool_log.read_bytes()))

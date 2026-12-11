@@ -2,7 +2,7 @@
 
 from typing import NoReturn
 
-from hermes_cli._old_updater import stop_historical_updater
+from aither_cli._old_updater import stop_historical_updater
 
 
 def ensure(feature: str, *, prompt: bool = True) -> NoReturn:

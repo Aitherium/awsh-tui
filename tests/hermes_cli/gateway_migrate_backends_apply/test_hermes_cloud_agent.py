@@ -12,10 +12,10 @@ import json
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli.gateway_migrate_backends import BackendItem
-from hermes_cli.gateway_migrate_backends_plan import BackendPlan, HERMES_CLOUD_REFUSAL, format_plan
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost, _args, _files
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli.gateway_migrate_backends import BackendItem
+from aither_cli.gateway_migrate_backends_plan import BackendPlan, HERMES_CLOUD_REFUSAL, format_plan
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost, _args, _files
 
 SENTENCE = "This agent is run by Hermes Cloud, whose Portal uses its dashboard, so it is not moved to the gateway here."
 

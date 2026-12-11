@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-import hermes_cli.main as main_mod
+import aither_cli.main as main_mod
 from persistence.conversation.messages import NewMessage, TranscriptRead, TranscriptView
 from persistence_assembly import Persistence, open_persistence, profile_scope
 from tests.fixtures.storage_read import transcript_rows
@@ -69,7 +69,7 @@ def test_jsonl_backup_refuses_a_session_over_max_export_messages(tmp_path, monke
     materializes, so a small live tail over a large archive cannot slip past it. ``limit-0``: a
     disabled guard writes the backup without the guard's own full-session scan (export_all's is
     the only one)."""
-    from hermes_cli.config import load_config, save_config
+    from aither_cli.config import load_config, save_config
 
     src = _seed_compacted_session()
     live = len(_shape(src))

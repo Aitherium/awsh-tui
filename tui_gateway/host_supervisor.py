@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from hermes_constants import get_hermes_home
-from hermes_cli._startup_fast import project_root_str
+from aither_cli._startup_fast import project_root_str
 from hermes_platform.resolver.git import inspect_git
 from terminal_backends.local import hermes_subprocess_env
 

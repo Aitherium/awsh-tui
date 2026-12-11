@@ -23,11 +23,11 @@ from agent.cache_bounds import evict_oldest
 from agent.command_token_source import materialize_probe_api_key
 from agent.credential_persistence import fingerprint_secret_value
 from agent.model_metadata_memo_keys import endpoint_memo_key
-from hermes_cli.config import get_config_path, load_config
-from hermes_cli.config_backend import ConfigBackendUnavailable, config_cache_version_or_none
-from hermes_cli.config_providers import get_custom_provider_extra_headers
-from hermes_cli.route_identity import normalize_route_base_url
-from hermes_cli.runtime_provider_custom import _is_model_base_url, _named_entry_probe_key, _owning_entry, _rp, main_endpoint_probe_selection
+from aither_cli.config import get_config_path, load_config
+from aither_cli.config_backend import ConfigBackendUnavailable, config_cache_version_or_none
+from aither_cli.config_providers import get_custom_provider_extra_headers
+from aither_cli.route_identity import normalize_route_base_url
+from aither_cli.runtime_provider_custom import _is_model_base_url, _named_entry_probe_key, _owning_entry, _rp, main_endpoint_probe_selection
 from hermes_constants import get_hermes_home
 
 logger = logging.getLogger(__name__)

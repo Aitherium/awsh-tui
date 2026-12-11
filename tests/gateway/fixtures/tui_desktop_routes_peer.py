@@ -29,8 +29,8 @@ async def probe(mode):
     from gateway.session_authority import initialize_session_authority
     from gateway.run_api import start_gateway_api, stop_gateway_api
     from gateway.session_controls import AuthorityConnection
-    from hermes_cli import web_server
-    from hermes_cli.dashboard_auth.ws_tickets import mint_ticket
+    from aither_cli import web_server
+    from aither_cli.dashboard_auth.ws_tickets import mint_ticket
     from tests.gateway.fixtures.local_recovery_probe import rpc
     from websockets.asyncio.client import connect
 
@@ -120,7 +120,7 @@ async def _control(authority, ws, reader, sid, marker, receipt):
         from types import SimpleNamespace
         from gateway.session_ancillary import physical_target
         from gateway.session_persistence import authority_persistence
-        from hermes_cli.heartbeat import HeartbeatState
+        from aither_cli.heartbeat import HeartbeatState
         store = authority_persistence(authority)
         target = store.lineage.tip(physical_target(authority, SimpleNamespace(session_id=sid)))
         state = HeartbeatState(prompt='PING_HEARTBEAT', interval_seconds=600, created_at=_time.time())
@@ -174,7 +174,7 @@ async def _control(authority, ws, reader, sid, marker, receipt):
 
 async def _commands(authority, ws, reader, sid, marker, receipt):
     from tests.gateway.fixtures.local_recovery_probe import rpc
-    from hermes_cli.plugins import _ensure_plugins_discovered
+    from aither_cli.plugins import _ensure_plugins_discovered
     calls = []
 
     def plugin(args):

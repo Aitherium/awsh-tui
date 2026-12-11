@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 
 def server_configs_with_sources(config_servers: Mapping[str, dict]) -> tuple[dict[str, dict], dict[str, str | None]]:
-    from hermes_cli.mcp_config import server_configs_with_sources as _merge_sources
+    from aither_cli.mcp_config import server_configs_with_sources as _merge_sources
 
     return _merge_sources(config_servers)
 
@@ -21,7 +21,7 @@ def server_configs_with_sources(config_servers: Mapping[str, dict]) -> tuple[dic
 def plugin_server_descriptions() -> dict[str, str]:
     """Return owning plugin descriptions for portable MCP servers in the active profile."""
     try:
-        from hermes_cli.plugins import discover_plugins, get_plugin_manager
+        from aither_cli.plugins import discover_plugins, get_plugin_manager
 
         discover_plugins()
         manager = get_plugin_manager()
@@ -34,7 +34,7 @@ def plugin_server_descriptions() -> dict[str, str]:
 
 def test_mcp_server_rpc(name: str, cfg: dict, *, refresh: bool = False) -> dict[str, Any]:
     """Run live-first MCP test for ``mcp.servers.test`` and normalize error responses."""
-    from hermes_cli import mcp_config as mc
+    from aither_cli import mcp_config as mc
 
     needs_oauth_token = cfg.get("auth") == "oauth"
     try:
@@ -58,7 +58,7 @@ def start_mcp_oauth_rpc(
     client_redirect_uri: str | None = None,
 ) -> tuple[dict[str, Any] | None, tuple[int, str] | None]:
     """Validate and start an MCP OAuth flow for ``mcp.servers.oauth.start``."""
-    from hermes_cli.config_backend import ConfigIgnoredError, user_config_ignored
+    from aither_cli.config_backend import ConfigIgnoredError, user_config_ignored
     from hermes_constants import get_hermes_home
     from tui_gateway import mcp_oauth_sessions
 
@@ -86,7 +86,7 @@ def start_mcp_oauth_rpc(
 def summarize_server(
     name: str, cfg: dict, plugin: str | None = None, *, description: str | None = None
 ) -> dict[str, Any]:
-    from hermes_cli.mcp_config import _oauth_tokens_present
+    from aither_cli.mcp_config import _oauth_tokens_present
     from tools.mcp.models import mcp_server_enabled
 
     cfg = cfg if isinstance(cfg, dict) else {}
@@ -117,7 +117,7 @@ def summarize_server(
 def record_mcp_add(server_config: Mapping[str, Any], saved: bool) -> None:
     """Count an ``mcp.servers.add`` as an MCP extension install. A save fails only on a suspicious
     command/args configuration (``_save_mcp_server`` returns False)."""
-    from hermes_cli.mcp_config import record_mcp_install
+    from aither_cli.mcp_config import record_mcp_install
 
     record_mcp_install("url" if server_config.get("url") else "local", None, "success" if saved else "failed",
                        failure_class=None if saved else "config_rejected")

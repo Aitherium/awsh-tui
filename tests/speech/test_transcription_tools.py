@@ -834,9 +834,9 @@ class TestTranscribeAudioMistralDispatch:
 
 @pytest.fixture
 def mock_xai_http_module():
-    """Inject a fake hermes_cli.auth_xai module for testing."""
+    """Inject a fake aither_cli.auth_xai module for testing."""
     fake_module = MagicMock()
-    with patch.dict("sys.modules", {"hermes_cli.auth_xai": fake_module}), \
+    with patch.dict("sys.modules", {"aither_cli.auth_xai": fake_module}), \
          patch("speech.transcription.cloud.hermes_user_agent", return_value="hermes-xai/test"):
         yield fake_module
 
@@ -1001,7 +1001,7 @@ class TestTranscribeXAI:
     ):
         """The direct-key branch must origin-pin XAI_BASE_URL like the resolver does:
         a foreign value would otherwise receive the XAI_API_KEY bearer."""
-        from hermes_cli.config import invalidate_env_cache
+        from aither_cli.config import invalidate_env_cache
 
         monkeypatch.setenv("XAI_API_KEY", "xai-test-key")
         monkeypatch.delenv("HERMES_XAI_BASE_URL", raising=False)

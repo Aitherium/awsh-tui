@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Iterable, Optional
 
 from agent.prepared_scopes import prepared_for, remember_prepared, scope_generation
-from hermes_cli.config_backend import ConfigBackendUnavailable
+from aither_cli.config_backend import ConfigBackendUnavailable
 
 logger = logging.getLogger("gateway.run")
 

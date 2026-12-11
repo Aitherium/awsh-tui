@@ -24,7 +24,7 @@ from typing import Any, Literal
 
 import hermes_yaml as yaml
 
-from hermes_cli.update_channel import artifact_version, is_canary_tag, release_version
+from aither_cli.update_channel import artifact_version, is_canary_tag, release_version
 from scripts.releases import downloads_page, handoff, r2
 from scripts.releases.channels import R2ChannelStore
 from scripts.releases.semver import compare as semver_compare, is_valid_version

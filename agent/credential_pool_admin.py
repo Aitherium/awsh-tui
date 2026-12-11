@@ -138,8 +138,8 @@ class CredentialPoolAdminMixin:
             _borrowed_single_use_pool_root, _next_priority, _profile_owns_pool_provider,
             write_credential_pool,
         )
-        from hermes_cli import auth as auth_mod
-        from hermes_cli.auth_oauth_grants import uses_single_use_refresh_grants
+        from aither_cli import auth as auth_mod
+        from aither_cli.auth_oauth_grants import uses_single_use_refresh_grants
 
         with self._lock:
             entry = replace(entry, priority=_next_priority(self._entries))

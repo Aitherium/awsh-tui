@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Fail when anything but ``hermes_cli/profile_provision.py`` uses ``create_profile``.
+"""Fail when anything but ``aither_cli/profile_provision.py`` uses ``create_profile``.
 
 Flags any reference to the name (call, import, alias, attribute, string constant) in non-test Python;
-``hermes_cli/profiles.py`` may only define it. An unparseable file fails. Suppress with
+``aither_cli/profiles.py`` may only define it. An unparseable file fails. Suppress with
 ``# profile-create: ok — <why>`` on the flagged line.
 
 Usage: python3 scripts/check_profile_create_entry.py [paths...]
@@ -20,7 +20,7 @@ SKIP_ANY = {"tests", "node_modules", "__pycache__", "venv"}
 sys.path.append(str(ROOT))
 from hermes_agent.compat.paths import current_path
 
-ALLOWED_FILES = {ROOT / current_path("hermes_cli/profile_provision.py"), Path(__file__).resolve()}
+ALLOWED_FILES = {ROOT / current_path("aither_cli/profile_provision.py"), Path(__file__).resolve()}
 SUPPRESS = "# profile-create: ok"
 NAME = "create_profile"
 
@@ -71,7 +71,7 @@ def run_check(argv: list[str] | None = None, *, read_text=None, parse_ast=None) 
         tree = parse_ast(f) if parse_ast is not None else None
         problems.extend(scan_file(f, src=src, tree=tree))
     if problems:
-        lines = ["Create profiles through hermes_cli.profile_provision.provision_profile:", *(f"  {p}" for p in problems)]
+        lines = ["Create profiles through aither_cli.profile_provision.provision_profile:", *(f"  {p}" for p in problems)]
         return 1, "\n".join(lines)
     return 0, f"check_profile_create_entry: OK ({len(files)} files)"
 

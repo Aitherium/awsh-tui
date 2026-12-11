@@ -20,7 +20,7 @@ import pytest
 import hermes_yaml as yaml
 
 from plugins.dashboard_auth.basic import _verify_password, hash_password
-from tests.hermes_cli.live_gateway import REPO_ROOT, free_port, home_env, live_gateway, run_cli, write_config
+from tests.aither_cli.live_gateway import REPO_ROOT, free_port, home_env, live_gateway, run_cli, write_config
 
 pytestmark = pytest.mark.platforms("linux")
 
@@ -40,7 +40,7 @@ def _set_password(env, password=PASSWORD, *extra):
                    stdin=password + "\n")
 
 
-_COMMAND = [sys.executable, "-m", "hermes_cli.main", "dashboard", "password", "--username", USER, "--password-stdin"]
+_COMMAND = [sys.executable, "-m", "aither_cli.main", "dashboard", "password", "--username", USER, "--password-stdin"]
 
 
 def _set_password_bytes(env, stdin: bytes) -> subprocess.CompletedProcess:
@@ -256,7 +256,7 @@ def _wait_ready(proc) -> list[str]:
 
 @contextlib.contextmanager
 def _old_backend(env, port):
-    backend = subprocess.Popen([sys.executable, "-m", "hermes_cli.main", "serve", "--host", "0.0.0.0",
+    backend = subprocess.Popen([sys.executable, "-m", "aither_cli.main", "serve", "--host", "0.0.0.0",
                                 "--port", str(port)], cwd=REPO_ROOT, env=env, stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT, text=True)
     try:
@@ -300,7 +300,7 @@ def test_an_override_in_the_checkouts_dotenv_is_named_and_refused(tmp_path):
     """The CLI and ``gateway.run`` both load ``<checkout>/.env`` after the home's, so a sign-in key there
     comes back on every restart. Checked in-process against a real file: the shared checkout's own
     ``.env`` would leak into every other test the runner starts."""
-    from hermes_cli.dashboard_password import _checkout_refusal
+    from aither_cli.dashboard_password import _checkout_refusal
     project_env = tmp_path / ".env"
     assert _checkout_refusal(project_env) is None  # absent
     project_env.write_text("OTHER_KEY=x\nHERMES_DASHBOARD_BASIC_AUTH_USERNAME=\n")
@@ -316,7 +316,7 @@ def test_an_override_in_the_checkouts_dotenv_is_named_and_refused(tmp_path):
 def test_a_checkout_override_counts_only_when_the_loader_would_supply_it(tmp_path, monkeypatch):
     """``${VAR}`` in the checkout's ``.env`` is expanded like ``load_hermes_dotenv`` does, against the
     environment as it is after the cleanup; an empty result overrides nothing."""
-    from hermes_cli.dashboard_password import _checkout_refusal
+    from aither_cli.dashboard_password import _checkout_refusal
     monkeypatch.delenv("PR4_UNSET_REF", raising=False)
     project_env = tmp_path / ".env"
     project_env.write_text("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${PR4_UNSET_REF}\n")
@@ -330,7 +330,7 @@ def test_a_checkout_override_follows_the_loaders_precedence(tmp_path, monkeypatc
     """With the home's own ``.env`` present the checkout layer only fills gaps, so a value the calling
     environment already sets (warned about separately) wins over it; without one the checkout layer
     overrides that value too. A key in the home's ``.env`` the cleanup removes is no gap-filler."""
-    from hermes_cli.dashboard_password import _checkout_refusal
+    from aither_cli.dashboard_password import _checkout_refusal
     home = tmp_path / "home"
     home.mkdir()
     project_env = tmp_path / ".env"

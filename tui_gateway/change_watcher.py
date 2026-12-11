@@ -40,7 +40,7 @@ def skin_payload(config: dict) -> dict:
     """The ``skin.changed`` / ``gateway.ready`` skin for ``config``'s ``display.skin`` (``{}`` when the
     skin engine fails). Pure of server state: the shared owner calls it under the profile's scope."""
     try:
-        from hermes_cli.skin_engine import init_skin_from_config, get_active_skin
+        from aither_cli.skin_engine import init_skin_from_config, get_active_skin
         init_skin_from_config(config)
         skin = get_active_skin()
         # light/dark are paired palettes: the TUI prefers the block matching terminal polarity.
@@ -163,7 +163,7 @@ def _files_sig(paths) -> tuple:
 def _skin_sig() -> tuple[str, float | None]:
     """(active skin name, its user-file mtime). Built-ins have no file, so only
     their name moves; a user skin's mtime lets an in-place color edit repaint too."""
-    from hermes_cli.skin_engine import configured_skin_name
+    from aither_cli.skin_engine import configured_skin_name
 
     name = configured_skin_name(_load_cfg())
     try:
@@ -853,9 +853,9 @@ def _groups_changed_payload(before: dict, after: dict) -> dict:
 
 
 def _platforms_sig():
-    """What the Messaging page lists moved (:func:`hermes_cli.catalog_platform_listing.platform_list_signature`;
+    """What the Messaging page lists moved (:func:`aither_cli.catalog_platform_listing.platform_list_signature`;
     the dashboard polls the same digest)."""
-    from hermes_cli.catalog_platform_listing import platform_list_signature
+    from aither_cli.catalog_platform_listing import platform_list_signature
     return platform_list_signature(_watcher_home())
 
 

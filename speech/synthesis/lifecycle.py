@@ -179,7 +179,7 @@ def _run_as_owner(owner: Context, fn: Callable[[], Any], fallback: Any, what: st
     never stops the other profiles' windows or releases. Logs the exception type only: the message
     can quote that profile's config. A config-backend outage is a ``SystemExit`` by design, so it is
     named here too."""
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from aither_cli.config_backend import ConfigBackendUnavailable
     try:
         return owner.copy().run(fn)
     except (Exception, ConfigBackendUnavailable) as exc:  # health: allow BLE001 -- one profile never blocks the others

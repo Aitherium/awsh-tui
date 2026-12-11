@@ -142,7 +142,7 @@ def test_stale_temp_from_a_killed_prior_run_does_not_block_reseed(tmp_path):
 
 
 def test_declines_while_another_process_holds_the_auth_store_lock(tmp_path, monkeypatch):
-    """The gateway rotates refresh tokens through hermes_cli.auth under auth.lock. An unlocked
+    """The gateway rotates refresh tokens through aither_cli.auth under auth.lock. An unlocked
     read-modify-replace here reverts a rotation that landed after our read, so a re-seed that
     cannot take the lock must decline and leave auth.json exactly as it found it."""
     # Per-test, not module level: the rest of this file is platform-independent and must keep
@@ -180,14 +180,14 @@ def test_declines_against_the_real_hermes_cli_auth_lock(tmp_path, monkeypatch):
     """The interop contract proved from BOTH sides.
 
     The other tests hold a raw ``flock`` on the path this module chose, which pins the path and
-    the primitive but not that ``hermes_cli.auth`` still uses them. Here the lock is taken by the
+    the primitive but not that ``aither_cli.auth`` still uses them. Here the lock is taken by the
     real ``_auth_store_lock`` — so if auth.py ever changes its lock file or primitive, the two
     writers stop excluding each other and this test fails, which is the whole point of the fix.
 
     Imported inside the test: the module under test is stdlib-only by design and this file loads
     it by path, so the package import must not become a module-level requirement.
     """
-    auth_mod = pytest.importorskip("hermes_cli.auth")
+    auth_mod = pytest.importorskip("aither_cli.auth")
     pytest.importorskip("fcntl")
 
     monkeypatch.setattr(mod, "LOCK_TIMEOUT_SECONDS", 0.2)
@@ -212,7 +212,7 @@ def test_uncontended_reseed_is_unchanged(tmp_path):
 
 
 # The re-seed child stops right before its os.replace until the parent drops a "go" file; the writer
-# child is a real hermes_cli.auth load-modify-save under _auth_store_lock.
+# child is a real aither_cli.auth load-modify-save under _auth_store_lock.
 _PAUSED_RESEED = """
 import importlib.util, os, sys
 from tests.waiting import wait_until
@@ -229,7 +229,7 @@ print(rb.reseed_if_terminal(sys.argv[2], os.environ["SEED"]))
 """
 
 _HERMES_WRITER = """
-from hermes_cli import auth
+from aither_cli import auth
 with auth._auth_store_lock():
     store = auth._load_auth_store()
     store["providers"]["other"] = {"api_key": "writer-row"}
@@ -320,9 +320,9 @@ def test_symlinked_home_reseed_writes_the_shared_store_and_keeps_the_link(tmp_pa
 
 
 def test_symlinked_home_takes_the_lock_another_home_holds(tmp_path, monkeypatch):
-    """hermes_cli locks beside the symlink target (auth_store_paths.store_lock_path), so a re-seed
+    """aither_cli locks beside the symlink target (auth_store_paths.store_lock_path), so a re-seed
     in one home must wait on a transaction another home sharing the store is running."""
-    auth_mod = pytest.importorskip("hermes_cli.auth")
+    auth_mod = pytest.importorskip("aither_cli.auth")
     pytest.importorskip("fcntl")
     monkeypatch.setattr(mod, "LOCK_TIMEOUT_SECONDS", 0.2)
     store, (home_a, home_b) = _symlinked_homes(tmp_path)

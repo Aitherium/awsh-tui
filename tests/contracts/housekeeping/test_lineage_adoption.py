@@ -25,7 +25,7 @@ def _payload(sid, started, ended=None, end_reason=None, parent=None):
 @pytest.fixture
 def stores(backend, scope_a, scope_b, monkeypatch):
     hooks: list = []
-    monkeypatch.setattr("hermes_cli.lifecycle.invoke_hook", lambda name, **payload: hooks.append(payload))
+    monkeypatch.setattr("aither_cli.lifecycle.invoke_hook", lambda name, **payload: hooks.append(payload))
     local, donor = backend.open(scope_a), backend.open(scope_b)
     assert donor.maintenance.import_sessions([_payload("s-aroot", NOW - 2 * DAY, NOW - 2 * DAY + 10, "compression"),
                                               _payload("s-atip", NOW - 2 * DAY + 20, parent="s-aroot")]).ok

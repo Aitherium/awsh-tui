@@ -3,7 +3,7 @@
 from argparse import Namespace
 
 
-from hermes_cli import sessions_cmd
+from aither_cli import sessions_cmd
 
 
 
@@ -34,7 +34,7 @@ def test_doctor_write_probe_never_touches_a_store_a_live_writer_holds(monkeypatc
     import sqlite3
 
     from persistence.sqlite._state import holders
-    from hermes_cli import doctor_state
+    from aither_cli import doctor_state
     from persistence.sqlite.admin import _doctor
 
     state_db = tmp_path / "state.db"

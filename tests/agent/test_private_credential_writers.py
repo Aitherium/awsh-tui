@@ -46,8 +46,8 @@ def _writers(home: Path, monkeypatch):
     from agent.proxy_sources import iron_proxy
     from agent.vault_store import VaultStore
     from gateway import pairing
-    from hermes_cli import auth as auth_mod
-    from hermes_cli import process_identity
+    from aither_cli import auth as auth_mod
+    from aither_cli import process_identity
     from tools.mcp import auth as mcp_oauth
     from plugins.platforms.photon import adapter as photon_adapter
 

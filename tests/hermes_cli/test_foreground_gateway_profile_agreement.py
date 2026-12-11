@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.container_boot import reconcile_profile_gateways
+from aither_cli.container_boot import reconcile_profile_gateways
 
 
 @pytest.mark.parametrize("flag", ["--no-supervise", "--no-supervis"])
@@ -32,10 +32,10 @@ def test_sticky_standalone_profile_foreground_run_is_served_once(tmp_path, monke
 
     monkeypatch.setattr("hermes_constants._get_platform_default_hermes_home", lambda: root)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setattr("hermes_cli.service_manager._s6_running", lambda: True)
+    monkeypatch.setattr("aither_cli.service_manager._s6_running", lambda: True)
     monkeypatch.setenv("HERMES_HOME", str(root))
     monkeypatch.setattr(sys, "argv", ["hermes", *cmd])
-    from hermes_cli.main import _apply_profile_override
+    from aither_cli.main import _apply_profile_override
     _apply_profile_override()
 
     assert os.environ["HERMES_HOME"] == str(solo)  # the command really runs solo

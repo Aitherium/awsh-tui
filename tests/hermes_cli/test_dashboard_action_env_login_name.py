@@ -32,7 +32,7 @@ def test_dashboard_gateway_action_keeps_the_login_name_for_its_own_profile_only(
     import hermes_constants
     monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
 
-    from hermes_cli.web_server_gateway import _profile_action_environment
+    from aither_cli.web_server_gateway import _profile_action_environment
 
     env = _profile_action_environment(action)
     assert env["HERMES_HOME"] == str(work)
@@ -59,7 +59,7 @@ def test_a_pooled_backend_serving_another_profile_keeps_it_for_the_launch_profil
     monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_USERNAME", "operator")
     monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
 
-    from hermes_cli.web_server_gateway import _profile_action_environment
+    from aither_cli.web_server_gateway import _profile_action_environment
 
     token = hermes_scope.push_state(home=str(root / "profiles" / "other"))
     try:

@@ -38,7 +38,7 @@ from gateway.restart_when_idle import background_units
 from gateway.run_idle_exit import _attaching, _ledger_busy, _profile_start_busy, _served_homes, _store_gates_busy
 from gateway.runtime_downgrade_exit import _stop_or_exit
 from gateway.run_watchers_idle import any_buffered_input
-from hermes_cli._startup_fast import project_root_str
+from aither_cli._startup_fast import project_root_str
 from pm.generation_retirement import superseded_reason
 
 logger = logging.getLogger("gateway.run")
@@ -58,17 +58,17 @@ def _dashboard_mount_busy() -> Optional[str]:
     and terminal starts, and every chat or Webapp host terminal it keeps, including one retained for
     a reattach after its socket closed. Read from ``sys.modules``: a gateway that never mounted the
     dashboard has none, and importing it here would load the whole dashboard."""
-    retirement = sys.modules.get("hermes_cli.backend_retirement")
+    retirement = sys.modules.get("aither_cli.backend_retirement")
     if retirement is not None and retirement.retirement.active_count():
         return "dashboard work admitted"
-    chat = sys.modules.get("hermes_cli.web_server_chat")
+    chat = sys.modules.get("aither_cli.web_server_chat")
     if chat is not None and chat.PTY_REGISTRY.open_count():
         return "chat terminal open"
-    web = sys.modules.get("hermes_cli.web_server")
+    web = sys.modules.get("aither_cli.web_server")
     registries = getattr(web.app.state, "_host_terminal_registries", ()) if web is not None else ()
     if any(registry.open_count() for registry in list(registries)):
         return "host terminal open"
-    mcp = sys.modules.get("hermes_cli.web_server_mcp")
+    mcp = sys.modules.get("aither_cli.web_server_mcp")
     if mcp is not None and mcp.pending_oauth_flow_count():
         return "MCP sign-in in progress"
     return None

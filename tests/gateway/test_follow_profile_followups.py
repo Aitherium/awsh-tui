@@ -341,7 +341,7 @@ async def test_follow_session_drops_removed_mcp_servers_and_cached_secrets_on_em
     must drop the server and never recover its cached private value, while unreadable/missing configs
     still degrade gracefully."""
     from gateway.session_policy import active_policy, policy_for_source, policy_scope
-    from hermes_cli import config_effective
+    from aither_cli import config_effective
 
     only_srv = {'url': 'http://127.0.0.1:8/mcp', 'headers': {'Authorization': 'Bearer retired-secret'}}
     (home / 'config.yaml').write_text(json.dumps({'mcp_servers': {'only_srv': only_srv}}))
@@ -383,7 +383,7 @@ async def test_follow_session_keeps_cached_mcp_secrets_when_the_profile_is_missi
     import shutil
     from gateway.session_managed_worker import _worker_config
     from gateway.session_policy import policy_for_source, policy_scope
-    from hermes_cli import config_effective
+    from aither_cli import config_effective
 
     srv = {'url': 'http://127.0.0.1:8/mcp', 'headers': {'Authorization': 'Bearer cached-tok'}}
     _profile(home, 'm', 1, 'k', mcp_servers={'srv': srv})

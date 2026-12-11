@@ -17,7 +17,7 @@ import hermes_yaml as yaml
 import psutil
 import pytest
 
-from hermes_cli.plugins_cmd import cmd_plugin_doctor
+from aither_cli.plugins_cmd import cmd_plugin_doctor
 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 _CANARY = "doctor-canary-7f3a"

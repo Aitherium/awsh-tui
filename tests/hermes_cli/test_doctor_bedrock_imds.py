@@ -14,8 +14,8 @@ import types
 
 import pytest
 
-from hermes_cli import doctor
-from hermes_cli import doctor_connectivity as dc
+from aither_cli import doctor
+from aither_cli import doctor_connectivity as dc
 from hermes_constants import get_hermes_home
 
 

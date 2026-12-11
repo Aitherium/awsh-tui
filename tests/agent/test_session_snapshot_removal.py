@@ -34,7 +34,7 @@ def test_persistence_never_snapshots_but_explicit_save_works(tmp_path, monkeypat
         agent._persist_session(messages)
         assert len(conversation(db, agent.session_id)) == 2
         assert not list(agent.logs_dir.glob("session_*.json"))
-        from hermes_cli.cli_session_mixin import CLISessionMixin
+        from aither_cli.cli_session_mixin import CLISessionMixin
         # The CLI's store carries the storage interface reader its local export reads through.
         cli = SimpleNamespace(_session_db=SimpleNamespace(persistence=db), session_id=agent.session_id)
         output = tmp_path / "explicit.json"

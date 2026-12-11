@@ -13,7 +13,7 @@ import threading
 from unittest.mock import MagicMock, patch
 
 import pytest
-from hermes_cli.config import DEFAULT_CONFIG, cfg_get
+from aither_cli.config import DEFAULT_CONFIG, cfg_get
 from tests.fixtures.storage_seed import seed_messages, seed_session
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
 from browser import session_lifecycle as bt_lifecycle
@@ -83,7 +83,7 @@ class TestAgentConfigSignature:
     def test_default_gateway_runtime_forwards_filtered_capabilities(self, monkeypatch):
         """Configured provider capabilities must reach a newly created gateway agent."""
         from gateway.run import _resolve_runtime_agent_kwargs
-        from hermes_cli import runtime_provider
+        from aither_cli import runtime_provider
 
         monkeypatch.setattr(
             runtime_provider,

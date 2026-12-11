@@ -13,7 +13,7 @@ from tests.gateway.test_slack import _slack_mod  # installs the Slack SDK mock f
 ])
 def test_hermes_heartbeat_reaches_the_gateway_as_the_retired_command(text, command):
     from gateway.platforms.event import MessageEvent, MessageType
-    from hermes_cli.commands import resolve_command, retired_command_notice
+    from aither_cli.commands import resolve_command, retired_command_notice
     from plugins.platforms.slack.adapter_slash_payload import slash_command_text
 
     normalized = slash_command_text({"command": "/hermes", "text": text})

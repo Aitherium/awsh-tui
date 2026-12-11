@@ -8,8 +8,8 @@ from pathlib import Path
 import hermes_yaml as yaml
 import pytest
 
-from hermes_cli import plugins as plugins_mod
-from tests.hermes_cli.plugin_host_support import _home_with_plugins
+from aither_cli import plugins as plugins_mod
+from tests.aither_cli.plugin_host_support import _home_with_plugins
 
 UNLOAD_PROBE = (
     "import os\nfrom pathlib import Path\nfrom hermes_constants import get_hermes_home\n"
@@ -20,7 +20,7 @@ UNLOAD_PROBE = (
 def _hosted_provider_behind_a_launcher(tmp_path, home):
     """Install the hosted model provider ``hostmodel`` under *home*, whose config runs the plugin host and
     extractions under a stand-in launcher; return the file that launcher appends to each time it runs."""
-    from tests.hermes_cli.plugin_host_support import _hosted_model_provider
+    from tests.aither_cli.plugin_host_support import _hosted_model_provider
 
     ran, runner = tmp_path / "launcher.ran", tmp_path / "runner"
     runner.write_text(f'#!/bin/sh\necho ran >> "{ran}"\nexec "$@"\n', encoding="utf-8")
@@ -37,8 +37,8 @@ def test_a_marked_profile_link_repointed_after_its_key_was_remembered_runs_no_pl
     another directory, that name still keys the old one, and the new directory alone is outside the root its marker
     is read in. Its manager refuses plugin work rather than run there as an unmarked profile: no plugin loads and the
     profile's own launcher never runs, until a restart opens the profile again."""
-    from hermes_cli import profiles_run_elsewhere as pre
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli import profiles_run_elsewhere as pre
+    from aither_cli.plugins_loader import PluginHomeMoved
     from hermes_constants import hermes_home_key
 
     ran, runner = tmp_path / "launcher.ran", tmp_path / "runner"
@@ -75,7 +75,7 @@ def test_a_link_repointed_at_another_homes_directory_is_refused_and_leaves_that_
         target, tmp_path, monkeypatch):
     """A request through a profile link repointed while the process runs is refused, whether the directory it now
     leads to was opened as its own home before the repoint or after it, and that home's plugins still load."""
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli.plugins_loader import PluginHomeMoved
     from hermes_constants import hermes_home_key
 
     old = _home_with_plugins(tmp_path / "old", monkeypatch, {})
@@ -110,7 +110,7 @@ def test_a_link_repointed_at_another_homes_directory_is_refused_and_leaves_that_
 def test_a_profile_directory_replaced_by_a_link_while_the_process_runs_is_refused(tmp_path, monkeypatch):
     """A profile opened as a plain directory and then replaced by a link to another home refuses plugin work,
     rather than read the other home's plugins under the key of the directory it replaced."""
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli.plugins_loader import PluginHomeMoved
 
     other = _home_with_plugins(tmp_path / "other", monkeypatch, {"tiny": "def register(ctx):\n    pass\n"},
                                isolation="in_process")
@@ -137,8 +137,8 @@ def test_a_profile_directory_removed_or_renamed_after_its_plugins_loaded_refuses
     directory is refused like a moved link."""
     import shutil
 
-    from hermes_cli.plugin_isolation import ISOLATION_IN_PROCESS
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli.plugin_isolation import ISOLATION_IN_PROCESS
+    from aither_cli.plugins_loader import PluginHomeMoved
 
     seeded = _home_with_plugins(tmp_path, monkeypatch, {"tiny": "def register(ctx):\n    pass\n"},
                                 isolation=ISOLATION_IN_PROCESS)
@@ -171,7 +171,7 @@ def test_a_profile_directory_removed_before_its_first_discovery_refuses_plugin_w
     background discovery thread) is a removed home, not one that was never created."""
     import shutil
 
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli.plugins_loader import PluginHomeMoved
 
     home = _home_with_plugins(tmp_path, monkeypatch, {})
     plugins_mod._reset_plugin_managers_for_tests()
@@ -206,8 +206,8 @@ def test_a_reused_profile_name_reaches_no_host_of_the_renamed_profile(tmp_path, 
     old name is reused for another directory, a request through the old name finds the renamed profile's manager,
     which runs under the new name with that profile's environment. A caller hands such a host plugin paths it read
     through its own name, the other directory's, so the request gets no host; the renamed profile still does."""
-    from hermes_cli.plugin_isolation import transient_plugin_host, user_plugin_host
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli.plugin_isolation import transient_plugin_host, user_plugin_host
+    from aither_cli.plugins_loader import PluginHomeMoved
     from hermes_constants import hermes_home_key
 
     home = _home_with_plugins(tmp_path / "home", monkeypatch, {})
@@ -236,8 +236,8 @@ def test_a_profiles_dashboard_plugins_scanned_through_a_name_since_reused_are_sc
     """The dashboard caches a secondary profile's plugins by the key the process remembered, with paths read
     through the name it scanned. After ops is renamed to ops2 and the name ops is reused for another directory,
     a request through ops2 got those paths, which now lead to the other directory's plugin code."""
-    from hermes_cli import web_server_plugin_profiles as profiles_mod
-    from tests.hermes_cli.test_plugin_api_consent_gate import _install
+    from aither_cli import web_server_plugin_profiles as profiles_mod
+    from tests.aither_cli.test_plugin_api_consent_gate import _install
 
     monkeypatch.setattr(profiles_mod, "_profile_plugins", {})
     monkeypatch.setattr(profiles_mod, "_profile_rescans", {})
@@ -260,8 +260,8 @@ def _launch_dashboard_profiles(tmp_path, monkeypatch, *names, plugin_in_root=Fal
     """A launch home and another home, each enabling the hosted dashboard plugin ``dash``, installed in each home or
     once in the Hermes root (*plugin_in_root*), with ``<root>/profiles/<name>`` linked to the launch home for each
     of *names*; the first is the process's home. Yields ``(home, other, profiles)``."""
-    from hermes_cli import web_server
-    from tests.hermes_cli.test_plugin_api_consent_gate import _install
+    from aither_cli import web_server
+    from tests.aither_cli.test_plugin_api_consent_gate import _install
 
     home = _home_with_plugins(tmp_path / "home", monkeypatch, {})
     other = _home_with_plugins(tmp_path / "other", monkeypatch, {})
@@ -291,8 +291,8 @@ def test_a_launch_home_name_that_moves_forwards_no_dashboard_plugin(moved, tmp_p
     a second live link repointed while the lookup runs) still counts as the launch profile, the same remembered key,
     and passes its own name's check, while discovery reads the other directory through ops: that directory's plugin
     code would run in the launch profile's host."""
-    from hermes_cli import web_server, web_server_dashboard
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli import web_server, web_server_dashboard
+    from aither_cli.plugins_loader import PluginHomeMoved
     from hermes_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
 
     with _launch_dashboard_profiles(tmp_path, monkeypatch, "ops") as (home, other, profiles):
@@ -331,9 +331,9 @@ def test_a_dashboard_plugin_whose_home_name_moves_after_its_lookup_is_not_loaded
     through ops; ops repointed meanwhile, or while the host is sent releases queued ahead of the request, would hand
     the host another directory's plugin code, while ops2 still passes. The path's own name is checked right before
     the host is sent it."""
-    from hermes_cli import web_server_dashboard
-    from hermes_cli.plugin_host import PluginHost
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli import web_server_dashboard
+    from aither_cli.plugin_host import PluginHost
+    from aither_cli.plugins_loader import PluginHomeMoved
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     loaded, starts = [], []
@@ -376,7 +376,7 @@ def test_a_plugin_in_the_hermes_root_still_serves_the_renamed_launch_profile(tmp
     """After the launch link ops is renamed to ops2, a request through ops2 still finds a plugin installed in the
     Hermes root. Its path never went through ops, so the moved launch name doesn't refuse it; a copy read through
     ops is refused (test_a_launch_home_name_that_moves_forwards_no_dashboard_plugin)."""
-    from hermes_cli import web_server_dashboard
+    from aither_cli import web_server_dashboard
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     with _launch_dashboard_profiles(tmp_path, monkeypatch, "ops", plugin_in_root=True) as (_, _, profiles):
@@ -395,7 +395,7 @@ def test_a_sibling_name_the_process_served_elsewhere_is_not_taken_over_when_repo
     """A renamed profile's manager takes the name beside its old one that leads to its directory, but not a name the
     process already serves another directory under: that name keys the other directory, so plugin code bound to it
     would register there. With no other name, the manager refuses."""
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli.plugins_loader import PluginHomeMoved
     from hermes_constants import hermes_home_key
 
     home = _home_with_plugins(tmp_path / "home", monkeypatch, {}, isolation="in_process")
@@ -422,8 +422,8 @@ def test_a_sibling_name_the_process_served_elsewhere_is_not_taken_over_when_repo
 def test_a_host_start_whose_link_is_repointed_while_it_builds_the_childs_env_starts_no_host(tmp_path, monkeypatch):
     """The child's env is the start's last read through the profile's name: a link repointed during it refuses the
     start, and no host process runs on the other directory's files (Greptile on #159450)."""
-    from hermes_cli.plugin_host import PluginHost
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli.plugin_host import PluginHost
+    from aither_cli.plugins_loader import PluginHomeMoved
 
     target = _home_with_plugins(tmp_path / "outside", monkeypatch, {})
     link = tmp_path / "root" / "profiles" / "ops"
@@ -455,8 +455,8 @@ def test_a_provider_extraction_for_a_home_whose_link_was_repointed_runs_no_launc
     """A model-provider extraction outside a host start, for a home whose name the process remembered and that now
     leads to another directory, is refused (Greptile on #159450): the launcher that directory's config names never
     runs with the remembered profile's values."""
-    from hermes_cli.plugin_host_profiles import load_hosted_profiles
-    from hermes_cli.plugin_host_wire import PluginHostUnavailable
+    from aither_cli.plugin_host_profiles import load_hosted_profiles
+    from aither_cli.plugin_host_wire import PluginHostUnavailable
     from hermes_constants import hermes_home_key
 
     old = _home_with_plugins(tmp_path / "old", monkeypatch, {})
@@ -478,9 +478,9 @@ def test_a_provider_extraction_for_a_home_whose_link_was_repointed_runs_no_launc
 def test_a_provider_extraction_whose_link_is_repointed_while_it_picks_its_launcher_runs_none(tmp_path, monkeypatch):
     """The launcher is the extraction's last read through the home's name: a link repointed while it is picked
     refuses the extraction, and that launcher never runs on the other directory's files."""
-    from hermes_cli import plugin_isolation
-    from hermes_cli.plugin_host_profiles import load_hosted_profiles
-    from hermes_cli.plugin_host_wire import PluginHostUnavailable
+    from aither_cli import plugin_isolation
+    from aither_cli.plugin_host_profiles import load_hosted_profiles
+    from aither_cli.plugin_host_wire import PluginHostUnavailable
     from hermes_constants import hermes_home_key
 
     home = _home_with_plugins(tmp_path / "home", monkeypatch, {})
@@ -515,10 +515,10 @@ def test_a_host_start_whose_link_is_repointed_before_it_reads_ambient_credential
     built, refuses the start, and the other directory's provider code never runs."""
     import sys
 
-    from hermes_cli.auth import PROVIDER_REGISTRY
-    from hermes_cli.plugin_host import PluginHost
-    from hermes_cli.plugin_isolation import ISOLATION_IN_PROCESS
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli.auth import PROVIDER_REGISTRY
+    from aither_cli.plugin_host import PluginHost
+    from aither_cli.plugin_isolation import ISOLATION_IN_PROCESS
+    from aither_cli.plugins_loader import PluginHomeMoved
 
     if moved == "after_the_launcher_cold":  # the start is the process's first importer
         for module in ("terminal_backends.local", "terminal_backends.local_env_policy"):
@@ -571,9 +571,9 @@ def test_a_host_start_from_a_caller_bound_to_a_moved_name_reads_providers_throug
     moved name."""
     import sys
 
-    from hermes_cli.auth import PROVIDER_REGISTRY
-    from hermes_cli.plugin_host import PluginHost
-    from hermes_cli.plugin_isolation import ISOLATION_IN_PROCESS
+    from aither_cli.auth import PROVIDER_REGISTRY
+    from aither_cli.plugin_host import PluginHost
+    from aither_cli.plugin_isolation import ISOLATION_IN_PROCESS
     from hermes_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
 
     for module in ("terminal_backends.local", "terminal_backends.local_env_policy"):
@@ -622,8 +622,8 @@ def test_a_host_context_built_while_its_link_led_elsewhere_reads_the_profiles_ow
     launcher does not parse), and when the context was built with the host. Once the link leads back, the next
     start's context holds the profile's own secrets."""
     from agent import secret_scope as ss
-    from hermes_cli.plugin_host import PluginHost
-    from hermes_cli.plugins_loader import PluginHomeMoved
+    from aither_cli.plugin_host import PluginHost
+    from aither_cli.plugins_loader import PluginHomeMoved
 
     home = _home_with_plugins(tmp_path / "home", monkeypatch, {})
     other = _home_with_plugins(tmp_path / "other", monkeypatch, {})

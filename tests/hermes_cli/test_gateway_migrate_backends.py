@@ -19,10 +19,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import gateway as gw
-from hermes_cli import gateway_migrate as gm
-from hermes_cli import gateway_migrate_backends as gmb
-from hermes_cli import main_dashboard
+from aither_cli import gateway as gw
+from aither_cli import gateway_migrate as gm
+from aither_cli import gateway_migrate_backends as gmb
+from aither_cli import main_dashboard
 from tests.waiting import wait_until
 
 
@@ -30,14 +30,14 @@ from tests.waiting import wait_until
 def _standard_root(monkeypatch):
     """The homes here stand for the user's standard Hermes root, so steps say `hermes -p NAME`; the root
     pin for any other root is tested in test_gateway_migrate_backends_root_pin.py."""
-    monkeypatch.setattr("hermes_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
+    monkeypatch.setattr("aither_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
 
 _READ_ONLY_SYSTEMCTL = {"show", "list-unit-files"}
 _READ_ONLY_LAUNCHCTL = {"print"}
 
 
 def _argv(*tail):
-    return ["/opt/venv/bin/python", "-m", "hermes_cli.main", *tail]
+    return ["/opt/venv/bin/python", "-m", "aither_cli.main", *tail]
 
 
 class FakeHost:
@@ -110,8 +110,8 @@ def host(monkeypatch, tmp_path):
                         lambda pid: iter([fake.cgroups[pid]] if pid in fake.cgroups else []))
     monkeypatch.setattr(main_dashboard, "_dashboard_cmdline_for_pid",
                         lambda pid: list(fake.procs[pid][1]) if pid in fake.procs else None)
-    monkeypatch.setattr("hermes_cli._startup_fast.is_container_startup_environment", lambda: False)
-    monkeypatch.setattr("hermes_cli.dashboard_procs._pid_environ", lambda pid: None)
+    monkeypatch.setattr("aither_cli._startup_fast.is_container_startup_environment", lambda: False)
+    monkeypatch.setattr("aither_cli.dashboard_procs._pid_environ", lambda pid: None)
     monkeypatch.setattr(main_dashboard, "_loaded_launchd_backend_jobs", list)
     monkeypatch.delenv("HERMES_DESKTOP_CHILD_PID", raising=False)
     # On Linux every scan sets the user bus env up from /run/user/<uid>: start without it, never read this
@@ -119,8 +119,8 @@ def host(monkeypatch, tmp_path):
     for name in ("XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"):
         monkeypatch.setenv(name, "")
         monkeypatch.delenv(name)
-    monkeypatch.setattr("hermes_cli.gateway._runtime_dir_is_ours", lambda path: False)
-    monkeypatch.setattr("hermes_cli.gateway._path_exists_safe", lambda path: False)
+    monkeypatch.setattr("aither_cli.gateway._runtime_dir_is_ours", lambda path: False)
+    monkeypatch.setattr("aither_cli.gateway._path_exists_safe", lambda path: False)
     home = tmp_path / "hermes-home"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -196,7 +196,7 @@ def test_user_unit_dashboard_is_one_systemd_backend_from_a_shell_without_the_use
     uid = os.getuid()  # windows-footgun: ok — linux-only test
     env = {k: v for k, v in os.environ.items() if k not in ("XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS")}
     monkeypatch.setattr(os, "environ", env)
-    monkeypatch.setattr("hermes_cli.gateway._runtime_dir_is_ours", lambda path: path == f"/run/user/{uid}")
+    monkeypatch.setattr("aither_cli.gateway._runtime_dir_is_ours", lambda path: path == f"/run/user/{uid}")
     fake_run = host.run
 
     def run_needing_the_user_bus(cmd, *args, **kwargs):
@@ -225,7 +225,7 @@ def test_a_rescan_after_a_user_systemctl_call_finds_the_same_systemd_backend(hos
     uid = os.getuid()  # windows-footgun: ok — linux-only test
     env = {k: v for k, v in os.environ.items() if k not in ("XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS")}
     monkeypatch.setattr(os, "environ", env)
-    monkeypatch.setattr("hermes_cli.gateway._runtime_dir_is_ours", lambda path: path == f"/run/user/{uid}")
+    monkeypatch.setattr("aither_cli.gateway._runtime_dir_is_ours", lambda path: path == f"/run/user/{uid}")
     fake_run = host.run
 
     def run_needing_the_user_bus(cmd, *args, **kwargs):
@@ -255,7 +255,7 @@ def test_user_bus_env_preserves_existing_own_runtime_dir_and_absent_bus(host, no
     runtime = tmp_path / "custom-runtime"
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(runtime))
     monkeypatch.setenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/custom/bus")
-    monkeypatch.setattr("hermes_cli.gateway._runtime_dir_is_ours", lambda path: path == str(runtime))
+    monkeypatch.setattr("aither_cli.gateway._runtime_dir_is_ours", lambda path: path == str(runtime))
 
     assert gmb.collect_backends() == []
     assert os.environ["XDG_RUNTIME_DIR"] == str(runtime)
@@ -263,8 +263,8 @@ def test_user_bus_env_preserves_existing_own_runtime_dir_and_absent_bus(host, no
 
     monkeypatch.delenv("XDG_RUNTIME_DIR", raising=False)
     monkeypatch.delenv("DBUS_SESSION_BUS_ADDRESS", raising=False)
-    monkeypatch.setattr("hermes_cli.gateway._runtime_dir_is_ours", lambda path: False)
-    monkeypatch.setattr("hermes_cli.gateway._path_exists_safe", lambda path: False)
+    monkeypatch.setattr("aither_cli.gateway._runtime_dir_is_ours", lambda path: False)
+    monkeypatch.setattr("aither_cli.gateway._path_exists_safe", lambda path: False)
 
     assert gmb.collect_backends() == []
     assert "XDG_RUNTIME_DIR" not in os.environ
@@ -278,8 +278,8 @@ def test_non_linux_backend_scan_skips_user_systemd_env(host, no_writes, monkeypa
     monkeypatch.delenv("XDG_RUNTIME_DIR", raising=False)
     monkeypatch.delenv("DBUS_SESSION_BUS_ADDRESS", raising=False)
     monkeypatch.setattr(main_dashboard, "_launchd_plist_dirs", list)
-    monkeypatch.setattr("hermes_cli.gateway_migrate_backends_windows.wmic_missing", lambda: False)
-    monkeypatch.setattr("hermes_cli.gateway._ensure_user_systemd_env",
+    monkeypatch.setattr("aither_cli.gateway_migrate_backends_windows.wmic_missing", lambda: False)
+    monkeypatch.setattr("aither_cli.gateway._ensure_user_systemd_env",
                         lambda: pytest.fail(f"_ensure_user_systemd_env called on {family}"))
 
     assert gmb.collect_backends() == []
@@ -373,7 +373,7 @@ def test_nix_wait_for_launcher_job_is_reported_with_its_plist_home(host, nix_lau
     agents, label = nix_launcher_agent
     monkeypatch.setattr(main_dashboard, "_launchd_plist_dirs", lambda: [("agent", agents)])
     monkeypatch.setattr(gmb, "_nix_managed", lambda p: p == str(agents / f"{label}.plist"))
-    monkeypatch.setattr("hermes_cli.gateway._launchd_print_service_pid",
+    monkeypatch.setattr("aither_cli.gateway._launchd_print_service_pid",
                         lambda domain, lbl: (lbl == label, live_pid))
     if live_pid:  # the launcher `exec`s hermes, so launchd's live PID is the backend itself
         host.proc(live_pid, ["/nix/store/x-hermes/bin/hermes", "serve", "--host", "mac.local"], ppid=1)
@@ -389,7 +389,7 @@ def test_launchd_plists_are_ignored_off_macos(host, nix_launcher_agent, no_write
     """A leftover LaunchAgents plist on Linux or Windows is never scanned and never queried."""
     agents, _label = nix_launcher_agent
     monkeypatch.setattr(main_dashboard, "_launchd_plist_dirs", lambda: [("agent", agents)])
-    monkeypatch.setattr("hermes_cli.gateway._launchd_print_service_pid",
+    monkeypatch.setattr("aither_cli.gateway._launchd_print_service_pid",
                         lambda domain, lbl: pytest.fail("launchctl queried off macOS"))
 
     assert gmb.collect_backends() == []
@@ -410,7 +410,7 @@ def test_parent_launchd_is_not_reported_as_detached_on_macos(host, tmp_path, no_
 def test_home_ownership_is_reported_against_this_hermes_home(host, no_writes, monkeypatch):
     host.proc(4501, _argv("dashboard", "--port", "9119"), ppid=1)
     host.proc(4502, _argv("serve", "--port", "9120"), ppid=1)
-    monkeypatch.setattr("hermes_cli.dashboard_procs._hermes_home_for_pid",
+    monkeypatch.setattr("aither_cli.dashboard_procs._hermes_home_for_pid",
                         lambda pid: {4501: str(host.home), 4502: "/other/home"}[pid])
 
     items = {i.pid: i for i in gmb.collect_backends()}
@@ -444,7 +444,7 @@ def test_cli_json_mode_exits_zero_and_never_applies(host, no_writes, capsys):
 def test_report_ends_by_pointing_at_the_dry_run_only_for_this_homes_backend(host, no_writes, monkeypatch, capsys,
                                                                              mine):
     host.proc(4701, _argv("dashboard", "--port", "9119"), ppid=1)
-    monkeypatch.setattr("hermes_cli.dashboard_procs._hermes_home_for_pid",
+    monkeypatch.setattr("aither_cli.dashboard_procs._hermes_home_for_pid",
                         lambda pid: str(host.home) if mine else "/other/home")
 
     gm.cmd_migrate(SimpleNamespace(backends=True, json=False, dry_run=False, yes=False, multiplex=False))
@@ -478,7 +478,7 @@ def test_json_without_backends_is_an_argument_error(host):
 def test_parser_accepts_backends_dry_run_json():
     import argparse
 
-    from hermes_cli.subcommands.gateway import build_gateway_parser
+    from aither_cli.subcommands.gateway import build_gateway_parser
     parser = argparse.ArgumentParser()
     noop = lambda args: None
     build_gateway_parser(parser.add_subparsers(dest="command"), cmd_gateway=noop, cmd_proxy=noop,
@@ -505,7 +505,7 @@ for a in "$@"; do printf ' %s' "$a" >> "$SHIM_LOG"; done
 printf '\\n' >> "$SHIM_LOG"
 if [ "$(basename "$0")" = ps ]; then
   case "$*" in
-    "-A -o pid=,command="*) echo "424242 /opt/venv/bin/python -m hermes_cli.main serve --port 9119" ;;
+    "-A -o pid=,command="*) echo "424242 /opt/venv/bin/python -m aither_cli.main serve --port 9119" ;;
     *ppid=*) echo 1 ;;
   esac
 fi
@@ -540,7 +540,7 @@ def _wait_for_detached_prune(scratch, timeout=60.0):
 
 
 def _fresh_hermes(tmp_path, name, *cli):
-    """Run ``python -m hermes_cli.main <cli>`` in a fresh process with its own homes and shimmed tools."""
+    """Run ``python -m aither_cli.main <cli>`` in a fresh process with its own homes and shimmed tools."""
     root = tmp_path / name
     shims = root / "bin"
     shims.mkdir(parents=True)
@@ -561,7 +561,7 @@ def _fresh_hermes(tmp_path, name, *cli):
                 # The suite's no-fetch rule (conftest): without it the boot spawns the detached
                 # default-plugin installer, which fetches the live catalog after the command exits.
                 "HERMES_DISABLE_LAZY_INSTALLS": "1"})
-    proc = subprocess.run([sys.executable, "-m", "hermes_cli.main", *cli], cwd=_REPO, env=env,
+    proc = subprocess.run([sys.executable, "-m", "aither_cli.main", *cli], cwd=_REPO, env=env,
                           capture_output=True, text=True, timeout=180, check=False)
     _wait_for_detached_prune(homes["hermes_home"] / "cache" / "scratch")
     trees = {key: sorted(str(p.relative_to(path)) for p in path.rglob("*")) if path.exists() else []
@@ -614,7 +614,7 @@ def test_the_pointer_names_the_default_profile_for_the_default_home(monkeypatch)
     assert gmb.format_report([item])[-1].endswith(": hermes -p default gateway migrate --backends --apply --dry-run")
 
 
-# ── a profile a plugin runs elsewhere (hermes_cli.profiles_run_elsewhere) ────────────
+# ── a profile a plugin runs elsewhere (aither_cli.profiles_run_elsewhere) ────────────
 
 
 def _elsewhere_line(profile: str) -> str:
@@ -629,13 +629,13 @@ def test_a_backend_of_a_profile_a_plugin_runs_elsewhere_is_listed_as_that(host, 
     """The backend a plugin runs for a profile can be a ``serve`` process of this machine, which the scan
     finds like any other. Its row says a plugin runs the profile elsewhere, in the text report and in JSON,
     for this home's profile and for another profile's home."""
-    from hermes_cli import profiles_run_elsewhere as pre
+    from aither_cli import profiles_run_elsewhere as pre
     backend_home = host.home if profile == "default" else host.home / "profiles" / profile
     backend_home.mkdir(parents=True, exist_ok=True)
     if marked:
         pre.mark_profile_run_elsewhere(profile, "sandbox-plugin", root=host.home)
     host.proc(4801, _argv("serve", "--isolated", "--host", "127.0.0.1", "--port", "47999"), ppid=1)
-    monkeypatch.setattr("hermes_cli.dashboard_procs._hermes_home_for_pid", lambda pid: str(backend_home))
+    monkeypatch.setattr("aither_cli.dashboard_procs._hermes_home_for_pid", lambda pid: str(backend_home))
 
     (item,) = gmb.collect_backends()
     assert (_elsewhere_line(profile) in item.notes) is marked, item.notes
@@ -652,7 +652,7 @@ def test_a_backend_of_a_profile_a_plugin_runs_elsewhere_is_listed_as_that(host, 
 def test_the_report_points_at_no_dry_run_for_a_profile_a_plugin_runs_elsewhere(tmp_path, monkeypatch, marked):
     """The last line offers the dry run of this home's move. For a profile a plugin runs elsewhere that
     move is blocked, and the backend listed for its home may be the one the plugin runs: no line offers it."""
-    from hermes_cli import profiles_run_elsewhere as pre
+    from aither_cli import profiles_run_elsewhere as pre
     root = tmp_path / ".hermes"
     profile = root / "profiles" / "work"
     profile.mkdir(parents=True)
@@ -671,9 +671,9 @@ def test_the_report_points_at_no_dry_run_for_a_profile_a_plugin_runs_elsewhere(t
 
 def test_the_scan_lists_its_own_process_only_when_that_process_is_a_backend(monkeypatch):
     me = os.getpid()
-    rows = {"dashboard": [(me, "/venv/bin/python -m hermes_cli.main dashboard --no-open --port 9119")],
-            "cli": [(me, "/venv/bin/python -m hermes_cli.main gateway migrate --backends --json")]}
+    rows = {"dashboard": [(me, "/venv/bin/python -m aither_cli.main dashboard --no-open --port 9119")],
+            "cli": [(me, "/venv/bin/python -m aither_cli.main gateway migrate --backends --json")]}
     for kind, table in rows.items():
-        monkeypatch.setattr("hermes_cli.dashboard_procs._iter_process_table", lambda table=table: table)
+        monkeypatch.setattr("aither_cli.dashboard_procs._iter_process_table", lambda table=table: table)
         # A dashboard that scans from its own pages finds itself; the report's own CLI row never matches.
         assert [pid for pid, _cmd in gmb._running_backends()] == ([me] if kind == "dashboard" else [])

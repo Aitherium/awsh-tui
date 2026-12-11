@@ -20,7 +20,7 @@ from utils import unlink_files_older_than
 from approval.detection.deny_projection import _deny_projection_variants
 from approval.detection.patterns import (
     _FALLBACK_MATCH_SUFFIX, _MALFORMED_EXEC_DESCRIPTION, _PARSER_LIMIT_DESCRIPTION, _command_detection_variants)
-from hermes_cli.config_read_errors import FailedConfigRead
+from aither_cli.config_read_errors import FailedConfigRead
 
 logger = logging.getLogger("approval.gate")
 

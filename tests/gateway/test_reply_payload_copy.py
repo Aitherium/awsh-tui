@@ -9,9 +9,9 @@ import pytest
 from agent.prepared_compaction import _Miss
 from gateway.runtime_footer import FooteredReply
 from gateway.session_events import SessionEvents
-from hermes_cli.active_sessions import ActiveSessionRefusal
-from hermes_cli.cli_backtrack import BacktrackResend
-from hermes_cli.plugins_cmd_install import _ConsentRefusal
+from aither_cli.active_sessions import ActiveSessionRefusal
+from aither_cli.cli_backtrack import BacktrackResend
+from aither_cli.plugins_cmd_install import _ConsentRefusal
 from persistence.sqlite._state.repair import _ProbeFailure
 from agent.completion_notices.rendering import TimelineNotification
 

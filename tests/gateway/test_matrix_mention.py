@@ -381,7 +381,7 @@ def test_yaml_bridge_respects_scope_and_existing_env(monkeypatch, existing, seco
     """A secondary profile's scope is never bridged; an operator's ``.env`` value wins (#109032)."""
     import os
     from agent.secret_scope import set_multiplex_active, set_secret_scope, reset_secret_scope
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
     from plugins.platforms.matrix.adapter import _apply_yaml_config
 
     expected = {"MATRIX_REQUIRE_MENTION": "false", "MATRIX_AUTO_THREAD": "false",

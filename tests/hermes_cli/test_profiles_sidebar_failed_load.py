@@ -14,7 +14,7 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _uncached_sidebar(monkeypatch):
-    from hermes_cli.web_routers import profiles as profiles_routes
+    from aither_cli.web_routers import profiles as profiles_routes
 
     monkeypatch.setattr(profiles_routes, "_SIDEBAR_CACHE_TTL_SECONDS", 0.0)
     profiles_routes._sidebar_profile_cache_clear()
@@ -23,7 +23,7 @@ def _uncached_sidebar(monkeypatch):
 
 @pytest.fixture
 def profiles_on_disk(tmp_path, monkeypatch, _isolate_hermes_home):
-    from hermes_cli import profiles
+    from aither_cli import profiles
     from hermes_constants import get_hermes_home
 
     default_home = get_hermes_home()
@@ -44,7 +44,7 @@ def client(monkeypatch, profiles_on_disk):
     except ImportError:
         pytest.skip("fastapi/starlette not installed")
 
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
     http = TestClient(app)
     http.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN

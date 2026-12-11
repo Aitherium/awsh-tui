@@ -104,7 +104,7 @@ def start_daemon(mux, timeout=90, *, extra_args=()):
     matcher (``gateway.status.looks_like_gateway_command_line``) is what the CLI's liveness probes
     apply to the recorded PID, so the fixture must spawn a recognisable launcher."""
     log = mux['log'].open('a+', encoding='utf-8', errors='replace')
-    proc = subprocess.Popen([sys.executable, '-m', 'hermes_cli.main', 'gateway', 'run', '--quiet', *extra_args], cwd=ROOT,
+    proc = subprocess.Popen([sys.executable, '-m', 'aither_cli.main', 'gateway', 'run', '--quiet', *extra_args], cwd=ROOT,
                             env=mux['env'], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
     desc = {}
     deadline = time.monotonic() + timeout
@@ -178,7 +178,7 @@ def test_profile_created_under_live_multiplexer_is_served_and_owned(mux):
     try:
         assert served_homes(desc) == {root.resolve(), mux['boot'].resolve()}
         # ``hermes profile create`` under the multiplexer's root: the CLI signals the control socket.
-        created = subprocess.run([sys.executable, '-m', 'hermes_cli.main', 'profile', 'create', 'fresh'],
+        created = subprocess.run([sys.executable, '-m', 'aither_cli.main', 'profile', 'create', 'fresh'],
                                  cwd=ROOT, env=env, capture_output=True, text=True, timeout=120, check=False)
         assert created.returncode == 0, (created.stdout, created.stderr)
         fresh = root / 'profiles' / 'fresh'
@@ -196,7 +196,7 @@ def test_profile_created_under_live_multiplexer_is_served_and_owned(mux):
             assert db.execute('SELECT instance_id FROM runtime_epoch').fetchone() == (desc['instance_id'],)
             assert db.execute('SELECT 1 FROM sessions WHERE id=?', (sid,)).fetchone()
         # ``hermes -p fresh`` resolves to the multiplexer instead of spawning a daemon of its own.
-        ensured = subprocess.run([sys.executable, '-m', 'hermes_cli.main', '-p', 'fresh', 'gateway', 'ensure',
+        ensured = subprocess.run([sys.executable, '-m', 'aither_cli.main', '-p', 'fresh', 'gateway', 'ensure',
                                   '--timeout', '15'], cwd=ROOT, env=env, capture_output=True, text=True, timeout=60, check=False)
         payload = json.loads(ensured.stdout.strip().splitlines()[-1])
         assert payload['state'] == 'ready' and payload['endpoint']['instance_id'] == desc['instance_id'], (payload, ensured.stderr)
@@ -239,7 +239,7 @@ def test_named_profile_ensure_during_multiplexer_downtime_starts_the_multiplexer
     stop(proc)
     assert recorded_served(root) == ['default', 'boot']
     try:
-        ensured = subprocess.run([sys.executable, '-m', 'hermes_cli.main', '-p', 'boot', 'gateway', 'ensure',
+        ensured = subprocess.run([sys.executable, '-m', 'aither_cli.main', '-p', 'boot', 'gateway', 'ensure',
                                   '--json', '--timeout', '90'], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120, check=False)
         payload = json.loads(ensured.stdout.strip().splitlines()[-1])
         assert payload['state'] == 'ready', (payload, ensured.stderr)
@@ -277,7 +277,7 @@ def test_broken_secondary_state_db_parks_only_that_profile(mux):
         recorded = json.loads((root / 'gateway_state.json').read_text(encoding='utf-8'))
         assert 'broken' in recorded.get('parked_profiles', {}), recorded
         started = time.monotonic()
-        ensured = subprocess.run([sys.executable, '-m', 'hermes_cli.main', '-p', 'broken', 'gateway', 'ensure',
+        ensured = subprocess.run([sys.executable, '-m', 'aither_cli.main', '-p', 'broken', 'gateway', 'ensure',
                                   '--json', '--timeout', '30'], cwd=ROOT, env=mux['env'], capture_output=True,
                                  text=True, timeout=60, check=False)
         payload = json.loads(ensured.stdout.strip().splitlines()[-1])

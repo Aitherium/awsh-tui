@@ -12,7 +12,7 @@ import json
 
 import pytest
 
-from hermes_cli import runtime_provider as rp
+from aither_cli import runtime_provider as rp
 
 FOUNDRY_URL = "https://myres.services.ai.azure.com/anthropic"
 OAUTH_TOKEN = "sk-ant-" + "oat01-" + "c" * 24  # concatenated: push protection rejects token-shaped literals

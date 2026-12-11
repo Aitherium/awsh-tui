@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from gateway.session_commands import command_verdict
-from hermes_cli.commands import COMMAND_REGISTRY
+from aither_cli.commands import COMMAND_REGISTRY
 
 ROOT = Path(__file__).resolve().parents[2]
 

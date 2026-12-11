@@ -25,8 +25,8 @@ def stalling_owner(monkeypatch):
     """A real loopback owner behind real ``WorkerRPC``: it commits the first request it reads but never
     replies (like a frozen loop), and answers a resend with the receipt it already stored."""
     from websockets.sync.server import serve
-    from hermes_cli import gateway_client, gateway_runtime
-    import hermes_cli.gateway_runtime_discovery as discovery
+    from aither_cli import gateway_client, gateway_runtime
+    import aither_cli.gateway_runtime_discovery as discovery
 
     state = SimpleNamespace(connections=0, committed=[], receipts={}, swallow=1)
 

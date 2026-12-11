@@ -713,7 +713,7 @@ class TestBlueBubblesPluginRegistration:
         from gateway.outbound import senders
         import gateway.outbound.send as smt
         from gateway.run import _BUILTIN_ADAPTERS
-        from hermes_cli import gateway_setup_wizard as wiz
+        from aither_cli import gateway_setup_wizard as wiz
 
         assert Platform.BLUEBUBBLES not in _BUILTIN_ADAPTERS
         # Text is not routed straight to a standalone sender (was: not a _TEXT_SENDERS row).

@@ -35,7 +35,7 @@ class _ProfilesEtagBase:
 
         import hermes_state
         from hermes_constants import get_hermes_home
-        from hermes_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
+        from aither_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
 
         self.home = get_hermes_home()
         monkeypatch.setattr(hermes_state, "DEFAULT_DB_PATH", self.home / "state.db")
@@ -173,7 +173,7 @@ class TestProfilesSessionsSidebarEtag(_ProfilesEtagBase):
     def _isolate_sidebar_caches(self, monkeypatch):
         # Pin the cache TTL and drop the per-profile scan cache so no earlier test (in this
         # file or a neighbor sharing the process) can decide what this test's scans see.
-        from hermes_cli.web_routers import profiles
+        from aither_cli.web_routers import profiles
 
         monkeypatch.setattr(profiles, "_SIDEBAR_CACHE_TTL_SECONDS", 5.0)
         profiles._sidebar_profile_cache_clear()
@@ -183,7 +183,7 @@ class TestProfilesSessionsSidebarEtag(_ProfilesEtagBase):
     def _no_cache(self, monkeypatch):
         # The 5s singleflight TTL would serve the pre-change payload; zero it so
         # the payload-change contract is measured against fresh scans.
-        from hermes_cli.web_routers import profiles
+        from aither_cli.web_routers import profiles
 
         monkeypatch.setattr(profiles, "_SIDEBAR_CACHE_TTL_SECONDS", 0)
 
@@ -247,7 +247,7 @@ class TestProfilesSessionsSidebarEtag(_ProfilesEtagBase):
         # conditional treatment. A 304 off the cached payload is the whole point
         # (no re-scan, zero bytes); a cache that ignores the validator serves a
         # full 200 body where the contract says 304.
-        from hermes_cli.web_routers import profiles
+        from aither_cli.web_routers import profiles
 
         self._seed("p-cache-1")
         calls = []

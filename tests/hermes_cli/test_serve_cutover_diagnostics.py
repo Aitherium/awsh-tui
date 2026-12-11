@@ -8,9 +8,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import serve_cutover, status
-from hermes_cli.doctor_web_surface import _check_web_surface
-from hermes_cli.gateway_migrate_backends import BackendItem
+from aither_cli import serve_cutover, status
+from aither_cli.doctor_web_surface import _check_web_surface
+from aither_cli.gateway_migrate_backends import BackendItem
 
 _UNIT = BackendItem(supervisor="systemd", running=True, pid=4242, unit="hermes-dashboard.service", scope="user",
                     this_home=True)
@@ -23,7 +23,7 @@ def host(monkeypatch, tmp_path):
     monkeypatch.delenv("HERMES_HOSTING", raising=False)
     facts = SimpleNamespace(mode="gateway", backends=[], webapp=False, gateway=(True, True))
     monkeypatch.setattr(serve_cutover, "_sessions_mode", lambda: facts.mode)
-    monkeypatch.setattr("hermes_cli.gateway_migrate_backends.collect_backends", lambda: list(facts.backends))
+    monkeypatch.setattr("aither_cli.gateway_migrate_backends.collect_backends", lambda: list(facts.backends))
     monkeypatch.setattr(serve_cutover, "_webapp_enabled", lambda: facts.webapp)
     monkeypatch.setattr(serve_cutover, "_gateway_state", lambda: facts.gateway)
     monkeypatch.setattr(serve_cutover, "_unit_files_present", lambda: True)
@@ -96,7 +96,7 @@ def test_legacy_mode_wins_over_a_standalone_backend(host, capsys):
 
 
 def test_a_profile_a_plugin_runs_elsewhere_has_no_standalone_backend(host, tmp_path):
-    from hermes_cli import profiles_run_elsewhere as pre
+    from aither_cli import profiles_run_elsewhere as pre
     host.backends = [_UNIT]
     assert serve_cutover.collect().verdict == "standalone"
     pre.mark_profile_run_elsewhere("default", "sandbox-plugin", root=tmp_path)
@@ -114,12 +114,12 @@ def test_clean_gateway_host_is_quiet(host, capsys):
 
 
 def test_doctor_lists_the_check():
-    from hermes_cli.doctor import DOCTOR_CHECKS
+    from aither_cli.doctor import DOCTOR_CHECKS
     assert ("Web Surface & Sessions", _check_web_surface) in DOCTOR_CHECKS
 
 
 def test_status_summary_shows_the_row_only_when_relevant(host, monkeypatch, capsys):
-    from hermes_cli import model_switch
+    from aither_cli import model_switch
     monkeypatch.setattr(model_switch, "list_authenticated_providers", lambda **_: [])
     status.show_status(SimpleNamespace())
     assert "Web:" not in capsys.readouterr().out
@@ -132,7 +132,7 @@ def test_status_summary_shows_the_row_only_when_relevant(host, monkeypatch, caps
 def test_probes_change_nothing(monkeypatch, tmp_path, capsys):
     """Real probes against a home with legacy config: no file written, no service verb run. The home is
     first loaded the way every ``hermes`` command loads it (that seeds SOUL.md and the layout)."""
-    from hermes_cli.config import load_config
+    from aither_cli.config import load_config
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_HOSTING", raising=False)
     (tmp_path / "config.yaml").write_text("dashboard:\n  sessions: legacy\nwebapp:\n  enabled: true\n")
@@ -160,7 +160,7 @@ def test_probes_change_nothing(monkeypatch, tmp_path, capsys):
 def test_a_failing_probe_reads_as_unknown(host, monkeypatch, capsys):
     def broken():
         raise RuntimeError("no systemd here")
-    monkeypatch.setattr("hermes_cli.gateway_migrate_backends.collect_backends", broken)
+    monkeypatch.setattr("aither_cli.gateway_migrate_backends.collect_backends", broken)
     monkeypatch.setattr(serve_cutover, "_gateway_state", broken)
     facts = serve_cutover.collect()
     assert (facts.verdict, facts.backends, facts.gateway_running) == ("clean", [], None)
@@ -174,7 +174,7 @@ def _stopped_user_unit(**kw):
 
 def _unit_environment(monkeypatch, env):
     """What systemd would give the stopped unit: ``Environment=`` and every ``EnvironmentFile=`` merged."""
-    from hermes_cli.gateway_migrate_backends_host import SystemHost
+    from aither_cli.gateway_migrate_backends_host import SystemHost
     monkeypatch.setattr(SystemHost, "unit_environment", lambda self, unit, scope: (dict(env), None))
     monkeypatch.setattr(SystemHost, "unit_props",
                         lambda self, unit, scope: {"ExecStart": "{ argv[]=/usr/bin/hermes dashboard ; }"})
@@ -206,7 +206,7 @@ def test_stopped_unit_whose_environment_file_names_another_home_is_not_ours(host
 
 
 def test_stopped_unit_that_picks_a_profile_is_not_attributed(host, monkeypatch, tmp_path):
-    from hermes_cli.gateway_migrate_backends_host import SystemHost
+    from aither_cli.gateway_migrate_backends_host import SystemHost
     default = tmp_path / ".hermes"
     default.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(default))
@@ -219,7 +219,7 @@ def test_stopped_unit_that_picks_a_profile_is_not_attributed(host, monkeypatch, 
 
 def test_unavailable_remote_config_reads_as_unknown(host, monkeypatch, capsys):
     """Greptile P1: ConfigBackendUnavailable is a SystemExit; it must not end doctor or status."""
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from aither_cli.config_backend import ConfigBackendUnavailable
 
     def unavailable():
         raise ConfigBackendUnavailable("remote config unreachable")
@@ -250,7 +250,7 @@ def _profile(tmp_path, root_config="", name="work"):
 
 
 def test_multiplexed_profile_reads_the_serving_gateway(monkeypatch, tmp_path):
-    from hermes_cli import gateway
+    from aither_cli import gateway
     _, work = _profile(tmp_path, "webapp:\n  enabled: true\n")
     monkeypatch.setenv("HERMES_HOME", str(work))
     assert serve_cutover._webapp_enabled() is True
@@ -266,8 +266,8 @@ def test_multiplexed_profile_reads_the_serving_gateway(monkeypatch, tmp_path):
 def test_printed_commands_target_this_profile(host, monkeypatch, tmp_path):
     """Every step targets this profile, except `gateway install`: a named profile is refused a gateway of its
     own, so that step names the home whose gateway serves it."""
-    from hermes_cli import gateway
-    from hermes_cli.gateway_migrate_backends_plan import hermes_command
+    from aither_cli import gateway
+    from aither_cli.gateway_migrate_backends_plan import hermes_command
     root, work = _profile(tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(work))
     host.backends, host.gateway = [_UNIT], (False, False)
@@ -284,7 +284,7 @@ def test_printed_commands_target_this_profile(host, monkeypatch, tmp_path):
 
 
 def test_named_profile_without_a_service_reads_the_host_gateway(monkeypatch, tmp_path):
-    from hermes_cli import gateway
+    from aither_cli import gateway
     from hermes_constants import get_hermes_home
     root, work = _profile(tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(work))
@@ -300,7 +300,7 @@ def test_named_profile_without_a_service_reads_the_host_gateway(monkeypatch, tmp
 
 
 def test_full_status_on_a_multiplexed_profile_has_the_web_row(host, monkeypatch, capsys):
-    from hermes_cli import gateway
+    from aither_cli import gateway
     host.mode = "legacy"
     snap = SimpleNamespace(running=False, manager="systemd (user)", gateway_pids=(),
                            has_process_service_mismatch=False, service_installed=False, service_running=False)
@@ -315,7 +315,7 @@ def test_status_row_starts_no_process_on_a_clean_host(host, monkeypatch, capsys)
     """Status skips the gateway snapshot (its row never uses it) and scans only when a unit file exists."""
     scanned = []
     monkeypatch.setattr(serve_cutover, "_unit_files_present", lambda: False)
-    monkeypatch.setattr("hermes_cli.gateway_migrate_backends.collect_backends", lambda: scanned.append(1) or [])
+    monkeypatch.setattr("aither_cli.gateway_migrate_backends.collect_backends", lambda: scanned.append(1) or [])
     monkeypatch.setattr(serve_cutover, "_gateway_state", lambda: scanned.append("snapshot") or (True, True))
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: scanned.append("run"))
     assert _status_row(capsys) == ""
@@ -325,7 +325,7 @@ def test_status_row_starts_no_process_on_a_clean_host(host, monkeypatch, capsys)
 
 
 def test_unit_file_hint_reads_the_usual_folders(monkeypatch, tmp_path):
-    from hermes_cli import main_dashboard
+    from aither_cli import main_dashboard
     folder = tmp_path / "user"
     folder.mkdir()
     monkeypatch.setattr(serve_cutover, "_UNIT_DIRS", (str(folder), str(tmp_path / "missing")))
@@ -340,7 +340,7 @@ def test_unit_file_hint_reads_the_usual_folders(monkeypatch, tmp_path):
 def test_unit_file_hint_reads_what_a_plist_runs(monkeypatch, tmp_path):
     """A hand-written plist can have any name: the one ``collect_backends`` would report counts too."""
     import plistlib
-    from hermes_cli import main_dashboard
+    from aither_cli import main_dashboard
     agents = tmp_path / "LaunchAgents"
     agents.mkdir()
     monkeypatch.setattr(serve_cutover, "_UNIT_DIRS", (str(agents),))

@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import plugins_cmd
+from aither_cli import plugins_cmd
 from tests.pm.test_plugin_survival_contract import _uv_available, admission_env
 from tests._fixtures.provider_registry_isolation import forget_discovery as _clear_provider_caches
 from tests._fixtures.provider_registry_isolation import isolated_provider_registry
@@ -148,7 +148,7 @@ def test_update_of_an_existing_install_under_that_name_still_re_clones(world, tm
     """An install that already sits under that name from an earlier Hermes keeps updating as before."""
     import shutil
 
-    from hermes_cli.plugins_cmd_update import _reclone_plugin_update
+    from aither_cli.plugins_cmd_update import _reclone_plugin_update
 
     marker = tmp_path / "imported-marker"
     repo = _git_repo(tmp_path / "src" / "outer", "model-providers", marker)

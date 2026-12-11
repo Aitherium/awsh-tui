@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import profiles_run_elsewhere as pre
+from aither_cli import profiles_run_elsewhere as pre
 
 PLUGIN = "sandbox-plugin"
 
@@ -60,7 +60,7 @@ def _hermes(monkeypatch, *argv: str) -> int:
     """Run ``hermes <argv>`` through the CLI's entry point in this process; its exit code."""
     import sys
 
-    from hermes_cli import main as hermes_main
+    from aither_cli import main as hermes_main
 
     monkeypatch.setattr(sys, "argv", ["hermes", *argv])
     try:
@@ -75,7 +75,7 @@ def test_a_marked_profiles_container_mode_file_is_not_used(home, tmp_path, monke
     ``hermes`` command is handed to before it is parsed. In a marked home the file is the backend's own, so the
     command stays a host command: no program is started for it and it runs to its normal end."""
     import hermes_constants
-    from hermes_cli import main_container
+    from aither_cli import main_container
 
     program, ran = _program(tmp_path, "docker")
     monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ.get('PATH', '')}")
@@ -121,7 +121,7 @@ def test_a_container_mode_file_written_during_the_start_is_not_used(home, tmp_pa
     Here ``.container-mode`` is gone at every look the host takes and back before every read. It is the
     backend's all the same: no program is started for it and the command runs to its normal end."""
     import hermes_constants
-    from hermes_cli import main_container
+    from aither_cli import main_container
 
     program, ran = _program(tmp_path, "runtime")
     ops = home / "profiles" / "ops"

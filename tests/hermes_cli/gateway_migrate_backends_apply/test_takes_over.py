@@ -12,11 +12,11 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from hermes_cli import gateway as gw
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli import gateway_migrate_backends_host as host_mod
-from hermes_cli.gateway_migrate_backends_host import SystemHost
-from tests.hermes_cli.test_gateway_migrate_backends_apply import (
+from aither_cli import gateway as gw
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli import gateway_migrate_backends_host as host_mod
+from aither_cli.gateway_migrate_backends_host import SystemHost
+from tests.aither_cli.test_gateway_migrate_backends_apply import (
     FakeHost,
     _args,
     _config_files,
@@ -86,7 +86,7 @@ def test_a_gateway_started_after_the_check_holds_the_stop_without_consent(home, 
 def _legacy_host(home, tmp_path, **unit):
     path = tmp_path / "units" / "hermes.service"
     path.parent.mkdir()
-    path.write_text("[Service]\nExecStart=/venv/bin/python -m hermes_cli.main gateway run\n", encoding="utf-8")
+    path.write_text("[Service]\nExecStart=/venv/bin/python -m aither_cli.main gateway run\n", encoding="utf-8")
     host = FakeHost(home)
     host.legacy_records = [{"unit": "hermes.service", "path": str(path), "system": False, "enabled": "enabled",
                             "active": True, "main_pid": 7070, **unit}]

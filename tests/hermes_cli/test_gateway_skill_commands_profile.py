@@ -19,7 +19,7 @@ def _profile_with_skill(home, skill_name):
 
 
 def test_each_served_profile_lists_its_own_skill_commands(tmp_path):
-    from hermes_cli.commands_platforms import discord_skill_commands_by_category
+    from aither_cli.commands_platforms import discord_skill_commands_by_category
 
     homes = {name: _profile_with_skill(tmp_path / name, f"only-in-{name}") for name in ("alpha", "beta")}
     listed = {}

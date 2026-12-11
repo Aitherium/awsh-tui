@@ -34,7 +34,7 @@ def emit_session_deleted(store_home, deleted_ids, *, reason, primary=None, sessi
     if not ids:
         return
     try:
-        from hermes_cli.lifecycle import invoke_hook
+        from aither_cli.lifecycle import invoke_hook
         from hermes_constants import (
             get_hermes_home, profile_name_for_home, reset_hermes_home_override, set_hermes_home_override,
         )

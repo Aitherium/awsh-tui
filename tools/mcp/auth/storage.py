@@ -28,7 +28,7 @@ try:
 except ImportError:
     msvcrt = None
 
-from hermes_cli.auth_store_read import read_store_text
+from aither_cli.auth_store_read import read_store_text
 from hermes_constants import secure_parent_dir
 from utils.files import atomic_json_write, atomic_write_bytes
 
@@ -284,7 +284,7 @@ class HermesTokenStorage:
         """Cross-process lock over ``.client-binding.json``: every write to it re-reads it under this lock,
         so a provider build recording evidence never replaces a binding another process's sign-in just
         completed, and two first sign-ins cannot both bind."""
-        from hermes_cli.auth import _file_lock  # health: allow PLC0415 -- hermes_cli.auth is heavy; only binding writes need it
+        from aither_cli.auth import _file_lock  # health: allow PLC0415 -- aither_cli.auth is heavy; only binding writes need it
 
         lock_path = self._client_binding_lock_path()
         with _binding_lock_holders_guard:

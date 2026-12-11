@@ -25,7 +25,7 @@ carries the shim header; only ``--check`` fails on it, since a chunk adds it aft
 ``[tool.hermes] update-startup-files`` at a path the tree lacks is reported in both modes, because an
 updater refuses an update to a tree that lacks one; only ``--check`` fails on it, since the codemod
 that fixes the list runs after this script writes. Git-ignored files (build output such as
-``hermes_cli/web_dist``) are never strays.
+``aither_cli/web_dist``) are never strays.
 
     python scripts/move/generate_shims.py          # write files, delete stale shims
     python scripts/move/generate_shims.py --check  # exit 1 when the tree differs from what it would write

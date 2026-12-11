@@ -3,7 +3,7 @@ never only logged (#119769): the CLI prints it; other drivers get a warn notice,
 messaging-gateway agent (callbacks wired per turn) replays on its first turn."""
 from agent.agent_init import _init_memory
 from agent.status_output import StatusOutputMixin
-from hermes_cli import memory_provider_migration as mig
+from aither_cli import memory_provider_migration as mig
 
 
 class StartupAgent(StatusOutputMixin):

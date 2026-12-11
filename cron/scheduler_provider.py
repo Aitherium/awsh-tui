@@ -97,7 +97,7 @@ def routed_profile_fire(home=None) -> bool:
 
     Derived from the fire's home itself (``home``, else the task's active ``get_hermes_home()``), never from
     a marker one entry point sets: the desktop ticker (``_profile_cron_scope``), the dashboard's
-    manual Run now (``hermes_cli.web_server_cron._cron_store_scope``) and any other caller that
+    manual Run now (``aither_cli.web_server_cron._cron_store_scope``) and any other caller that
     binds a HERMES_HOME override for a sibling profile all reach ``run_one_job`` the same way, and a
     marker set only in the ticker left the manual path with the original cross-profile leak.
 
@@ -212,12 +212,12 @@ class CronScheduler(ABC):
     ) -> dict | None:
         """Durably claim one fire + create its audit attempt. Transports call this synchronously
         before acknowledging, then pass the exact snapshot to ``fire_claimed`` off-thread. Nothing
-        is claimed for a profile a plugin runs elsewhere (``hermes_cli.profiles_run_elsewhere``).
+        is claimed for a profile a plugin runs elsewhere (``aither_cli.profiles_run_elsewhere``).
         ``occurrence``: the slot an external caller says this fire is for (NAS ``fire_at``), so a
         redelivery of a slot a run already took is refused (``redelivered_occurrence_taken``)."""
         from cron.executions import create_execution, finish_execution, set_execution_occurrence
         from cron.jobs import claim_job_for_fire
-        from hermes_cli.profiles_run_elsewhere import run_elsewhere_for_home
+        from aither_cli.profiles_run_elsewhere import run_elsewhere_for_home
         from hermes_constants import get_hermes_home
 
         if run_elsewhere_for_home(get_hermes_home()) is not None:
@@ -341,7 +341,7 @@ def profile_delivery_adapters(
 def _misfire_grace_minutes() -> float:
     """``cron.misfire_grace_minutes`` from config; non-positive disables the catch-up sweep."""
     try:
-        from hermes_cli.config import cfg_get, load_config
+        from aither_cli.config import cfg_get, load_config
 
         config = load_config()
         return float(
@@ -450,7 +450,7 @@ def resolve_cron_scheduler() -> CronScheduler:
     with a warning — cron must never be left without a trigger."""
     name = ""
     try:
-        from hermes_cli.config import cfg_get, load_config
+        from aither_cli.config import cfg_get, load_config
         name = (cfg_get(load_config(), "cron", "provider", default="") or "").strip()
     except Exception:
         pass
@@ -490,7 +490,7 @@ def cron_registry_profile_count(ticked=()) -> int:
     one, plus the profiles a plugin runs elsewhere, which are not ticked here but whose backend may arm
     its jobs in that registry. By name, as a union: a standalone launch profile is ticked but not
     listed, a marked default the reverse."""
-    from hermes_cli.profiles import get_active_profile_name, profiles_to_serve
+    from aither_cli.profiles import get_active_profile_name, profiles_to_serve
     try:
         listed = profiles_to_serve(multiplex=True, include_run_elsewhere=True)
     except OSError:

@@ -1,9 +1,9 @@
 """A platform that left core is off for every other row whose tools lived in its own platform's bundle only:
 derived from the rows, so the order two platform moves merge in cannot leave one off the other's list."""
 
-from hermes_cli import left_core_migration as lcm
-from hermes_cli.left_core_migration import platform_use as lcm_platform_use
-from hermes_cli.left_core_migration import rows as lcm_rows
+from aither_cli import left_core_migration as lcm
+from aither_cli.left_core_migration import platform_use as lcm_platform_use
+from aither_cli.left_core_migration import rows as lcm_rows
 
 
 def _row(platform, **kw):

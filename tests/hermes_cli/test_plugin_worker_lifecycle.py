@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from tests.hermes_cli.plugin_worker_support import (
+from tests.aither_cli.plugin_worker_support import (
     plugin_world as plugin_world,  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
     isolated_python as isolated_python,  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
 )
@@ -14,7 +14,7 @@ from tests.hermes_cli.plugin_worker_support import (
     ("python_dependencies", "yml"), ("pip_dependencies", "yml"),
 ])
 def test_declaration_consent_admission_and_resync(plugin_world, monkeypatch, capsys, surface, suffix):
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     from pm import client, receipt
 
     world = plugin_world
@@ -59,9 +59,9 @@ def test_declaration_consent_admission_and_resync(plugin_world, monkeypatch, cap
 
 
 def test_active_force_reinstall_decline_preserves_entire_selection(plugin_world, monkeypatch):
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     from pm import paths
-    from tests.hermes_cli.plugin_worker_support import git, version
+    from tests.aither_cli.plugin_worker_support import git, version
 
     world = plugin_world
     origin, first = world.origin()
@@ -98,9 +98,9 @@ def test_active_force_reinstall_decline_preserves_entire_selection(plugin_world,
 
 @pytest.mark.parametrize("flag", ["no_enable", "enable"])
 def test_active_reinstall_does_not_overwrite_a_later_disable(plugin_world, monkeypatch, flag):
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     from pm import paths
-    from tests.hermes_cli.plugin_worker_support import version
+    from tests.aither_cli.plugin_worker_support import version
 
     world = plugin_world
     origin, first = world.origin()
@@ -123,10 +123,10 @@ def test_active_reinstall_does_not_overwrite_a_later_disable(plugin_world, monke
 
 def test_malformed_portable_member_cannot_join_a_new_generation(plugin_world, monkeypatch):
     import json
-    from hermes_cli import plugins_cmd
-    from hermes_cli.agent_plugins import PLUGIN_SCHEMA_V1
+    from aither_cli import plugins_cmd
+    from aither_cli.agent_plugins import PLUGIN_SCHEMA_V1
     from pm import client, paths
-    from tests.hermes_cli.plugin_worker_support import git
+    from tests.aither_cli.plugin_worker_support import git
 
     world = plugin_world
     origin, _ = world.origin(surface="pyproject")
@@ -150,8 +150,8 @@ def test_malformed_portable_member_cannot_join_a_new_generation(plugin_world, mo
 def test_pack_admits_compatible_members_and_reports_conflict(plugin_world, monkeypatch, capsys):
     import json
     import hermes_yaml as yaml
-    from hermes_cli import plugins_cmd
-    from tests.hermes_cli.plugin_worker_support import git, version
+    from aither_cli import plugins_cmd
+    from tests.aither_cli.plugin_worker_support import git, version
 
     world = plugin_world
     incumbent, first = world.origin()
@@ -201,7 +201,7 @@ def test_concurrent_commands_keep_acknowledged_enables(plugin_world, sibling_pro
     import sys
     import hermes_yaml as yaml
     from hermes_constants import set_hermes_home_override, reset_hermes_home_override
-    from tests.hermes_cli.plugin_worker_support import worker_command
+    from tests.aither_cli.plugin_worker_support import worker_command
 
     world = plugin_world
     homes = [world.home, world.home]
@@ -234,8 +234,8 @@ def test_concurrent_commands_keep_acknowledged_enables(plugin_world, sibling_pro
                 "    assert sys.stdin.readline().strip() == 'go'\n"
                 f"    return {command!r}\n"
                 "client.runtime_command = ready\n"
-                "from hermes_cli.plugins_cmd import cmd_enable\n"
-                "from hermes_cli.plugins_admission import AdmissionRefused\n"
+                "from aither_cli.plugins_cmd import cmd_enable\n"
+                "from aither_cli.plugins_admission import AdmissionRefused\n"
                 "try:\n"
                 f"    cmd_enable({name!r}, allow_tool_override=False)\n"
                 "except AdmissionRefused as exc:\n"
@@ -289,9 +289,9 @@ def test_install_enable_waits_out_another_process_default_plugin_pass(plugin_wor
     import shutil
     import subprocess
     import sys
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
     from pm.environments import dependency_home_root
-    from tests.hermes_cli.plugin_worker_support import worker_command
+    from tests.aither_cli.plugin_worker_support import worker_command
 
     world = plugin_world
     left, left_revision = world.origin(name="race-left", dependency="plugin-proof-dep")
@@ -307,8 +307,8 @@ def test_install_enable_waits_out_another_process_default_plugin_pass(plugin_wor
         f"paths.repo_root = lambda: Path({str(world.core)!r}); "
         f"paths.lockfile_path = lambda: Path({str(world.root / 'lock.json')!r}); "
         f"client.runtime_command = lambda worker, **kwargs: {command!r}\n"
-        "from hermes_cli.default_plugins import installer_lock\n"
-        "from hermes_cli.plugins_cmd import _set_plugin_enabled\n"
+        "from aither_cli.default_plugins import installer_lock\n"
+        "from aither_cli.plugins_cmd import _set_plugin_enabled\n"
         "from pm.environments import dependency_home_root\n"
         "with installer_lock(30):\n"
         "    print(dependency_home_root(), flush=True)\n"

@@ -8,7 +8,7 @@ config feature has historically required an N-site sweep (incident chain:
 
 Canonical owners:
 
-  * ``hermes_cli/config.py`` — ``load_config()`` / ``load_config_readonly()``
+  * ``aither_cli/config.py`` — ``load_config()`` / ``load_config_readonly()``
     (merged + managed + env-expanded), ``read_raw_config()`` and
     ``read_user_config_raw()`` (the ONLY legal raw primitives: write-back
     round-trips + raw-file diagnostics).
@@ -34,7 +34,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 # Keep this list SHORT and justified:
 ALLOWLIST = {
     # Canonical loader owners.
-    "hermes_cli/config.py",
+    "aither_cli/config.py",
     "gateway/config.py",
     # load_gateway_config()'s config.yaml phase lives here (extracted from
     # gateway/config.py); same owner, same managed-overlay contract.
@@ -44,13 +44,13 @@ ALLOWLIST = {
     "gateway/run.py",
     # Reads the MANAGED-scope config.yaml (/etc/hermes/...), not the user's —
     # it IS the overlay source; the canonical loaders call into it.
-    "hermes_cli/managed_scope.py",
+    "aither_cli/managed_scope.py",
     # Parse-health probe: intentionally answers "does the raw file parse?".
     "gateway/readiness.py",
     # _early_interface_from_config(): the pre-argparse TUI decision runs before
-    # hermes_cli.config is importable; it reads one display key best-effort and
+    # aither_cli.config is importable; it reads one display key best-effort and
     # defaults to the classic REPL on any error.
-    "hermes_cli/main.py",
+    "aither_cli/main.py",
 }
 
 # Directories that never count (tests may build fixture configs freely).
@@ -119,17 +119,17 @@ def test_no_raw_config_yaml_reads_outside_owner_modules():
 
     assert not offenders, (
         "Raw yaml.safe_load of config.yaml outside allowlisted owner modules.\n"
-        "Behavioral reads must use hermes_cli.config.load_config()/"
+        "Behavioral reads must use aither_cli.config.load_config()/"
         "load_config_readonly() (or gateway _load_gateway_config); write-back "
         "round-trips and raw-file diagnostics must use "
-        "hermes_cli.config.read_user_config_raw().\nOffenders:\n  "
+        "aither_cli.config.read_user_config_raw().\nOffenders:\n  "
         + "\n  ".join(offenders)
     )
 
 
 def test_read_user_config_raw_exists_and_documented():
     """The shared raw primitive must exist and carry its legality docstring."""
-    from hermes_cli.config import read_user_config_raw
+    from aither_cli.config import read_user_config_raw
 
     doc = read_user_config_raw.__doc__ or ""
     assert "ONLY legal for write-back round-trips and raw-file diagnostics" in doc

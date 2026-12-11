@@ -20,8 +20,8 @@ from gateway.run_api import GatewayDashboardMount
 from gateway.run_platform_reconcile import GatewayPlatformReconcileMixin
 from gateway.run_shutdown import GatewayShutdownMixin
 from gateway.webapp_listener import WebappMount
-from hermes_cli.config import load_config, load_env
-from hermes_cli.pool_claim import POOL_CLAIM_SECRET_ENV, claim_marker
+from aither_cli.config import load_config, load_env
+from aither_cli.pool_claim import POOL_CLAIM_SECRET_ENV, claim_marker
 from hermes_constants import get_process_hermes_home
 
 ROUTE = "/api/pool/claim"
@@ -40,7 +40,7 @@ def slot(monkeypatch):
 
 @pytest.fixture
 def client(monkeypatch):
-    from hermes_cli import web_server
+    from aither_cli import web_server
 
     monkeypatch.setattr(web_server.app.state, "bound_host", "127.0.0.1", raising=False)
     monkeypatch.setattr(web_server.app.state, "auth_required", False, raising=False)
@@ -50,9 +50,9 @@ def client(monkeypatch):
 @pytest.fixture
 def webapp_mount(slot, monkeypatch):
     """The gateway's Webapp listener on one address of the host, behind sign-in, with no public URL yet."""
-    from hermes_cli import web_server
+    from aither_cli import web_server
 
-    monkeypatch.setattr("hermes_cli.dashboard_auth.list_providers", lambda: [SimpleNamespace(name="password")])
+    monkeypatch.setattr("aither_cli.dashboard_auth.list_providers", lambda: [SimpleNamespace(name="password")])
     for name, value in (("auth_required", True), ("listener_public_url", ""),
                         ("trusted_public_hosts", frozenset()), ("trusted_public_origins", frozenset())):
         monkeypatch.setattr(web_server.app.state, name, value, raising=False)
@@ -62,7 +62,7 @@ def webapp_mount(slot, monkeypatch):
 
 
 def test_only_an_unclaimed_slots_own_secret_opens_the_route(client, monkeypatch):
-    from hermes_cli import web_server
+    from aither_cli import web_server
 
     assert client.post(ROUTE, headers=AUTH, json={}).status_code == 404  # an ordinary instance
     monkeypatch.setenv(POOL_CLAIM_SECRET_ENV, "short")
@@ -103,14 +103,14 @@ def test_a_claim_writes_the_owner_and_closes_the_route(client, slot, monkeypatch
 
 
 @pytest.mark.parametrize("lock, setting, locked", [
-    ("hermes_cli.config.get_managed_system", {"env": {"POOL_USER_KEY": "value"}}, "POOL_USER_KEY"),
-    ("hermes_cli.config.get_managed_system", {"config": {"webapp": {"public_url": APP_URL}}}, "config.yaml"),
-    ("hermes_cli.managed_scope.load_managed_env", {"env": {"POOL_USER_KEY": "value"}}, "POOL_USER_KEY"),
-    ("hermes_cli.managed_scope.load_managed_config", {"config": {"webapp": {"public_url": APP_URL}}},
+    ("aither_cli.config.get_managed_system", {"env": {"POOL_USER_KEY": "value"}}, "POOL_USER_KEY"),
+    ("aither_cli.config.get_managed_system", {"config": {"webapp": {"public_url": APP_URL}}}, "config.yaml"),
+    ("aither_cli.managed_scope.load_managed_env", {"env": {"POOL_USER_KEY": "value"}}, "POOL_USER_KEY"),
+    ("aither_cli.managed_scope.load_managed_config", {"config": {"webapp": {"public_url": APP_URL}}},
      "webapp.public_url"),
     # A pin also locks what sits above it and under it: both lose to the pinned value at load.
-    ("hermes_cli.managed_scope.load_managed_config", {"config": {"model": "vendor/model"}}, "model"),
-    ("hermes_cli.managed_scope.load_managed_config", {"config": {"webapp": {"public_url": {"host": "x"}}}},
+    ("aither_cli.managed_scope.load_managed_config", {"config": {"model": "vendor/model"}}, "model"),
+    ("aither_cli.managed_scope.load_managed_config", {"config": {"webapp": {"public_url": {"host": "x"}}}},
      "webapp.public_url.host")])
 def test_a_claim_naming_a_locked_setting_is_refused_before_anything_is_written(
         client, slot, monkeypatch, lock, setting, locked):
@@ -153,7 +153,7 @@ def test_an_unclaimed_slot_leaves_the_relay_alone_and_stays_awake(slot, monkeypa
 
 @pytest.mark.asyncio
 async def test_apply_claim_brings_the_running_gateway_in_line(slot, webapp_mount, monkeypatch):
-    from hermes_cli import web_server
+    from aither_cli import web_server
     from plugins.cron_providers.chronos import ChronosCronScheduler
 
     (slot / "auth.json").write_text(json.dumps({"version": 1, "active_provider": "nous", "providers": {

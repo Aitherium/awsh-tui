@@ -178,7 +178,7 @@ def _bypass_policy(params, *, private_secrets, client_local=False):
     block or shape the session; there is no default model to inherit, so one must be explicit."""
     import copy
     from gateway.session_policy import build_policy
-    from hermes_cli.config_defaults import DEFAULT_CONFIG
+    from aither_cli.config_defaults import DEFAULT_CONFIG
     if not params.get('model'):
         raise AuthorityRefusal('invalid_params', field='model',
                                detail='a bypass launch has no profile to inherit a model from')
@@ -344,7 +344,7 @@ def stage_local_session(authority, actor, params, *, trusted_policy=None, truste
                 sort_keys=True))
         marks = {LOCAL_DESKTOP_CHAT: True} if desktop_local and policy.source == 'gui' else {}
         if policy.model is None:
-            from hermes_cli.anon_auth import GUEST_MODEL
+            from aither_cli.anon_auth import GUEST_MODEL
             # Owner-filled like the profile default, so the client's request (and its exact retry) stays as sent.
             entry_model = entry_default_model(params, config)
             policy = replace(policy, model=entry_model or _resolve_gateway_model(policy.config()) or None)
@@ -387,7 +387,7 @@ def stage_local_session(authority, actor, params, *, trusted_policy=None, truste
                 raise AuthorityRefusal('admission_conflict')
         return restore_local_session(authority, sid)
     if params.get('project_id'):
-        from hermes_cli.projects_db import is_active_project_id
+        from aither_cli.projects_db import is_active_project_id
         if not is_active_project_id(store.scope.profile_dir, params['project_id']):
             raise AuthorityRefusal('invalid_project', field='project_id',
                                    detail=f"unknown or archived project: {params['project_id']}")
@@ -441,7 +441,7 @@ def _lazy_model(authority, policy):
             or str(policy.provider or '').strip().lower() not in {'', 'auto'}):
         return model
     from gateway.session_authorities import owner_scope
-    from hermes_cli.anon_auth import GUEST_MODEL, free_tier_route
+    from aither_cli.anon_auth import GUEST_MODEL, free_tier_route
     with owner_scope(authority):
         return GUEST_MODEL if free_tier_route() else model
 
@@ -452,7 +452,7 @@ def _resolved_provider_identity(provider, requested_provider, base_url, model, *
         return ''
     if name.lower() != 'custom':
         return name
-    from hermes_cli.runtime_provider_custom import session_provider_identity
+    from aither_cli.runtime_provider_custom import session_provider_identity
     return session_provider_identity(name, requested_provider, base_url, model, config=config)
 
 
@@ -569,7 +569,7 @@ def effort_fields(config, tier, model, provider, base_url, api_mode=None):
     """Session-info ``reasoning_effort`` / ``_wire`` / ``service_tier`` / ``fast`` for one resolved route."""
     from agent.fast_mode import STATIC_TIERS
     from agent.reasoning_effort import session_effort_wire
-    from hermes_cli.models import resolve_fast_mode_overrides
+    from aither_cli.models import resolve_fast_mode_overrides
     tier = tier or ''
     effort = ''
     if isinstance(config, dict):

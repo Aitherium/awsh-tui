@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-from hermes_cli import web_server
+from aither_cli import web_server
 
 pytest.importorskip("starlette.testclient")
 from starlette.testclient import TestClient
@@ -63,7 +63,7 @@ def test_an_unchanged_image_revalidates_to_304_and_a_rewritten_one_is_read_again
 def _wait_for_change_time_tick(directory, initial_stamp_time: int) -> None:
     """Spin without sleep until the filesystem's change-time clock advances past *initial_stamp_time*."""
     import time
-    from hermes_cli.web_routers.files import _fs_change_time_ns
+    from aither_cli.web_routers.files import _fs_change_time_ns
 
     probe = directory / ".change-time-tick"
     deadline = time.monotonic() + 2.0
@@ -74,7 +74,7 @@ def _wait_for_change_time_tick(directory, initial_stamp_time: int) -> None:
 
 
 def _assert_same_size_same_mtime_rewrite_invalidates(client, tmp_path):
-    from hermes_cli.web_routers.files import _fs_change_time_ns
+    from aither_cli.web_routers.files import _fs_change_time_ns
 
     page = tmp_path / "report.html"
     page.write_bytes(b"<h1>v1</h1>")

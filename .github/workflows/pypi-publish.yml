@@ -28,7 +28,7 @@ jobs:
           uv pip install --python /tmp/smoke-venv/bin/python dist/*.whl
           /tmp/smoke-venv/bin/python -c "
           from plugins import aitheros, wesyn
-          from hermes_cli.skin_engine import load_skin
+          from aither_cli.skin_engine import load_skin
           reg = []
           class C:
               def register_tool(self, *, name, toolset, schema, handler, description=''):

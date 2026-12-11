@@ -26,8 +26,8 @@ from __future__ import annotations
 
 import shutil
 
-from hermes_cli.sqlite_safe_read import LiveConnectionError, offline_file_access
-from hermes_cli.web_server_sessions import _open_session_db_at_path, _session_rows
+from aither_cli.sqlite_safe_read import LiveConnectionError, offline_file_access
+from aither_cli.web_server_sessions import _open_session_db_at_path, _session_rows
 from persistence.sqlite._state.repair import _db_fingerprint
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_session

@@ -6,7 +6,7 @@ import pytest
 
 from cron import jobs, scheduler
 from cron.scheduler_worktree_maintenance import run_sweep
-from hermes_cli import worktree_ops, worktree_registry
+from aither_cli import worktree_ops, worktree_registry
 from hermes_platform.resolver import git as git_resolver
 
 

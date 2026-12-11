@@ -197,7 +197,7 @@ What a release publishes follows what it built:
   on the previous full release. Source checkouts of the official repository on
   `stable`, their default channel, do not stay: that channel is GitHub's latest
   published `vX.Y.Z` release (`_resolve_stable` in
-  `hermes_cli/source_releases.py`) and reads no R2 pointer, so every published
+  `aither_cli/source_releases.py`) and reads no R2 pointer, so every published
   release moves them, whatever its lanes.
 - **Finished.** A release that advances the desktop channel is finished when
   the protected R2 head names it. One that only moves Docker is finished when

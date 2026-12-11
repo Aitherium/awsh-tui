@@ -18,8 +18,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import managed_scope
-from hermes_cli.env_loader import load_hermes_dotenv
+from aither_cli import managed_scope
+from aither_cli.env_loader import load_hermes_dotenv
 
 TOKEN = "OP_SERVICE_ACCOUNT_TOKEN"
 
@@ -113,7 +113,7 @@ def _replaced_by_a_directory(path: Path):
 
 
 def _loads_as_absent(home: Path, op_env: Path, caplog) -> None:
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.env_loader"):
+    with caplog.at_level(logging.WARNING, logger="aither_cli.env_loader"):
         for _ in range(3):  # gateways reload the env files every turn
             assert load_hermes_dotenv(hermes_home=home) == []
     assert TOKEN not in os.environ
@@ -134,7 +134,7 @@ def test_unreadable_op_env_gets_the_warning_an_unreadable_env_gets(tmp_path, mon
     env_file.write_text("LAB_OP_ENV_FIRST=from-file\n", encoding="utf-8")
     _refuse_opens(monkeypatch, env_file, op_env)
 
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.env_loader"):
+    with caplog.at_level(logging.WARNING, logger="aither_cli.env_loader"):
         assert load_hermes_dotenv(hermes_home=home) == []
 
     messages = {name: [r.getMessage().replace(str(home / name), "<file>") for r in caplog.records

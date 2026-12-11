@@ -29,8 +29,8 @@ def counted_profiles(monkeypatch):
 
 
 def test_builtin_names_skip_the_profile_scan(counted_profiles):
-    from hermes_cli.auth import BUILTIN_PROVIDER_IDS
-    from hermes_cli.providers import ALIASES, normalize_provider
+    from aither_cli.auth import BUILTIN_PROVIDER_IDS
+    from aither_cli.providers import ALIASES, normalize_provider
 
     sample_ids = sorted(BUILTIN_PROVIDER_IDS - set(ALIASES))[:3]
     assert sample_ids
@@ -43,7 +43,7 @@ def test_builtin_names_skip_the_profile_scan(counted_profiles):
 
 
 def test_overlay_names_still_resolve_through_profiles(counted_profiles):
-    from hermes_cli.providers import normalize_provider
+    from aither_cli.providers import normalize_provider
 
     assert normalize_provider("zz-alias") == "zz-catalog"
     assert normalize_provider("zz-overlaid") == "zz-catalog"
@@ -52,8 +52,8 @@ def test_overlay_names_still_resolve_through_profiles(counted_profiles):
 
 
 def test_registry_wide_alias_check_reads_profiles_once(counted_profiles):
-    from hermes_cli.auth import PROVIDER_REGISTRY
-    from hermes_cli.providers import _lossy_alias_registry_pdef
+    from aither_cli.auth import PROVIDER_REGISTRY
+    from aither_cli.providers import _lossy_alias_registry_pdef
 
     PROVIDER_REGISTRY.get("kimi-coding")  # a home's first registry read mirrors its plugin scan, once
     counted_profiles.clear()

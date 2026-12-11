@@ -26,9 +26,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 RELAUNCH = """
 import json
-from hermes_cli.env_loader import load_hermes_dotenv
+from aither_cli.env_loader import load_hermes_dotenv
 load_hermes_dotenv()
-from hermes_cli.runtime_provider import resolve_runtime_provider
+from aither_cli.runtime_provider import resolve_runtime_provider
 rt = resolve_runtime_provider()
 print(json.dumps({"base_url": rt.get("base_url"), "api_key": rt.get("api_key")}))
 """
@@ -46,7 +46,7 @@ def _write_profile(config_yaml: str) -> Path:
 
 def _accept_every_model(monkeypatch):
     monkeypatch.setattr(
-        "hermes_cli.models_validate.validate_requested_model",
+        "aither_cli.models_validate.validate_requested_model",
         lambda *a, **k: {"accepted": True, "persist": True, "recognized": True, "message": ""})
 
 
@@ -62,9 +62,9 @@ def _relaunch(home: Path) -> tuple[str, str]:
 
 def _live_alias_pick(monkeypatch, explicit_provider: str = ""):
     """``/model theta [--provider X] --global`` in-process, as the CLI calls it."""
-    from hermes_cli.config import get_compatible_custom_providers, load_config
-    from hermes_cli.env_loader import load_hermes_dotenv
-    import hermes_cli.model_switch as ms
+    from aither_cli.config import get_compatible_custom_providers, load_config
+    from aither_cli.env_loader import load_hermes_dotenv
+    import aither_cli.model_switch as ms
 
     load_hermes_dotenv()
     _accept_every_model(monkeypatch)
@@ -95,7 +95,7 @@ class TestDashboardSaveThenRelaunch:
 
         home = _write_profile(_same_endpoint_rival(entry_name))
         _live_alias_pick(monkeypatch, explicit_provider="custom")
-        from hermes_cli import web_server
+        from aither_cli import web_server
 
         with TestClient(web_server.app, raise_server_exceptions=False) as client:
             client.headers["Authorization"] = f"Bearer {web_server._SESSION_TOKEN}"
@@ -111,7 +111,7 @@ class TestDashboardSaveThenRelaunch:
         assert _relaunch(home) == (ALIAS_HOST, ALIAS_SECRET)
 
     def test_a_same_endpoint_custom_block_does_not_overwrite_the_alias_pointer(self, monkeypatch):
-        from hermes_cli.config import read_user_config_raw
+        from aither_cli.config import read_user_config_raw
 
         model = read_user_config_raw(self._save_alias_pick(monkeypatch, "custom") / "config.yaml")["model"]
         assert {k: model[k] for k in ("api_key", "key_env") if k in model} == {"key_env": "THETA_API_KEY"}
@@ -119,7 +119,7 @@ class TestDashboardSaveThenRelaunch:
 
 class TestGlobalPickThenRelaunch:
     def test_cli_alias_pick_beside_a_same_endpoint_entry(self, monkeypatch):
-        import hermes_cli.model_switch as ms
+        import aither_cli.model_switch as ms
 
         home = _write_profile(_same_endpoint_rival("acct-b"))
         ms.persist_model_selection(_live_alias_pick(monkeypatch, explicit_provider="custom"))
@@ -128,7 +128,7 @@ class TestGlobalPickThenRelaunch:
     @pytest.mark.parametrize("label", ["ollama", "vllm"])
     @pytest.mark.parametrize("credential", ["key_env: THETA_API_KEY", "api_key: ${THETA_API_KEY}"])
     def test_local_label_alias_keeps_its_key_pointer(self, monkeypatch, label, credential):
-        import hermes_cli.model_switch as ms
+        import aither_cli.model_switch as ms
 
         home = _write_profile(
             f"model:\n  default: other-1\n  provider: custom\n  base_url: {OTHER_HOST}\n"
@@ -140,7 +140,7 @@ class TestGlobalPickThenRelaunch:
 
     @pytest.mark.parametrize("section", ["model_aliases", "model.aliases"])
     def test_case_colliding_aliases_persist_the_one_the_session_used(self, monkeypatch, section):
-        import hermes_cli.model_switch as ms
+        import aither_cli.model_switch as ms
 
         def entry(name: str, key_env: str) -> str:
             pad = "    " if section == "model.aliases" else "  "

@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from hermes_cli.gateway_windows_unelevated import ShellProcess, should_hand_to_shell
+from aither_cli.gateway_windows_unelevated import ShellProcess, should_hand_to_shell
 from tests.waiting import wait_until
 
 
@@ -49,7 +49,7 @@ def test_a_child_started_under_a_filtered_parent_runs_on_its_normal_token(tmp_pa
 
     import psutil
 
-    from hermes_cli.gateway_windows_unelevated import spawn_as_child_of
+    from aither_cli.gateway_windows_unelevated import spawn_as_child_of
     from hermes_dir_acl import process_elevation
     from tests.e2e.core.windows_update._tokens import StandardUserProcess, hand_to_user
 

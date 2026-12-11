@@ -461,7 +461,7 @@ def _admit_live_dm(profile_home: Path | None, dm_file: str, author: Optional[dic
     record = read_delivery_result(home, intent["delivery_id"])
     refusal = None
     if record is None or intent["owner"].get("canonical"):
-        from hermes_cli.gateway_client import GatewayRPCError
+        from aither_cli.gateway_client import GatewayRPCError
         from bots.failure_reasons import HELD_NOT_SENT
         from bots.live_delivery import settle_held_delivery
 
@@ -736,7 +736,7 @@ def _spawn_delivery(command: str, label: str, *, dm_file: Optional[str] = None, 
     try:
         from tools.terminal_tool import terminal_tool
 
-        from hermes_cli._startup_fast import project_root_str
+        from aither_cli._startup_fast import project_root_str
         raw = terminal_tool(command, background=True, notify_on_complete=wake != "none", task_id=task_id,
                             workdir=project_root_str(), _host_local=True,
                             _completion_output_chars=completion_chars)

@@ -99,7 +99,7 @@ def _stage_full_release_with_per_arch_bundles(
     salt: str = "",
 ) -> tuple[dict, dict[str, bytes]]:
     import hermes_yaml
-    from hermes_cli.update_channel import artifact_version
+    from aither_cli.update_channel import artifact_version
 
     file_version = artifact_version(version)
     commit = "a" * 40

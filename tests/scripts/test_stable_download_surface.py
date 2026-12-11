@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.release_channels import ChannelError, canonical_json
+from aither_cli.release_channels import ChannelError, canonical_json
 from scripts.bundles import release_artifacts as artifacts
 from scripts.releases import channel_releases, docker, handoff, lanes as lane_set, r2, sequencer, store
 from tests.scripts.test_release_channels import object_server, publisher

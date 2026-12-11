@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from agent.tool_executor import _unwrap_tool_search_call
-from hermes_cli import plugins
+from aither_cli import plugins
 from tests.tools.mcp.fixtures import (
     RunningFakeHttpMcpServer,
     force_park_http_server,

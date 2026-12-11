@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from hermes_cli.config import load_config
-from hermes_cli.tools_config import TOOL_CATEGORIES, _is_provider_active, apply_provider_selection
-from hermes_cli.tools_config_post_setup import _post_setup_xai_grok, _post_setup_xai_oauth
-from hermes_cli.tools_config_providers import _toolset_needs_configuration_prompt
+from aither_cli.config import load_config
+from aither_cli.tools_config import TOOL_CATEGORIES, _is_provider_active, apply_provider_selection
+from aither_cli.tools_config_post_setup import _post_setup_xai_grok, _post_setup_xai_oauth
+from aither_cli.tools_config_providers import _toolset_needs_configuration_prompt
 
 
 def _make_client(tmp_path, monkeypatch) -> TestClient:
@@ -15,7 +15,7 @@ def _make_client(tmp_path, monkeypatch) -> TestClient:
     hermes_home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.delenv("HERMES_PROFILE", raising=False)
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
     client = TestClient(app)
     client.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN
@@ -24,7 +24,7 @@ def _make_client(tmp_path, monkeypatch) -> TestClient:
 def test_select_x_search_provider_persists_across_reloads(tmp_path, monkeypatch):
     """PUT /api/tools/toolsets/x_search/provider writes x_search.provider and GET reads it back active;
     XAI_API_KEY alone must never falsely mark the xAI Grok OAuth row ready."""
-    monkeypatch.setattr("hermes_cli.auth.get_xai_oauth_auth_status", lambda: {"logged_in": False})
+    monkeypatch.setattr("aither_cli.auth.get_xai_oauth_auth_status", lambda: {"logged_in": False})
     monkeypatch.setenv("XAI_API_KEY", "xai-test-key")
     client = _make_client(tmp_path, monkeypatch)
 
@@ -56,12 +56,12 @@ def test_select_x_search_provider_persists_across_reloads(tmp_path, monkeypatch)
 
 def test_post_setup_xai_grok_bails_when_noninteractive(monkeypatch):
     """Desktop spawns post-setup hooks with stdin=DEVNULL; _post_setup_xai_grok must not prompt."""
-    monkeypatch.setattr("hermes_cli.auth.get_xai_oauth_auth_status", lambda: {"logged_in": False})
+    monkeypatch.setattr("aither_cli.auth.get_xai_oauth_auth_status", lambda: {"logged_in": False})
     monkeypatch.delenv("XAI_API_KEY", raising=False)
-    monkeypatch.setattr("hermes_cli.config.get_env_value", lambda name, default=None: default)
-    monkeypatch.setattr("hermes_cli.setup.is_noninteractive", lambda: True)
+    monkeypatch.setattr("aither_cli.config.get_env_value", lambda name, default=None: default)
+    monkeypatch.setattr("aither_cli.setup.is_noninteractive", lambda: True)
     monkeypatch.setattr(
-        "hermes_cli.setup.prompt_choice",
+        "aither_cli.setup.prompt_choice",
         lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not prompt non-interactively")),
     )
     _post_setup_xai_grok()
@@ -88,17 +88,17 @@ def test_x_search_active_normalizes_case_and_non_dict_config_is_safe(monkeypatch
     oauth_row = TOOL_CATEGORIES["x_search"]["providers"][0]
     assert _is_provider_active(oauth_row, {"x_search": {"provider": "  XAI-OAUTH  "}}) is True
 
-    monkeypatch.setattr("hermes_cli.config.load_config", lambda: {"x_search": "malformed"})
+    monkeypatch.setattr("aither_cli.config.load_config", lambda: {"x_search": "malformed"})
     assert _load_x_search_config() == {}
 
 
 def test_post_setup_xai_oauth_does_not_short_circuit_on_api_key(monkeypatch):
     """Explicit OAuth row must still invoke OAuth login even when XAI_API_KEY is set."""
     called = []
-    monkeypatch.setattr("hermes_cli.auth.get_xai_oauth_auth_status", lambda: {"logged_in": False})
+    monkeypatch.setattr("aither_cli.auth.get_xai_oauth_auth_status", lambda: {"logged_in": False})
     monkeypatch.setenv("XAI_API_KEY", "xai-test-key")
-    monkeypatch.setattr("hermes_cli.setup.is_noninteractive", lambda: False)
-    monkeypatch.setattr("hermes_cli.setup_tts._run_xai_oauth_login_from_setup", lambda: called.append(True) or True)
+    monkeypatch.setattr("aither_cli.setup.is_noninteractive", lambda: False)
+    monkeypatch.setattr("aither_cli.setup_tts._run_xai_oauth_login_from_setup", lambda: called.append(True) or True)
     _post_setup_xai_oauth()
     assert called == [True]
 
@@ -112,7 +112,7 @@ def test_x_search_needs_configuration_prompt_when_no_credentials(monkeypatch):
 
 def test_codex_worker_preserves_existing_active_provider(tmp_path, monkeypatch):
     """Signing in to Codex from image_gen must not hijack an existing active_provider."""
-    from hermes_cli.web_routers import oauth as oauth_router
+    from aither_cli.web_routers import oauth as oauth_router
 
     saved_calls = []
     marked = []
@@ -123,8 +123,8 @@ def test_codex_worker_preserves_existing_active_provider(tmp_path, monkeypatch):
     monkeypatch.setattr(oauth_router, "_codex_exchange_tokens", lambda _httpx, _code: {
         "access_token": "tok", "refresh_token": "ref",
     })
-    monkeypatch.setattr("hermes_cli.auth._save_codex_tokens", lambda tokens, **kw: saved_calls.append(kw))
-    monkeypatch.setattr("hermes_cli.auth.mark_provider_active_if_unset", lambda p: marked.append(p))
+    monkeypatch.setattr("aither_cli.auth._save_codex_tokens", lambda tokens, **kw: saved_calls.append(kw))
+    monkeypatch.setattr("aither_cli.auth.mark_provider_active_if_unset", lambda p: marked.append(p))
 
     sid = "test-codex-preserve"
     with oauth_router._oauth_sessions_lock:

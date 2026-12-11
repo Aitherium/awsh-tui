@@ -52,7 +52,7 @@ class TestMatchUserDenyRule:
     def test_config_load_failure_fails_closed(self, monkeypatch):
         def boom(*_a, **_k):
             raise RuntimeError("config unavailable")
-        monkeypatch.setattr("hermes_cli.config.load_config_readonly", boom)
+        monkeypatch.setattr("aither_cli.config.load_config_readonly", boom)
         assert mod._match_user_deny_rule("ls -la") == approval_floors._POLICY_UNVERIFIED_DESCRIPTION
 
     def test_quote_obfuscation_still_matches(self, deny_config):
@@ -379,7 +379,7 @@ class TestDenyRulesSurviveUnreadableConfig:
 
     @pytest.fixture
     def config_file(self, tmp_path, monkeypatch, clean_env):
-        import hermes_cli.config as hc
+        import aither_cli.config as hc
         home = tmp_path / "hermes"
         home.mkdir()
         monkeypatch.setenv("HERMES_HOME", str(home))
@@ -436,7 +436,7 @@ class TestDenyRulesSurviveUnreadableConfig:
     def test_absent_or_empty_earlier_file_is_no_last_known_good(self, config_file, earlier):
         """A process that loaded before the file existed (or while it held no settings) holds only defaults;
         so does a fresh process whose only good backup is such a file."""
-        import hermes_cli.config as hc
+        import aither_cli.config as hc
         text, _, fresh = earlier.partition(", ")
         if earlier != "absent":
             config_file.write_text(text, encoding="utf-8")
@@ -450,7 +450,7 @@ class TestDenyRulesSurviveUnreadableConfig:
     @pytest.mark.parametrize("emptied", ("{}\n", ""))
     def test_emptied_file_replaces_the_last_known_good(self, config_file, emptied):
         """Settings, then a file with none, then a broken file: the removed settings never come back."""
-        import hermes_cli.config as hc
+        import aither_cli.config as hc
         config_file.write_text(self.DENY + "model:\n  default: old-model\n", encoding="utf-8")
         assert mod._match_user_deny_rule("ls -la") is None
         config_file.write_text(emptied, encoding="utf-8")
@@ -463,7 +463,7 @@ class TestDenyRulesSurviveUnreadableConfig:
     def test_one_config_read_decides(self, config_file, monkeypatch):
         """The rules and the 'could they be read' verdict come from the same read: a second read that
         fails (or sees a different file) must not turn the rules into an empty list."""
-        import hermes_cli.config as hc
+        import aither_cli.config as hc
         reads = iter([{"approvals": {"deny": ["./scripts/deploy.sh*"]}}])
 
         def load_once():

@@ -5,9 +5,9 @@ from types import SimpleNamespace
 import pytest
 
 import gateway.status as gateway_status
-from hermes_cli import gateway, gateway_windows, gateway_windows_store
-from hermes_cli import gateway_runtime_service as service
-from tests.hermes_cli.gateway_windows_store.packaged import PYTHON, as_unpackaged
+from aither_cli import gateway, gateway_windows, gateway_windows_store
+from aither_cli import gateway_runtime_service as service
+from tests.aither_cli.gateway_windows_store.packaged import PYTHON, as_unpackaged
 
 
 @pytest.fixture

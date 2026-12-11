@@ -19,7 +19,7 @@ from tools.registry import registry
 
 @pytest.fixture(autouse=True)
 def _no_metrics(monkeypatch):
-    import hermes_cli.observability.shared_metrics_model as metrics
+    import aither_cli.observability.shared_metrics_model as metrics
 
     monkeypatch.setattr(metrics, "record_tool_call_quality", lambda *a, **k: None)
 

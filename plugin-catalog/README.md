@@ -270,7 +270,7 @@ enables it automatically:
   (`docker/stage2-hook.sh`, default 300 s timeout), Desktop (DMG, MSIX,
   AppImage, and local source backends, default 120 s timeout), and
   `hermes profile create` (120 s timeout)
-  run `python -m hermes_cli.default_plugins ensure` in the foreground before
+  run `python -m aither_cli.default_plugins ensure` in the foreground before
   starting the local backend/gateway so default plugins and their Python
   dependencies are live for the very first session. If the deadline is reached,
   startup continues while the detached installer child finishes in the

@@ -31,7 +31,7 @@ from agent.anthropic_message_convert import (
 from agent.errors import EmptyStreamError, RedirectRefusedError
 from agent.tool_history_as_text import tool_history_for_request
 
-from hermes_cli.version_info import get_version_info
+from aither_cli.version_info import get_version_info
 
 
 # ``import anthropic`` is deliberately NOT at module top: the SDK costs ~220 ms of imports and
@@ -544,7 +544,7 @@ def _custom_provider_extra_headers(base_url, provider=None, requested_provider=N
         return {}
     try:
         from agent.custom_entry_pool import custom_header_name
-        from hermes_cli.config import get_custom_provider_extra_headers
+        from aither_cli.config import get_custom_provider_extra_headers
         return get_custom_provider_extra_headers(
             str(base_url), provider_name=custom_header_name(provider, requested_provider, str(base_url), api_key))
     except Exception:

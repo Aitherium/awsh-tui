@@ -413,7 +413,7 @@ def _cron_job_origin_log_suffix(job: dict) -> str:
 def _registry_entry(platform_name: str):
     """The ``PlatformEntry`` registered for *platform_name* (plugins discovered first), else ``None``."""
     with contextlib.suppress(Exception):
-        from hermes_cli.plugins import discover_plugins
+        from aither_cli.plugins import discover_plugins
         discover_plugins()  # idempotent
         from gateway.platform_registry import platform_registry
         return platform_registry.get(platform_name.lower())
@@ -460,7 +460,7 @@ def _resolve_home_env_var(platform_name: str) -> str:
     env_var = _plugin_cron_env_var(name)
     if env_var or not _unloaded.moved_platform_hint(name):
         return env_var
-    from hermes_cli.left_core_migration import platform_home_env_var
+    from aither_cli.left_core_migration import platform_home_env_var
     return getattr(_unloaded._primary_registration(name), "cron_deliver_env_var", None) or platform_home_env_var(name)
 
 
@@ -561,7 +561,7 @@ def _home_target_order(named: list) -> list:
 def _iter_home_target_platforms():
     """Iterate plugin platform names that expose a home channel, ``_HOME_TARGET_PRIORITY`` first."""
     with contextlib.suppress(Exception):
-        from hermes_cli.plugins import discover_plugins
+        from aither_cli.plugins import discover_plugins
         discover_plugins()  # idempotent
         from gateway.platform_registry import platform_registry
         yield from _home_target_order([e.name for e in platform_registry.plugin_entries() if e.cron_deliver_env_var])
@@ -606,7 +606,7 @@ def cron_delivery_targets() -> list[dict]:
 
     # Bot Chat targets: one per local profile (machine-local; no gateway config or home channel).
     try:
-        from hermes_cli.profiles import list_profile_names
+        from aither_cli.profiles import list_profile_names
         for profile_name in list_profile_names():
             targets.append({
                 "id": f"{BOT_CHAT_PLATFORM}:{profile_name}",
@@ -804,7 +804,7 @@ def _deliver_to_bot_chat(job: dict, content: str, profile: str, *,
     import json
     import uuid
     from hermes_constants import get_hermes_home
-    from hermes_cli.profiles import get_profile_dir
+    from aither_cli.profiles import get_profile_dir
     from bots.live_delivery import (
         deliver_to_live_owner, find_canonical_live_owner, read_delivery_result,
     )
@@ -817,7 +817,7 @@ def _deliver_to_bot_chat(job: dict, content: str, profile: str, *,
         source_home = get_hermes_home().resolve()
         home = (get_profile_dir(profile) if profile else source_home).resolve()
         from gateway.warning_notifications import warning_notifications_enabled
-        from hermes_cli.config_effective import load_user_config_effective
+        from aither_cli.config_effective import load_user_config_effective
         suppress_notification = for_failure and not warning_notifications_enabled(
             BOT_CHAT_POLICY_PLATFORM, load_user_config_effective(home / "config.yaml"))
         # run_one_job/claim_fire attach the durable execution id before delivery. The
@@ -915,7 +915,7 @@ def _resolve_bot_chat_target(job: dict, profile_arg: str) -> Optional[dict]:
     if not profile_arg:
         return {"platform": BOT_CHAT_PLATFORM, "chat_id": "", "thread_id": None}
     try:
-        from hermes_cli.profiles import normalize_profile_name, profile_exists
+        from aither_cli.profiles import normalize_profile_name, profile_exists
         canon = normalize_profile_name(profile_arg)
         if not profile_exists(canon):
             logger.warning(

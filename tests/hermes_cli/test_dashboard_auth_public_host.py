@@ -11,9 +11,9 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from fastapi.testclient import TestClient
 
-from hermes_cli import web_server
-from hermes_cli.dashboard_auth import clear_providers, register_provider
-from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
+from aither_cli import web_server
+from aither_cli.dashboard_auth import clear_providers, register_provider
+from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider
 
 PUBLIC = "https://agent--dash.example.test"
 
@@ -24,7 +24,7 @@ def agent(monkeypatch):
     proxy under several names, with ``HERMES_DASHBOARD_PUBLIC_URL`` naming one of them."""
     clear_providers()
     register_provider(StubAuthProvider())
-    monkeypatch.setattr("hermes_cli.config.load_config", dict)
+    monkeypatch.setattr("aither_cli.config.load_config", dict)
     monkeypatch.setenv("HERMES_DASHBOARD_PUBLIC_URL", PUBLIC)
     for name, value in {"bound_host": "0.0.0.0", "bound_port": 9119, "auth_required": True}.items():
         monkeypatch.setattr(web_server.app.state, name, value, raising=False)

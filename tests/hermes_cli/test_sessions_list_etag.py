@@ -25,7 +25,7 @@ class TestSessionsListEtag:
 
         import hermes_state
         from hermes_constants import get_hermes_home
-        from hermes_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
+        from aither_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
 
         self.home = get_hermes_home()
         monkeypatch.setattr(hermes_state, "DEFAULT_DB_PATH", self.home / "state.db")
@@ -141,7 +141,7 @@ class TestSessionsListEtag:
         assert weak.status_code == 304
 
     def test_volatile_is_active_flip_rotates_the_etag(self, monkeypatch):
-        from hermes_cli.web_routers import sessions as sessions_router
+        from aither_cli.web_routers import sessions as sessions_router
 
         self._seed("s-etag-active")
         clock = [time.time()]

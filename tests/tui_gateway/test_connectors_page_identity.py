@@ -1,7 +1,7 @@
 """The desktop Connectors page, the CLI and the agent tool, and the guest identity behind hosted connectors.
 
 Contracts, for a user with no Nous identity (the fake account service in
-``tests.hermes_cli.anon_portal``, Hermes' real RPC handlers and CLI):
+``tests.aither_cli.anon_portal``, Hermes' real RPC handlers and CLI):
 - opening the page (list, catalog, accounts) creates no identity; the catalog comes from the Portal's
   public route, asked once and without a bearer, and rules are refused rather than invented
 - ``hermes connectors list`` and the agent's ``manage_connections`` status each create exactly one
@@ -19,8 +19,8 @@ from argparse import Namespace
 import pytest
 
 import tui_gateway.server as srv
-from hermes_cli import free_tier_offer
-from tests.hermes_cli.anon_portal import install_portal
+from aither_cli import free_tier_offer
+from tests.aither_cli.anon_portal import install_portal
 from tests.waiting import wait_until
 from tools.connectors import live
 
@@ -106,7 +106,7 @@ def test_opening_the_page_creates_no_identity_and_reads_the_public_catalog(porta
 
 @pytest.mark.parametrize("entry", ["cli", "agent"])
 def test_explicit_lists_still_create_one_identity_and_list_from_the_gateway(portal, gateway, entry):
-    from hermes_cli.connectors_cmd import cmd_connectors
+    from aither_cli.connectors_cmd import cmd_connectors
     from tools.connectors.gateway.config import connectors_available
     from tools.connectors.tool import manage_connections
 

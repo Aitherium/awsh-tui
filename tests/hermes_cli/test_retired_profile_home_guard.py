@@ -21,8 +21,8 @@ from unittest.mock import patch
 
 import pytest
 
-from hermes_cli import profiles, profiles_initialization
-from hermes_cli.backup import run_import
+from aither_cli import profiles, profiles_initialization
+from aither_cli.backup import run_import
 from hermes_constants import (
     TOMBSTONE_DELETED, TOMBSTONE_INCOMPLETE, mark_named_profile_deleted, named_profile_is_deleted, profile_tombstone_path,
     restoring_profile_homes,
@@ -41,8 +41,8 @@ def root(tmp_path, monkeypatch):
 
 
 def _retire(name: str, move: str) -> Path:
-    with patch("hermes_cli.profiles._cleanup_gateway_service"), patch("hermes_cli.profiles._stop_profile_backends"), \
-         patch("hermes_cli.profiles.check_alias_collision", return_value="skip"):
+    with patch("aither_cli.profiles._cleanup_gateway_service"), patch("aither_cli.profiles._stop_profile_backends"), \
+         patch("aither_cli.profiles.check_alias_collision", return_value="skip"):
         home = profiles.create_profile(name, no_alias=True, no_skills=True)
         if move == "delete":
             profiles.delete_profile(name, yes=True)
@@ -128,7 +128,7 @@ def test_the_refusal_names_the_command_that_brings_the_name_back(root):
 @pytest.mark.parametrize("move", MOVES)
 def test_create_brings_a_retired_name_back(root, move):
     home = _retire("worker", move)
-    with patch("hermes_cli.profiles.check_alias_collision", return_value="skip"):
+    with patch("aither_cli.profiles.check_alias_collision", return_value="skip"):
         assert profiles.create_profile("worker", no_alias=True, no_skills=True) == home
     assert not named_profile_is_deleted(home)
     (home / "cache" / "x").mkdir(parents=True)  # a live profile's writers are untouched
@@ -172,8 +172,8 @@ def _backup(tmp_path, files):
 
 
 def _import(backup, monkeypatch, **flags):
-    import hermes_cli.gateway as gateway_mod
-    import hermes_cli.gateway_setup_service as service_setup
+    import aither_cli.gateway as gateway_mod
+    import aither_cli.gateway_setup_service as service_setup
     monkeypatch.setattr(service_setup, "ensure_gateway_service", lambda **kw: False)
     monkeypatch.setattr(gateway_mod, "_is_service_running", lambda: False)
     return run_import(Namespace(zipfile=str(backup), force=True, **flags))
@@ -181,15 +181,15 @@ def _import(backup, monkeypatch, **flags):
 
 def test_a_rename_onto_a_retired_name_makes_it_live(root):
     _retire("after", "delete")
-    with patch("hermes_cli.profiles._cleanup_gateway_service"), patch("hermes_cli.profiles._stop_profile_backends"), \
-         patch("hermes_cli.profiles.check_alias_collision", return_value="skip"):
+    with patch("aither_cli.profiles._cleanup_gateway_service"), patch("aither_cli.profiles._stop_profile_backends"), \
+         patch("aither_cli.profiles.check_alias_collision", return_value="skip"):
         profiles.create_profile("before", no_alias=True, no_skills=True)
         new = profiles.rename_profile("before", "after")
     assert profiles.profile_exists("after") and not named_profile_is_deleted(new)
 
 
 def test_distribution_install_brings_a_deleted_name_back(root, tmp_path):
-    from hermes_cli.profile_distribution import DistributionManifest, install_distribution, write_manifest
+    from aither_cli.profile_distribution import DistributionManifest, install_distribution, write_manifest
     home = _retire("worker", "delete")
     staged = tmp_path / "staged"
     staged.mkdir()
@@ -229,7 +229,7 @@ def test_a_writer_thread_during_a_restore_is_still_refused(root):
 
 def test_an_existing_home_still_gets_eexist_from_an_exist_ok_mkdir(root):
     """An unfinished delete keeps its home and its record; the owner reservation re-mkdirs it exist_ok."""
-    with patch("hermes_cli.profiles.check_alias_collision", return_value="skip"):
+    with patch("aither_cli.profiles.check_alias_collision", return_value="skip"):
         home = profiles.create_profile("worker", no_alias=True, no_skills=True)
     mark_named_profile_deleted(home, incomplete=True)
     home.mkdir(parents=True, exist_ok=True)
@@ -290,8 +290,8 @@ def test_a_rename_that_loses_its_source_to_a_racing_delete_keeps_the_record(root
         src.rename(dst)  # the source is gone: FileNotFoundError
 
     monkeypatch.setattr(profiles, "_maybe_register_gateway_service", lambda name: None)
-    with patch("hermes_cli.profiles._cleanup_gateway_service"), patch("hermes_cli.profiles._stop_profile_backends"), \
-         patch("hermes_cli.profiles.check_alias_collision", return_value="skip"):
+    with patch("aither_cli.profiles._cleanup_gateway_service"), patch("aither_cli.profiles._stop_profile_backends"), \
+         patch("aither_cli.profiles.check_alias_collision", return_value="skip"):
         home = profiles.create_profile("worker", no_alias=True, no_skills=True)
         monkeypatch.setattr(profiles_initialization, "publish_staging", delete_lands_first)
         with pytest.raises(FileNotFoundError):
@@ -315,8 +315,8 @@ def test_a_create_racing_the_rename_before_its_move_never_replaces_the_home(root
             refused.append((src / "memories" / "MEMORY.md").read_text(encoding="utf-8"))
         real(src, dst, exists_error)
 
-    with patch("hermes_cli.profiles._cleanup_gateway_service"), patch("hermes_cli.profiles._stop_profile_backends"), \
-         patch("hermes_cli.profiles.check_alias_collision", return_value="skip"):
+    with patch("aither_cli.profiles._cleanup_gateway_service"), patch("aither_cli.profiles._stop_profile_backends"), \
+         patch("aither_cli.profiles.check_alias_collision", return_value="skip"):
         home = profiles.create_profile("worker", no_alias=True, no_skills=True)
         for marker in ("config.yaml", ".env", "SOUL.md", "profile.yaml", "auth.json", "state.db"):
             (home / marker).unlink(missing_ok=True)  # only memories: create would replace a settled shell
@@ -338,8 +338,8 @@ def test_a_create_racing_the_rename_after_its_move_keeps_the_new_profile(root, m
         if dst.name == "worker-renamed":
             profiles.create_profile("worker", no_alias=True, no_skills=True)
 
-    with patch("hermes_cli.profiles._cleanup_gateway_service"), patch("hermes_cli.profiles._stop_profile_backends"), \
-         patch("hermes_cli.profiles.check_alias_collision", return_value="skip"):
+    with patch("aither_cli.profiles._cleanup_gateway_service"), patch("aither_cli.profiles._stop_profile_backends"), \
+         patch("aither_cli.profiles.check_alias_collision", return_value="skip"):
         home = profiles.create_profile("worker", no_alias=True, no_skills=True)
         monkeypatch.setattr(profiles_initialization, "publish_staging", move_then_create)
         profiles.rename_profile("worker", "worker-renamed")
@@ -364,8 +364,8 @@ def test_a_delete_racing_the_rename_after_its_move_keeps_its_unfinished_record(r
             (again / "memories" / "MEMORY.md").write_text("keep\n", encoding="utf-8")
             seen["home"] = again
 
-    with patch("hermes_cli.profiles._cleanup_gateway_service"), patch("hermes_cli.profiles._stop_profile_backends"), \
-         patch("hermes_cli.profiles.check_alias_collision", return_value="skip"):
+    with patch("aither_cli.profiles._cleanup_gateway_service"), patch("aither_cli.profiles._stop_profile_backends"), \
+         patch("aither_cli.profiles.check_alias_collision", return_value="skip"):
         profiles.create_profile("worker", no_alias=True, no_skills=True)
         monkeypatch.setattr(profiles_initialization, "publish_staging", move_create_half_delete)
         profiles.rename_profile("worker", "worker-renamed")
@@ -378,8 +378,8 @@ def test_a_delete_racing_the_rename_after_its_move_keeps_its_unfinished_record(r
 def test_a_home_rebuilt_under_a_renamed_away_name_is_never_replaced_by_create(root):
     """A writer the guard does not cover rebuilds the renamed-away home after the move: create names it
     as an unfinished delete instead of replacing it, and leaves its files."""
-    with patch("hermes_cli.profiles._cleanup_gateway_service"), patch("hermes_cli.profiles._stop_profile_backends"), \
-         patch("hermes_cli.profiles.check_alias_collision", return_value="skip"):
+    with patch("aither_cli.profiles._cleanup_gateway_service"), patch("aither_cli.profiles._stop_profile_backends"), \
+         patch("aither_cli.profiles.check_alias_collision", return_value="skip"):
         home = profiles.create_profile("worker", no_alias=True, no_skills=True)
         profiles.rename_profile("worker", "worker-renamed")
         with restoring_profile_homes():  # stands in for an uncovered writer
@@ -394,7 +394,7 @@ def test_a_restored_record_never_retires_a_profile_live_here(root, tmp_path, mon
     """A backup taken after a rename or delete carries the old name's record; restoring it after that name
     was created again here keeps the new profile live. A record for a name not live here still restores,
     even when the archive restores that profile's files first."""
-    with patch("hermes_cli.profiles.check_alias_collision", return_value="skip"):
+    with patch("aither_cli.profiles.check_alias_collision", return_value="skip"):
         home = profiles.create_profile("worker", no_alias=True, no_skills=True)
     _import(_backup(tmp_path, {"config.yaml": "model: {}\n", "profiles/./.deleted/worker": "deleted\n",
                                "profiles/gone/config.yaml": "model: {}\n", "profiles/.deleted/gone": "deleted\n"}),
@@ -416,7 +416,7 @@ def _damaged_record_backup(tmp_path, name):
 def test_a_damaged_record_of_a_profile_live_here_does_not_block_the_restore(root, tmp_path, monkeypatch):
     """The integrity pre-flight checks what the restore restores: a damaged record the restore would skip,
     for a profile live here, does not refuse the backup."""
-    with patch("hermes_cli.profiles.check_alias_collision", return_value="skip"):
+    with patch("aither_cli.profiles.check_alias_collision", return_value="skip"):
         home = profiles.create_profile("worker", no_alias=True, no_skills=True)
     assert _import(_damaged_record_backup(tmp_path, "worker"), monkeypatch) != 1
     assert profiles.profile_exists("worker") and not named_profile_is_deleted(home)
@@ -425,8 +425,8 @@ def test_a_damaged_record_of_a_profile_live_here_does_not_block_the_restore(root
 def test_a_record_the_pre_flight_skipped_is_never_restored(root, tmp_path, monkeypatch):
     """A delete lands between the pre-flight and the restore: the restore still skips the record the
     pre-flight did not check, instead of reaching it after other writes."""
-    import hermes_cli.backup as backup_impl
-    with patch("hermes_cli.profiles.check_alias_collision", return_value="skip"):
+    import aither_cli.backup as backup_impl
+    with patch("aither_cli.profiles.check_alias_collision", return_value="skip"):
         home = profiles.create_profile("worker", no_alias=True, no_skills=True)
     real = backup_impl._import_members
 
@@ -452,7 +452,7 @@ def test_the_steps_after_a_restore_are_still_guarded(root, tmp_path, monkeypatch
     reaches a retired home the backup never targeted is refused."""
     home = _retire("worker", "delete")
     errors = []
-    monkeypatch.setattr("hermes_cli.backup._revive_gateway_after_import",
+    monkeypatch.setattr("aither_cli.backup._revive_gateway_after_import",
                         lambda root_: _try(lambda: (home / "logs").mkdir(parents=True), errors))
     _import(_backup(tmp_path, {"config.yaml": "model: {}\n"}), monkeypatch)
     assert errors and not home.exists()

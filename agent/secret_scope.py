@@ -17,12 +17,12 @@ from contextvars import ContextVar, Token
 from pathlib import Path
 from typing import Callable, Dict, Mapping, Optional, Tuple
 
-from hermes_cli import profile_env
+from aither_cli import profile_env
 # Kept importable from here: old updaters load load_env_file and _is_global_env after the checkout swap
 # (tests/compat/old_updater_surface.json), and catalog plugins import all three
 # (scripts/ci/catalog_core_imports/).
-from hermes_cli.profile_env import invalidate_env_file_cache, load_env_file
-from hermes_cli.profile_env import is_global_env as _is_global_env
+from aither_cli.profile_env import invalidate_env_file_cache, load_env_file
+from aither_cli.profile_env import is_global_env as _is_global_env
 
 
 # Process-global (describes the deployment mode, not a per-task value): set once
@@ -279,7 +279,7 @@ def get_secret(name: str, default: Optional[str] = None) -> Optional[str]:
 def secret_source_label(name: str) -> str:
     """``" (from Bitwarden)"``-style suffix naming the external secret source (a secret-source plugin)
     that supplied env var *name*; ``""`` for ``.env`` / shell values. Public for plugins' status lines."""
-    from hermes_cli.env_loader import format_secret_source_suffix
+    from aither_cli.env_loader import format_secret_source_suffix
 
     return format_secret_source_suffix(name)
 
@@ -331,7 +331,7 @@ def build_profile_secret_scope(hermes_home: Path, *, process_home: Optional[bool
     secrets = {k: v for k, v in secrets.items() if not is_launch_only_env_key(k)}
     dotenv = dict(secrets)
     try:
-        from hermes_cli.env_loader import get_secret_source_values
+        from aither_cli.env_loader import get_secret_source_values
         external_secrets = get_secret_source_values(Path(hermes_home))
     except Exception:
         external_secrets = {}
@@ -350,7 +350,7 @@ def build_profile_secret_scope(hermes_home: Path, *, process_home: Optional[bool
     # managed-vs-user collision (#111187 review). Every multiplex-authoritative scope — gateway
     # turn, routed cron fire, external worker — is built here, so managed authority is composed
     # once, not restored by each consumer.
-    from hermes_cli.managed_scope import load_managed_env  # fail-open: {} when no managed scope
+    from aither_cli.managed_scope import load_managed_env  # fail-open: {} when no managed scope
 
     managed = {k: v for k, v in load_managed_env().items() if not profile_env.is_global_env(k)}
     secrets.update(managed)
@@ -378,7 +378,7 @@ def _expand_dotenv_templates(secrets: dict[str, str], hermes_home: Path, raw: di
     templated = {k: v for k, v in raw.items() if "${" in v and secrets.get(k) == v}
     if not templated:
         return
-    from hermes_cli.env_loader import resolve_home_dotenv
+    from aither_cli.env_loader import resolve_home_dotenv
     owned = _owns(hermes_home, process_home)
     # A process-global key is read from os.environ, where the dotenv load expanded it against the live env: with
     # a template env it keeps that expansion, and a later line naming it sees it (a value config.yaml bridged over

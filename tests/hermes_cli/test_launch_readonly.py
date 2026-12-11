@@ -20,8 +20,8 @@ def test_resume_and_exit_read_without_writing(tmp_path, populated):
 from pathlib import Path
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_messages, seed_session
-from hermes_cli.main import _resolve_last_session, _resolve_session_by_name_or_id
-from hermes_cli.main_tui_launch import _print_tui_exit_summary
+from aither_cli.main import _resolve_last_session, _resolve_session_by_name_or_id
+from aither_cli.main_tui_launch import _print_tui_exit_summary
 import os
 path = Path(os.environ['HERMES_HOME']) / 'state.db'
 populated = POPULATED
@@ -31,17 +31,17 @@ if populated:
         seed_messages(store, 'reader-fixture', {'role': 'user', 'content': 'hello'})
         store.sessions.set_title('reader-fixture', 'Reader fixture')
 before = path.read_bytes() if path.exists() else None
-from hermes_cli.terminal_breadcrumbs import write_breadcrumb, resolve_breadcrumb_session
+from aither_cli.terminal_breadcrumbs import write_breadcrumb, resolve_breadcrumb_session
 os.environ['TMUX_PANE'] = 'reader-fixture'
 write_breadcrumb('reader-fixture')
 assert resolve_breadcrumb_session() == ('reader-fixture' if populated else None)
 assert _resolve_last_session(source='tui') == ('reader-fixture' if populated else None)
 assert _resolve_session_by_name_or_id('reader-fixture') == ('reader-fixture' if populated else None)
 _print_tui_exit_summary('reader-fixture')
-from hermes_cli.main_agent_cmds import cmd_insights
+from aither_cli.main_agent_cmds import cmd_insights
 from types import SimpleNamespace
 cmd_insights(SimpleNamespace(days=30, source='tui'))
-from hermes_cli.cli_info_mixin import CLIInfoMixin
+from aither_cli.cli_info_mixin import CLIInfoMixin
 CLIInfoMixin._show_insights(object(), '/insights --days 30 --source tui')
 after = path.read_bytes() if path.exists() else None
 assert after == before, 'launch reader created or mutated state.db'

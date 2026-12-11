@@ -169,7 +169,7 @@ class PlatformEntry:
     # the dashboard reads the port actually bound from runtime status instead. () = binds no port.
     listen_port: tuple = ()
     # --- dashboard ---
-    # Channels-page card metadata (hermes_cli/web_server_messaging.py, Desktop + web dashboard).
+    # Channels-page card metadata (aither_cli/web_server_messaging.py, Desktop + web dashboard).
     # Every field defaults to "not declared": the card then falls back to ``label`` / ``install_hint``
     # / ``required_env`` + prefix-discovered env vars.
     dashboard_label: str = ""  # card title when it differs from ``label`` (status/CLI keep ``label``)
@@ -189,7 +189,7 @@ class PlatformEntry:
     # importable and may set token / home channel / reply mode or force-disable.
     env_overrides: tuple = ()
     # Env names whose presence drives that enable, cited by the explicit-disable WARNING and used by
-    # ``hermes_cli.profile_channels`` as the platform's credential set; () = none declared.
+    # ``aither_cli.profile_channels`` as the platform's credential set; () = none declared.
     env_enable_credentials: tuple = ()
     # False: the credential is not a single-owner bot identity (a push relay install key: every
     # profile's adapter delivers with it independently). ``create_adapter`` stamps it on the adapter
@@ -363,7 +363,7 @@ class PlatformRegistry:
             event = self._inflight.get(scoped_key)
             load_key = scoped_key
             if event is None and name not in entries and self._loading.get():
-                from hermes_cli.plugins_loader import in_plugin_load_worker
+                from aither_cli.plugins_loader import in_plugin_load_worker
                 if in_plugin_load_worker():
                     return  # on a deadline worker: never block on a sibling load the parent may hold the lock for; caller sees it unloaded
             if event is None and name not in entries:
@@ -601,7 +601,7 @@ class PlatformRegistry:
                 return False
         deps_ok = _probe(entry.check_fn, "Platform '%s' check_fn raised: %s")
         if not deps_ok:
-            from hermes_cli.plugins_loader import adopt_published_dependencies
+            from aither_cli.plugins_loader import adopt_published_dependencies
             if adopt_published_dependencies():
                 # The plugin's dependencies were published after this process booted (a gateway-start or
                 # mid-run install): its adapter can be built now, without a restart.

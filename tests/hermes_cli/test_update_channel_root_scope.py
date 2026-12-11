@@ -68,7 +68,7 @@ def isolated_profile_env(tmp_path, monkeypatch):
 @pytest.fixture
 def official_checkout(tmp_path, isolated_profile_env, monkeypatch):
     """Real official-origin git repo at commit 2 (ahead of v0.23.6 at commit 1, 1 behind origin/main at commit 3)."""
-    from hermes_cli import github_api, source_releases
+    from aither_cli import github_api, source_releases
 
     repo = tmp_path / "hermes-agent"
     repo.mkdir()
@@ -96,7 +96,7 @@ def official_checkout(tmp_path, isolated_profile_env, monkeypatch):
     git("reset", "--hard", installed_sha)
     git("remote", "add", "origin", _OFFICIAL_URL)
 
-    from hermes_cli import source_check
+    from aither_cli import source_check
 
     real_remote_git_run = source_check.remote_git_run
 
@@ -181,7 +181,7 @@ def official_checkout(tmp_path, isolated_profile_env, monkeypatch):
 
 
 def _install_config(repo: Path, channel: str) -> dict:
-    from hermes_cli.update_channel import install_id
+    from aither_cli.update_channel import install_id
 
     return {"update": {"installs": {install_id(repo): {"path": str(repo), "channel": channel}}}}
 
@@ -190,11 +190,11 @@ def _rest_client(repo: Path, root: Path, worker: Path, monkeypatch):
     from fastapi import FastAPI
     from starlette.testclient import TestClient
 
-    from hermes_cli import web_server_profiles
-    from hermes_cli.web_routers import actions
+    from aither_cli import web_server_profiles
+    from aither_cli.web_routers import actions
 
     monkeypatch.setenv("HERMES_HOME", str(root))
-    monkeypatch.setattr("hermes_cli.config.get_project_root", lambda: repo)
+    monkeypatch.setattr("aither_cli.config.get_project_root", lambda: repo)
     monkeypatch.setattr(actions, "_server_path", lambda name: repo)
     monkeypatch.setattr(actions, "_dashboard_local_update_managed_externally", lambda: False)
     monkeypatch.setattr(actions, "detect_install_method", lambda _root: "git")
@@ -213,8 +213,8 @@ def _rest_client(repo: Path, root: Path, worker: Path, monkeypatch):
 
 
 def test_named_profile_source_check_and_rest_invalidate_poisoned_stable_cache(official_checkout, monkeypatch):
-    from hermes_cli.source_check import check_for_updates
-    from hermes_cli.update_channel import install_id
+    from aither_cli.source_check import check_for_updates
+    from aither_cli.update_channel import install_id
 
     env = official_checkout
     sha16 = install_id(env.repo)
@@ -258,8 +258,8 @@ def test_named_profile_source_check_and_rest_invalidate_poisoned_stable_cache(of
 
 
 def test_root_channel_beats_conflicting_profile_record_across_check_and_cli(official_checkout, monkeypatch):
-    from hermes_cli import update_cmd, update_cmd_check
-    from hermes_cli.source_check import check_for_updates
+    from aither_cli import update_cmd, update_cmd_check
+    from aither_cli.source_check import check_for_updates
 
     env = official_checkout
     _write_yaml(env.root / "config.yaml", _install_config(env.repo, "main"))
@@ -294,8 +294,8 @@ def test_root_channel_beats_conflicting_profile_record_across_check_and_cli(offi
 
 
 def test_set_install_channel_and_adopt_retired_channel_write_only_root_config(official_checkout, monkeypatch):
-    from hermes_cli import update_channel
-    from hermes_cli.update_channel import adopt_retired_channel, install_id, set_install_channel
+    from aither_cli import update_channel
+    from aither_cli.update_channel import adopt_retired_channel, install_id, set_install_channel
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     env = official_checkout
@@ -348,7 +348,7 @@ def test_set_install_channel_and_adopt_retired_channel_write_only_root_config(of
 
 
 def test_symlinked_profile_dir_resolves_parent_root_channel(official_checkout, tmp_path):
-    from hermes_cli.source_check import check_for_updates
+    from aither_cli.source_check import check_for_updates
 
     env = official_checkout
     external = tmp_path / "external_profile_target"
@@ -364,16 +364,16 @@ def test_symlinked_profile_dir_resolves_parent_root_channel(official_checkout, t
 
 
 def test_malformed_root_config_fails_closed_and_banner_omits_false_channel(official_checkout, monkeypatch, capsys):
-    from hermes_cli import banner, update_cmd
-    from hermes_cli.doctor_config import _check_channel_record_hygiene
-    from hermes_cli.observability import shared_metrics_install
-    from hermes_cli.source_check import check_for_updates
+    from aither_cli import banner, update_cmd
+    from aither_cli.doctor_config import _check_channel_record_hygiene
+    from aither_cli.observability import shared_metrics_install
+    from aither_cli.source_check import check_for_updates
 
     env = official_checkout
     (env.root / "config.yaml").write_text("update: [broken\n", encoding="utf-8")
     _write_yaml(env.worker / "config.yaml", _install_config(env.repo, "main"))
 
-    monkeypatch.setattr("hermes_cli.config.get_project_root", lambda: env.repo)
+    monkeypatch.setattr("aither_cli.config.get_project_root", lambda: env.repo)
     monkeypatch.setattr(update_cmd._m(), "PROJECT_ROOT", env.repo)
     monkeypatch.setattr(shared_metrics_install, "_project_root", lambda: env.repo)
 
@@ -400,10 +400,10 @@ def test_malformed_root_config_fails_closed_and_banner_omits_false_channel(offic
 def test_root_config_outage_only_drops_the_channel_from_display_reads(official_checkout, monkeypatch, capsys):
     """Remote Config can serve a named profile while the root has no login. The outage is a
     SystemExit, so the banner, metrics and doctor root reads must catch it by name."""
-    from hermes_cli import banner, update_channel
-    from hermes_cli.config_backend import ConfigBackendUnavailable
-    from hermes_cli.doctor_config import _check_channel_record_hygiene
-    from hermes_cli.observability import shared_metrics_install
+    from aither_cli import banner, update_channel
+    from aither_cli.config_backend import ConfigBackendUnavailable
+    from aither_cli.doctor_config import _check_channel_record_hygiene
+    from aither_cli.observability import shared_metrics_install
 
     env = official_checkout
 
@@ -411,7 +411,7 @@ def test_root_config_outage_only_drops_the_channel_from_display_reads(official_c
         raise ConfigBackendUnavailable("Remote Config: no Nous access token for the root (auth.json)")
 
     monkeypatch.setattr(update_channel, "read_channel_config", outage)
-    monkeypatch.setattr("hermes_cli.config.get_project_root", lambda: env.repo)
+    monkeypatch.setattr("aither_cli.config.get_project_root", lambda: env.repo)
     monkeypatch.setattr(shared_metrics_install, "_project_root", lambda: env.repo)
 
     label = banner.format_banner_version_label()
@@ -424,14 +424,14 @@ def test_root_config_outage_only_drops_the_channel_from_display_reads(official_c
 def test_banner_reads_no_channel_while_user_config_is_ignored(official_checkout, monkeypatch):
     """--ignore-user-config / --safe-mode read no config.yaml, and refuse `hermes update`, so the
     banner names no track rather than reading the root or guessing the default."""
-    from hermes_cli import banner, update_channel
+    from aither_cli import banner, update_channel
 
     env = official_checkout
     reads = []
     monkeypatch.setenv("HERMES_IGNORE_USER_CONFIG", "1")
     monkeypatch.setattr(update_channel, "read_channel_config",
                         lambda home=None: reads.append(home) or _install_config(env.repo, "main"))
-    monkeypatch.setattr("hermes_cli.config.get_project_root", lambda: env.repo)
+    monkeypatch.setattr("aither_cli.config.get_project_root", lambda: env.repo)
 
     label = banner.format_banner_version_label()
     assert "·" not in label and reads == []
@@ -440,8 +440,8 @@ def test_banner_reads_no_channel_while_user_config_is_ignored(official_checkout,
 def test_root_config_outage_leaves_update_status_reports_unknown(official_checkout, monkeypatch, capsys):
     """`hermes --version` / `/version` and the REST check report no status on a root outage:
     the version lines still print, and REST answers its normal `behind: null` payload."""
-    from hermes_cli import _startup_fast, update_channel
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from aither_cli import _startup_fast, update_channel
+    from aither_cli.config_backend import ConfigBackendUnavailable
 
     env = official_checkout
 
@@ -464,8 +464,8 @@ def test_root_config_outage_leaves_update_status_reports_unknown(official_checko
 def test_metrics_never_fetch_another_profiles_remote_root_config(official_checkout, monkeypatch):
     """Without config files the root's config is a network fetch, and the snapshot runs under the
     metrics session lock: a named profile reports `unknown`; the root reads its own loaded config."""
-    from hermes_cli import config_backend, update_channel
-    from hermes_cli.observability import shared_metrics_install
+    from aither_cli import config_backend, update_channel
+    from aither_cli.observability import shared_metrics_install
 
     env = official_checkout
     reads = []
@@ -489,14 +489,14 @@ def test_metrics_never_fetch_another_profiles_remote_root_config(official_checko
 
 
 def test_banner_and_shared_metrics_read_root_channel_from_named_profile(official_checkout, monkeypatch):
-    from hermes_cli import banner
-    from hermes_cli.observability import shared_metrics_install
+    from aither_cli import banner
+    from aither_cli.observability import shared_metrics_install
 
     env = official_checkout
     _write_yaml(env.root / "config.yaml", _install_config(env.repo, "main"))
     _write_yaml(env.worker / "config.yaml", _install_config(env.repo, "stable"))
 
-    monkeypatch.setattr("hermes_cli.config.get_project_root", lambda: env.repo)
+    monkeypatch.setattr("aither_cli.config.get_project_root", lambda: env.repo)
     monkeypatch.setattr(banner, "get_git_banner_state",
                         lambda: {"upstream": "abc1234", "local": "abc1234", "ahead": 0})
     monkeypatch.setattr(shared_metrics_install, "_project_root", lambda: env.repo)
@@ -516,9 +516,9 @@ def test_banner_and_shared_metrics_read_root_channel_from_named_profile(official
 
 
 def test_doctor_checks_root_records_and_warns_on_ignored_profile_installs(official_checkout, monkeypatch, capsys):
-    from hermes_cli import update_channel
-    from hermes_cli.doctor_config import _check_channel_record_hygiene
-    from hermes_cli.update_channel import install_id
+    from aither_cli import update_channel
+    from aither_cli.doctor_config import _check_channel_record_hygiene
+    from aither_cli.update_channel import install_id
 
     env = official_checkout
     monkeypatch.setattr(update_channel, "install_root", lambda: env.repo)  # doctor runs from env.repo
@@ -557,8 +557,8 @@ def test_doctor_checks_root_records_and_warns_on_ignored_profile_installs(offici
 def test_doctor_offers_set_channel_only_for_the_running_checkout(official_checkout, tmp_path, monkeypatch, capsys):
     """A profile record for another checkout must not suggest a bare command: run here, it
     would set THIS checkout's channel."""
-    from hermes_cli import update_channel
-    from hermes_cli.doctor_config import _check_channel_record_hygiene
+    from aither_cli import update_channel
+    from aither_cli.doctor_config import _check_channel_record_hygiene
 
     env = official_checkout
     other = tmp_path / "other-checkout"
@@ -588,8 +588,8 @@ def test_doctor_offers_set_channel_only_for_the_running_checkout(official_checko
 def test_ignored_profile_record_warns_without_changing_doctors_exit_status(official_checkout, monkeypatch, capsys):
     """Clones made before channels moved to the root copied its records verbatim, so most hits are
     harmless duplicates: they warn, and add no issue (doctor exits 1 on any issue)."""
-    from hermes_cli import doctor, update_channel
-    from hermes_cli.doctor_config import _check_config_drift
+    from aither_cli import doctor, update_channel
+    from aither_cli.doctor_config import _check_config_drift
 
     env = official_checkout
     monkeypatch.setattr(update_channel, "install_root", lambda: env.repo)
@@ -609,8 +609,8 @@ def test_ignored_profile_record_warns_without_changing_doctors_exit_status(offic
 def test_doctor_never_calls_root_records_reached_through_a_profile_symlink_ignored(official_checkout, monkeypatch, capsys):
     """A profile config.yaml linked to the root's holds the authoritative records: removing them
     "from the profile" would drop the root's channel."""
-    from hermes_cli import update_channel
-    from hermes_cli.doctor_config import _check_channel_record_hygiene
+    from aither_cli import update_channel
+    from aither_cli.doctor_config import _check_channel_record_hygiene
 
     env = official_checkout
     monkeypatch.setattr(update_channel, "install_root", lambda: env.repo)
@@ -625,8 +625,8 @@ def test_doctor_never_calls_root_records_reached_through_a_profile_symlink_ignor
 def test_doctor_skips_ignored_record_advice_without_local_config_files(official_checkout, monkeypatch, capsys):
     """Remote Config serves an effective document: a record there may be inherited, and the
     profile config.yaml the advice names is a file that backend never reads."""
-    from hermes_cli import config_backend, update_channel
-    from hermes_cli.doctor_config import _check_channel_record_hygiene
+    from aither_cli import config_backend, update_channel
+    from aither_cli.doctor_config import _check_channel_record_hygiene
 
     env = official_checkout
     monkeypatch.setattr(update_channel, "install_root", lambda: env.repo)
@@ -638,8 +638,8 @@ def test_doctor_skips_ignored_record_advice_without_local_config_files(official_
 
 
 def test_profile_clone_and_clone_all_strip_update_installs(isolated_profile_env, tmp_path, monkeypatch):
-    from hermes_cli.profiles import create_profile
-    from hermes_cli.update_channel import install_id
+    from aither_cli.profiles import create_profile
+    from aither_cli.update_channel import install_id
 
     env = isolated_profile_env
     repo = tmp_path / "install"
@@ -672,7 +672,7 @@ def test_profile_clone_and_clone_all_strip_update_installs(isolated_profile_env,
 
 
 def test_standalone_custom_hermes_home_keeps_its_own_config(official_checkout, tmp_path, monkeypatch):
-    from hermes_cli.update_channel import install_id, set_install_channel
+    from aither_cli.update_channel import install_id, set_install_channel
 
     env = official_checkout
     standalone = tmp_path / "standalone_home"
@@ -688,7 +688,7 @@ def test_standalone_custom_hermes_home_keeps_its_own_config(official_checkout, t
 
 
 def test_passive_opt_out_skips_root_config_read_even_if_root_is_malformed(official_checkout):
-    from hermes_cli.source_check import check_for_updates
+    from aither_cli.source_check import check_for_updates
 
     env = official_checkout
     (env.root / "config.yaml").write_text("update: [broken\n", encoding="utf-8")

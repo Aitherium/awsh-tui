@@ -17,7 +17,7 @@ def _install_plugin(home, name, *, needs, lazy=False):
 
 
 def _setup(monkeypatch):
-    from hermes_cli.plugins import discover_plugins
+    from aither_cli.plugins import discover_plugins
     from hermes_constants import get_hermes_home
     from run_agent import AIAgent
 
@@ -80,7 +80,7 @@ def test_a_plugin_that_loads_but_imports_its_dependency_lazily_is_named_too(monk
     """The reporter's provider registered its tools and failed only when they ran ("not
     initialized"): a plugin importing its dependency inside a tool loads fine, so a notice
     keyed on failed loads never fired for it."""
-    from hermes_cli.plugins import discover_plugins
+    from aither_cli.plugins import discover_plugins
     from hermes_constants import get_hermes_home
 
     build, said = _setup(monkeypatch)
@@ -103,7 +103,7 @@ def test_a_dependency_adopted_after_an_unattended_turn_is_not_reported_missing(m
     for a repair and restart."""
     import importlib
 
-    from hermes_cli.plugins import discover_plugins
+    from aither_cli.plugins import discover_plugins
     from hermes_constants import get_hermes_home
 
     build, said = _setup(monkeypatch)
@@ -147,7 +147,7 @@ def test_a_dependency_an_adopted_generation_dropped_is_named_after_an_unattended
     """An unattended turn reads the plugin's dependency as installed; the process then adopts a
     generation without it (the real pm.environments_adopt.adopt). The next watched turn must name it,
     not reuse the verdict read in the previous environment."""
-    from hermes_cli.plugins import discover_plugins
+    from aither_cli.plugins import discover_plugins
     from hermes_constants import get_hermes_home
     from pm.environments import site_packages
     from pm.environments_adopt import adopt

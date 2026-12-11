@@ -8,8 +8,8 @@ from websockets.asyncio.client import connect
 from websockets.exceptions import InvalidStatus
 
 from tests.gateway.test_native_http_auth import headers
-from tests.hermes_cli.test_gateway_attach import _attach
-from tests.hermes_cli.test_gateway_tickets import (
+from tests.aither_cli.test_gateway_attach import _attach
+from tests.aither_cli.test_gateway_tickets import (
     _channel,
     _multiplexing_daemon,
     _settled,

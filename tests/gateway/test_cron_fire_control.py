@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import web_server_cron
+from aither_cli import web_server_cron
 from cron.scheduler_provider import CronScheduler
 from gateway.control_socket import GatewayControlServer
 from gateway.cron_fire import FIRE_VERB, cron_fire_verb

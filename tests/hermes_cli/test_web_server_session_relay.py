@@ -1,4 +1,4 @@
-"""Standalone serve/dashboard ``/api/ws`` relayed to the gateway (``hermes_cli.web_server_session_relay``).
+"""Standalone serve/dashboard ``/api/ws`` relayed to the gateway (``aither_cli.web_server_session_relay``).
 
 The pipe runs against a real WebSocket server standing in for the gateway's ticketed ``/api/ws``:
 frames both ways, close codes in both directions, and the named refusal when no gateway answers.
@@ -17,7 +17,7 @@ from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 from websockets.sync.server import serve
 
-from hermes_cli import web_server_session_relay as relay_mod
+from aither_cli import web_server_session_relay as relay_mod
 
 
 class _FakeGateway:
@@ -131,7 +131,7 @@ class TestGatewayLifecycle:
         keeper; a client's own socket still ensures one (``relay`` dials with the default start)."""
         import asyncio
 
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli.gateway_runtime import GatewayDiscovery
         starts = []
 
         def resolve(home, settle_s=None, *, start=True):
@@ -153,8 +153,8 @@ class TestGatewayLifecycle:
         assert starts[:2] == [True, False]
 
     def test_a_discovery_only_resolve_never_ensures(self, monkeypatch, tmp_path):
-        from hermes_cli import gateway_runtime
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli import gateway_runtime
+        from aither_cli.gateway_runtime import GatewayDiscovery
         monkeypatch.setattr(relay_mod, "attach_only_reason", lambda home=None: None)
         monkeypatch.setattr(gateway_runtime, "run_elsewhere_verdict", lambda home: None)
         monkeypatch.setattr(gateway_runtime, "ensure_gateway_runtime",
@@ -194,8 +194,8 @@ class TestGatewayLifecycle:
 
     @pytest.mark.parametrize("why", ["windows_service_session", "managed_install"])
     def test_attach_only_hosts_never_start_a_gateway(self, monkeypatch, tmp_path, why):
-        from hermes_cli import gateway_runtime
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli import gateway_runtime
+        from aither_cli.gateway_runtime import GatewayDiscovery
         monkeypatch.setattr(relay_mod, "attach_only_reason", lambda home=None: why)
         monkeypatch.setattr(gateway_runtime, "run_elsewhere_verdict", lambda home: None)
         monkeypatch.setattr(gateway_runtime, "ensure_gateway_runtime",
@@ -205,8 +205,8 @@ class TestGatewayLifecycle:
         assert found.state == "absent" and found.reason_code == f"attach_only_{why}"
 
     def test_a_gateway_restarting_under_a_client_is_waited_out(self, monkeypatch, tmp_path):
-        from hermes_cli import gateway_runtime
-        from hermes_cli.gateway_runtime import GatewayDiscovery, GatewayEndpoint
+        from aither_cli import gateway_runtime
+        from aither_cli.gateway_runtime import GatewayDiscovery, GatewayEndpoint
         endpoint = GatewayEndpoint("p", "i", 1, 1, "http://127.0.0.1:1", "none", frozenset())
         verdicts = [GatewayDiscovery("draining", reason_code="shutdown"), GatewayDiscovery("starting"),
                     GatewayDiscovery("ready", endpoint)]
@@ -221,8 +221,8 @@ class TestGatewayLifecycle:
         assert relay_mod._resolve_gateway(tmp_path).reason_code == "service_masked"
 
     def test_other_hosts_ensure_with_idle_exit(self, monkeypatch, tmp_path):
-        from hermes_cli import gateway_runtime
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli import gateway_runtime
+        from aither_cli.gateway_runtime import GatewayDiscovery
         calls = []
         monkeypatch.setattr(relay_mod, "attach_only_reason", lambda home=None: None)
         monkeypatch.setattr(gateway_runtime, "run_elsewhere_verdict", lambda home: None)
@@ -232,8 +232,8 @@ class TestGatewayLifecycle:
         assert [k["idle_exit"] for k in calls] == [True] and 0 < calls[0]["timeout"] <= relay_mod._SETTLE_S
 
     def test_a_profile_run_elsewhere_is_refused_before_any_start(self, monkeypatch, tmp_path):
-        from hermes_cli import gateway_runtime
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli import gateway_runtime
+        from aither_cli.gateway_runtime import GatewayDiscovery
         elsewhere = GatewayDiscovery("inaccessible", reason_code="profile_runs_elsewhere")
         monkeypatch.setattr(gateway_runtime, "run_elsewhere_verdict", lambda home: elsewhere)
         monkeypatch.setattr(gateway_runtime, "ensure_gateway_runtime",
@@ -242,8 +242,8 @@ class TestGatewayLifecycle:
 
     def test_managed_install_is_read_from_the_dialed_home_and_its_root(self, monkeypatch, tmp_path):
         """Review finding: a profile-launched serve dialing a NixOS-managed root must only attach."""
-        from hermes_cli import gateway_runtime, gateway_runtime_attach
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli import gateway_runtime, gateway_runtime_attach
+        from aither_cli.gateway_runtime import GatewayDiscovery
         root = tmp_path / "root"
         work = root / "profiles" / "work"
         work.mkdir(parents=True)
@@ -268,8 +268,8 @@ class TestGatewayLifecycle:
     def test_the_whole_wait_is_bounded_by_one_deadline(self, monkeypatch, tmp_path):
         """Review finding: each ensure gets the time left, so a gateway that stays starting is answered
         within ``_SETTLE_S`` in total, not that plus ensure's own timeout."""
-        from hermes_cli import gateway_runtime
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli import gateway_runtime
+        from aither_cli.gateway_runtime import GatewayDiscovery
         clock = [0.0]
         timeouts = []
 
@@ -288,7 +288,7 @@ class TestGatewayLifecycle:
 
     def test_attach_only_reason_reads_the_host(self, monkeypatch):
         import hermes_constants
-        from hermes_cli import gateway_runtime_attach
+        from aither_cli import gateway_runtime_attach
         monkeypatch.setattr(gateway_runtime_attach, "windows_service_session", lambda: False)
         monkeypatch.setattr(hermes_constants, "get_managed_system", lambda home=None: None)
         assert relay_mod.attach_only_reason() is None
@@ -353,7 +353,7 @@ def test_no_gateway_refuses_the_socket_with_a_named_reason_and_runs_nothing(monk
 def test_profile_query_selects_that_profiles_home_and_an_unknown_one_is_refused(piped, monkeypatch, tmp_path):
     from fastapi import HTTPException
 
-    from hermes_cli import web_server_profiles
+    from aither_cli import web_server_profiles
     other = tmp_path / "profiles" / "work"
 
     def resolve(name):
@@ -390,7 +390,7 @@ def test_ticket_subject_follows_the_session_mutation_forward_rule(monkeypatch):
 class TestSwitch:
     @pytest.mark.real_sessions_mode
     def test_config_then_legacy(self, monkeypatch):
-        from hermes_cli import config
+        from aither_cli import config
         monkeypatch.setattr(config, "load_config", lambda: {"dashboard": {"sessions": " GATEWAY "}})
         assert relay_mod.sessions_mode() == "gateway"
         monkeypatch.setattr(config, "load_config", lambda: {"dashboard": {"sessions": "sideways"}})
@@ -401,7 +401,7 @@ class TestSwitch:
     @pytest.mark.real_sessions_mode
     def test_the_switch_is_config_only(self, monkeypatch):
         """A non-secret behaviour setting lives in config.yaml alone: no env var overrides it."""
-        from hermes_cli import config
+        from aither_cli import config
         monkeypatch.setattr(config, "load_config", lambda: {"dashboard": {"sessions": "legacy"}})
         monkeypatch.setenv("HERMES_SERVE_SESSIONS", "gateway")
         assert relay_mod.sessions_mode() == "legacy"
@@ -449,8 +449,8 @@ class TestSwitch:
     @pytest.mark.real_sessions_mode
     @pytest.mark.parametrize("error", [ValueError("bad yaml"), "backend"])
     def test_an_unreadable_config_is_legacy(self, monkeypatch, error):
-        from hermes_cli import config
-        from hermes_cli.config_backend import ConfigBackendUnavailable
+        from aither_cli import config
+        from aither_cli.config_backend import ConfigBackendUnavailable
 
         def broken():
             raise ConfigBackendUnavailable("plane unreachable") if error == "backend" else error
@@ -490,7 +490,7 @@ class TestRouteHook:
 
     @pytest.fixture
     def app(self, monkeypatch):
-        from hermes_cli import web_server as server
+        from aither_cli import web_server as server
         monkeypatch.setattr(server, "_SESSION_TOKEN", "t" * 43)
         monkeypatch.setattr(server, "_DASHBOARD_EMBEDDED_CHAT_ENABLED", True)
         monkeypatch.setattr(server.app.state, "auth_required", False, raising=False)
@@ -586,7 +586,7 @@ class TestOldShapes:
 
 
 def test_dashboard_sessions_is_a_known_config_key():
-    from hermes_cli.config import _validate_config_key
+    from aither_cli.config import _validate_config_key
     assert _validate_config_key("dashboard.sessions") == (True, None)
 
 
@@ -613,7 +613,7 @@ class TestAttachOnlyHostsKeepChatting:
 
     @pytest.fixture
     def host(self, monkeypatch):
-        from hermes_cli import gateway_runtime
+        from aither_cli import gateway_runtime
         verdict = {}
         monkeypatch.setattr(relay_mod, "_SETTLE_S", 0.0)
         monkeypatch.setattr(relay_mod, "attach_only_reason", lambda home=None: "windows_service_session")
@@ -624,7 +624,7 @@ class TestAttachOnlyHostsKeepChatting:
         return verdict
 
     def test_no_gateway_running_takes_the_in_process_path_and_says_so(self, host, tmp_path):
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli.gateway_runtime import GatewayDiscovery
         host["found"] = GatewayDiscovery("absent")
         relay, calls = relay_mod.SessionRelay(tmp_path), []
         with self._client(relay, calls).websocket_connect("/api/ws") as ws:
@@ -635,8 +635,8 @@ class TestAttachOnlyHostsKeepChatting:
         assert snap["local_sockets"] == 0  # and released once it closed
 
     def test_a_named_profiles_fallback_leaves_the_launch_homes_status_alone(self, host, tmp_path, monkeypatch):
-        from hermes_cli import web_server_profiles
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli import web_server_profiles
+        from aither_cli.gateway_runtime import GatewayDiscovery
         host["found"] = GatewayDiscovery("absent")
         monkeypatch.setattr(web_server_profiles, "_resolve_profile_dir", lambda name: tmp_path / "profiles" / name)
         relay, calls = relay_mod.SessionRelay(tmp_path), []
@@ -652,7 +652,7 @@ class TestAttachOnlyHostsKeepChatting:
         dict(state="starting"),
     ])
     def test_a_gateway_present_but_unusable_is_refused(self, host, tmp_path, found):
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli.gateway_runtime import GatewayDiscovery
         host["found"] = GatewayDiscovery(**found)
         relay, calls = relay_mod.SessionRelay(tmp_path), []
         with self._client(relay, calls).websocket_connect("/api/ws") as ws:
@@ -663,8 +663,8 @@ class TestAttachOnlyHostsKeepChatting:
     def test_an_unknown_profile_is_still_refused(self, host, tmp_path, monkeypatch):
         from fastapi import HTTPException
 
-        from hermes_cli import web_server_profiles
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli import web_server_profiles
+        from aither_cli.gateway_runtime import GatewayDiscovery
         host["found"] = GatewayDiscovery("absent")
 
         def resolve(name):
@@ -692,7 +692,7 @@ class TestAttachOnlyHostsKeepChatting:
         assert calls == [] and closed.value.code == relay_mod.CLOSE_GATEWAY_UNAVAILABLE
 
     def test_local_owner_is_only_absent_plus_an_attach_only_rule(self):
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli.gateway_runtime import GatewayDiscovery
         assert relay_mod._local_owner(GatewayDiscovery("absent", reason_code="attach_only_managed_install"))
         assert not relay_mod._local_owner(GatewayDiscovery("absent"))
         assert not relay_mod._local_owner(GatewayDiscovery("inaccessible", reason_code="attach_only_managed_install"))
@@ -706,7 +706,7 @@ class TestHostedRoomsStayWithTheGateway:
 
     @staticmethod
     def _boot(monkeypatch, *, mode: str, attach_only: str | None) -> list[str]:
-        import hermes_cli.web_server as web_server_mod
+        import aither_cli.web_server as web_server_mod
         from tui_gateway import methods_groups
         started: list[str] = []
         monkeypatch.setattr(web_server_mod, "_warm_gateway_module", lambda: None)
@@ -754,7 +754,7 @@ class TestOlderClientsPrompts:
 
     @staticmethod
     def _old_wire():
-        from hermes_cli.web_server_session_relay_prompts import OldPromptWire
+        from aither_cli.web_server_session_relay_prompts import OldPromptWire
         wire = OldPromptWire()
         wire.mark_old()
         return wire
@@ -800,7 +800,7 @@ class TestOlderClientsPrompts:
                                            "result": {"answers": {"c1": "red"}}})) == (None, None)
 
     def test_an_answer_naming_only_request_id_gets_the_canonical_fields(self):
-        from hermes_cli.web_server_session_relay_prompts import OldPromptWire
+        from aither_cli.web_server_session_relay_prompts import OldPromptWire
         wire = OldPromptWire()  # any socket: the fields come from the prompt event it saw
         assert wire.to_client(self._approval()) == self._approval()
         sent, _ = wire.to_gateway(json.dumps({"jsonrpc": "2.0", "id": 4, "method": "approval.respond", "params": {
@@ -809,7 +809,7 @@ class TestOlderClientsPrompts:
             "session_id": self.SID, "execution_generation": 7, "prompt_id": "p1", "choice": "session"}}
 
     def test_a_current_client_gets_every_frame_unchanged(self):
-        from hermes_cli.web_server_session_relay_prompts import OldPromptWire
+        from aither_cli.web_server_session_relay_prompts import OldPromptWire
         wire = OldPromptWire()
         for frame in (self._approval(), self._clarify(), self._event("clarify.settled", {"prompt_id": "c1"})):
             assert wire.to_client(frame) == frame
@@ -919,8 +919,8 @@ class TestClientDialAnswersBeforeTheClientGivesUp:
     def test_a_gateway_stuck_starting_is_refused_with_its_state_inside_the_budget(self, monkeypatch, tmp_path):
         import asyncio
 
-        from hermes_cli import gateway_runtime
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli import gateway_runtime
+        from aither_cli.gateway_runtime import GatewayDiscovery
         released = threading.Event()
         timeouts: list[float | None] = []
 
@@ -977,7 +977,7 @@ class TestClientDialAnswersBeforeTheClientGivesUp:
     def test_the_keeper_keeps_the_whole_settle_wait(self, monkeypatch, tmp_path):
         import asyncio
 
-        from hermes_cli.gateway_runtime import GatewayDiscovery
+        from aither_cli.gateway_runtime import GatewayDiscovery
         settles: list[float | None] = []
 
         def resolve(home, settle_s=None, *, start=True):
@@ -1419,7 +1419,7 @@ class TestDialDisconnectAndPipeLocking:
             await asyncio.wait_for(relay._pipe(ws, gw), 2.0)
             return ws, gw
 
-        with caplog.at_level(logging.DEBUG, logger="hermes_cli.web_server"):
+        with caplog.at_level(logging.DEBUG, logger="aither_cli.web_server"):
             ws, gw = asyncio.run(scenario())
 
         assert ws.closed == []
@@ -1602,7 +1602,7 @@ class TestDialDisconnectAndPipeLocking:
             await asyncio.wait_for(pipe, 2.0)
             return ws, gw
 
-        with caplog.at_level(logging.DEBUG, logger="hermes_cli.web_server"):
+        with caplog.at_level(logging.DEBUG, logger="aither_cli.web_server"):
             ws, gw = asyncio.run(scenario())
 
         assert reply_failed.is_set()

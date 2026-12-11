@@ -19,7 +19,7 @@ def _refresh_chain(agent, config_path, monkeypatch):
 @pytest.mark.platforms("linux", "macos")
 def test_fallback_config_refresh_respects_cooldown_until_its_real_deadline(monkeypatch):
     from agent.error_classifier import FailoverReason
-    from hermes_cli.config import atomic_config_write, get_config_path
+    from aither_cli.config import atomic_config_write, get_config_path
     from run_agent import AIAgent
 
     config_path = get_config_path()

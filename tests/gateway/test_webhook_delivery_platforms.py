@@ -30,9 +30,9 @@ def _source(platform='local'):
 def _bound(event):
     """What a plugin reads while ``event`` is the bound turn, through both public forms."""
     from gateway.session_context import clear_session_vars, set_session_vars
-    from hermes_cli.plugin_session import webhook_delivery_platforms
-    from hermes_cli.plugins import PluginManifest
-    from hermes_cli.plugins_context import PluginContext
+    from aither_cli.plugin_session import webhook_delivery_platforms
+    from aither_cli.plugins import PluginManifest
+    from aither_cli.plugins_context import PluginContext
     ctx = PluginContext(PluginManifest(name='notifier'), SimpleNamespace())
     tokens = set_session_vars(platform='local', chat_id='s', session_key='s', session_id='agent-s', turn_event=event)
     try:
@@ -119,7 +119,7 @@ async def test_each_route_s_committed_turn_names_only_its_targets(push_platform)
 def test_a_turn_no_webhook_route_started_reads_nothing():
     assert _bound(None) is None  # a context that bound only a route
     assert _bound(MessageEvent(text='typed', source=_source('telegram'))) is None
-    from hermes_cli.plugin_session import webhook_delivery_platforms
+    from aither_cli.plugin_session import webhook_delivery_platforms
     assert webhook_delivery_platforms() is None  # outside a turn
 
 
@@ -177,7 +177,7 @@ def test_a_pre_gateway_dispatch_rewrite_keeps_the_targets():
 def test_a_delegated_child_reads_nothing_of_its_parent_s_turn():
     from agent.subagents.child_run import _ChildRun
     from gateway.session_context import clear_session_vars, set_session_vars
-    from hermes_cli.plugin_session import webhook_delivery_platforms
+    from aither_cli.plugin_session import webhook_delivery_platforms
     seen = []
 
     class Child:
@@ -202,7 +202,7 @@ def test_a_delegated_child_reads_nothing_of_its_parent_s_turn():
 def test_a_detached_fork_reads_nothing_of_its_parent_s_turn(fork):
     from agent.turn_facade import bind_detached_fork_origin
     from gateway.session_context import clear_session_vars, set_session_vars
-    from hermes_cli.plugin_session import webhook_delivery_platforms
+    from aither_cli.plugin_session import webhook_delivery_platforms
     event = MessageEvent(text='x', source=_source('webhook'))
     event.set_webhook_delivery_platforms('push')
     tokens = set_session_vars(platform='webhook', chat_id='s', session_key='s', session_id='agent-s', turn_event=event)
@@ -219,7 +219,7 @@ def test_a_detached_fork_reads_nothing_of_its_parent_s_turn(fork):
 
 
 HOSTED_PLUGIN = '''
-from hermes_cli import plugin_session
+from aither_cli import plugin_session
 
 
 def register(ctx):
@@ -233,8 +233,8 @@ def register(ctx):
 @pytest.mark.platforms('any')  # the host is a child process
 def test_a_hosted_plugin_reads_a_tuple_through_ctx_and_nothing_at_module_level(tmp_path, monkeypatch):
     from gateway.session_context import clear_session_vars, set_session_vars
-    from hermes_cli.plugins import PluginManager
-    from tests.hermes_cli.plugin_host_support import _home_with_plugins
+    from aither_cli.plugins import PluginManager
+    from tests.aither_cli.plugin_host_support import _home_with_plugins
     _home_with_plugins(tmp_path, monkeypatch, {'hostedwebhook': HOSTED_PLUGIN}, isolation='host')
     manager = PluginManager()
     manager.discover_and_load()

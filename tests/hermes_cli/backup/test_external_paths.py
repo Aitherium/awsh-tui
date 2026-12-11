@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_cli.gateway_setup_service as service_setup
+import aither_cli.gateway_setup_service as service_setup
 
 
 def _raise():
@@ -38,7 +38,7 @@ def test_a_providers_declared_paths_count_only_when_its_whole_declaration_is_val
         tmp_path, monkeypatch, caplog, declare, expected, warns):
     """``backup_paths()`` must be an iterable of paths; anything else, or one bad entry, makes that
     provider declare nothing (with a warning) while other providers still count."""
-    from hermes_cli.backup_restore import external_restore_roots
+    from aither_cli.backup_restore import external_restore_roots
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: home)
@@ -58,7 +58,7 @@ def test_a_providers_declared_paths_count_only_when_its_whole_declaration_is_val
 def _no_real_gateway_service(monkeypatch):
     """run_import() may start an existing gateway service post-restore; tests must never touch the
     host's systemd/launchd."""
-    import hermes_cli.gateway as gateway_mod
+    import aither_cli.gateway as gateway_mod
 
     monkeypatch.setattr(service_setup, "ensure_gateway_service", lambda **kw: False)
     monkeypatch.setattr(gateway_mod, "_is_service_running", lambda: False)
@@ -90,7 +90,7 @@ class TestMemoryProviderExternalPaths:
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
-        import hermes_cli.backup as backup_mod
+        import aither_cli.backup as backup_mod
         monkeypatch.setattr(
             backup_mod, "_collect_memory_provider_external_paths", lambda: [outside]
         )
@@ -124,7 +124,7 @@ class TestMemoryProviderExternalPaths:
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: dst_home)
 
-        from hermes_cli.backup import run_import
+        from aither_cli.backup import run_import
         run_import(Namespace(zipfile=str(zip_path), force=True))
 
         restored = dst_home / ".honcho" / "config.json"
@@ -163,7 +163,7 @@ class TestMemoryProviderExternalPaths:
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: dst_home)
 
-        from hermes_cli.backup import run_import
+        from aither_cli.backup import run_import
         assert run_import(Namespace(zipfile=str(zip_path), force=True)) == 1
 
         assert notes.read_text() == "mine\n"
@@ -196,7 +196,7 @@ class TestMemoryProviderExternalPaths:
         monkeypatch.setenv("HERMES_HOME", str(src_hermes))
         zip_path = tmp_path / "backup.zip"
 
-        import hermes_cli.backup as backup_mod
+        import aither_cli.backup as backup_mod
         backup_mod.run_backup(Namespace(output=str(zip_path)))
         with zipfile.ZipFile(zip_path) as zf:
             assert "_external/.memstore/peer.json" in zf.namelist()
@@ -240,7 +240,7 @@ class TestMemoryProviderExternalPaths:
         monkeypatch.setenv("HERMES_HOME", str(src_hermes))
         zip_path = tmp_path / "backup.zip"
 
-        import hermes_cli.backup as backup_mod
+        import aither_cli.backup as backup_mod
         backup_mod.run_backup(Namespace(output=str(zip_path)))
         dst_hermes.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda: dst_home)
@@ -275,7 +275,7 @@ class TestMemoryProviderExternalPaths:
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: dst_home)
 
-        from hermes_cli.backup import run_import
+        from aither_cli.backup import run_import
         assert run_import(Namespace(zipfile=str(zip_path), force=True)) == 1
 
         out = capsys.readouterr().out
@@ -295,7 +295,7 @@ class TestMemoryProviderExternalPaths:
             self, tmp_path, monkeypatch, capsys, install_memory_provider, declared, member):
         """When the memory provider plugin an import brings turns out not to declare the left-out
         file, the second run reports it as not restored and starts the gateway service as usual."""
-        import hermes_cli.backup as backup_mod
+        import aither_cli.backup as backup_mod
         dst_home = tmp_path / "dst"
         hermes_home = dst_home / ".hermes"
         hermes_home.mkdir(parents=True)
@@ -347,7 +347,7 @@ class TestMemoryProviderExternalPaths:
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: dst_home)
 
-        from hermes_cli.backup import run_import
+        from aither_cli.backup import run_import
         assert run_import(Namespace(zipfile=str(zip_path), force=True)) == 1
 
         assert "backup archive is damaged" in capsys.readouterr().out
@@ -379,7 +379,7 @@ class TestMemoryProviderExternalPaths:
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: dst_home)
 
-        from hermes_cli.backup import run_import
+        from aither_cli.backup import run_import
         assert run_import(Namespace(zipfile=str(zip_path), force=True)) == 1
 
         assert list(notes.iterdir()) == []
@@ -394,7 +394,7 @@ class TestMemoryProviderExternalPaths:
             self, tmp_path, monkeypatch, capsys, install_memory_provider, linked_first):
         """A member refused before the import started stays refused even if its folder becomes one a
         provider declares; a planned member whose folder becomes a link elsewhere is refused."""
-        import hermes_cli.backup as backup_mod
+        import aither_cli.backup as backup_mod
         dst_home = tmp_path / "dst"
         hermes_home = dst_home / ".hermes"
         hermes_home.mkdir(parents=True)
@@ -454,7 +454,7 @@ class TestMemoryProviderExternalPaths:
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: dst_home)
 
-        from hermes_cli.backup import run_import
+        from aither_cli.backup import run_import
         assert run_import(Namespace(zipfile=str(zip_path), force=True)) == 1
 
         assert (hermes_home / "config.yaml").read_text() == "model: restored\n"
@@ -482,8 +482,8 @@ class TestMemoryProviderExternalPaths:
         archive by absolute path after ``--``, even when the archive's name looks like an option."""
         import shlex
 
-        from hermes_cli._parser import scan_profile_flag
-        from hermes_cli.backup import run_import
+        from aither_cli._parser import scan_profile_flag
+        from aither_cli.backup import run_import
         dst_home = tmp_path / "dst"
         hermes_home = dst_home / home_rel
         hermes_home.mkdir(parents=True)
@@ -505,7 +505,7 @@ class TestMemoryProviderExternalPaths:
             self, tmp_path, monkeypatch, capsys, install_memory_provider, home_rel):
         """A home under a root set by HERMES_HOME is not reached by ``-p <profile>`` from a shell
         without that variable, so the import prints the instruction and the archive path instead."""
-        from hermes_cli.backup import run_import
+        from aither_cli.backup import run_import
         dst_home = tmp_path / "dst"
         (dst_home / ".hermes").mkdir(parents=True)
         hermes_home = tmp_path / home_rel
@@ -529,7 +529,7 @@ class TestMemoryProviderExternalPaths:
         """Member names, plugin folder names and the archive path come from outside: printed, their
         tabs, line breaks, terminal controls and text-direction overrides show as escapes, and an
         archive path holding any is not printed as a command to paste."""
-        from hermes_cli.backup import run_import
+        from aither_cli.backup import run_import
         dst_home = tmp_path / "dst"
         hermes_home = dst_home / ".hermes"
         hermes_home.mkdir(parents=True)

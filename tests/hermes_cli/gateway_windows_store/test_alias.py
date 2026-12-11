@@ -7,13 +7,13 @@ does. Paths are Windows spellings handled with ``ntpath``, so these run on every
 """
 import pytest
 
-from hermes_cli import gateway_windows_store
-from hermes_cli.gateway_windows_store import (
+from aither_cli import gateway_windows_store
+from aither_cli.gateway_windows_store import (
     AliasUnavailable,
     LogonProgram,
     logon_program,
 )
-from tests.hermes_cli.gateway_windows_store.packaged import (
+from tests.aither_cli.gateway_windows_store.packaged import (
     ALIASES,
     PER_PACKAGE,
     PYTHON,
@@ -41,7 +41,7 @@ def test_the_shared_alias_is_never_used(store):
 
 def test_an_ordinary_install_runs_python(store):
     python = r"C:\Users\Sam\AppData\Local\hermes\hermes-agent\venv\Scripts\python.exe"
-    assert logon_program(python) == LogonProgram((python, "-m", "hermes_cli.main"))
+    assert logon_program(python) == LogonProgram((python, "-m", "aither_cli.main"))
 
 
 def test_without_the_alias_the_user_is_told_what_to_turn_on(store):

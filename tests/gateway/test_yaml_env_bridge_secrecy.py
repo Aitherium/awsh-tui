@@ -22,7 +22,7 @@ _NAMES = ("TELEGRAM_PROXY", "TELEGRAM_ALLOWED_USERS", "TELEGRAM_REQUIRE_MENTION"
 
 @pytest.fixture(autouse=True)
 def clean_bridge(monkeypatch):
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
 
     monkeypatch.setattr(env_loader, "_LOADED_DOTENV_KEYS", set())
     monkeypatch.setattr(env_loader, "_MANAGED_DOTENV_KEYS", set())

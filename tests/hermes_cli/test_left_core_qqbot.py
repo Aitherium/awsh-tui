@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.left_core_migration as lcm
-from hermes_cli.left_core_migration import homes as lcm_homes
-from hermes_cli.left_core_migration import migrate as lcm_migrate
-from hermes_cli.left_core_migration import platform_use as lcm_platform_use
+import aither_cli.left_core_migration as lcm
+from aither_cli.left_core_migration import homes as lcm_homes
+from aither_cli.left_core_migration import migrate as lcm_migrate
+from aither_cli.left_core_migration import platform_use as lcm_platform_use
 
 _CREDS = "QQ_APP_ID=a\nQQ_CLIENT_SECRET=s\n"
 
@@ -23,7 +23,7 @@ def _fresh(monkeypatch):
     monkeypatch.setattr(lcm_migrate, "_attempted", set())
     for name in ("QQ_APP_ID", "QQ_CLIENT_SECRET"):
         monkeypatch.delenv(name, raising=False)
-    import hermes_cli.memory_provider_migration as mpm
+    import aither_cli.memory_provider_migration as mpm
     monkeypatch.setattr(mpm, "catalog_source", lambda name: name)
 
 
@@ -89,7 +89,7 @@ def test_a_qqbot_disable_survives_the_automatic_install(tmp_path, monkeypatch):
     ``qqbot`` in plugins.disabled gets the plugin through the real install and enable path, yet the entry stays
     and QQ Bot stays off; the outcome line names the enable that turns it on."""
     from types import SimpleNamespace
-    import hermes_cli.plugins_cmd_install as pci
+    import aither_cli.plugins_cmd_install as pci
     monkeypatch.setattr(pci, "_resolve_source", lambda identifier, catalog_name: (
         SimpleNamespace(name=catalog_name, known_issues=()), catalog_name, [], None))
 
@@ -99,13 +99,13 @@ def test_a_qqbot_disable_survives_the_automatic_install(tmp_path, monkeypatch):
         (target / "plugin.yaml").write_text(f"name: {entry.name}\nversion: 1.0.0\nkind: platform\n", encoding="utf-8")
         return target, {"name": entry.name}, entry.name
     monkeypatch.setattr(pci, "_place_tree", place)
-    monkeypatch.setattr("hermes_cli.plugins_admission.admit_plugin_set_change",
+    monkeypatch.setattr("aither_cli.plugins_admission.admit_plugin_set_change",
                         lambda *a, **k: pytest.fail("the automatic install enabled a plugin the home disabled"))
     home = _home(tmp_path, env=_CREDS, config="plugins:\n  disabled: [qqbot]\n")
     said = []
 
     assert lcm.migrate_home(home, install=lcm_migrate._install_into(home, consent=True), say=said.append) == ["qqbot"]
-    from hermes_cli.config import read_user_config_raw
+    from aither_cli.config import read_user_config_raw
     plugins = read_user_config_raw(home / "config.yaml")["plugins"]
     assert plugins["disabled"] == ["qqbot"] and "qqbot" not in (plugins.get("enabled") or [])
     assert "so it is installed but off: run `hermes plugins enable qqbot` to turn it on" in said[0]
@@ -155,8 +155,8 @@ def test_a_fresh_or_shipped_default_home_installs_nothing(tmp_path):
 @pytest.mark.parametrize("name", ["platforms/qqbot", "qqbot-platform"])
 def test_core_s_old_disable_still_disables_the_installed_plugin(name):
     """``plugins.disabled`` naming core's adapter kept QQ Bot off; it names the catalog plugin now and still wins."""
-    from hermes_cli.plugins_discovery import gate_manifest
-    from hermes_cli.plugins_manifest import PluginManifest
+    from aither_cli.plugins_discovery import gate_manifest
+    from aither_cli.plugins_manifest import PluginManifest
     manifest = PluginManifest(name="qqbot", source="user", path="qqbot", key="qqbot")
     assert lcm.legacy_plugin_alias(name) == "qqbot"
     assert gate_manifest(manifest, {name}, {"qqbot"}).error == \
@@ -186,10 +186,10 @@ def test_qq_gates_stay_profile_gates_with_the_plugin_absent(name):
 
 def test_the_channels_card_keeps_the_qq_secret_masked_without_the_plugin_manifest(monkeypatch):
     """The dashboard reads field metadata from OPTIONAL_ENV_VARS, which lists the plugin's names only when the
-    launch home had the plugin when hermes_cli.config was imported. A card built after an in-process install, or
+    launch home had the plugin when aither_cli.config was imported. A card built after an in-process install, or
     for a secondary profile's plugin, must still render QQ_CLIENT_SECRET as a password field, as core did."""
-    from hermes_cli import config
-    from hermes_cli.web_routers import messaging
+    from aither_cli import config
+    from aither_cli.web_routers import messaging
     for name in ("QQ_APP_ID", "QQ_CLIENT_SECRET"):
         monkeypatch.delitem(config.OPTIONAL_ENV_VARS, name, raising=False)
     assert messaging._messaging_env_info("QQ_CLIENT_SECRET")["is_password"] is True
@@ -206,7 +206,7 @@ def test_the_old_manifest_key_is_read_as_platforms_qqbot(tmp_path, config, in_us
     env = _CREDS if not in_use else ""
     assert _qqbot_in_use(_home(tmp_path, env=env, config=config)) is in_use
     from gateway.config import Platform
-    from hermes_cli.left_core_migration import retired_platform_keys
+    from aither_cli.left_core_migration import retired_platform_keys
     assert retired_platform_keys()["qqbot-platform"] == "qqbot"
     with pytest.raises(ValueError):  # unregistered: no pseudo member until the plugin registers qqbot
         Platform("qqbot-platform")
@@ -220,7 +220,7 @@ def test_webhook_routes_keep_a_qqbot_target_before_the_plugin_registers():
 def test_a_mixed_list_naming_hermes_qqbot_keeps_its_core_tools_and_an_unchecked_one_stays_off():
     """``telegram: [hermes-qqbot, file]`` resolved hermes-qqbot's core tools on main, plugin or not (the bundle was
     core tools only). The picker treats it as the preset it was: unchecking ``terminal`` sticks on the next read."""
-    from hermes_cli import tools_config
+    from aither_cli import tools_config
     from tools import toolsets
     config = {"platform_toolsets": {"telegram": ["hermes-qqbot", "file"]}}
     enabled = toolsets._get_platform_tools(config, "telegram")
@@ -233,7 +233,7 @@ def test_a_mixed_list_naming_hermes_qqbot_keeps_its_core_tools_and_an_unchecked_
 def test_a_bare_hermes_qqbot_row_reads_as_its_core_tools_without_the_plugin():
     """``telegram: [hermes-qqbot]`` alone (the composite path) shows the preset's core tools before the plugin
     loads, so a save from the picker keeps them instead of dropping the preset with nothing in its place."""
-    from hermes_cli import tools_config
+    from aither_cli import tools_config
     from tools import toolsets
     config = {"platform_toolsets": {"telegram": ["hermes-qqbot"]}}
     enabled = toolsets._get_platform_tools(config, "telegram")
@@ -331,7 +331,7 @@ def test_a_qqbot_the_default_installer_placed_and_the_user_removed_stays_removed
 
 
 def test_the_default_installer_skips_a_plugin_the_left_core_migration_placed(tmp_path):
-    from hermes_cli import default_plugins
+    from aither_cli import default_plugins
     home = _home(tmp_path, config="_left_core_installed: [qqbot]\n")
     assert "qqbot" in default_plugins._recorded(home)
     assert default_plugins._recorded(home, own_only=True) == set()
@@ -362,7 +362,7 @@ def test_a_present_qqbot_the_home_disables_is_said_off_once_and_stays_disabled(t
     assert lcm.migrate_home(home, install=install, say=said.append) == []
     assert lcm.migrate_home(home, install=install, say=said.append) == []
     assert calls == []
-    from hermes_cli.config import read_user_config_raw
+    from aither_cli.config import read_user_config_raw
     assert read_user_config_raw(home / "config.yaml")["plugins"]["disabled"] == ["qqbot"]
     off = [line for line in said if "plugins.disabled lists 'qqbot'" in line]
     assert len(off) == 1 and "so it is installed but off: run `hermes plugins enable qqbot`" in off[0], said
@@ -404,8 +404,8 @@ def test_a_qqbot_tree_the_default_installer_left_unfinished_is_installed_by_the_
     """The default installer placed qqbot in a home core ran QQ Bot for, then its enable was refused (its own
     failure stamp and placed marker) or it was killed mid-install (its installing marker): that tree is owed,
     not installed, so the upgrade installs and enables it instead of recording it as the home's."""
-    from hermes_cli import default_plugins
-    from hermes_cli.plugin_catalog import entry_from_mapping
+    from aither_cli import default_plugins
+    from aither_cli.plugin_catalog import entry_from_mapping
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     home = _home(tmp_path, env=_CREDS)
 

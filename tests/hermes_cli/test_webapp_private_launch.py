@@ -16,9 +16,9 @@ from urllib.parse import unquote, urlsplit
 
 import pytest
 
-from hermes_cli import main as cli_main
-from hermes_cli import webapp_launcher as launcher
-from tests.hermes_cli import test_webapp_launcher as launcher_tests
+from aither_cli import main as cli_main
+from aither_cli import webapp_launcher as launcher
+from tests.aither_cli import test_webapp_launcher as launcher_tests
 
 LINK, _args = launcher_tests.LINK, launcher_tests._args
 world = launcher_tests.world  # the launcher's recorded side effects, as those tests use them

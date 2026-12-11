@@ -15,7 +15,7 @@ from agent import secret_scope
 from terminal_backends.environment_session_env import _SHELL_ENV_NAME_RE
 from terminal_backends.local_env_policy import (
     _is_hermes_internal_secret, _is_provider_env_blocklisted, _plugin_terminal_env_strip_folded)
-from hermes_cli import profile_env
+from aither_cli import profile_env
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 def load_hermes_env_vars() -> dict[str, str]:
     """``~/.hermes/.env`` values, or ``{}`` — a broken .env must not fail command execution."""
     try:
-        from hermes_cli.config import load_env
+        from aither_cli.config import load_env
         return load_env() or {}
     except Exception:
         return {}

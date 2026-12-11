@@ -194,7 +194,7 @@ def test_member_discovery_uses_real_enabled_config(homes):
 
 def _moved_keys():
     """``(catalog plugin, core-era key)`` for every bundled key that left core on this tree."""
-    from hermes_cli.left_core_migration import LEFT_CORE
+    from aither_cli.left_core_migration import LEFT_CORE
     from pm import paths
     return [(f.plugin, key) for f in LEFT_CORE if f.plugin_key for key in (f.plugin_key, *f.plugin_names)
             if not (paths.repo_root() / "plugins" / key).is_dir()]
@@ -216,7 +216,7 @@ def test_a_core_era_key_selects_the_catalog_copy_for_its_dependencies(homes, plu
 
 def _moved_spellings():
     """``(catalog plugin, enabled spelling, disabled spelling)``: every pair of one moved plugin's names."""
-    from hermes_cli.left_core_migration import LEFT_CORE
+    from aither_cli.left_core_migration import LEFT_CORE
     rows = [f for f in LEFT_CORE if f.plugin_key]
     return [(f.plugin, on, off) for f in rows for on in (f.plugin, f.plugin_key, *f.plugin_names)
             for off in (f.plugin, f.plugin_key, *f.plugin_names) if on != off]

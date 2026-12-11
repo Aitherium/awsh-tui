@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import web_git
+from aither_cli import web_git
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git required")
 

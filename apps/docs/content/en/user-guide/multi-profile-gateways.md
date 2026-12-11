@@ -300,7 +300,7 @@ clears it with three functions of the
 [public plugin API](../developer-guide/plugins/public-api.md):
 
 ```python
-from hermes_cli.profiles_run_elsewhere import (
+from aither_cli.profiles_run_elsewhere import (
     clear_profile_run_elsewhere, mark_profile_run_elsewhere, run_elsewhere,
 )
 
@@ -1442,7 +1442,7 @@ service definition`). The service starts normally. Nothing to fix.
 If an agent's gateway shows `not running` but a process is still alive:
 
 ```bash
-ps -ef | grep "hermes_cli.*-p <profile>"
+ps -ef | grep "aither_cli.*-p <profile>"
 cat ~/.hermes/profiles/<profile>/gateway.pid
 kill -TERM <pid>          # graceful
 kill -KILL <pid>          # if that fails after a few seconds

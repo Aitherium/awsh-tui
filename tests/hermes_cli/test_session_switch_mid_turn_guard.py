@@ -15,7 +15,7 @@ process: the owner writes the rows the assertions read.
 import pytest
 
 from cli import HermesCLI
-from hermes_cli import cli_commands_mixin
+from aither_cli import cli_commands_mixin
 from tests.fixtures.gateway_owner import GatewayOwner
 from tests.fixtures.storage_seed import seed_messages, seed_session
 

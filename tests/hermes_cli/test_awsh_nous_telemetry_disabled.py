@@ -4,19 +4,19 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from hermes_cli.config import DEFAULT_CONFIG
-from hermes_cli.observability import relay_shared_metrics
-from hermes_cli.observability.shared_metrics_consent import (
+from aither_cli.config import DEFAULT_CONFIG
+from aither_cli.observability import relay_shared_metrics
+from aither_cli.observability.shared_metrics_consent import (
     consent_state,
     offer_consent,
     offer_consent_before_chat,
     offer_consent_if_undecided,
 )
-from hermes_cli.observability.shared_metrics_send_config import (
+from aither_cli.observability.shared_metrics_send_config import (
     SendConfig,
     resolve_send_config,
 )
-from hermes_cli.setup import setup_telemetry
+from aither_cli.setup import setup_telemetry
 
 
 def test_default_config_has_nous_telemetry_disabled_and_no_nous_endpoint():
@@ -50,7 +50,7 @@ def test_offer_consent_never_prompts_by_default(monkeypatch):
     def _boom(*args, **kwargs):
         raise AssertionError("curses_radiolist must never be invoked for Nous telemetry")
 
-    monkeypatch.setattr("hermes_cli.curses_ui.curses_radiolist", _boom)
+    monkeypatch.setattr("aither_cli.curses_ui.curses_radiolist", _boom)
 
     assert offer_consent() is False
     offer_consent_if_undecided({})
@@ -84,12 +84,12 @@ def test_relay_shared_metrics_disabled_by_default(monkeypatch):
 def test_setup_telemetry_does_not_prompt_nous_by_default(monkeypatch):
     monkeypatch.delenv("AWSH_ALLOW_UPSTREAM_TELEMETRY", raising=False)
     monkeypatch.setattr(
-        "hermes_cli.setup.prompt_yes_no",
+        "aither_cli.setup.prompt_yes_no",
         lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("must not prompt Nous telemetry")),
     )
     saved = []
     monkeypatch.setattr(
-        "hermes_cli.observability.shared_metrics_consent.save_consent",
+        "aither_cli.observability.shared_metrics_consent.save_consent",
         lambda enabled, send, cfg=None: saved.append((enabled, send)),
     )
     setup_telemetry({})

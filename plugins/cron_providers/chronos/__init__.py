@@ -30,7 +30,7 @@ def _cfg(key: str) -> Any:
     not an absent key: it is logged once per process before the caller falls back to the ticker.
     """
     global _root_refusal_logged
-    from hermes_cli.config_effective import RootConfigUnavailable
+    from aither_cli.config_effective import RootConfigUnavailable
 
     from .settings import chronos_settings
     try:
@@ -70,7 +70,7 @@ class ChronosCronScheduler(CronScheduler):
             return False
         # Stored-token presence only (no refresh); refresh-aware token resolved at provision time.
         try:
-            from hermes_cli.auth import get_provider_auth_state
+            from aither_cli.auth import get_provider_auth_state
             return bool((get_provider_auth_state("nous") or {}).get("access_token"))
         except Exception:
             return False

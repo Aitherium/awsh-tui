@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import profiles
-from hermes_cli.mcp_config import _probe_single_server
+from aither_cli import profiles
+from aither_cli.mcp_config import _probe_single_server
 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 from tools.mcp import transport as mcp_tool_config
 

@@ -201,7 +201,7 @@ def test_handoff_watcher_reads_the_launch_scope_off_the_loop(monkeypatch):
     while the loop keeps serving callbacks; the body still sees the launch profile's terminal policy."""
     import types
 
-    from hermes_cli import profile_env
+    from aither_cli import profile_env
     from gateway import run
     from hermes_constants import get_process_hermes_home
     from tui_gateway.launch_profile_policy import activate_multi_profile_hosting
@@ -271,7 +271,7 @@ def test_async_routed_scope_builds_the_policy_under_the_routed_profile(profile_h
     under the TARGET profile's home and secrets, so a managed ``${VAR}`` in ``terminal:`` resolves
     against the routed profile, never the caller's environment."""
     from gateway import run
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
 
     managed = tmp_path / "managed"
     managed.mkdir()

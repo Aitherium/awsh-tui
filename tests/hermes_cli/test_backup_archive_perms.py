@@ -5,8 +5,8 @@ import zipfile
 
 import pytest
 
-from hermes_cli.backup import create_pre_update_backup
-from hermes_cli.backup_atomic import _atomic_output_path
+from aither_cli.backup import create_pre_update_backup
+from aither_cli.backup_atomic import _atomic_output_path
 
 
 @pytest.fixture

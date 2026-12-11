@@ -90,8 +90,8 @@ def _transition(db, session_id: str, event: Event, *, persistence=None) -> Step 
 
 
 def _close_install_flag() -> None:
-    from hermes_cli import config as config_mod
-    from hermes_cli.onboarding_run import set_run
+    from aither_cli import config as config_mod
+    from aither_cli.onboarding_run import set_run
     from hermes_constants import get_default_hermes_root
 
     from agent.onboarding import PROFILE_BUILD_FLAG
@@ -106,7 +106,7 @@ def _close_install_flag() -> None:
 def start(db, session_id: str, facts: Facts, *, persistence=None) -> dict:
     """Write a classic conversational run record (the row must exist) and mark the install
     mid-onboarding. The redesigned guide never creates these records."""
-    from hermes_cli.onboarding_run import set_run
+    from aither_cli.onboarding_run import set_run
 
     from agent.agent_init_session import writer_interface
 
@@ -152,7 +152,7 @@ def delete_chat(db, session_id: str, delete: Callable[[], bool], *, persistence=
     compression copy and tell windows once. Only the compression tip holds the live run, so deleting an
     older copy ends nothing. The install flag closes before the delete when no other run is open: a
     failed flag write keeps the chat for a retry, and a refused delete sets the flag again."""
-    from hermes_cli.onboarding_run import set_run
+    from aither_cli.onboarding_run import set_run
 
     from agent.agent_init_session import writer_interface
 

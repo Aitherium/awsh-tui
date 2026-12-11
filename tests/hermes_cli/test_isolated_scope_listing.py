@@ -17,12 +17,12 @@ import urllib.request
 import psutil
 import pytest
 
-from hermes_cli import isolated_scope
+from aither_cli import isolated_scope
 
 
 @pytest.fixture(autouse=True)
 def _reset_scope(monkeypatch):
-    from hermes_cli.web_routers import profiles as profiles_routes
+    from aither_cli.web_routers import profiles as profiles_routes
 
     monkeypatch.setattr(profiles_routes, "_SIDEBAR_CACHE_TTL_SECONDS", 0.0)
     yield
@@ -70,7 +70,7 @@ def _launch_in(monkeypatch, home, *, isolated=True, desktop_owned=False):
 def client(homes):
     from starlette.testclient import TestClient
 
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
     c = TestClient(app)
     c.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN
@@ -129,7 +129,7 @@ def test_profiles_endpoint_names_unfinished_deletes_like_profile_list(client, ho
     import argparse
     from pathlib import Path
 
-    from hermes_cli import profile_cmd
+    from aither_cli import profile_cmd
     from hermes_constants import mark_named_profile_deleted
 
     gone = homes["default"] / "profiles" / "gone"
@@ -152,7 +152,7 @@ def test_profiles_endpoint_names_unfinished_deletes_like_profile_list(client, ho
 def test_profiles_fallback_keeps_unfinished_deletes_out_of_the_roster(client, homes, monkeypatch):
     """When the rich listing fails, the directory-scan fallback must not offer a tombstoned
     profile as selectable while the same response names it as an unfinished delete."""
-    from hermes_cli import profiles
+    from aither_cli import profiles
     from hermes_constants import mark_named_profile_deleted
 
     gone = homes["default"] / "profiles" / "gone"
@@ -171,7 +171,7 @@ def test_profiles_fallback_keeps_unfinished_deletes_out_of_the_roster(client, ho
 
 def test_profiles_endpoint_survives_an_unreadable_unfinished_delete(client, homes, monkeypatch):
     """An OSError while describing an unfinished delete drops the notice, not the profile list."""
-    from hermes_cli import profiles_remove
+    from aither_cli import profiles_remove
     from hermes_constants import mark_named_profile_deleted
 
     gone = homes["default"] / "profiles" / "gone"
@@ -228,7 +228,7 @@ def test_real_profile_flag_isolated_serve_lists_only_its_profile(tmp_path):
     log = tmp_path / "serve.log"
     with log.open("w", encoding="utf-8") as out:
         proc = subprocess.Popen(
-            [sys.executable, "-m", "hermes_cli.main", "-p", "worker", "serve", "--isolated",
+            [sys.executable, "-m", "aither_cli.main", "-p", "worker", "serve", "--isolated",
              "--host", "127.0.0.1", "--port", str(port)],
             env=env, stdout=out, stderr=subprocess.STDOUT)
     try:

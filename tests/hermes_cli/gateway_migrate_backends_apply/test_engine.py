@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli.gateway_migrate_backends import BackendItem
-from hermes_cli.gateway_migrate_backends_host import SystemHost
-from tests.hermes_cli.test_gateway_migrate_backends_apply import (
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli.gateway_migrate_backends import BackendItem
+from aither_cli.gateway_migrate_backends_host import SystemHost
+from tests.aither_cli.test_gateway_migrate_backends_apply import (
     _BACKEND_PID,
     _GATEWAY_PID,
     _PASSWORD,
@@ -33,7 +33,7 @@ from tests.hermes_cli.test_gateway_migrate_backends_apply import (
 
 
 def test_a_run_from_inside_the_old_unit_is_blocked_and_pointed_at_detach(home, capsys, monkeypatch):
-    monkeypatch.setattr("hermes_cli.update_cmd_posix_pause._pid_cgroup",
+    monkeypatch.setattr("aither_cli.update_cmd_posix_pause._pid_cgroup",
                         lambda pid="self": "/fake/hermes-dashboard.service/shell")
 
     code, out = _plan(FakeHost(home), capsys)
@@ -163,7 +163,7 @@ def test_the_plan_lists_the_steps_the_manifest_and_status_report(home, capsys):
 
 
 def test_the_engines_own_steps_pin_a_hermes_root_that_is_not_the_standard_one(home, capsys, monkeypatch):
-    monkeypatch.setattr("hermes_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: False)
+    monkeypatch.setattr("aither_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: False)
     host = FakeHost(home)
     host.gateway_lies = True
     host.fail_at["old_start"] = RuntimeError("could not start")
@@ -172,7 +172,7 @@ def test_the_engines_own_steps_pin_a_hermes_root_that_is_not_the_standard_one(ho
 
     steps = engine.status_payload(host)["manual_steps"]
     assert steps[0].startswith("HERMES_HOME=") and steps[0].endswith(" gateway stop")
-    from hermes_cli.gateway_migrate_backends_lock import status_command
+    from aither_cli.gateway_migrate_backends_lock import status_command
     assert status_command(home).startswith("HERMES_HOME=")
 
 
@@ -180,7 +180,7 @@ def test_the_gateway_install_output_is_shown_only_when_it_fails(capfd):
     import subprocess
     import sys
 
-    from hermes_cli.gateway_migrate_backends_host import run_quietly
+    from aither_cli.gateway_migrate_backends_host import run_quietly
 
     def noisy(fail):
         print("Next steps: hermes gateway start")
@@ -262,7 +262,7 @@ def test_dry_run_json_stays_json_when_an_unfinished_run_exists(home, capsys):
 
 
 def test_a_refused_detached_run_is_readable_in_status_and_leaves_the_manifest_alone(home):
-    from hermes_cli.backend_migration_marker import backend_retired_by_migration
+    from aither_cli.backend_migration_marker import backend_retired_by_migration
     host = FakeHost(home)
     host.turns = 1  # a turn is running on the old backend: the background run refuses
 
@@ -385,7 +385,7 @@ def test_the_webapp_page_check_needs_this_bundle_served(home, tmp_path, answer, 
 def test_the_old_unit_gets_a_restart_guard_and_the_update_marker_follows_every_state(home, ending):
     from pathlib import Path
 
-    from hermes_cli.backend_migration_marker import backend_retired_by_migration
+    from aither_cli.backend_migration_marker import backend_retired_by_migration
     host = FakeHost(home)
     if ending == "rollback":
         host.gateway_lies = True
@@ -486,7 +486,7 @@ def test_without_a_signing_key_one_is_generated_and_the_public_url_is_carried(ho
     env = dict(line.split("=", 1) for line in (home / ".env").read_text(encoding="utf-8").splitlines() if "=" in line)
     secret = env["HERMES_DASHBOARD_BASIC_AUTH_SECRET"]
     assert len(secret) >= 32 and secret not in capsys.readouterr().out
-    from hermes_cli.config import load_config
+    from aither_cli.config import load_config
     assert load_config()["webapp"]["public_url"] == "https://hermes.example.test"
 
 
@@ -726,7 +726,7 @@ def test_a_rollback_puts_env_back_with_its_own_mode(home):
 
 @pytest.mark.platforms("linux")  # reads this process's real cgroup from /proc/self/cgroup
 def test_a_background_run_that_landed_inside_the_old_unit_refuses(home):
-    from hermes_cli.update_cmd_posix_pause import _pid_cgroup
+    from aither_cli.update_cmd_posix_pause import _pid_cgroup
     host = FakeHost(home)
     host.unit_cgroup = _pid_cgroup()  # this very process is in the old backend's unit
 
@@ -752,7 +752,7 @@ def test_a_run_inside_the_gateway_unit_is_refused_before_any_change(home, capsys
 
 
 def test_a_background_run_that_never_answers_is_unconfirmed_not_started(home, monkeypatch, capsys):
-    from hermes_cli import gateway_migrate_backends_lock as run_lock
+    from aither_cli import gateway_migrate_backends_lock as run_lock
 
     class Silent(FakeHost):
         def spawn_detached(self, flags, log):
@@ -795,9 +795,9 @@ class _SpawnHost(SystemHost):
 def test_the_background_run_keeps_this_profile_over_a_sticky_one(tmp_path, monkeypatch, kind):
     import subprocess
 
-    from hermes_cli import gateway_migrate_backends_host as host_module
-    from hermes_cli import gateway_migrate_backends_lock as run_lock
-    from hermes_cli._parser import scan_profile_flag
+    from aither_cli import gateway_migrate_backends_host as host_module
+    from aither_cli import gateway_migrate_backends_lock as run_lock
+    from aither_cli._parser import scan_profile_flag
     root = tmp_path / "root"
     (root / "profiles" / "coder").mkdir(parents=True)
     (root / "config.yaml").write_text("model:\n  default: fake-model\n", encoding="utf-8")
@@ -1009,7 +1009,7 @@ def test_the_replacement_of_a_hand_started_backend_is_recorded(home):
 
 
 def test_a_restarted_hand_started_backend_names_this_profile(tmp_path, monkeypatch):
-    from hermes_cli import gateway_migrate_backends_host as host_module
+    from aither_cli import gateway_migrate_backends_host as host_module
     root = tmp_path / "root"
     (root / "profiles" / "coder").mkdir(parents=True)
     (root / "config.yaml").write_text("x: 1\n", encoding="utf-8")
@@ -1182,7 +1182,7 @@ def test_an_unfinished_run_is_not_recovered_while_a_file_is_a_symlink(home, tmp_
 
 
 def test_a_python_m_backend_whose_working_directory_cannot_be_read_is_never_retired(home, capsys, monkeypatch):
-    host = FakeHost(home, supervisor="manual")  # argv: /venv/bin/python -m hermes_cli.main dashboard ...
+    host = FakeHost(home, supervisor="manual")  # argv: /venv/bin/python -m aither_cli.main dashboard ...
     monkeypatch.setattr(host, "process_cwd", lambda pid: None)
     before = _config_files(home)
 
@@ -1259,7 +1259,7 @@ def test_detach_checks_a_stale_token_before_it_prints_the_manual_steps(home, cap
 
 
 def test_an_acknowledgement_no_caller_waits_for_is_removed_by_the_next_run(home, capsys):
-    from hermes_cli import gateway_migrate_backends_lock as run_lock
+    from aither_cli import gateway_migrate_backends_lock as run_lock
     folder = home / "backend_migration"
     folder.mkdir()
     abandoned, fresh = folder / "detach-ack-0123456789abcdef.json", folder / "detach-ack-fedcba9876543210.json"
@@ -1698,7 +1698,7 @@ def test_the_fingerprint_is_the_written_bytes_not_a_later_read(home, capsys, mon
 def test_a_run_killed_after_publishing_config_yaml_is_never_reported_rolled_back(home, monkeypatch):
     """Killed between config.yaml's rename and the journal's next save: recovery cannot tell the migration's
     bytes from an edit, so it keeps the file and ends incomplete (exit 5) instead of reporting rolled_back."""
-    from hermes_cli import gateway_migrate_backends_host as hostmod
+    from aither_cli import gateway_migrate_backends_host as hostmod
     host = FakeHost(home)
     real_publish = hostmod._publish
 
@@ -1807,8 +1807,8 @@ def _through_link(home, tmp_path, name):
 
 
 def _run_cli(monkeypatch, host, **kw):
-    from hermes_cli import gateway_migrate_backends_lock as run_lock
-    monkeypatch.setattr("hermes_cli.gateway_migrate_backends_host.SystemHost", lambda _home: host)
+    from aither_cli import gateway_migrate_backends_lock as run_lock
+    monkeypatch.setattr("aither_cli.gateway_migrate_backends_host.SystemHost", lambda _home: host)
     try:
         with pytest.raises(SystemExit) as exit_info:
             engine.cmd_backends(_args(**kw))

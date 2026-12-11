@@ -13,8 +13,8 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_cli.left_core_migration as lcm
-from hermes_cli.left_core_migration import migrate as lcm_migrate
+import aither_cli.left_core_migration as lcm
+from aither_cli.left_core_migration import migrate as lcm_migrate
 
 _BOT_ENV = "WECOM_BOT_ID=b\nWECOM_SECRET=s\n"
 _CALLBACK_ENV = "WECOM_CALLBACK_CORP_ID=c\nWECOM_CALLBACK_CORP_SECRET=s\n"
@@ -26,7 +26,7 @@ def _fresh(monkeypatch):
     monkeypatch.setattr(lcm_migrate, "_attempted", set())
     for name in ("WECOM_BOT_ID", "WECOM_SECRET", "WECOM_CALLBACK_CORP_ID", "WECOM_CALLBACK_CORP_SECRET"):
         monkeypatch.delenv(name, raising=False)
-    import hermes_cli.memory_provider_migration as mpm
+    import aither_cli.memory_provider_migration as mpm
     monkeypatch.setattr(mpm, "catalog_source", lambda name: name)
 
 
@@ -96,7 +96,7 @@ _ENABLED_ONLY = "platforms:\n  wecom:\n    enabled: true\n"
 
 
 def _migrate_config(home: Path) -> None:
-    from hermes_cli.config import migrate_config
+    from aither_cli.config import migrate_config
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     token = set_hermes_home_override(home)
     try:
@@ -140,7 +140,7 @@ def test_a_home_from_v55_on_that_sets_wecom_up_is_told_the_install_command(tmp_p
 def test_a_home_that_cannot_prove_it_ran_core_wecom_is_told_the_install_command(tmp_path, config):
     """A missing or unstamped config.yaml is not proof of core-era use (a new home whose setup wrote only
     .env, both modes here, looks the same): it gets the one install command, also after its first stamp."""
-    from hermes_cli.config import save_config
+    from aither_cli.config import save_config
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     home = _home(tmp_path, env=_BOT_ENV + _CALLBACK_ENV, config=config)
     for _ in range(2):
@@ -174,10 +174,10 @@ def test_a_bare_wecom_in_plugins_disabled_is_kept_with_one_enable_notice(tmp_pat
 def test_no_channels_install_takes_the_labs_plugin_for_a_set_up_wecom_home(monkeypatch):
     """Neither Channels page lists a Labs platform, so the Channels install route refuses one even for a
     home that has WeCom (here callback mode) set up: the explicit choice is `hermes plugins install wecom`."""
-    import hermes_cli.plugins_cmd_install as pci
-    from hermes_cli import plugin_catalog
-    from hermes_cli.catalog_platform_listing import install_catalog_platform
-    from hermes_cli.plugin_catalog import PluginCatalogEntry
+    import aither_cli.plugins_cmd_install as pci
+    from aither_cli import plugin_catalog
+    from aither_cli.catalog_platform_listing import install_catalog_platform
+    from aither_cli.plugin_catalog import PluginCatalogEntry
     from hermes_constants import get_hermes_home
 
     entry = PluginCatalogEntry(name="wecom", repo="https://github.com/NousResearch/hermes-labs-plugins",

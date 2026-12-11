@@ -14,10 +14,10 @@ def transfer_home(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(home))
 
-    from hermes_cli import backup, gateway, profiles
+    from aither_cli import backup, gateway, profiles
 
     # Restoring data must not install host services or modify the test user's shell.
-    from hermes_cli import gateway_setup_service
+    from aither_cli import gateway_setup_service
     monkeypatch.setattr(gateway_setup_service, "ensure_gateway_service", lambda *args, **kwargs: False)
     monkeypatch.setattr(gateway, "_is_service_running", lambda: False)
     monkeypatch.setattr(profiles, "check_alias_collision", lambda name: "test has no aliases")
@@ -36,11 +36,11 @@ def _write_files(root, files):
 def test_transfers_preserve_user_files_without_porting_pm_state(
     transfer_home, tmp_path, monkeypatch, route
 ):
-    from hermes_cli.backup import run_backup, run_import
-    from hermes_cli.profile_distribution import (
+    from aither_cli.backup import run_backup, run_import
+    from aither_cli.profile_distribution import (
         DistributionManifest, install_distribution, write_manifest,
     )
-    from hermes_cli.profiles import export_profile, get_profile_dir, import_profile
+    from aither_cli.profiles import export_profile, get_profile_dir, import_profile
 
     portable = {
         "config.yaml": "model:\n  model: portable\n",
@@ -101,11 +101,11 @@ def test_transfers_preserve_user_files_without_porting_pm_state(
 def test_incoming_runtime_state_never_replaces_target_runtime(
     transfer_home, tmp_path, monkeypatch, route
 ):
-    from hermes_cli.backup import run_import
-    from hermes_cli.profile_distribution import (
+    from aither_cli.backup import run_import
+    from aither_cli.profile_distribution import (
         DistributionManifest, install_distribution, write_manifest,
     )
-    from hermes_cli.profiles import get_profile_dir, import_profile
+    from aither_cli.profiles import get_profile_dir, import_profile
 
     incoming = {
         "config.yaml": "model:\n  model: restored\n",
@@ -138,7 +138,7 @@ def test_incoming_runtime_state_never_replaces_target_runtime(
         with tarfile.open(archive, "w:gz") as writer:
             writer.add(staged, arcname="legacy")
         if route == "profile-denied":
-            from hermes_cli import profiles
+            from aither_cli import profiles
 
             real_rmtree = profiles.shutil.rmtree
 
@@ -192,7 +192,7 @@ def test_profile_import_never_publishes_a_proxy_token_the_archive_carries(transf
     """``hermes proxy start`` reuses an owner-only ``proxy_token`` it finds in the profile home, and
     extraction leaves the importer owning whatever the archive held there, so the import drops the
     published token and its staging file (any case) before the profile is published."""
-    from hermes_cli.profiles import import_profile
+    from aither_cli.profiles import import_profile
 
     kept = {"config.yaml": "model:\n  model: portable\n", "notes.tmp": "user note\n",
             "skills/x/proxy_token": "skill data\n", ".proxy_token.notes": "user data\n"}

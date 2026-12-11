@@ -18,9 +18,9 @@ class _Launched(Exception):
 
 
 def _run_chat(monkeypatch, argv, *, provider_configured):
-    import hermes_cli.main as main_mod
-    from hermes_cli._parser import build_top_level_parser
-    import hermes_cli.observability.shared_metrics_consent as consent
+    import aither_cli.main as main_mod
+    from aither_cli._parser import build_top_level_parser
+    import aither_cli.observability.shared_metrics_consent as consent
 
     parser, _subparsers, chat_parser = build_top_level_parser()
     chat_parser.set_defaults(func=main_mod.cmd_chat)
@@ -45,7 +45,7 @@ def _run_chat(monkeypatch, argv, *, provider_configured):
     fake_cli = types.ModuleType("cli")
     fake_cli.main = classic_main
     monkeypatch.setitem(sys.modules, "cli", fake_cli)
-    from hermes_cli import gateway_chat
+    from aither_cli import gateway_chat
 
     # The classic CLI rides the gateway client: it must still front the guard and never reach
     # a session (no gateway, no admission) when no provider is configured.

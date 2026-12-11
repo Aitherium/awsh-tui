@@ -62,7 +62,7 @@ def hooks(monkeypatch):
 def test_voice_toggle_release_by_another_profile_follows_the_acquirer(
         tmp_path, monkeypatch, timers, hooks):
     """Real ``voice.toggle``: ``tts`` on from a profile-B session, off from the launch profile A."""
-    from hermes_cli.config import atomic_config_write
+    from aither_cli.config import atomic_config_write
     from tui_gateway import server
     launch, home_b = get_hermes_home(), tmp_path / "profiles" / "b"
     home_b.mkdir(parents=True)
@@ -285,7 +285,7 @@ def real_profiles(homes):
     """Homes a/b whose ``config.yaml`` the real loader reads, both healthy command providers.
     Returns ``(as_profile, write)``; ``write(name, text)`` replaces a profile's config file (an edit
     made while the lease is held: a broken file already fails that profile's own warm-up)."""
-    from hermes_cli.config import atomic_config_write
+    from aither_cli.config import atomic_config_write
     dirs, as_profile = homes
     for name, home in dirs.items():
         atomic_config_write(home / "config.yaml", {"tts": _srv_config(name.upper(), 0)})
@@ -360,7 +360,7 @@ def test_an_owner_config_backend_outage_does_not_stop_the_healthy_owner(
         real_profiles, timers, hooks, monkeypatch, order):
     """A config-backend outage is a ``SystemExit`` subclass that skips ``except Exception``; it must
     stay inside the failing owner too, for both its window read and its release."""
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from aither_cli.config_backend import ConfigBackendUnavailable
     as_profile, _write = real_profiles
     _acquire_in(as_profile, order)
     real_load = tts_tool._load_tts_config

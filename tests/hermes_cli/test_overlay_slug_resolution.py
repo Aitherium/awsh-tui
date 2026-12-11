@@ -11,7 +11,7 @@ import os
 from unittest.mock import patch
 
 
-from hermes_cli.model_switch import list_authenticated_providers
+from aither_cli.model_switch import list_authenticated_providers
 
 
 # -- Overlay slug resolution (env var path) ----------------------------------
@@ -49,7 +49,7 @@ def test_mapped_provider_credential_pool_visibility(monkeypatch):
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", lambda: {"meta": {"env": ["META_API_KEY"]}})
     monkeypatch.setattr("agent.models_dev.PROVIDER_TO_MODELS_DEV", {"meta-ai": "meta"})
     monkeypatch.setattr(
-        "hermes_cli.auth._load_auth_store",
+        "aither_cli.auth._load_auth_store",
         lambda: {"providers": {}, "credential_pool": {"meta-ai": {"token": "fake"}}},
     )
     for var in ("MODEL_API_KEY", "META_API_KEY", "META_MODEL_API_KEY"):

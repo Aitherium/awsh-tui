@@ -110,7 +110,7 @@ def owning_home_root(project_root: Path) -> Path | None:
 
 def _launcher_bound_root(project_root: Path, candidates: list[Path]) -> Path | None:
     """The candidate whose ``tools/`` holds the live interpreter the checkout's launcher execs."""
-    from hermes_cli._launchers import _launcher_python
+    from aither_cli._launchers import _launcher_python
 
     local = project_root / ".hermes" / "bin"
     for name in (("hermes.exe", "hermes.cmd") if os.name == "nt" else ("hermes",)):
@@ -263,7 +263,7 @@ def own_cli_command_name() -> str:
     """``cli_command_name`` of the install this process runs from, and ``hermes`` when its manifest
     names a launcher that cannot be resolved: status, discovery and ensure read it, and must keep
     matching the stable names whatever the manifest holds."""
-    from hermes_cli._startup_fast import project_root_str
+    from aither_cli._startup_fast import project_root_str
 
     try:
         return cli_command_name(Path(project_root_str()))
@@ -697,7 +697,7 @@ def activate_dependencies(project_root: Path) -> None:
     state = install_state_dir(project_root)
     # A folder a launcher named holds no selection of this process: nothing in it is read or replayed.
     if named_install_state_dir() is None and state.is_dir():
-        from hermes_cli.runtime_state import runtime_lock, recover_publication, lease_generation
+        from aither_cli.runtime_state import runtime_lock, recover_publication, lease_generation
         # The lock's holder may be another profile's backend running a full dependency rebuild;
         # this process only reads the committed selection, so it proceeds without waiting rather
         # than leaving the backend unbound (see runtime_lock).
@@ -767,7 +767,7 @@ def activate_dependencies(project_root: Path) -> None:
 
 # PATH as this process inherited it, kept before the first startup step that writes PATH: this
 # module's activate_dependencies() (Hermes's own command dirs), pm.install.activate() (tool dirs) or
-# a PATH line in a Hermes .env file (hermes_cli.env_loader).
+# a PATH line in a Hermes .env file (aither_cli.env_loader).
 _inherited_path: str | None = None
 
 

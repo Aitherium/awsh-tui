@@ -1,7 +1,7 @@
 """Ownership markers of the YAML -> env bridge (``gateway.platforms._shared.yaml_env_setter``).
 
 Stdlib only: the subprocess env builders (``terminal_backends.local``) read these on the
-post-update restart path, which must import nothing heavy (``hermes_cli.update_cmd_commit``), and
+post-update restart path, which must import nothing heavy (``aither_cli.update_cmd_commit``), and
 ``launch_secret_scope`` follows them from a remote config backend's cold token fetch, where importing
 ``gateway.platforms`` would read config.
 """

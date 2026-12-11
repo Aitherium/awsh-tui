@@ -67,7 +67,7 @@ def test_live_agent_compaction_still_rebuilds():
 def test_compression_agent_refreshes_auto_ttl_after_context_engine_start(monkeypatch, kind, platform):
     import asyncio
     from unittest.mock import AsyncMock
-    import hermes_cli.config
+    import aither_cli.config
     from agent.context_engine import ContextEngine
     from gateway.run import GatewayRunner, _GATEWAY_HYGIENE_PLATFORM
 
@@ -89,8 +89,8 @@ def test_compression_agent_refreshes_auto_ttl_after_context_engine_start(monkeyp
             starts.append(kwargs["platform"])
 
     cfg = {"context": {"engine": "cache-ttl-test"}}
-    monkeypatch.setattr(hermes_cli.config, "load_config_readonly", lambda: cfg)
-    monkeypatch.setattr(hermes_cli.config, "load_config", lambda: cfg)
+    monkeypatch.setattr(aither_cli.config, "load_config_readonly", lambda: cfg)
+    monkeypatch.setattr(aither_cli.config, "load_config", lambda: cfg)
     for key in ("HERMES_SESSION_SOURCE", "HERMES_SESSION_SOURCE_EXPLICIT", "HERMES_SINGLE_QUERY_SESSION"):
         monkeypatch.delenv(key, raising=False)
     runner = object.__new__(GatewayRunner)

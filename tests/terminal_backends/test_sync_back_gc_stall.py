@@ -149,7 +149,7 @@ def test_exit_drain_waits_for_a_docker_teardown_a_collected_env_started(monkeypa
 def test_collecting_an_env_while_the_profile_env_cache_is_locked_does_not_deadlock(make_ssh_env):
     """GC can fire on any thread, e.g. one inside ``load_env_file`` holding its cache lock; an
     inline cleanup there must not rebuild profile state through that same lock."""
-    from hermes_cli import profile_env
+    from aither_cli import profile_env
 
     synced = threading.Event()
 

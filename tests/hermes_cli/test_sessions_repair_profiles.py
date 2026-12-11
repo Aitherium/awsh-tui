@@ -34,7 +34,7 @@ def homes(tmp_path, monkeypatch):
     root = tmp_path / ".hermes"
     root.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(root))
-    from hermes_cli.profiles import create_profile
+    from aither_cli.profiles import create_profile
     for name in ("acme", "beta"):
         create_profile(name, no_alias=True, no_skills=True)
     return {"default": root, "acme": root / "profiles" / "acme", "beta": root / "profiles" / "beta"}
@@ -128,7 +128,7 @@ def _dump(path: Path) -> dict:
 
 
 def _run(**kw) -> int:
-    from hermes_cli.sessions_cmd import cmd_sessions
+    from aither_cli.sessions_cmd import cmd_sessions
     args = Namespace(sessions_action="repair-profiles", apply=False, json=False, yes=True, legacy_main="report")
     for k, v in kw.items():
         setattr(args, k, v)
@@ -182,7 +182,7 @@ def test_dry_run_names_every_crossing_and_changes_nothing(homes, capsys):
 def test_apply_settles_every_repairable_crossing_and_is_idempotent(homes, monkeypatch, capsys):
     _seed_crossings(homes)
     snapshots = []
-    monkeypatch.setattr("hermes_cli.sessions_cmd_repair_profiles.default_snapshot",
+    monkeypatch.setattr("aither_cli.sessions_cmd_repair_profiles.default_snapshot",
                         lambda store: snapshots.append(store.profile) or f"snap-{store.profile}")
 
     assert _run(apply=True) == 0
@@ -234,7 +234,7 @@ def test_apply_settles_every_repairable_crossing_and_is_idempotent(homes, monkey
 
 def test_apply_refuses_while_a_gateway_owns_a_store(homes, monkeypatch, capsys):
     _seed_crossings(homes)
-    monkeypatch.setattr("hermes_cli.sessions_cmd_repair_profiles.live_gateway_homes",
+    monkeypatch.setattr("aither_cli.sessions_cmd_repair_profiles.live_gateway_homes",
                         lambda stores: [("default", 4242)])
     before = _dump(homes["default"] / "state.db")
 
@@ -248,7 +248,7 @@ def test_legacy_main_rekey_adopts_a_standalone_gateways_history(homes, monkeypat
     """The #113884 incident: multiplexing switched on, every existing key of the named profile's own
     gateway stopped resolving. ``--legacy-main rekey`` gives them the namespace the multiplexer reads."""
     _seed_crossings(homes)
-    monkeypatch.setattr("hermes_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
+    monkeypatch.setattr("aither_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
 
     assert _run(apply=True, legacy_main="rekey") == 0
 
@@ -385,13 +385,13 @@ def test_legacy_main_rekey_rewrites_api_binding_receipt(homes):
 
 def test_legacy_main_rekey_for_named_main_profile_is_idempotent(tmp_path, monkeypatch):
     """A profile literally named ``main`` must be marked ``agent:main~:``, never ``agent:main~~:``."""
-    from hermes_cli.profiles import create_profile
+    from aither_cli.profiles import create_profile
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     root = tmp_path / ".hermes"
     root.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(root))
-    monkeypatch.setattr("hermes_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
+    monkeypatch.setattr("aither_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
     create_profile("main", no_alias=True, no_skills=True)
 
     cases = (("main-local-1", "agent:main:local:dm:main-local-1", "main-local-1"),
@@ -440,7 +440,7 @@ def test_report_mode_does_not_relabel_named_profile_legacy_chats(homes, monkeypa
     Default ``--apply`` (``--legacy-main report``) must leave ``profile_name`` intact in named
     profile stores while still relabelling genuinely mislabelled rows in the default store.
     """
-    monkeypatch.setattr("hermes_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
+    monkeypatch.setattr("aither_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
     root = _store(homes["default"])
     acme = _store(homes["acme"])
     try:
@@ -483,7 +483,7 @@ def test_report_mode_does_not_relabel_named_profile_legacy_chats(homes, monkeypa
 
 def test_multiplex_keeps_unscoped_local_routes_in_named_profile_store(homes, monkeypatch):
     """Under multiplexing, ``scope=''`` local/API routes belong to the named profile's own store."""
-    monkeypatch.setattr("hermes_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
+    monkeypatch.setattr("aither_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
     (homes["default"] / "config.yaml").write_text("gateway:\n  multiplex_profiles: true\n", encoding="utf-8")
     gw_scope = str((homes["acme"] / "sessions").resolve())
     sid, legacy_key = "acme-local", "agent:main:local:dm:acme-local"
@@ -521,7 +521,7 @@ def test_multiplex_keeps_unscoped_local_routes_in_named_profile_store(homes, mon
 def test_legacy_main_move_takes_the_unscoped_local_route_with_the_session(homes, monkeypatch):
     """``--legacy-main move`` hands a leaked default chat back to the default store; its un-scoped
     local route is the session's own routing entry and must follow it, not stay behind in acme."""
-    monkeypatch.setattr("hermes_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
+    monkeypatch.setattr("aither_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
     sid, legacy_key = "leaked-local", "agent:main:local:dm:leaked-local"
     entry = _receipt(sid, legacy_key, sid)
     acme = _store(homes["acme"])
@@ -551,14 +551,14 @@ def test_standalone_profile_is_an_island_for_rekey_and_routing(tmp_path, monkeyp
     legacy namespace would break that gateway, and moving its routing rows to the host index would
     strand it. A neighbouring non-standalone profile is still repaired normally.
     """
-    from hermes_cli.profiles import create_profile
+    from aither_cli.profiles import create_profile
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     root = tmp_path / ".hermes"
     root.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(root))
     (root / "config.yaml").write_text("gateway:\n  multiplex_profiles: true\n", encoding="utf-8")
-    monkeypatch.setattr("hermes_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
+    monkeypatch.setattr("aither_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
     for name in ("whatsapp", "acme"):
         create_profile(name, no_alias=True, no_skills=True)
     wa_home, acme_home = root / "profiles" / "whatsapp", root / "profiles" / "acme"
@@ -600,7 +600,7 @@ def test_move_into_a_store_that_already_holds_the_title(homes, monkeypatch):
     batch, and leave the rows copied before it in both stores, on every run. The clash is the
     FIRST row of the batch and its title is at the length cap, so the suffix must still fit."""
     title = "G" * MAX_TITLE_LENGTH
-    monkeypatch.setattr("hermes_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
+    monkeypatch.setattr("aither_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
     root = _store(homes["default"])
     acme = _store(homes["acme"])
     try:
@@ -639,7 +639,7 @@ def test_a_failing_row_moves_alone_and_its_lineage_waits_with_it(homes, monkeypa
     moves, the batch is not re-run per finding, and the failed row's lineage stays linked so the
     next run moves it whole. The failure is at import (the shape a unique-index clash takes)."""
     stage = "import"
-    monkeypatch.setattr("hermes_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
+    monkeypatch.setattr("aither_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
     root = _store(homes["default"])
     try:
         _session(root, "gp", "agent:acme:telegram:dm:220", profile="acme")
@@ -713,7 +713,7 @@ def test_a_ledgered_stray_is_reported_never_copied(homes, monkeypatch, status):
     The move used to copy such a row into the target and then fail the source delete on the FK,
     leaving the conversation in BOTH stores on every run. A row with ledger history (settled or
     live) is report-only, together with the stray lineage linked to it; unrelated strays move."""
-    monkeypatch.setattr("hermes_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
+    monkeypatch.setattr("aither_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
     root = _store(homes["default"])
     try:
         _session(root, "led", "agent:acme:telegram:dm:230", profile="acme")
@@ -745,7 +745,7 @@ def test_a_ledgered_stray_is_reported_never_copied(homes, monkeypatch, status):
 def test_ledger_rows_that_appear_after_the_scan_still_block_the_copy(homes, monkeypatch):
     """The fence is re-checked at export: a scan that predates the row's first admission must
     not copy it (the source delete would then fail and strand a duplicate)."""
-    from hermes_cli.sessions_repair_profiles import scan_stores
+    from aither_cli.sessions_repair_profiles import scan_stores
     root = _store(homes["default"])
     try:
         _session(root, "late", "agent:acme:telegram:dm:240", profile="acme")

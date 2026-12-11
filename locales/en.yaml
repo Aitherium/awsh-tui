@@ -956,7 +956,7 @@ gateway:
     already_retrying: "{name} is already retrying — no resume needed."
     resumed: "✓ {name} resumed — retrying on next watcher tick."
 
-  # /bundles: ``*_plain`` variants are the surface-independent executor text (hermes_cli/slash_exec.py),
+  # /bundles: ``*_plain`` variants are the surface-independent executor text (aither_cli/slash_exec.py),
   # the others the gateway's markdown rendering.
   bundles:
     unavailable: "Bundles subsystem unavailable: {error}"
@@ -3296,7 +3296,7 @@ cli:
     header: "🧠 Context Usage — {model}"
     compute_failed: "(._.) Could not compute context breakdown: {error}"
   error:
-    # Chat-panel copy for a failed model request (hermes_cli/cli_chat_error_copy.py).
+    # Chat-panel copy for a failed model request (aither_cli/cli_chat_error_copy.py).
     auth: "Your {provider} key was rejected. Run `hermes model` to re-enter it."
     billing: "Your {provider} account is out of credit. Top up at the provider, or run /model to switch."
     model_not_found: "'{model}' isn't available on {provider}. Run /model to pick a valid model."
@@ -3674,7 +3674,7 @@ explainer:
     the_model: "The model"
 
 tips:
-  # CLI startup / /new discovery tips (hermes_cli/tips.py). Zero-padded index keeps YAML
+  # CLI startup / /new discovery tips (aither_cli/tips.py). Zero-padded index keeps YAML
   # order stable; pickers read tips.tNNN for the active language.
   t001: "/bg <prompt> runs a task in a separate session while your current one stays free; /btw <question> answers a side question about this conversation without interrupting it."
   t002: "/branch forks the current session so you can explore a different direction without losing progress."
@@ -4083,7 +4083,7 @@ plan_usage:
   then_wait: "only Free models until then"
   then_wait_large: "Large models paused until then"
 shared:
-  # A named profile with no model.provider (hermes_cli/auth.py no_provider_message): selection is
+  # A named profile with no model.provider (aither_cli/auth.py no_provider_message): selection is
   # per profile by design, logins are shared; the line names the profile and its config.yaml.
   no_provider_for_profile: "Profile '{profile}' has no model provider set. Provider selection is per profile: run `hermes -p {profile} model` or set model.provider in {config_path}."
   # /undo's line naming the files the undone turns changed (agent/checkpoints/undo_hint.py).

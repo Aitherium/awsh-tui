@@ -14,8 +14,8 @@ from tests.fixtures.child_env import hermes_child_env
 
 
 def test_restore_refuses_live_authority_without_changing_data(tmp_path):
-    from hermes_cli.backup import create_quick_snapshot
-    from hermes_cli.update_cmd_maint import _restore_state_db_from_snapshot
+    from aither_cli.backup import create_quick_snapshot
+    from aither_cli.update_cmd_maint import _restore_state_db_from_snapshot
 
     root = Path(__file__).resolve().parents[2]
     home, user = tmp_path / 'state', tmp_path / 'user'
@@ -91,8 +91,8 @@ def test_restore_refuses_live_authority_without_changing_data(tmp_path):
 
 
 def test_corrupt_epoch_refuses_profile_sweep_with_separate_recovery(tmp_path, monkeypatch, capsys):
-    from hermes_cli import backup, update_cmd
-    from hermes_cli.session_recovery import recover_session_database
+    from aither_cli import backup, update_cmd
+    from aither_cli.session_recovery import recover_session_database
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session
 
@@ -110,7 +110,7 @@ def test_corrupt_epoch_refuses_profile_sweep_with_separate_recovery(tmp_path, mo
         originals[home] = (home / 'state.db').read_bytes(), snapshots[home].read_bytes()
     monkeypatch.setattr(update_cmd, 'get_hermes_home', lambda: homes[0])
     monkeypatch.setattr(backup, '_sibling_profile_homes', lambda home: [('work', homes[1])])
-    monkeypatch.setattr('hermes_cli.update_cmd_config._LAST_SIBLING_SNAPSHOTS', {'work': snapshots[homes[1]].parent.name})
+    monkeypatch.setattr('aither_cli.update_cmd_config._LAST_SIBLING_SNAPSHOTS', {'work': snapshots[homes[1]].parent.name})
     update_cmd._verify_and_restore_state_dbs_post_update(snapshots[homes[0]].parent.name)
     output = capsys.readouterr().out
     for home in homes:
@@ -130,8 +130,8 @@ def test_update_restore_excludes_startup_until_publication(tmp_path, monkeypatch
     import subprocess
     import sys
     from gateway.runtime_ownership import ProfileOwnership
-    from hermes_cli import backup
-    from hermes_cli.update_cmd_maint import _restore_state_db_from_snapshot
+    from aither_cli import backup
+    from aither_cli.update_cmd_maint import _restore_state_db_from_snapshot
 
     home = tmp_path / 'state'
     home.mkdir()

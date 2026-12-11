@@ -1,6 +1,6 @@
 """Dashboard user themes: parsing a theme file and discovering ``~/.hermes/dashboard-themes/``."""
 
-import hermes_cli.web_server_dashboard as _web_server_dashboard
+import aither_cli.web_server_dashboard as _web_server_dashboard
 
 
 class TestNormaliseThemeDefinition:
@@ -8,14 +8,14 @@ class TestNormaliseThemeDefinition:
 
 
     def test_rejects_non_dict(self):
-        from hermes_cli.web_server_dashboard import _normalise_theme_definition
+        from aither_cli.web_server_dashboard import _normalise_theme_definition
         assert _normalise_theme_definition("string") is None
         assert _normalise_theme_definition(None) is None
         assert _normalise_theme_definition([1, 2, 3]) is None
 
     def test_loose_colors_shorthand(self):
         """Bare hex strings under `colors` parse as {hex, alpha=1.0}."""
-        from hermes_cli.web_server_dashboard import _normalise_theme_definition
+        from aither_cli.web_server_dashboard import _normalise_theme_definition
         result = _normalise_theme_definition({
             "name": "loose",
             "colors": {"background": "#000000", "midground": "#ffffff"},

@@ -98,7 +98,7 @@ def _seed_chats(
 
 
 def _bind_profiles(monkeypatch, tmp_path: Path, homes: dict[str, Path]) -> None:
-    from hermes_cli import profiles as profiles_mod
+    from aither_cli import profiles as profiles_mod
 
     monkeypatch.setattr(profiles_mod, "profile_exists", lambda name: name in homes)
     monkeypatch.setattr(profiles_mod, "get_profile_dir", lambda name: homes[name])

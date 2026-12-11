@@ -9,9 +9,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import plugins_load_guard
-from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
-from hermes_cli.plugins_idle_tasks import registered_idle_tasks, run_plugin_idle_tasks
+from aither_cli import plugins_load_guard
+from aither_cli.plugins import PluginContext, PluginManager, PluginManifest
+from aither_cli.plugins_idle_tasks import registered_idle_tasks, run_plugin_idle_tasks
 
 
 @pytest.fixture

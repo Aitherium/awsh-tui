@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 
 from gateway.webapp_listener import _public_url as accepted_public_url
-from hermes_cli import gateway_migrate_backends_plan as plan_mod
-from hermes_cli.web_server_boundary import public_hosts_engage_gate, public_url_hosts
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost
+from aither_cli import gateway_migrate_backends_plan as plan_mod
+from aither_cli.web_server_boundary import public_hosts_engage_gate, public_url_hosts
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost
 
 _GUIDE = Path(__file__).resolve().parents[3] / "apps" / "docs" / "content" / "en" / "user-guide" / "features" / "web-dashboard.md"
 
@@ -22,7 +22,7 @@ def _host_on(home: Path, *, bind: str = "0.0.0.0", port: int = 9119, supervisor:
     # FakeHost._reaches() does not alias "localhost" to probe_host("localhost") == "127.0.0.1".
     host = FakeHost(home, host="127.0.0.1" if bind == "localhost" else bind, supervisor=supervisor)
     host.argv = [
-        "/venv/bin/python", "-m", "hermes_cli.main", "dashboard", "--no-open",
+        "/venv/bin/python", "-m", "aither_cli.main", "dashboard", "--no-open",
         "--host", bind, "--port", str(port),
     ]
     return host

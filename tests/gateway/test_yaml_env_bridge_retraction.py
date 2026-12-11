@@ -14,7 +14,7 @@ _NAMES = ("TELEGRAM_REACTIONS", "TELEGRAM_ALLOWED_USERS", "TELEGRAM_REQUIRE_MENT
 
 @pytest.fixture(autouse=True)
 def clean_bridge(monkeypatch):
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
 
     monkeypatch.setattr(env_loader, "_LOADED_DOTENV_KEYS", set())
     monkeypatch.setattr(env_loader, "_MANAGED_DOTENV_KEYS", set())
@@ -51,7 +51,7 @@ def test_removed_yaml_keys_retract_only_their_own_previous_values(tmp_path, repl
 
 @pytest.mark.parametrize("owner", ["shell", "dotenv", "managed"])
 def test_removed_key_preserves_operator_owned_value(tmp_path, monkeypatch, owner):
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
 
     _load(tmp_path, "telegram:\n  reactions: false\n")
     if owner == "shell":
@@ -78,7 +78,7 @@ def test_malformed_yaml_never_retracts_last_successful_value(tmp_path):
 def test_failed_load_does_not_treat_unseen_keys_as_deleted(tmp_path, monkeypatch, failure):
     from gateway import config_loader
     from gateway.platform_registry import platform_registry
-    from hermes_cli import plugins
+    from aither_cli import plugins
 
     _load(tmp_path, "telegram:\n  reactions: false\n")
 

@@ -66,7 +66,7 @@ def _run_apply_profile_override(
     for key, value in (extra_env or {}).items():
         monkeypatch.setenv(key, value)
 
-    from hermes_cli.main import _apply_profile_override
+    from aither_cli.main import _apply_profile_override
     _apply_profile_override()
 
     return os.environ.get("HERMES_HOME")
@@ -82,7 +82,7 @@ def test_unexpected_profile_lookup_failure_exits_nonzero(
     """An unexpected failure resolving a REQUESTED profile must exit non-zero,
     not silently fall back to the default profile (#152716): the fallback
     would read and write the default profile's config, .env and state.db."""
-    import hermes_cli.profiles as profiles_mod
+    import aither_cli.profiles as profiles_mod
 
     def _broken_lookup(_name):
         raise RuntimeError("boom")
@@ -102,7 +102,7 @@ def test_broken_profile_lookup_ignored_when_no_profile_requested(
     """With no profile requested, a broken profile lookup must not block
     startup: the silent fallback survives only for the unrequested case
     (#152716)."""
-    import hermes_cli.profiles as profiles_mod
+    import aither_cli.profiles as profiles_mod
 
     def _broken_lookup(_name):
         raise RuntimeError("boom")
@@ -136,7 +136,7 @@ def test_missing_sticky_profile_allows_recovery_commands(
     assert result == str(root)
     assert "saved profile 'ray' no longer exists; running this recovery command" in capsys.readouterr().err
     if argv[1:3] == ["profile", "use"]:
-        from hermes_cli.profile_cmd import cmd_profile
+        from aither_cli.profile_cmd import cmd_profile
 
         cmd_profile(SimpleNamespace(profile_action="use", profile_name="default"))
         assert not (root / "active_profile").exists()
@@ -240,7 +240,7 @@ class TestApplyProfileOverrideHermesHomeGuard:
 
         monkeypatch.setattr(pwd, "getpwnam", lambda name: SimpleNamespace(pw_dir=str(user_home)))
 
-        from hermes_cli.main import _apply_profile_override, _resolve_sudo_user_profile_env
+        from aither_cli.main import _apply_profile_override, _resolve_sudo_user_profile_env
         _apply_profile_override()
 
         assert os.environ.get("HERMES_HOME") == str(profile_dir)
@@ -298,7 +298,7 @@ class TestSupervisedChildIgnoresStickyProfile:
         monkeypatch.setenv("HERMES_S6_SUPERVISED_CHILD", "1")
         monkeypatch.setattr(sys, "argv", ["hermes", "-p", "coder", "gateway", "run"])
 
-        from hermes_cli.main import _apply_profile_override
+        from aither_cli.main import _apply_profile_override
         _apply_profile_override()
 
         result = os.environ.get("HERMES_HOME")
@@ -415,7 +415,7 @@ class TestGeneralizedSupervisorMarkers:
         are protected without relying on the INVOCATION_ID heuristic."""
         monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
         (tmp_path / "home").mkdir()
-        from hermes_cli.gateway import generate_systemd_unit
+        from aither_cli.gateway import generate_systemd_unit
 
         unit = generate_systemd_unit()
         assert 'Environment="HERMES_SUPERVISED_CHILD=1"' in unit
@@ -425,7 +425,7 @@ class TestGeneralizedSupervisorMarkers:
     ):
         monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
         (tmp_path / "home").mkdir()
-        from hermes_cli.gateway import generate_launchd_plist
+        from aither_cli.gateway import generate_launchd_plist
 
         plist = generate_launchd_plist()
         assert "<key>HERMES_SUPERVISED_CHILD</key>" in plist
@@ -439,7 +439,7 @@ class TestS6ContainerGatewayRun:
     def test_the_redirected_run_keeps_the_root_home_despite_the_active_profile(
         self, tmp_path, monkeypatch
     ):
-        monkeypatch.setattr("hermes_cli.service_manager._s6_running", lambda: True)
+        monkeypatch.setattr("aither_cli.service_manager._s6_running", lambda: True)
         root = tmp_path / ".hermes"
         result = _run_apply_profile_override(
             tmp_path, monkeypatch, hermes_home=str(root), active_profile="coder",
@@ -450,7 +450,7 @@ class TestS6ContainerGatewayRun:
     def test_a_foreground_run_and_other_verbs_still_follow_the_active_profile(
         self, tmp_path, monkeypatch
     ):
-        monkeypatch.setattr("hermes_cli.service_manager._s6_running", lambda: True)
+        monkeypatch.setattr("aither_cli.service_manager._s6_running", lambda: True)
         root = tmp_path / ".hermes"
         for argv in (["hermes", "gateway", "run", "--no-supervise"], ["hermes", "chat"]):
             result = _run_apply_profile_override(
@@ -460,7 +460,7 @@ class TestS6ContainerGatewayRun:
 
 
 def test_module_entry_keeps_an_explicit_default_profile_over_the_sticky_one(tmp_path):
-    """`python -m hermes_cli.main --profile default` (how Hermes spawns its own CLI) stays on the root
+    """`python -m aither_cli.main --profile default` (how Hermes spawns its own CLI) stays on the root
     home while active_profile names another profile: a second import of the module must not re-read
     the stripped argv and fall to the sticky profile."""
     import subprocess
@@ -472,7 +472,7 @@ def test_module_entry_keeps_an_explicit_default_profile_over_the_sticky_one(tmp_
     env.update(HOME=str(tmp_path), USERPROFILE=str(tmp_path), HERMES_HOME=str(root),
                PYTHONPATH=str(Path(__file__).resolve().parents[2]))
 
-    out = subprocess.run([sys.executable, "-m", "hermes_cli.main", "--profile", "default", "config", "path"],
+    out = subprocess.run([sys.executable, "-m", "aither_cli.main", "--profile", "default", "config", "path"],
                          env=env, capture_output=True, text=True, timeout=120, check=True).stdout
 
     assert Path(out.strip().splitlines()[-1]).resolve() == (root / "config.yaml").resolve()

@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import sessions_cmd
-from hermes_cli.web_server_sessions import _open_session_db_at_path
+from aither_cli import sessions_cmd
+from aither_cli.web_server_sessions import _open_session_db_at_path
 from persistence_assembly import open_persistence, open_store_admin, profile_scope
 from tests.fixtures.storage_holder import schema_version
 from tests.fixtures.storage_seed import seed_messages, seed_session

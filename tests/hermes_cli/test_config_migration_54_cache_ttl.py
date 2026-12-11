@@ -37,7 +37,7 @@ def _ttl_section(text):
 
 
 def test_template_seeded_5m_is_dropped_and_follows_auto(tmp_path):
-    from hermes_cli.config import load_config
+    from aither_cli.config import load_config
 
     home = tmp_path / "seeded"
     text = _run(home, TEMPLATE_SEEDED)

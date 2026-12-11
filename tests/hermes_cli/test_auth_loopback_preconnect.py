@@ -5,10 +5,10 @@ import threading
 import time
 from http.client import HTTPConnection
 
-from hermes_cli.auth import AuthError
+from aither_cli.auth import AuthError
 from http.server import BaseHTTPRequestHandler
 
-from hermes_cli.auth_device_flow import (
+from aither_cli.auth_device_flow import (
     LoopbackHTTPServer, _bind_loopback_callback_server, _make_loopback_callback_handler, _serve_loopback_callback)
 
 

@@ -10,7 +10,7 @@ import os
 import pytest
 
 from agent import secret_scope
-from hermes_cli import web_server
+from aither_cli import web_server
 from tui_gateway import launch_profile_policy
 
 LATE_KEY = "LAUNCH_FREEZE_PROBE_TOKEN"

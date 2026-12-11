@@ -22,7 +22,7 @@ def _source():
 
 
 def _write_config(home: Path, enabled: bool | None) -> None:
-    from hermes_cli.config import atomic_config_write
+    from aither_cli.config import atomic_config_write
 
     home.mkdir(parents=True, exist_ok=True)
     config = {} if enabled is None else {"kanban": {"auto_subscribe_on_create": enabled}}
@@ -34,7 +34,7 @@ async def test_slash_create_respects_profile_auto_subscribe_policy(tmp_path, mon
     from agent import secret_scope
     from gateway.platforms.event import MessageEvent
     from gateway.run import GatewayRunner, _profile_runtime_scope
-    from hermes_cli import kanban_db as kb, kanban_db_connect as kbc, kanban_db_notify as kbn
+    from aither_cli import kanban_db as kb, kanban_db_connect as kbc, kanban_db_notify as kbn
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "disabled"))
@@ -75,7 +75,7 @@ async def test_slash_create_respects_profile_auto_subscribe_policy(tmp_path, mon
 async def test_idempotent_create_preserves_explicit_delivery_mode(tmp_path, monkeypatch):
     from gateway.platforms.event import MessageEvent
     from gateway.run import GatewayRunner, _profile_runtime_scope
-    from hermes_cli import kanban_db as kb, kanban_db_connect as kbc, kanban_db_notify as kbn
+    from aither_cli import kanban_db as kb, kanban_db_connect as kbc, kanban_db_notify as kbn
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     home = tmp_path / "home"
@@ -114,7 +114,7 @@ async def test_idempotent_create_preserves_explicit_delivery_mode(tmp_path, monk
 async def test_unavailable_config_backend_does_not_stop_gateway(tmp_path, monkeypatch, phase):
     from gateway.platforms.event import MessageEvent
     from gateway.run import GatewayRunner, _profile_runtime_scope
-    from hermes_cli import kanban_db as kb, kanban_db_connect as kbc, kanban_db_notify as kbn
+    from aither_cli import kanban_db as kb, kanban_db_connect as kbc, kanban_db_notify as kbn
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     home = tmp_path / "home"

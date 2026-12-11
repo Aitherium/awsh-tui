@@ -22,13 +22,13 @@ import yaml
 
 
 def f():
-    from hermes_cli.config import load_config
+    from aither_cli.config import load_config
     return sys.modules.get("gateway.run")
 
 
 def g():
     # health: allow HX018 -- the waiver form keeps a real exception possible
-    from hermes_cli import config
+    from aither_cli import config
 
 
 import run_agent
@@ -39,7 +39,7 @@ def test_utils_product_reach_blocks_and_honours_waiver(tmp_path, capsys):
     repo, base = _repo(tmp_path)
     tree: dict[str, str | None] = {
         "agent/__init__.py": "", "agent/redact.py": "", "gateway/__init__.py": "",
-        "hermes_cli/__init__.py": "", "hermes_constants.py": "", "run_agent.py": "",
+        "aither_cli/__init__.py": "", "hermes_constants.py": "", "run_agent.py": "",
         "utils/__init__.py": "", "utils/sib.py": "", "utils/x.py": _UTILS_X,
         "pkg/b.py": "import agent\n",  # outside utils: not this rule's business
     }

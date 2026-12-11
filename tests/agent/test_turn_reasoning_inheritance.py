@@ -10,7 +10,7 @@ import pytest
 
 from agent.anthropic_adapter import build_anthropic_kwargs
 from agent.voice_turn_route import begin_voice_turn_route, end_voice_turn_route
-from hermes_cli.config import load_config_readonly
+from aither_cli.config import load_config_readonly
 from run_agent import AIAgent
 from tests.fakes.fake_llm_provider import FakeLLMServer, Text, write_hermes_home
 

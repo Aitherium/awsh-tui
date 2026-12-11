@@ -140,7 +140,7 @@ async def test_restored_delivery_never_takes_the_relay_over_a_native_bot_or_for_
     # A lane received by a secondary profile's bot, now offline, never borrows the primary's Relay.
     secondary = gateway_home / "profiles" / "team_b"
     secondary.mkdir(parents=True)
-    monkeypatch.setattr("hermes_cli.profiles.get_profile_dir",
+    monkeypatch.setattr("aither_cli.profiles.get_profile_dir",
                         lambda name: gateway_home if name == "default" else gateway_home / "profiles" / name)
     key = _interrupt_relayed_session(gateway_home, multiplex=True)
     runner, relay, _ = _runner(gateway_home, multiplex=True)

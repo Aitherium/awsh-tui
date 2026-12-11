@@ -11,7 +11,7 @@ from websockets.asyncio.client import connect as websocket_connect
 from websockets.asyncio.server import serve
 from websockets.protocol import State
 
-from hermes_cli import gateway_client, gateway_runtime
+from aither_cli import gateway_client, gateway_runtime
 from tui_gateway.owner_forward import connect_owner
 
 
@@ -22,7 +22,7 @@ def local_endpoint(origin):
 @pytest.fixture
 def ticket(monkeypatch):
     # Bootstrap/update recovery is outside this transport test and must not inspect the live install.
-    monkeypatch.setattr("hermes_cli._early_recovery.restore_interrupted_pull", lambda root: False)
+    monkeypatch.setattr("aither_cli._early_recovery.restore_interrupted_pull", lambda root: False)
     monkeypatch.delenv("HERMES_TUI_GATEWAY_URL", raising=False)
     monkeypatch.setattr(gateway_client, "_session_ticket", lambda *a, **k: "fixture-ticket")
 

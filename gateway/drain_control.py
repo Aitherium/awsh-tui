@@ -71,7 +71,7 @@ def restart_wait_socket_ticket(runner, method, path, query, body: bytes | None =
 
     Exempts the request from the drain's refusal only: it does not authenticate it."""
     from urllib.parse import parse_qs
-    from hermes_cli.web_session_sockets import (
+    from aither_cli.web_session_sockets import (
         GATEWAY_SOCKET,
         BatchTicketParseError,
         parse_socket_ticket_batch,

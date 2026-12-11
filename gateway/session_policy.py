@@ -71,8 +71,8 @@ def _read_profile_config(authority):
     loaded = _load_gateway_config(path)
     if loaded:
         return present_sections(loaded)
-    from hermes_cli.config_backend import config_exists
-    from hermes_cli.config_effective import load_user_config_effective
+    from aither_cli.config_backend import config_exists
+    from aither_cli.config_effective import load_user_config_effective
     try:
         if not config_exists(path):
             return None
@@ -374,7 +374,7 @@ class LocalSessionPolicy:
 
     @property
     def max_turns(self):
-        from hermes_cli.config import resolve_turn_limit
+        from aither_cli.config import resolve_turn_limit
         cfg = self.config()
         return resolve_turn_limit(cfg.get('agent', {}).get('max_turns', cfg.get('max_turns')))
 
@@ -407,7 +407,7 @@ def profile_target(config):
 
 def model_route(block):
     """``(provider, endpoint)`` identity of a ``model:`` block: what an endpoint-bound credential belongs to."""
-    from hermes_cli.route_identity import normalize_route_base_url
+    from aither_cli.route_identity import normalize_route_base_url
     block = block if isinstance(block, dict) else {}
     return str(block.get('provider') or '').strip().lower(), normalize_route_base_url(block.get('base_url'))
 
@@ -430,7 +430,7 @@ def entry_serves(block, config):
     serves in *config*: its named provider (``providers:`` / ``custom_providers:``), or the alias its
     ``api_key_from`` points into. That entry's key (inline, ``key_env``, ``key_cmd``) authenticates the
     entry's own endpoint, so a pick held on the old one ends rather than carry the new key there."""
-    from hermes_cli.route_identity import normalize_route_base_url
+    from aither_cli.route_identity import normalize_route_base_url
     block = block if isinstance(block, dict) else {}
     url = normalize_route_base_url(block.get('base_url'))
     if not url:
@@ -574,7 +574,7 @@ def _profile_workspace_cwd(home):
     from hermes_constants import profile_name_for_home
     if profile_name_for_home(home) in {None, 'default'}:
         return None
-    from hermes_cli.config import read_user_config_raw
+    from aither_cli.config import read_user_config_raw
     terminal = read_user_config_raw(Path(home) / 'config.yaml').get('terminal')
     raw = str((terminal if isinstance(terminal, dict) else {}).get('cwd') or '').strip()
     configured = os.path.abspath(os.path.expanduser(raw)) if raw not in {'', '.', 'auto', 'cwd'} else None
@@ -622,7 +622,7 @@ def _with_entry_pick(params, config):
         return params
     identity = profile_route_identity(config)
     if picked.strip().lower() == 'custom':
-        from hermes_cli.runtime_provider_custom import _route_key, routed_custom_identity
+        from aither_cli.runtime_provider_custom import _route_key, routed_custom_identity
         url, model = params.get('base_url'), str(params.get('model') or '')
         own_url = _route_key(model_route(config.get('model'))[1])
         if identity == 'custom' and own_url and (
@@ -645,7 +645,7 @@ def _with_entry_pick(params, config):
 def _drop_replaced_route_pins(params, config):
     """Drop the profile's route pins a launch pick replaces, before the overrides fold in."""
     from gateway.session_route_identity import resolved_route
-    from hermes_cli.runtime_provider_custom import _route_key
+    from aither_cli.runtime_provider_custom import _route_key
     if 'provider' in params and not _keeps_profile_route(params['provider'], config):
         model = config.setdefault('model', {})
         # A provider pick is a route change: the profile's endpoint, wire protocol and
@@ -671,7 +671,7 @@ def _drop_replaced_route_pins(params, config):
 def _apply_launch_overrides(params, config):
     """Validate the explicit model/agent launch overrides and fold them into *config*."""
     from urllib.parse import urlsplit
-    from hermes_cli.config import resolve_turn_limit
+    from aither_cli.config import resolve_turn_limit
     from hermes_constants import parse_reasoning_effort
     params = _with_entry_pick(_without_auto_pick(params), config)
     _drop_replaced_route_pins(params, config)
@@ -732,7 +732,7 @@ def _resolve_toolsets(params, config, source, safe_mode, coding_posture=False, b
     *coding_posture* session runs ``focus_toolsets`` instead of the profile default while the profile
     stays on ``focus``; the gateway decides it, never the client."""
     from tools.toolsets import _get_platform_tools, enabled_mcp_server_names
-    from hermes_cli.toolset_validation import saved_toolset_resolver
+    from aither_cli.toolset_validation import saved_toolset_resolver
     from tools.toolsets import validate_toolset
     explicit = params.get('toolsets')
     if 'toolsets' in params:
@@ -822,7 +822,7 @@ def _in_coding_workspace(config, source, cwd):
 def _extract_config_secrets(value, private, path=()):
     # Reuse the configuration owner's structural classification; opaque keys need
     # not match a vendor prefix. Only the authority keeps their original values.
-    from hermes_cli.config import _SECRET_CONFIG_KEYS
+    from aither_cli.config import _SECRET_CONFIG_KEYS
     from agent.credential_persistence import _is_secret_payload_key
     containers = {'env', 'headers', 'extra_headers', 'docker_env', 'docker_extra_args',
                   'terminal_docker_env', 'terminal_docker_extra_args'}
@@ -1277,7 +1277,7 @@ def local_desktop_turn(runner, source, scope):
 
 @contextmanager
 def _serving_local_desktop_within(scope):
-    from hermes_cli.process_identity import serving_local_desktop
+    from aither_cli.process_identity import serving_local_desktop
     with scope, serving_local_desktop(True):
         yield
 
@@ -1318,7 +1318,7 @@ def recover_workspace(authority, session_id, policy) -> str | None:
     """
     if policy is None or not session_id or workspace_ready(policy) or not Path(policy.cwd).is_absolute():
         return None
-    from hermes_cli.tui_worktree_resume import recorded_tree_for, tree_rebuild_lock
+    from aither_cli.tui_worktree_resume import recorded_tree_for, tree_rebuild_lock
     if (entry := recorded_tree_for(policy.cwd)) is None:
         return None
     try:
@@ -1346,7 +1346,7 @@ def _rebuild_workspace(policy, session_id) -> str | None:
     None. A Docker session's containers still mount the deleted folder, so they are removed first,
     while the folder is still missing: no turn can start in it, and none uses the replacement. The
     next command makes a fresh container on the new tree ("No such container" recovery)."""
-    from hermes_cli.tui_worktree_resume import recreate_tui_worktree
+    from aither_cli.tui_worktree_resume import recreate_tui_worktree
     terminal = json.loads(policy.terminal_json)
     if (terminal_uses_host_cwd(terminal)
             and str(terminal.get('TERMINAL_ENV') or '').strip().lower() == 'docker'):

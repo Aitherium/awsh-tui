@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import profiles
+from aither_cli import profiles
 from hermes_constants import named_profile_is_deleted
 
 

@@ -8,7 +8,7 @@ unexpanded (fail closed like ``get_secret``) instead of filling them with the la
 import json
 
 import agent.secret_scope as ss
-import hermes_cli.config as cfg
+import aither_cli.config as cfg
 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 

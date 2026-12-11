@@ -2,7 +2,7 @@
 
 All entrypoints (CLI, TUI, gateway, dashboard, ``terminal_tool``, ``hermes config set``,
 and ``terminal_scope``) must share the single canonical ``TERMINAL_CONFIG_ENV_MAP`` and
-``resolve_terminal_env`` / ``apply_terminal_env`` in ``hermes_cli/terminal_env.py`` — no
+``resolve_terminal_env`` / ``apply_terminal_env`` in ``aither_cli/terminal_env.py`` — no
 surface may drift on keys or precedence.
 """
 
@@ -34,8 +34,8 @@ def _probe_surface(bridge_fn, keys: set[str]) -> dict[str, str]:
 def test_cli_gateway_scope_and_config_set_share_canonical_terminal_map():
     """CLI, gateway, terminal_scope, and config-set must bridge the exact same canonical keys."""
     from gateway.run import _bridge_config_to_env
-    from hermes_cli import terminal_env
-    from hermes_cli.cli_config_load import _mirror_config_to_env
+    from aither_cli import terminal_env
+    from aither_cli.cli_config_load import _mirror_config_to_env
     from terminal_backends.terminal_scope import _apply_terminal_mapping
 
     canonical = dict(terminal_env.TERMINAL_CONFIG_ENV_MAP)

@@ -80,8 +80,8 @@ async def probe():
     from gateway.run_api import start_gateway_api, stop_gateway_api
     from gateway.session_contract import SessionRef
     from gateway.session_persistence import authority_persistence
-    from hermes_cli import web_server
-    from hermes_cli.dashboard_auth.ws_tickets import mint_ticket
+    from aither_cli import web_server
+    from aither_cli.dashboard_auth.ws_tickets import mint_ticket
     from tests.gateway.fixtures.local_recovery_probe import rpc
     from agent.subagents.child_run import _register_child
     from agent.subagents.registry import _unregister_subagent

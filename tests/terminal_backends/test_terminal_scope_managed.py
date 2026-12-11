@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import managed_scope
-from hermes_cli.config_defaults import DEFAULT_CONFIG
+from aither_cli import managed_scope
+from aither_cli.config_defaults import DEFAULT_CONFIG
 from terminal_backends.terminal_scope import TerminalPolicyUnavailable, build_profile_terminal_scope, default_terminal_scope
 
 

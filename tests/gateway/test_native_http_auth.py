@@ -183,11 +183,11 @@ async def test_native_http_preserves_gated_auth_and_actual_socket_boundary(tmp_p
     from gateway.run_api import start_gateway_api
     from gateway.run_runtime import initialize_gateway_runtime, publish_gateway_runtime_ready
     from gateway.runtime_ownership import process_ownership
-    from hermes_cli import web_server as web
-    from hermes_cli.dashboard_auth import register_provider, clear_providers
-    from hermes_cli.dashboard_auth.cookies import SESSION_AT_COOKIE
+    from aither_cli import web_server as web
+    from aither_cli.dashboard_auth import register_provider, clear_providers
+    from aither_cli.dashboard_auth.cookies import SESSION_AT_COOKIE
     from hermes_constants import get_hermes_home
-    from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
+    from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider
 
     home = get_hermes_home()
     (home / 'config.yaml').write_text('dashboard:\n  public_url: https://gateway.example.test\n')

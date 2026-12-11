@@ -12,8 +12,8 @@ import pytest
 
 from agent.secret_scope import set_multiplex_active
 from gateway.config import Platform, PlatformConfig, load_gateway_config
-from hermes_cli import config as cli_config
-from hermes_cli.plugins import discover_plugins
+from aither_cli import config as cli_config
+from aither_cli.plugins import discover_plugins
 
 
 @pytest.fixture

@@ -10,7 +10,7 @@ import pytest
 
 from agent import onboarding_record
 from session_rules.onboarding_flow import PENDING, Answered, Facts, Shown
-from hermes_cli.config import read_user_config_raw
+from aither_cli.config import read_user_config_raw
 from persistence.conversation.messages import NewMessage
 from tui_gateway import server
 
@@ -47,7 +47,7 @@ def client(root, monkeypatch):
 
     monkeypatch.setitem(server._methods, "session.resume", resume)
     monkeypatch.setitem(server._methods, "prompt.submit", submit)
-    from hermes_cli.process_identity import serving_local_desktop
+    from aither_cli.process_identity import serving_local_desktop
     with serving_local_desktop(True):  # the local Desktop's requests: only it starts a first run
         yield calls
 

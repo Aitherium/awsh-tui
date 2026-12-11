@@ -252,7 +252,7 @@ def _start_agent_build(sid: str, session: dict) -> None:
         try:
             # Before the profile's scope is bound or its MCP servers are started: ``AIAgent`` refuses
             # a profile a plugin runs elsewhere, but only after discovery has spawned them.
-            from hermes_cli.profiles_run_elsewhere import require_home_runs_here
+            from aither_cli.profiles_run_elsewhere import require_home_runs_here
             require_home_runs_here(profile_home or None)
             if not _await_resume_history(sid, current):
                 # Replaced mid-build: the finally still sets ``agent_ready`` with ``agent`` None, so record
@@ -390,7 +390,7 @@ def _maybe_notify_auto_prune(sid: str, profile_home: str | None) -> None:
     """Low disk + auto-prune never decided: a sticky notice (TUI status line / Desktop toast) per
     profile per snooze window, on session create and cold resume. The cheap gate runs inline;
     the DB estimate runs off-thread."""
-    from hermes_cli import prune_advisor
+    from aither_cli import prune_advisor
     from hermes_constants import get_hermes_home
     home = Path(profile_home) if profile_home else get_hermes_home()
     if not prune_advisor.notice_due(home, _AUTO_PRUNE_NOTIFIED):

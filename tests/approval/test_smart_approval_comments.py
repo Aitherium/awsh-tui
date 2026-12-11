@@ -103,7 +103,7 @@ def test_smart_guard_reviews_the_command_after_a_literal_hash(tmp_path, monkeypa
     # Exercise real config -> command guard -> smart reviewer; replace only the
     # model call, so no provider key or command execution is needed.
     import agent.auxiliary_client as auxiliary
-    from hermes_cli import config
+    from aither_cli import config
     from approval.gate import check_all_command_guards
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))

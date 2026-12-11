@@ -11,7 +11,7 @@ import stat
 import pytest
 from dotenv import dotenv_values
 
-from tests.hermes_cli.live_gateway import home_env, run_cli, write_config
+from tests.aither_cli.live_gateway import home_env, run_cli, write_config
 
 pytestmark = pytest.mark.platforms("linux")
 
@@ -140,7 +140,7 @@ def test_a_plain_env_is_cleaned_line_by_line_as_before(tmp_path):
 
 def _windows_newlines(monkeypatch):
     """Simulate Windows text mode here: `newline=None` writes "\\n" as "\\r\\n" there."""
-    from hermes_cli import config
+    from aither_cli import config
     real = os.fdopen
 
     def fdopen(fd, *args, **kwargs):
@@ -152,7 +152,7 @@ def _windows_newlines(monkeypatch):
 
 
 def test_the_multiline_cleanup_writes_crlf_once_with_windows_newline_translation(tmp_path, monkeypatch):
-    from hermes_cli.config import remove_env_value
+    from aither_cli.config import remove_env_value
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", raising=False)
     _windows_newlines(monkeypatch)
@@ -166,7 +166,7 @@ def test_the_multiline_cleanup_writes_crlf_once_with_windows_newline_translation
 def test_the_plain_line_by_line_cleanup_is_unchanged_with_windows_newline_translation(tmp_path, monkeypatch):
     """Control: main's writer re-reads lines with universal newlines, so it writes CRLF once (it does turn an
     LF file into CRLF on Windows, as main always did)."""
-    from hermes_cli.config import remove_env_value
+    from aither_cli.config import remove_env_value
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", raising=False)
     _windows_newlines(monkeypatch)

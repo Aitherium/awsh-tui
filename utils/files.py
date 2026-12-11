@@ -707,7 +707,7 @@ def _serialize_roundtrip_yaml(path: Path, yaml_rt, config, *, extra_content: str
         faithful, problem = False, f"the rewritten YAML does not parse ({type(exc).__name__})"
     if not faithful:
         # health: allow HX018 -- the config writer's round-trip YAML path; it leaves utils when the YAML helpers get an owner
-        from hermes_cli.config_read_errors import _refuse_overwrite
+        from aither_cli.config_read_errors import _refuse_overwrite
         raise _refuse_overwrite(path, "would have been rewritten incorrectly", ValueError(problem),
                                 "Make this change by editing the file directly.")
     return text
@@ -738,7 +738,7 @@ def atomic_roundtrip_yaml_update(path: str | Path, key_path: str, value: Any) ->
     # /model + TUI persistence wrote ``glm-5: {'3': ...}`` phantom siblings.
     # See #91607.
     # health: allow HX018 -- the config writer's round-trip YAML path; it leaves utils when the YAML helpers get an owner
-    from hermes_cli.config import _greedy_literal_match, _split_key_path
+    from aither_cli.config import _greedy_literal_match, _split_key_path
 
     path = Path(path)
     from hermes_constants import mkdir_under_hermes_home
@@ -811,7 +811,7 @@ def atomic_roundtrip_yaml_save(path: str | Path, new_state: dict, *,
     """Persist a full config-state dict while preserving comments and ordering.
 
     THE on-disk primitive for ``config.yaml`` (production callers reach it through
-    ``hermes_cli.config.atomic_config_write`` or ``atomic_config_replace``): the document is
+    ``aither_cli.config.atomic_config_write`` or ``atomic_config_replace``): the document is
     loaded through ruamel round-trip mode and *new_state* is merged onto it, so comments, key order, quotes, blank
     lines and readable Unicode survive. Only nodes whose value actually changed are reassigned;
     an untouched scalar or list keeps its inline comments and formatting. Keys absent from
@@ -822,9 +822,9 @@ def atomic_roundtrip_yaml_save(path: str | Path, new_state: dict, *,
     """
     from ruamel.yaml.comments import CommentedMap, CommentedSeq
     # health: allow HX018 -- the config writer's round-trip YAML path; it leaves utils when the YAML helpers get an owner
-    from hermes_cli.config import require_readable_config_before_write
+    from aither_cli.config import require_readable_config_before_write
     # health: allow HX018 -- the config writer's round-trip YAML path; it leaves utils when the YAML helpers get an owner
-    from hermes_cli.config_read_errors import _refuse_empty_read_overwrite
+    from aither_cli.config_read_errors import _refuse_empty_read_overwrite
 
     path = Path(path)
     from hermes_constants import mkdir_under_hermes_home

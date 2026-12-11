@@ -18,15 +18,15 @@ from scripts.run_tests_pooled import (
 def test_sort_batch_places_deepest_subdirs_before_root_files(tmp_path):
     files = [
         tmp_path / "tests" / "test_root_a.py",
-        tmp_path / "tests" / "hermes_cli" / "test_mid.py",
-        tmp_path / "tests" / "hermes_cli" / "sub" / "test_deep.py",
+        tmp_path / "tests" / "aither_cli" / "test_mid.py",
+        tmp_path / "tests" / "aither_cli" / "sub" / "test_deep.py",
         tmp_path / "tests" / "test_root_b.py",
     ]
     ordered = sort_batch_for_pytest(files, tmp_path)
     rels = [p.relative_to(tmp_path).as_posix() for p in ordered]
     assert rels == [
-        "tests/hermes_cli/sub/test_deep.py",
-        "tests/hermes_cli/test_mid.py",
+        "tests/aither_cli/sub/test_deep.py",
+        "tests/aither_cli/test_mid.py",
         "tests/test_root_a.py",
         "tests/test_root_b.py",
     ]

@@ -15,25 +15,25 @@ import time
 
 import pytest
 
-from hermes_cli.runtime_state import collect_generations
+from aither_cli.runtime_state import collect_generations
 from tests._fixtures.dependency_generations import make_generations, read_line, select, spawn_reader, stop_reader
 from tests.waiting import wait_until
 
 DASHBOARD = '''
 import logging, types
 import tui_gateway.server as gateway
-from hermes_cli.web_server_generation_exit import start_generation_watchdog
+from aither_cli.web_server_generation_exit import start_generation_watchdog
 
 class Report(logging.Handler):
     def emit(self, record):
         say("held: " + record.getMessage())
 
-log = logging.getLogger("hermes_cli.web_server_generation_exit")
+log = logging.getLogger("aither_cli.web_server_generation_exit")
 log.setLevel(logging.INFO)
 log.addHandler(Report())
 import asyncio, threading
-from hermes_cli.pty_bridge import PtyBridge
-from hermes_cli.web_server_chat import PTY_REGISTRY
+from aither_cli.pty_bridge import PtyBridge
+from aither_cli.web_server_chat import PTY_REGISTRY
 
 loop = asyncio.new_event_loop()  # the dashboard's serving loop owns the PTY registry
 threading.Thread(target=loop.run_forever, daemon=True).start()
@@ -100,7 +100,7 @@ def test_supervised_dashboard_retires_off_a_superseded_generation_once_the_chat_
 def test_dashboard_on_the_selection_never_retires(tmp_path, monkeypatch, caplog):
     from types import SimpleNamespace
 
-    from hermes_cli.web_server_generation_exit import GenerationObserver, start_generation_watchdog
+    from aither_cli.web_server_generation_exit import GenerationObserver, start_generation_watchdog
 
     caplog.set_level(logging.INFO)
     collected = []
@@ -118,8 +118,8 @@ def test_dashboard_on_the_selection_never_retires(tmp_path, monkeypatch, caplog)
 @pytest.fixture
 def fence(monkeypatch):
     """A fresh retirement fence everywhere the process reads it (committing one closes admission for good)."""
-    from hermes_cli import backend_retirement
-    from hermes_cli.web_routers import chat_ws
+    from aither_cli import backend_retirement
+    from aither_cli.web_routers import chat_ws
 
     fresh = backend_retirement.RetirementFence()
     monkeypatch.setattr(backend_retirement, "retirement", fresh)
@@ -132,7 +132,7 @@ def serving_loop():
     import asyncio
     import threading
 
-    from hermes_cli.web_server_chat import PTY_REGISTRY
+    from aither_cli.web_server_chat import PTY_REGISTRY
 
     # A serving dashboard's registry takes spawns; an earlier app lifespan in this process left it closed.
     PTY_REGISTRY.reopen()
@@ -150,7 +150,7 @@ def serving_loop():
 def _retire_once(tmp_path, fence, *, prepare_hook=None):
     from types import SimpleNamespace
 
-    from hermes_cli.web_server_generation_exit import GenerationObserver, start_generation_watchdog
+    from aither_cli.web_server_generation_exit import GenerationObserver, start_generation_watchdog
 
     if prepare_hook is not None:
         prepare = fence.prepare
@@ -175,10 +175,10 @@ def test_a_terminal_opened_just_before_the_exit_cancels_it_or_is_refused(tmp_pat
     admission freezes cancels the retirement; one that tries to start while it is frozen is refused."""
     import asyncio
 
-    from hermes_cli import web_server_idle_proof
-    from hermes_cli.pty_bridge import PtyBridge
-    from hermes_cli.pty_session import RegistryFull
-    from hermes_cli.web_server_chat import PTY_REGISTRY
+    from aither_cli import web_server_idle_proof
+    from aither_cli.pty_bridge import PtyBridge
+    from aither_cli.pty_session import RegistryFull
+    from aither_cli.web_server_chat import PTY_REGISTRY
 
     def open_terminal(key):
         return asyncio.run_coroutine_threadsafe(PTY_REGISTRY.attach_or_spawn(
@@ -217,8 +217,8 @@ def test_a_running_console_command_holds_the_dashboard_and_a_new_one_is_refused(
 
     from starlette.testclient import TestClient
 
-    from hermes_cli import web_server
-    from hermes_cli.console_engine import ConsoleResult, HermesConsoleEngine
+    from aither_cli import web_server
+    from aither_cli.console_engine import ConsoleResult, HermesConsoleEngine
 
     started, release = threading.Event(), threading.Event()
 
@@ -251,9 +251,9 @@ def test_a_running_console_command_holds_the_dashboard_and_a_new_one_is_refused(
 
 
 def test_an_open_browser_connection_holds_the_dashboard(tmp_path, fence, monkeypatch):
-    from hermes_cli import web_server
-    from hermes_cli.web_server_generation_exit import user_session_open
-    from hermes_cli.web_server_idle_exit import IdleClientTracker
+    from aither_cli import web_server
+    from aither_cli.web_server_generation_exit import user_session_open
+    from aither_cli.web_server_idle_exit import IdleClientTracker
 
     sockets = IdleClientTracker()
     monkeypatch.setattr(web_server.app.state, "live_sockets", sockets, raising=False)
@@ -271,9 +271,9 @@ def test_a_console_command_outliving_its_timeout_still_holds_the_dashboard(tmp_p
 
     from starlette.testclient import TestClient
 
-    from hermes_cli import web_server
-    from hermes_cli.console_engine import ConsoleResult, HermesConsoleEngine
-    from hermes_cli.web_routers import chat_ws
+    from aither_cli import web_server
+    from aither_cli.console_engine import ConsoleResult, HermesConsoleEngine
+    from aither_cli.web_routers import chat_ws
 
     monkeypatch.setattr(chat_ws, "_CONSOLE_COMMAND_TIMEOUT_SECONDS", 0.03)
     monkeypatch.setattr(chat_ws, "_CONSOLE_UNWIND_TIMEOUT_SECONDS", 0.03)
@@ -314,8 +314,8 @@ def test_an_mcp_sign_in_or_a_lifted_pin_holds_the_dashboard(tmp_path, fence, mon
     frozen re-check cancels the exit instead of committing it on the earlier reading."""
     from types import SimpleNamespace
 
-    from hermes_cli import web_server_mcp
-    from hermes_cli.web_server_generation_exit import GenerationObserver, start_generation_watchdog, user_session_open
+    from aither_cli import web_server_mcp
+    from aither_cli.web_server_generation_exit import GenerationObserver, start_generation_watchdog, user_session_open
 
     monkeypatch.setitem(web_server_mcp._mcp_oauth_flows, "f", SimpleNamespace(worker_done=False))
     assert user_session_open() == "MCP sign-in"

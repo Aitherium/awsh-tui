@@ -13,12 +13,12 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.left_core_migration as lcm
-from hermes_cli.left_core_migration import homes as lcm_homes
-from hermes_cli.left_core_migration import locks as lcm_locks
-from hermes_cli.left_core_migration import migrate as lcm_migrate
+import aither_cli.left_core_migration as lcm
+from aither_cli.left_core_migration import homes as lcm_homes
+from aither_cli.left_core_migration import locks as lcm_locks
+from aither_cli.left_core_migration import migrate as lcm_migrate
 import hermes_yaml as yaml
-from tests.hermes_cli.plugin_worker_support import (
+from tests.aither_cli.plugin_worker_support import (
     isolated_python as isolated_python,  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
     plugin_world as plugin_world,  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
 )
@@ -31,7 +31,7 @@ def _fresh(monkeypatch):
     monkeypatch.setattr(lcm_migrate, "_attempted", set())
     for name in ("WEIXIN_ACCOUNT_ID", "WEIXIN_TOKEN"):
         monkeypatch.delenv(name, raising=False)
-    import hermes_cli.memory_provider_migration as mpm
+    import aither_cli.memory_provider_migration as mpm
     monkeypatch.setattr(mpm, "catalog_source", lambda name: name)
 
 
@@ -115,7 +115,7 @@ def test_a_weixin_home_gets_the_plugin_once(tmp_path):
     assert calls == ["weixin"]
     assert "plugins.disabled" not in said[0]
     # No plugin toolset: nothing is recorded as off anywhere.
-    from hermes_cli.config import read_user_config_raw
+    from aither_cli.config import read_user_config_raw
     assert "weixin" not in str(read_user_config_raw(home / "config.yaml").get("known_plugin_toolsets") or {})
 
 
@@ -160,8 +160,8 @@ def test_a_core_era_disable_keeps_weixin_off_through_both_installers(tmp_path, p
     beside it on every update, may place the plugin but its enable must not lift the disable core wrote
     (``platforms/weixin``, core's manifest name). Real catalog install: real clone of a local repo, real
     enable and config writes; only the https transport is redirected."""
-    from hermes_cli import default_plugins, plugins_cmd, plugins_cmd_catalog
-    from hermes_cli.plugin_catalog import PluginCatalogEntry
+    from aither_cli import default_plugins, plugins_cmd, plugins_cmd_catalog
+    from aither_cli.plugin_catalog import PluginCatalogEntry
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     home = plugin_world.home
     (home / ".env").write_text(_CREDS, encoding="utf-8")
@@ -194,7 +194,7 @@ def test_a_core_era_disable_keeps_weixin_off_through_both_installers(tmp_path, p
     plugins = (yaml.safe_load((home / "config.yaml").read_text(encoding="utf-8")) or {}).get("plugins") or {}
     assert plugins.get("disabled") == [name], f"the core-era disable was lifted: {plugins}"
     assert "weixin" not in (plugins.get("enabled") or []), plugins
-    # The loader's identity rule (hermes_cli.plugin_identity) reads the core-era key as the user's disable of
+    # The loader's identity rule (aither_cli.plugin_identity) reads the core-era key as the user's disable of
     # weixin, so the default installer counts the plugin as settled and fetches nothing.
     assert not (home / "plugins" / "weixin").exists(), said
 
@@ -207,7 +207,7 @@ def test_a_core_era_disable_keeps_weixin_off_through_both_installers(tmp_path, p
 _INSTALLER_CHILD = """
 import sys
 from pathlib import Path
-from hermes_cli.default_plugins import installer_lock, installing_marker
+from aither_cli.default_plugins import installer_lock, installing_marker
 from tests.waiting import wait_until
 home, signals, mode = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
 with installer_lock(5):
@@ -251,7 +251,7 @@ def _run_send(monkeypatch, home, *, on_wait=None, install=None):
     *install* stands in for the catalog install (default: none may run)."""
     import argparse
     from gateway.outbound import send as send_mod
-    from hermes_cli import default_plugins, send_cmd
+    from aither_cli import default_plugins, send_cmd
     seen: list[bool] = []
     real_lock = default_plugins.installer_lock
 
@@ -306,7 +306,7 @@ def test_a_send_whose_in_flight_install_failed_installs_weixin_itself(tmp_path, 
         (signals / "release").touch()
         child.wait(timeout=60)
     assert installed == ["weixin"] and seen == [True]
-    from hermes_cli.default_plugins import left_unfinished
+    from aither_cli.default_plugins import left_unfinished
     assert not left_unfinished(home, "weixin"), "the recovered install left the default installer's markers behind"
 
 
@@ -346,7 +346,7 @@ def test_a_json_send_whose_installer_lock_cannot_be_opened_still_prints_json(tmp
     weixin's install looks in flight. ``hermes send --json`` still answers with one JSON object on stdout (the
     send's own result) and says on stderr why it did not wait, instead of exiting on a traceback."""
     import json
-    from hermes_cli.default_plugins import installing_marker
+    from aither_cli.default_plugins import installing_marker
     from hermes_constants import get_hermes_home
     home = Path(get_hermes_home())
     (home / ".env").write_text(_CREDS, encoding="utf-8")
@@ -368,7 +368,7 @@ def test_a_send_whose_plugin_is_ready_or_disabled_never_waits_on_a_busy_installe
     installed, or that the user disabled, goes straight to its target."""
     home, signals, child = _send_only_home_with_installer_in_flight(tmp_path)
     try:
-        from hermes_cli.default_plugins import installing_marker
+        from aither_cli.default_plugins import installing_marker
         installing_marker(home, "weixin").unlink()  # the child is busy with something else
         (home / "config.yaml").write_text(f"platforms:\n  weixin:\n    enabled: false\nplugins:\n  {plugins}\n"
                                           "_default_plugins_installed: [weixin]\n", encoding="utf-8")
@@ -409,7 +409,7 @@ def test_update_skips_a_profile_whose_default_weixin_was_removed_and_still_migra
     in the first and the user removed it. The first stays without weixin, and the update still installs it in the
     second instead of treating the skip as a failure for the whole group."""
     import pm.plugins_state as ps
-    from hermes_cli import default_plugins
+    from aither_cli import default_plugins
     homes = []
     for name in ("first", "second"):
         home = tmp_path / name / ".hermes"
@@ -448,7 +448,7 @@ def test_update_skips_a_profile_whose_default_weixin_was_removed_and_still_migra
 # A saved ``hermes-weixin`` pick (a platform_toolsets row, a cron job, a delegation parent) resolved to core tools
 # on main, Weixin plugin or not: the bundle carried core tools only. It stays out of every listing.
 def test_a_mixed_list_naming_hermes_weixin_keeps_its_core_tools_and_an_unchecked_one_stays_off():
-    from hermes_cli import tools_config
+    from aither_cli import tools_config
     from tools import toolsets
     config = {"platform_toolsets": {"telegram": ["hermes-weixin", "file"]}}
     enabled = toolsets._get_platform_tools(config, "telegram")
@@ -459,7 +459,7 @@ def test_a_mixed_list_naming_hermes_weixin_keeps_its_core_tools_and_an_unchecked
 
 
 def test_a_bare_hermes_weixin_row_reads_as_its_core_tools_without_the_plugin():
-    from hermes_cli import tools_config
+    from aither_cli import tools_config
     from tools import toolsets
     from tools.toolsets import TOOLSETS, get_toolset_names
     config = {"platform_toolsets": {"telegram": ["hermes-weixin"]}}

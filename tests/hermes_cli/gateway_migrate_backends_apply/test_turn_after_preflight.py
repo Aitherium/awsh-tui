@@ -16,10 +16,10 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli.gateway_migrate_backends import BackendItem
-from hermes_cli.gateway_migrate_backends_host import SystemHost
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost, _args
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli.gateway_migrate_backends import BackendItem
+from aither_cli.gateway_migrate_backends_host import SystemHost
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost, _args
 from tests.waiting import wait_until
 
 pytestmark = pytest.mark.platforms("linux", "macos")

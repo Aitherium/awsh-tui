@@ -28,8 +28,8 @@ import types
 
 import pytest
 
-from hermes_cli.main import _fleet_probe_expected_runtimes
-from hermes_cli.update_inventory import RuntimeRecord
+from aither_cli.main import _fleet_probe_expected_runtimes
+from aither_cli.update_inventory import RuntimeRecord
 
 
 def _plan(runtimes):
@@ -42,15 +42,15 @@ class TestCallSiteWiring:
     def test_empty_probe_settles_and_fails_only_when_rows_expected(self, monkeypatch, tmp_path, capsys, had_gateway,
                                                                    restarted):
         import json
-        from hermes_cli import main, update_cmd, update_cmd_fleet as fleet, update_cmd_fleet_verify as fleet_verify, update_receipt
+        from aither_cli import main, update_cmd, update_cmd_fleet as fleet, update_cmd_fleet_verify as fleet_verify, update_receipt
 
         monkeypatch.setattr(main, "PROJECT_ROOT", tmp_path)
         monkeypatch.setattr(fleet_verify, "_print_legacy_units_warning", lambda: None)
-        monkeypatch.setattr("hermes_cli.update_cmd_maint._refresh_dashboard_after_update", lambda **kw: None)
+        monkeypatch.setattr("aither_cli.update_cmd_maint._refresh_dashboard_after_update", lambda **kw: None)
         monkeypatch.setattr(update_cmd, "_surviving_pre_update_serve_runtimes", lambda plan: [])
         # Reconciliation is a separate guard; it must not supply this test's failure.
-        monkeypatch.setattr("hermes_cli.update_inventory.report_unaccounted_runtimes", lambda rows: False)
-        monkeypatch.setattr("hermes_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: None)
+        monkeypatch.setattr("aither_cli.update_inventory.report_unaccounted_runtimes", lambda rows: False)
+        monkeypatch.setattr("aither_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: None)
         events = []
         now = [0.0]
 
@@ -111,7 +111,7 @@ def test_unmapped_stops_are_not_expected_rows():
     # A gateway stopped WITHOUT a successor is listed under "Restart manually" and never
     # publishes a row; counting it made the probe demand rows that cannot exist and the
     # update exited 1 after correctly stopping every unmapped gateway.
-    from hermes_cli.update_cmd_fleet import _GatewayRestartOutcome
+    from aither_cli.update_cmd_fleet import _GatewayRestartOutcome
 
     out = _GatewayRestartOutcome(
         incomplete=False, phase_errors=[], pre_restart_gateway_pids=[101, 102], restarted_services=[],
@@ -131,11 +131,11 @@ def test_unmapped_stop_keeps_the_restart_owed(monkeypatch, tmp_path):
     # (update exit 0, obligation cleared) and stayed down silently. It still predicts no row (the
     # test above), but the restart is now OWED: a receipt follow-up and an armed fleet obligation.
     import json
-    from hermes_cli import main, update_cmd, update_cmd_fleet as fleet, update_cmd_fleet_verify as fleet_verify, update_receipt
+    from aither_cli import main, update_cmd, update_cmd_fleet as fleet, update_cmd_fleet_verify as fleet_verify, update_receipt
 
     monkeypatch.setattr(main, "PROJECT_ROOT", tmp_path)
     monkeypatch.setattr(fleet_verify, "_print_legacy_units_warning", lambda: None)
-    monkeypatch.setattr("hermes_cli.update_cmd_maint._refresh_dashboard_after_update", lambda **kw: None)
+    monkeypatch.setattr("aither_cli.update_cmd_maint._refresh_dashboard_after_update", lambda **kw: None)
     monkeypatch.setattr(update_cmd, "_surviving_pre_update_serve_runtimes", lambda plan: [])
     monkeypatch.setattr(update_receipt, "collect_fleet_versions", lambda **kw: [])
     cleared = []
@@ -159,14 +159,14 @@ def test_unmapped_stop_debt_survives_startup_until_a_current_gateway_runs(monkey
     # An unmapped gateway leaves no gateway_state.json, so on the next start the empty host looked
     # gateway-less and the inventory-less obligation was discharged: the stopped gateway's restart
     # debt vanished. Only a live gateway serving the checkout may settle it.
-    from hermes_cli import update_cmd, update_cmd_fleet as fleet, update_cmd_fleet_verify as fleet_verify
-    from hermes_cli import update_cmd_fleet_gatewayless as gatewayless, update_host_obligation as host, update_receipt
+    from aither_cli import update_cmd, update_cmd_fleet as fleet, update_cmd_fleet_verify as fleet_verify
+    from aither_cli import update_cmd_fleet_gatewayless as gatewayless, update_host_obligation as host, update_receipt
 
     monkeypatch.setattr(host, "host_obligation_path", lambda: tmp_path / "host-update-restart.json")
     monkeypatch.setattr(fleet, "_current_checkout_sha", lambda: "head")
     monkeypatch.setattr(update_cmd, "_current_checkout_sha", lambda: "head")
     monkeypatch.setattr(fleet_verify, "_print_legacy_units_warning", lambda: None)
-    monkeypatch.setattr("hermes_cli.update_cmd_maint._refresh_dashboard_after_update", lambda **kw: None)
+    monkeypatch.setattr("aither_cli.update_cmd_maint._refresh_dashboard_after_update", lambda **kw: None)
     monkeypatch.setattr(update_cmd, "_surviving_pre_update_serve_runtimes", lambda plan: [])
     monkeypatch.setattr(gatewayless, "host_owes_no_gateway_restart", lambda: True)
     fleet_rows: list = []
@@ -194,7 +194,7 @@ def test_unmapped_stop_debt_is_not_settled_by_the_mapped_gateways_restart(monkey
     # The inventory owes `default` AND an unmapped gateway: `default` coming back current is the
     # successor of `default`, not of the unmapped one, so the debt stays until a further local
     # gateway (the unmapped one's successor, whatever profile it names) runs the checkout.
-    from hermes_cli import update_cmd_fleet as fleet, update_host_obligation as host, update_receipt
+    from aither_cli import update_cmd_fleet as fleet, update_host_obligation as host, update_receipt
 
     monkeypatch.setattr(host, "host_obligation_path", lambda: tmp_path / "host-update-restart.json")
     monkeypatch.setattr(fleet, "_current_checkout_sha", lambda: "head")
@@ -217,19 +217,19 @@ def test_same_sha_retry_adds_newly_stopped_unmapped_debt_to_an_existing_inventor
     # A same-SHA catch-up keeps the standing inventory (gateway `default`, still down). If that retry
     # also stops an unmapped gateway, its debt must join the inventory: otherwise `default` coming
     # back settles the obligation while the unmapped gateway still has no successor.
-    from hermes_cli import update_cmd, update_cmd_fleet as fleet, update_cmd_fleet_verify as fleet_verify
-    from hermes_cli import update_host_obligation as host, update_receipt
-    from hermes_cli.update_inventory import UpdatePlan
+    from aither_cli import update_cmd, update_cmd_fleet as fleet, update_cmd_fleet_verify as fleet_verify
+    from aither_cli import update_host_obligation as host, update_receipt
+    from aither_cli.update_inventory import UpdatePlan
 
     monkeypatch.setattr(host, "host_obligation_path", lambda: tmp_path / "host-update-restart.json")
     monkeypatch.setattr(fleet, "_current_checkout_sha", lambda: "head")
     monkeypatch.setattr(update_cmd, "_current_checkout_sha", lambda: "head")
     monkeypatch.setattr(fleet_verify, "_print_legacy_units_warning", lambda: None)
-    monkeypatch.setattr("hermes_cli.update_cmd_maint._refresh_dashboard_after_update", lambda **kw: None)
+    monkeypatch.setattr("aither_cli.update_cmd_maint._refresh_dashboard_after_update", lambda **kw: None)
     monkeypatch.setattr(update_cmd, "_surviving_pre_update_serve_runtimes", lambda plan: [])
     monkeypatch.setattr(fleet_verify, "_FLEET_PROBE_SETTLE_TIMEOUT_SECONDS", 0)  # A stays down: one poll
     # Signal delivery is the external boundary: the down row has no process to drain.
-    monkeypatch.setattr("hermes_cli.update_cmd_stale_survivors.signal_stale_fleet_survivors", lambda *a: None)
+    monkeypatch.setattr("aither_cli.update_cmd_stale_survivors.signal_stale_fleet_survivors", lambda *a: None)
     fleet_rows = [{"profile": "default", "state": "down", "code_sha": "old", "pid": 7}]
     monkeypatch.setattr(update_receipt, "collect_fleet_versions", lambda **kw: list(fleet_rows))
     fleet._write_fleet_restart_pending_marker(expected_sha="head", runtimes=[
@@ -254,7 +254,7 @@ def test_same_sha_retry_adds_newly_stopped_unmapped_debt_to_an_existing_inventor
     assert fleet._marker_only_restart_obsolete() is True
 
 
-_ON_DEMAND = ["python", "-m", "hermes_cli.main", "--profile", "default", "gateway", "run", "--quiet", "--idle-exit"]
+_ON_DEMAND = ["python", "-m", "aither_cli.main", "--profile", "default", "gateway", "run", "--quiet", "--idle-exit"]
 
 
 @pytest.mark.parametrize("argv, record, idle", [
@@ -264,13 +264,13 @@ _ON_DEMAND = ["python", "-m", "hermes_cli.main", "--profile", "default", "gatewa
                   "active_work": [{"kind": "chat"}]}, False),
     (_ON_DEMAND, {"pid": 7, "gateway_state": "running", "active_agents": 0}, False),  # another process's record
     (_ON_DEMAND, None, False),  # nothing says it is idle
-    (["python", "-m", "hermes_cli.main", "gateway", "run"], {"pid": 49659, "active_agents": 0}, False),  # by hand
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--replace"], {"pid": 49659, "active_agents": 0}, False),
+    (["python", "-m", "aither_cli.main", "gateway", "run"], {"pid": 49659, "active_agents": 0}, False),  # by hand
+    (["python", "-m", "aither_cli.main", "gateway", "run", "--replace"], {"pid": 49659, "active_agents": 0}, False),
     (None, {"pid": 49659, "active_agents": 0}, False),  # command line not readable
 ])
 def test_only_an_idle_on_demand_gateway_is_taken_as_one_that_may_end_by_itself(monkeypatch, tmp_path, argv, record,
                                                                               idle):
-    from hermes_cli import gateway, update_cmd_fleet as fleet, update_fleet_scope
+    from aither_cli import gateway, update_cmd_fleet as fleet, update_fleet_scope
     monkeypatch.setattr(gateway, "_capture_gateway_argv", lambda pid: argv)
     monkeypatch.setattr(update_fleet_scope, "gateway_pid_home", lambda pid: str(tmp_path))
     if record is not None:
@@ -286,14 +286,14 @@ def test_an_idle_on_demand_gateway_that_is_gone_is_not_a_failed_restart(monkeypa
     """Measured on a host whose dashboard unit relays chats: the dashboard's own on-demand gateway lives in
     the dashboard unit's cgroup, the update restarts that unit, the gateway dies with it and starts again on the
     next chat. Nothing is down and nothing is owed. Any other gateway that is gone is DOWN and owed, as before."""
-    from hermes_cli import main, update_cmd, update_cmd_fleet as fleet, update_cmd_fleet_verify as fleet_verify, update_receipt
+    from aither_cli import main, update_cmd, update_cmd_fleet as fleet, update_cmd_fleet_verify as fleet_verify, update_receipt
 
     monkeypatch.setattr(main, "PROJECT_ROOT", tmp_path)
     monkeypatch.setattr(fleet_verify, "_print_legacy_units_warning", lambda: None)
-    monkeypatch.setattr("hermes_cli.update_cmd_maint._refresh_dashboard_after_update", lambda **kw: None)
+    monkeypatch.setattr("aither_cli.update_cmd_maint._refresh_dashboard_after_update", lambda **kw: None)
     monkeypatch.setattr(update_cmd, "_surviving_pre_update_serve_runtimes", lambda plan: [])
-    monkeypatch.setattr("hermes_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: None)
-    monkeypatch.setattr("hermes_cli.update_backend_notice.print_old_backend_notice", lambda *a, **kw: None)
+    monkeypatch.setattr("aither_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: None)
+    monkeypatch.setattr("aither_cli.update_backend_notice.print_old_backend_notice", lambda *a, **kw: None)
     monkeypatch.setattr("gateway.status._pid_exists", lambda pid: False)  # the pre-update process is gone
     now = [0.0]
     monkeypatch.setattr(fleet_verify, "_time", types.SimpleNamespace(
@@ -342,7 +342,7 @@ def test_an_idle_on_demand_gateway_that_is_gone_is_not_a_failed_restart(monkeypa
 ], ids=["gone", "pid-reused", "still-running", "start-unknown-then", "start-unknown-now"])
 def test_a_reused_pid_does_not_keep_an_idle_on_demand_gateway_unaccounted(monkeypatch, exists, started, now, settled):
     """The gateway is the process the update noted (pid and start time), not whatever holds that pid later."""
-    from hermes_cli import update_cmd_fleet_verify as fleet_verify
+    from aither_cli import update_cmd_fleet_verify as fleet_verify
 
     monkeypatch.setattr("gateway.status._pid_exists", lambda pid: exists)
     monkeypatch.setattr("gateway.status.get_process_start_time", lambda pid: now)

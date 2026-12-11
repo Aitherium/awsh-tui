@@ -15,7 +15,7 @@ made it, so tasks the body spawns (drains, watchers) read afresh; it holds that 
 task entering its own scope drops the records it inherited, so a chain of follow-ups each spawned
 from its predecessor keeps no finished turn (or its secrets) alive. Off the loop nothing changes:
 worker threads keep reading the files, which is where that I/O belongs. A Hermes ``.env`` write
-(``invalidate_env_file_cache``) or config write (``hermes_cli.config_backend``) retires every record
+(``invalidate_env_file_cache``) or config write (``aither_cli.config_backend``) retires every record
 made before it (:func:`scope_generation`).
 
 *kind* separates the two constructions of a home's scope: ``"profile"`` (a routed profile,
@@ -31,8 +31,8 @@ from contextvars import ContextVar
 from pathlib import Path
 from typing import Iterator, Literal, Optional
 
-from hermes_cli.profile_env import env_file_generation
-from hermes_cli.config_backend import config_write_generation
+from aither_cli.profile_env import env_file_generation
+from aither_cli.config_backend import config_write_generation
 from hermes_constants import hermes_home_key
 
 ScopeKind = Literal["profile", "launch"]

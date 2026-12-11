@@ -50,9 +50,9 @@ def spawn_prune(scratch: Path, *, running_service: bool = False) -> None:
     if sys.pycache_prefix:  # a sealed payload must never get __pycache__ writes
         argv += ["-X", f"pycache_prefix={sys.pycache_prefix}"]
     argv += ["-c", _CHILD, os.fspath(scratch), _encode_lineage(rules.lineage_with_start_times()), *sys.path]
-    from hermes_cli._subprocess_compat import popen_detached
-    # v0.23.6 processes cache hermes_cli._subprocess_compat at boot before reap_in_background existed.
-    reap = getattr(importlib.import_module("hermes_cli._subprocess_compat"), "reap_in_background", None)
+    from aither_cli._subprocess_compat import popen_detached
+    # v0.23.6 processes cache aither_cli._subprocess_compat at boot before reap_in_background existed.
+    reap = getattr(importlib.import_module("aither_cli._subprocess_compat"), "reap_in_background", None)
 
     # As PID 1 there is no init above this process to hand the pass to, so it takes the service path.
     hand_to_init = sys.platform != "win32" and not running_service and os.getpid() != 1

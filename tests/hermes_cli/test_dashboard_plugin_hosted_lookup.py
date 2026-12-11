@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import web_server, web_server_dashboard
-from tests.hermes_cli import test_plugin_api_consent_gate as consent_gate
+from aither_cli import web_server, web_server_dashboard
+from tests.aither_cli import test_plugin_api_consent_gate as consent_gate
 
 daemon = consent_gate.daemon  # the multiplexed daemon stand-in fixture
 _plugins = consent_gate._plugins
@@ -95,7 +95,7 @@ def test_a_backend_added_since_the_last_scan_is_reached_with_one_scan(daemon, sc
 def test_an_updated_plugin_is_forwarded_to_its_new_backend_file(daemon, scans, monkeypatch):
     """An update that renames the backend file changes the manifest; the next request rescans once and
     forwards the new file, as the per-request scan did."""
-    from hermes_cli.plugin_host import PluginHost
+    from aither_cli.plugin_host import PluginHost
 
     def record(host, plugin, dashboard_dir, api_file, *args, **kwargs):
         return {"status": 200, "headers": [], "body": json.dumps({"api": Path(api_file).name}).encode()}

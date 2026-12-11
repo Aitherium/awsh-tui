@@ -10,7 +10,7 @@ from urllib.request import urlopen
 
 import pytest
 
-from hermes_cli.update_channel import release_version
+from aither_cli.update_channel import release_version
 
 from scripts.releases.downloads_page import recorded_build
 from tests.scripts.test_release_r2 import r2_server
@@ -45,7 +45,7 @@ def release_body(monkeypatch):
 @pytest.mark.parametrize('tag', ['v1.2.3', 'canary.20260818T101010Z-v1.2.3'])
 def test_tag_publication_pending_rerun_stale_and_dry_run(monkeypatch, r2_server, release_body, tag):
     base = f'http://127.0.0.1:{r2_server.server_port}/hermes-releases'
-    from hermes_cli.update_channel import release_version
+    from aither_cli.update_channel import release_version
 
     version = release_version(tag)
     prefix = f'releases/tag/{tag}/'
@@ -159,7 +159,7 @@ def test_incomplete_tag_keeps_channel_and_links_diagnostics(monkeypatch, r2_serv
 
 
 def test_failed_linux_builds_still_advance_the_channel_page(monkeypatch, r2_server, release_body):  # health: allow F811 -- pytest injects the imported r2_server fixture by parameter name
-    from hermes_cli.update_channel import release_version
+    from aither_cli.update_channel import release_version
 
     tag = 'canary.20260818T101010Z-v1.2.3'
     base = f'http://127.0.0.1:{r2_server.server_port}/hermes-releases'
@@ -243,7 +243,7 @@ def test_channel_order_boundaries(current, tag, allowed):
 
 
 def _parse_hermes_build_metas(html_text: str) -> list[str]:
-    from hermes_cli.source_releases import _BuildMetadata
+    from aither_cli.source_releases import _BuildMetadata
 
     parser = _BuildMetadata()
     parser.feed(html_text)

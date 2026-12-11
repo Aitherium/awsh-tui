@@ -79,7 +79,7 @@ def test_env_passthrough_cannot_forward_always_withheld_names(sentinels):
 
 
 def test_mcp_stdio_child_withholds_source_supplied_hermes_credentials(sentinels, monkeypatch):
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
     from tools.mcp.transport import _build_safe_env
 
     for name in NAMES:
@@ -129,7 +129,7 @@ def test_dashboard_gateway_action_keeps_1password_access_for_its_own_profile_onl
     1Password session/Connect credentials, as a direct restart of that gateway does; an action
     for another profile's gateway never gets them."""
     import hermes_constants
-    from hermes_cli.web_server_gateway import _profile_action_environment
+    from aither_cli.web_server_gateway import _profile_action_environment
 
     root = sentinels / "hermes"
     for name in ("work", "other"):

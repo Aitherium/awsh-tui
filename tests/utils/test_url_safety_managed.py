@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 import pytest
 
-from hermes_cli import managed_scope
+from aither_cli import managed_scope
 from utils.url_safety import _global_allow_private_urls, _reset_allow_private_cache, is_safe_url
 
 
@@ -39,7 +39,7 @@ def _resolves_to(ip):
 
 
 def test_managed_fake_ip_ranges_unblock_the_proxy_sentinel(managed):
-    with patch("hermes_cli.config.read_raw_config", return_value={}):
+    with patch("aither_cli.config.read_raw_config", return_value={}):
         with _resolves_to("198.18.5.86"):
             assert is_safe_url("https://seranking.com/") is False
         _write_managed(managed, "security:\n  fake_ip_ranges:\n    - 198.18.0.0/15\n")
@@ -52,23 +52,23 @@ def test_managed_fake_ip_ranges_unblock_the_proxy_sentinel(managed):
 def test_managed_fake_ip_ranges_replace_the_profile_list(managed):
     profile = {"security": {"fake_ip_ranges": ["198.18.0.0/15"]}}
     _write_managed(managed, "security:\n  fake_ip_ranges: []\n")
-    with patch("hermes_cli.config.read_raw_config", return_value=profile), _resolves_to("198.18.5.86"):
+    with patch("aither_cli.config.read_raw_config", return_value=profile), _resolves_to("198.18.5.86"):
         assert is_safe_url("https://seranking.com/") is False
 
 
 def test_managed_allow_private_urls_applies_and_wins(managed):
-    with patch("hermes_cli.config.read_raw_config", return_value={}):
+    with patch("aither_cli.config.read_raw_config", return_value={}):
         _write_managed(managed, "security:\n  allow_private_urls: true\n")
         assert _global_allow_private_urls() is True
     profile = {"security": {"allow_private_urls": True}}
-    with patch("hermes_cli.config.read_raw_config", return_value=profile):
+    with patch("aither_cli.config.read_raw_config", return_value=profile):
         _write_managed(managed, "security:\n  allow_private_urls: false\n")
         assert _global_allow_private_urls() is False
 
 
 def test_without_managed_scope_the_profile_value_decides(managed):
     profile = {"security": {"fake_ip_ranges": ["198.18.0.0/15"], "allow_private_urls": False}}
-    with patch("hermes_cli.config.read_raw_config", return_value=profile):
+    with patch("aither_cli.config.read_raw_config", return_value=profile):
         assert _global_allow_private_urls() is False
         with _resolves_to("198.18.5.86"):
             assert is_safe_url("https://seranking.com/") is True

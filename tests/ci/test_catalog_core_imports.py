@@ -233,7 +233,7 @@ def test_a_break_is_a_warning_naming_the_core_name_and_the_plugins_catalog_recor
     repo, _base = core
     # Judged against the BASE's published API: this tree publishes MemoryProvider and nothing else.
     api = json.dumps({"groups": [{"entries": ["agent.memory_provider:MemoryProvider"]}]})
-    base = _commit(repo, {"hermes_cli/data/plugin_api.json": api})
+    base = _commit(repo, {"aither_cli/data/plugin_api.json": api})
     head = _commit(repo, {"agent/memory_provider.py": "class Other: ...\n",
                           "hermes_state_wal.py": None, "sqlite_support.py": None})
     sha = next(iter(index.values())).sha

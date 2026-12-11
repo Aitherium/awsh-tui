@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import gateway_runtime
+from aither_cli import gateway_runtime
 import hermes_constants
 
 
@@ -147,7 +147,7 @@ def test_restart_wait_owner_is_attachable_on_start_and_recover(monkeypatch, tmp_
         import gateway.runtime_bootstrap_windows as windows_bootstrap
         monkeypatch.setattr(windows_bootstrap, "query_runtime_control", lambda h, req, timeout: reply)
     else:
-        import hermes_cli.gateway_runtime_discovery as discovery
+        import aither_cli.gateway_runtime_discovery as discovery
         stream = io.BytesIO(reply)
 
         class Peer:
@@ -180,7 +180,7 @@ def test_recover_starts_no_gateway_for_a_marked_profile_whose_directory_is_a_lin
     a link that leads out of the Hermes root: the home is asked about as the environment names it."""
     import os
 
-    from hermes_cli import profiles_run_elsewhere as pre
+    from aither_cli import profiles_run_elsewhere as pre
 
     module = _load_bootstrap()
     root = tmp_path / ".hermes"

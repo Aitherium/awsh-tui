@@ -188,7 +188,7 @@ async def _mutate_session(authority, actor, ref, params, *, commit_lock=None, ow
             from persistence.authority.runtime import parse_project_membership
             membership = parse_project_membership(payload['project_membership'])
             if membership.state == 'assigned':
-                from hermes_cli.projects_db import is_active_project_id
+                from aither_cli.projects_db import is_active_project_id
                 if not is_active_project_id(store.scope.profile_dir, membership.project_id):
                     raise AuthorityRefusal('invalid_project', field='project_id',
                                            detail=f'unknown or archived project: {membership.project_id}')

@@ -56,7 +56,7 @@ def private_listener_port() -> int:
     is not a port fails rather than falling back to a random port such a rule would block anyway.
     """
     from gateway.webapp_listener import configured_port
-    from hermes_cli.config import load_config_readonly
+    from aither_cli.config import load_config_readonly
 
     section = load_config_readonly().get("gateway")
     value = section.get("api_port") if isinstance(section, dict) else None

@@ -25,7 +25,7 @@ _GIT_USR_BIN = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Git"
 
 
 def _system32_account() -> tuple[str, str]:
-    from hermes_cli.gateway_windows import _schtasks_encoding
+    from aither_cli.gateway_windows import _schtasks_encoding
     whoami = Path(os.environ["SystemRoot"]) / "System32" / "whoami.exe"
     out = subprocess.run([str(whoami), "/USER", "/FO", "CSV", "/NH"], stdin=subprocess.DEVNULL,
                          capture_output=True, timeout=10, check=True).stdout
@@ -35,8 +35,8 @@ def _system32_account() -> tuple[str, str]:
 
 @pytest.mark.parametrize("shadow", ["cwd", "path"])
 def test_task_discovery_verifies_the_owner_when_git_whoami_shadows_system32(shadow, tmp_path, monkeypatch):
-    from hermes_cli import gateway_runtime_service as service
-    from hermes_cli.gateway_windows import _build_gateway_vbs_script, _build_scheduled_task_xml
+    from aither_cli import gateway_runtime_service as service
+    from aither_cli.gateway_windows import _build_gateway_vbs_script, _build_scheduled_task_xml
 
     gnu = _GIT_USR_BIN / "whoami.exe"
     assert gnu.is_file(), f"runner has no Git for Windows GNU whoami at {gnu}"

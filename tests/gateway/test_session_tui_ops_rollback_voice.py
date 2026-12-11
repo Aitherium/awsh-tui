@@ -193,7 +193,7 @@ def test_cli_only_commands_refuse_with_what_to_use_instead(tmp_path):
 @pytest.mark.platforms("linux")
 def test_retired_names_and_platform_verbs_answer_a_local_session(tmp_path):
     """A retired name answers its rename and runs nothing; ``/platforms pause`` names where it works."""
-    from hermes_cli.commands import retired_command_notice
+    from aither_cli.commands import retired_command_notice
     with owner(tmp_path) as (home, _peer, desc):
         async def probe():
             async with websocket(home, desc) as ws:

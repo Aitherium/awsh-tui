@@ -6,7 +6,7 @@ import pytest
 
 from agent.secret_sources import registry
 from agent.secret_sources.base import FetchResult, SecretSource
-from hermes_cli import env_loader
+from aither_cli import env_loader
 from hermes_constants import hermes_home_key, reset_hermes_home_key_cache
 
 

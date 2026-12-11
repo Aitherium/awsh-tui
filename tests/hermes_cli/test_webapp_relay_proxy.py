@@ -1,8 +1,8 @@
 """The Webapp's forwarding proxy reaches a saved gateway connection as an ordinary client.
 
 ``/api/relay/<connection id>/...`` on the serving gateway carries a signed-in browser's requests and
-sockets to a gateway saved in this machine's one connection list (``hermes_cli.gateway_connections``),
-keyed by that registry id, with the credential saved for it (``hermes_cli.webapp_relay_target``). The
+sockets to a gateway saved in this machine's one connection list (``aither_cli.gateway_connections``),
+keyed by that registry id, with the credential saved for it (``aither_cli.webapp_relay_target``). The
 other gateway sees what native Desktop sends it, so it needs nothing of its own. What it sends back
 never acts on the serving gateway's origin, and the browser's own credentials never reach it.
 """
@@ -21,9 +21,9 @@ from starlette.routing import Route, WebSocketRoute
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
-from hermes_cli import webapp_relay_target
-from hermes_cli.web_routers import webapp_relay_proxy
-from tests.hermes_cli.test_webapp_socket_tickets import _SESSION, serve_webapp
+from aither_cli import webapp_relay_target
+from aither_cli.web_routers import webapp_relay_proxy
+from tests.aither_cli.test_webapp_socket_tickets import _SESSION, serve_webapp
 from tests.waiting import wait_until
 
 _REAL_RELAY_CLIENT = webapp_relay_proxy.relay_client
@@ -79,7 +79,7 @@ def _other_gateway(seen: dict) -> Starlette:
 @pytest.fixture
 def webapp(tmp_path, monkeypatch):
     """The loopback Webapp; its machine's list saves the other gateway as ``other`` (token mode)."""
-    from hermes_cli import gateway_connections
+    from aither_cli import gateway_connections
 
     served = serve_webapp(tmp_path, monkeypatch)
     seen: dict = {}
@@ -110,7 +110,7 @@ def test_only_the_relay_reads_the_background_marker_and_it_never_leaves_this_gat
     """``X-Hermes-Background: 1`` is the Webapp's roster marking a read no user asked for. The relay
     answers ``machine_asleep`` instead of waking a sleeping Cloud machine for it; every other request
     is relayed, the marker stripped; and this gateway's own routes ignore it (served as on main)."""
-    from hermes_cli.cloud_agents import passes
+    from aither_cli.cloud_agents import passes
 
     def asleep(_entry, background=False):
         if background:
@@ -133,7 +133,7 @@ def test_a_cloud_pass_refused_to_this_nous_login_asks_the_browser_to_sign_in_aga
     """The portal refusing this install's Nous login a machine pass (no Cloud scope, an expired
     login, no team) is answered promptly and typed with its cause, never sent on and never a
     generic reconnect."""
-    from hermes_cli.cloud_agents import passes
+    from aither_cli.cloud_agents import passes
 
     def refused(_entry, background=False):
         raise passes.PassRefused("Refused", reason)
@@ -238,7 +238,7 @@ def live_other(webapp, monkeypatch):
     that opens only with the saved token, and closes it with 4401 when told to."""
     import uvicorn
 
-    from hermes_cli import gateway_connections
+    from aither_cli import gateway_connections
 
     seen = {"cookies": [], "dials": []}
     stop = threading.Event()
@@ -297,7 +297,7 @@ def _relay_ticket(browser) -> str:
 
 
 def test_an_oauth_connection_sends_its_bearer_and_a_refused_one_earns_one_forced_refresh(live_other):
-    from hermes_cli import gateway_connections
+    from aither_cli import gateway_connections
 
     webapp, _connection_id, seen, _stop = live_other
     saved, _registry = gateway_connections.save_connection(
@@ -313,7 +313,7 @@ def test_an_oauth_connection_sends_its_bearer_and_a_refused_one_earns_one_forced
 
 
 def test_an_oauth_connection_with_no_sign_in_asks_for_one(webapp):
-    from hermes_cli import gateway_connections
+    from aither_cli import gateway_connections
 
     saved, _registry = gateway_connections.save_connection(
         {"kind": "remote", "label": "Unsigned", "url": "http://unsigned.lan:8000", "authMode": "oauth"})
@@ -375,7 +375,7 @@ def test_removing_a_connection_closes_its_relayed_socket(live_other):
 def test_a_connection_removed_while_its_socket_dials_does_not_keep_that_socket(live_other, monkeypatch):
     import websockets.asyncio.client
 
-    from hermes_cli import gateway_connections
+    from aither_cli import gateway_connections
 
     webapp, connection_id, _seen, _stop = live_other
     url = f"ws://localhost/api/relay/{connection_id}/api/audio/speak-stream?relay_ticket={_relay_ticket(webapp.browser)}"
@@ -510,7 +510,7 @@ async def test_relay_ws_closes_upstream_when_browser_accept_fails(monkeypatch):
     monkeypatch.setattr(webapp_relay_proxy, "_resolve", fake_resolve)
     monkeypatch.setattr(webapp_relay_proxy.reach, "socket_credential", fake_cred)
     monkeypatch.setattr(webapp_relay_proxy.reach, "entry_url", lambda _cid: OTHER)
-    monkeypatch.setattr("hermes_cli.web_session_sockets.track", lambda *_a, **_k: None)
+    monkeypatch.setattr("aither_cli.web_session_sockets.track", lambda *_a, **_k: None)
 
     with pytest.raises(WebSocketDisconnect):
         await webapp_relay_proxy.relay_ws(DisconnectedBrowserWs(), "cid", "api/ws")
@@ -539,7 +539,7 @@ async def test_sendable_rejects_rfc_reserved_codes_and_close_bounds_multibyte_re
 
 def _viewer_on_cloud(monkeypatch, token: str = "viewer-token") -> None:
     """A Hermes Cloud machine whose browser is signed in: the relay names that viewer."""
-    from hermes_cli.cloud_agents import passes
+    from aither_cli.cloud_agents import passes
 
     monkeypatch.setattr(passes, "actor_of", lambda _session: token)
 

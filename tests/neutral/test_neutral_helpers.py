@@ -178,10 +178,10 @@ def test_the_last_open_failure_is_kept_until_the_next_one(monkeypatch):
 
 @pytest.mark.parametrize(("configured", "limit"), [(None, 20_000), (5, 5), (0, 0), (-1, 20_000), ("x", 20_000)])
 def test_transcript_limits_come_from_the_sessions_config(monkeypatch, configured, limit):
-    import hermes_cli.config
+    import aither_cli.config
 
     sessions = {} if configured is None else {"max_export_messages": configured, "max_resume_messages": configured}
-    monkeypatch.setattr(hermes_cli.config, "load_config_readonly", lambda: {"sessions": sessions})
+    monkeypatch.setattr(aither_cli.config, "load_config_readonly", lambda: {"sessions": sessions})
     assert storage_limits.resolved_max_export_messages() == limit
     assert storage_limits.resolved_max_resume_messages() == limit
 
@@ -221,7 +221,7 @@ def test_an_operand_taking_option_is_read_past_to_the_program(options):
 
     inline = ["python", *options, "-c", "import os", "14980", "hermes", "gateway", "run"]
     assert inline_source_flag_index(inline) == len(options) + 1
-    assert inline_source_flag_index(["python", *options, "-m", "hermes_cli.main", "gateway", "run"]) is None
+    assert inline_source_flag_index(["python", *options, "-m", "aither_cli.main", "gateway", "run"]) is None
 
 
 def test_a_rescued_transcript_appends_under_the_callers_directory(tmp_path):

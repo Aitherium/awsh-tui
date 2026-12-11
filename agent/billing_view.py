@@ -18,7 +18,7 @@ from decimal import Decimal, InvalidOperation
 from typing import TYPE_CHECKING, Any, Callable, Optional
 
 if TYPE_CHECKING:
-    from hermes_cli.nous_billing import BillingLookupFailure
+    from aither_cli.nous_billing import BillingLookupFailure
 
 logger = logging.getLogger(__name__)
 
@@ -271,7 +271,7 @@ def fetch_portal_state(
     ``portal_fallback(portal_base_url)``.
     """
     try:
-        import hermes_cli.nous_billing as nb
+        import aither_cli.nous_billing as nb
     except Exception:
         return failed(error="billing client unavailable")
     try:

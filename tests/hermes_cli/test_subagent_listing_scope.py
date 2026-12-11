@@ -1,6 +1,6 @@
 """``sessions.show_subagents`` decides whether human-facing session lists re-admit delegate runs (#97202)."""
 
-from hermes_cli.session_listing import subagent_listing_scope
+from aither_cli.session_listing import subagent_listing_scope
 
 
 def _home(tmp_path, show):

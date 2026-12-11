@@ -12,9 +12,9 @@ from datetime import UTC, datetime
 
 import pytest
 
-from hermes_cli import plugins_idle_tasks
-from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
-from hermes_cli.plugins_idle_tasks import IdleTaskFence, load_state, run_plugin_idle_tasks
+from aither_cli import plugins_idle_tasks
+from aither_cli.plugins import PluginContext, PluginManager, PluginManifest
+from aither_cli.plugins_idle_tasks import IdleTaskFence, load_state, run_plugin_idle_tasks
 from tests.waiting import wait_until
 
 T0 = datetime(2026, 1, 1, tzinfo=UTC)

@@ -9,12 +9,12 @@ from gateway.platforms.event import MessageEvent, ProcessingOutcome
 from gateway.session_envelope import restore_native
 from gateway.session_producer_lifecycle import (
     close_observed_turn, close_producer_turn, close_settled_turn, producer_turn)
-from hermes_cli.observability.shared_metrics_busy import (
+from aither_cli.observability.shared_metrics_busy import (
     busy_turn_started, note_busy_admitted, note_busy_parked, settle_busy_arrival)
 from gateway.session_persistence import authority_persistence
 from persistence.authority.vocabulary import ADMITTED_REQUEST_CONFLICT
 from persistence.core.errors import AuthorityRefusal
-from hermes_cli.profile_env import is_process_home
+from aither_cli.profile_env import is_process_home
 
 logger = logging.getLogger(__name__)
 

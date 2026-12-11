@@ -28,7 +28,7 @@ def hermes_home(tmp_path, monkeypatch):
 
 
 def _latest() -> int:
-    from hermes_cli.config_defaults import DEFAULT_CONFIG
+    from aither_cli.config_defaults import DEFAULT_CONFIG
 
     return int(DEFAULT_CONFIG["_config_version"])
 
@@ -66,7 +66,7 @@ def _assert_demo_turned_off(home: Path) -> None:
 
 
 def test_boot_maintenance_repairs_a_current_stamped_config(hermes_home):
-    from hermes_cli.post_update import step_migrate_config
+    from aither_cli.post_update import step_migrate_config
 
     _stamped_config(hermes_home, DISABLED_SERVER)
 
@@ -78,7 +78,7 @@ def test_boot_maintenance_repairs_a_current_stamped_config(hermes_home):
 
 def test_boot_maintenance_still_skips_a_clean_current_config(hermes_home):
     """The 99% case must stay a no-op — no rewrite, no backup, same result dict."""
-    from hermes_cli.post_update import step_migrate_config
+    from aither_cli.post_update import step_migrate_config
 
     _stamped_config(hermes_home)
     before = (hermes_home / "config.yaml").read_text(encoding="utf-8")
@@ -94,8 +94,8 @@ def test_boot_maintenance_still_skips_a_clean_current_config(hermes_home):
 
 
 def test_update_repairs_a_current_stamped_config(hermes_home, monkeypatch):
-    import hermes_cli.config as cfg
-    from hermes_cli.update_cmd import _check_and_apply_config_migration
+    import aither_cli.config as cfg
+    from aither_cli.update_cmd import _check_and_apply_config_migration
 
     _stamped_config(hermes_home, DISABLED_SERVER)
     # Keep the run on the "nothing new to configure" branch this test is about.
@@ -108,7 +108,7 @@ def test_update_repairs_a_current_stamped_config(hermes_home, monkeypatch):
 
 
 def test_update_repairs_a_sibling_profile_at_a_current_stamp(hermes_home):
-    from hermes_cli.update_cmd import _migrate_sibling_profile_configs
+    from aither_cli.update_cmd import _migrate_sibling_profile_configs
 
     _stamped_config(hermes_home)
     sibling = hermes_home / "profiles" / "work"
@@ -127,7 +127,7 @@ def test_update_repairs_a_sibling_profile_at_a_current_stamp(hermes_home):
 
 
 def test_config_migrate_command_repairs_a_current_stamped_config(hermes_home, monkeypatch):
-    import hermes_cli.config as cfg
+    import aither_cli.config as cfg
 
     _stamped_config(hermes_home, DISABLED_SERVER + TIRITH_KEYS)
     monkeypatch.setattr(cfg, "get_missing_env_vars", lambda **kw: [])
@@ -179,7 +179,7 @@ def test_docker_boot_still_skips_a_clean_current_config(hermes_home):
 
 
 def test_probe_is_due_only_while_a_stamp_independent_step_has_work(hermes_home):
-    from hermes_cli.config_migrations import migration_due
+    from aither_cli.config_migrations import migration_due
 
     _stamped_config(hermes_home)
     assert migration_due(_latest(), _latest()) is False
@@ -195,7 +195,7 @@ def test_probe_is_due_only_while_a_stamp_independent_step_has_work(hermes_home):
 
 
 def test_probe_ignores_an_inert_falsy_disabled(hermes_home):
-    from hermes_cli.config_migrations import migration_due
+    from aither_cli.config_migrations import migration_due
 
     _stamped_config(hermes_home, "mcp_servers:\n  demo:\n    command: /bin/true\n    disabled: false\n")
 
@@ -209,8 +209,8 @@ def test_probe_ignores_an_inert_falsy_disabled(hermes_home):
 
 
 def test_doctor_reports_and_fixes_a_current_stamped_config(hermes_home, capsys):
-    from hermes_cli.doctor_config import _drift_config_version
-    from hermes_cli.doctor_report import Finding
+    from aither_cli.doctor_config import _drift_config_version
+    from aither_cli.doctor_report import Finding
 
     _stamped_config(hermes_home, DISABLED_SERVER)
     finding = Finding()
@@ -229,7 +229,7 @@ def test_doctor_reports_and_fixes_a_current_stamped_config(hermes_home, capsys):
 
 
 def test_profile_create_repairs_a_copied_current_stamped_config(hermes_home):
-    from hermes_cli.profiles_config import _migrate_profile_config_if_outdated
+    from aither_cli.profiles_config import _migrate_profile_config_if_outdated
 
     profile = hermes_home / "profiles" / "copy"
     profile.mkdir(parents=True)
@@ -243,8 +243,8 @@ def test_profile_create_repairs_a_copied_current_stamped_config(hermes_home):
 def test_probe_does_not_count_a_failing_stamp_independent_step_as_due(hermes_home, monkeypatch):
     """A process that cannot run a step (the installer's publish stage lacks ``tools``) must not
     send a clean current-stamped file into a real pass that fails the same way."""
-    from hermes_cli import config_migrations
-    from hermes_cli.config_migrations import migration_due
+    from aither_cli import config_migrations
+    from aither_cli.config_migrations import migration_due
 
     def unimportable_step(config, results, quiet):
         raise ModuleNotFoundError("No module named 'tools'")
@@ -259,8 +259,8 @@ def test_probe_does_not_count_a_failing_stamp_independent_step_as_due(hermes_hom
 def test_update_does_not_list_a_sibling_whose_repair_failed(hermes_home, monkeypatch):
     """At the latest stamp a sibling counts as migrated only if the repair pass finished: one that
     stopped is reported under *stopped*, not as "config format updated"."""
-    from hermes_cli import config_migrations
-    from hermes_cli.update_cmd import _migrate_sibling_profile_configs
+    from aither_cli import config_migrations
+    from aither_cli.update_cmd import _migrate_sibling_profile_configs
 
     def broken_step(config, results, quiet):
         raise RuntimeError("step blew up")

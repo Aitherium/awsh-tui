@@ -200,7 +200,7 @@ def has_verified_windows_autoupdate(manifest: object, *, proofs: object = _UNSET
     returns ``False`` (fail closed), keeping manual download labels and leaving primary aliases
     unadvanced.
     """
-    from hermes_cli.update_channel import is_commit_tag
+    from aither_cli.update_channel import is_commit_tag
     from scripts.releases.r2 import channel_for_tag
 
     if not isinstance(manifest, dict):

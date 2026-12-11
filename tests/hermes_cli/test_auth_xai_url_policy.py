@@ -3,13 +3,13 @@ import logging
 
 import pytest
 
-from hermes_cli.auth import AuthError
+from aither_cli.auth import AuthError
 
 
 def test_xai_url_rejection_never_echoes_userinfo(caplog):
     """A rejected URL carrying userinfo, parseable or not, must not put that credential in the
     AuthError or the warning log."""
-    from hermes_cli.auth_xai import _xai_validate_inference_base_url, _xai_validate_oauth_endpoint
+    from aither_cli.auth_xai import _xai_validate_inference_base_url, _xai_validate_oauth_endpoint
 
     secret = "s3cr3t-pass"
     urls = (f"https://user:{secret}@api.x.ai/v1", f"https://user:{secret}@evil.example/v1",
@@ -19,7 +19,7 @@ def test_xai_url_rejection_never_echoes_userinfo(caplog):
             f"https://api.x.ai:{secret}/v1",  # non-numeric port: parses, but raises once the port is read
             # On-authority but off-origin: the warning names only scheme + host, never path or query.
             f"https://evil.example/{secret}/v1?api_key={secret}")
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.auth"):
+    with caplog.at_level(logging.WARNING, logger="aither_cli.auth"):
         for url in urls:
             assert _xai_validate_inference_base_url(url, fallback="https://api.x.ai/v1") == "https://api.x.ai/v1"
             with pytest.raises(AuthError) as excinfo:

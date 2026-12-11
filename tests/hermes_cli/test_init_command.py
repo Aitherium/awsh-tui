@@ -1,6 +1,6 @@
 """Tests for /init — generate or update AGENTS.md from a project scan.
 
-Covers the shared prompt builder (hermes_cli.init_command.build_init_prompt)
+Covers the shared prompt builder (aither_cli.init_command.build_init_prompt)
 and the slash-command registry wiring. /init has no engine and no model tool:
 it builds a guidance-laden prompt that the live agent runs as a normal turn
 (the /learn pattern), so these are the load-bearing behavior contracts.
@@ -8,7 +8,7 @@ it builds a guidance-laden prompt that the live agent runs as a normal turn
 
 import pytest
 
-from hermes_cli.init_command import (
+from aither_cli.init_command import (
     build_init_prompt,
     build_init_prompt_for_cwd,
 )
@@ -148,7 +148,7 @@ class TestSessionActiveDirectory:
 
 class TestInitRegistryWiring:
     def test_init_is_registered_and_resolves(self):
-        from hermes_cli.commands import resolve_command
+        from aither_cli.commands import resolve_command
 
         cmd = resolve_command("init")
         assert cmd is not None

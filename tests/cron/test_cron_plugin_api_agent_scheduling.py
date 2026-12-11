@@ -72,7 +72,7 @@ def test_an_unreadable_config_fails_closed_even_after_it_once_allowed(tmp_path):
 
 
 def test_ctx_reads_the_plugins_profile_in_process():
-    from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
+    from aither_cli.plugins import PluginContext, PluginManager, PluginManifest
 
     ctx = PluginContext(PluginManifest(name="demo"), PluginManager())
     _write_config(get_hermes_home(), {"allow_agent_scheduling": False})
@@ -93,8 +93,8 @@ def register(ctx):
 
 @pytest.mark.platforms("any")  # the host is a child process
 def test_a_hosted_plugin_reads_it_through_ctx(tmp_path, monkeypatch):
-    from hermes_cli.plugins import PluginManager
-    from tests.hermes_cli.plugin_host_support import _home_with_plugins
+    from aither_cli.plugins import PluginManager
+    from tests.aither_cli.plugin_host_support import _home_with_plugins
 
     home = _home_with_plugins(tmp_path / "plugins", monkeypatch, {"hostedpolicy": HOSTED_PLUGIN}, isolation="host")
     plugins_cfg = yaml.safe_load((home / "config.yaml").read_text(encoding="utf-8"))
@@ -113,7 +113,7 @@ def test_a_hosted_plugin_reads_it_through_ctx(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("ambient, own", [(True, False), (False, True)])
 def test_ctx_reads_its_own_named_profile_not_the_ambient_one_in_process(tmp_path, monkeypatch, ambient, own):
-    from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
+    from aither_cli.plugins import PluginContext, PluginManager, PluginManifest
 
     default_home = tmp_path / "default"
     work_home = tmp_path / "profiles" / "work"
@@ -129,8 +129,8 @@ def test_ctx_reads_its_own_named_profile_not_the_ambient_one_in_process(tmp_path
 @pytest.mark.platforms("any")  # the host is a child process
 @pytest.mark.parametrize("ambient, own", [(True, False), (False, True)])
 def test_a_hosted_named_profile_plugin_reads_its_own_profile(tmp_path, monkeypatch, ambient, own):
-    from hermes_cli import plugins as plugins_mod
-    from hermes_cli.plugins import PluginManager
+    from aither_cli import plugins as plugins_mod
+    from aither_cli.plugins import PluginManager
 
     default_home = tmp_path / "default"
     work_home = tmp_path / "profiles" / "work"
@@ -161,7 +161,7 @@ def test_a_hosted_named_profile_plugin_reads_its_own_profile(tmp_path, monkeypat
 
 def test_a_profile_without_config_yaml_ignores_a_managed_overlay(tmp_path, monkeypatch):
     """cron/scheduler.py reads no config when ``config.yaml`` is absent; the seam must agree."""
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
 
     bare = tmp_path / "bare"
     bare.mkdir()
@@ -197,7 +197,7 @@ def test_a_frozen_worker_answers_only_for_its_own_profile(tmp_path, monkeypatch)
 def test_agent_scheduling_allowed_does_not_hydrate_target_profile_secrets(tmp_path, monkeypatch):
     """Reading one boolean for another profile must never hydrate its secrets or run external secret sources."""
     from agent import runtime_scope
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
 
     other = tmp_path / "other"
     _write_config(other, {"allow_agent_scheduling": True})
@@ -217,7 +217,7 @@ def test_agent_scheduling_allowed_does_not_hydrate_target_profile_secrets(tmp_pa
 
 def test_agent_scheduling_allowed_returns_false_on_config_backend_unavailable(tmp_path, monkeypatch):
     """ConfigBackendUnavailable inherits SystemExit; the policy check must still fail closed."""
-    from hermes_cli import config_backend, config_effective
+    from aither_cli import config_backend, config_effective
 
     def fail_backend(*a, **kw):
         raise config_backend.ConfigBackendUnavailable("remote config backend down")

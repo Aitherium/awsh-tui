@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.session_recovery import (
+from aither_cli.session_recovery import (
     SessionRecoverySafetyError,
     SessionRecoverySourceError,
     inspect_session_database,
@@ -352,7 +352,7 @@ def test_snapshot_blocks_connections_opened_during_the_copy(
     import threading
 
     from persistence.sqlite.admin import _recovery as recovery_module
-    from hermes_cli.sqlite_safe_read import connect_tracked
+    from aither_cli.sqlite_safe_read import connect_tracked
 
     source = tmp_path / "racy" / "state.db"
     snapshot_dir = tmp_path / "snapshot"
@@ -557,7 +557,7 @@ def test_cli_allow_partial_salvages_rows_across_a_corrupt_leaf(
         [
             sys.executable,
             "-m",
-            "hermes_cli.main",
+            "aither_cli.main",
             "sessions",
             "recover",
             "--source",

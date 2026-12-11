@@ -21,7 +21,7 @@ import pytest
 
 from agent.lsp import client as lsp_client
 from agent.lsp.client import LSPClient
-from hermes_cli import process_identity
+from aither_cli import process_identity
 from tests.process_scan import children_matching
 from tests.waiting import wait_until
 

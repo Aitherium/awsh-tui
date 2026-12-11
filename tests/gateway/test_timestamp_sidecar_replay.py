@@ -55,7 +55,7 @@ def responses_agent(tmp_path, monkeypatch):
     sid = "sanitized-timestamp-replay"
     db = open_persistence(profile_scope(home=tmp_path))
     monkeypatch.setattr(
-        "hermes_cli.plugins.invoke_hook",
+        "aither_cli.plugins.invoke_hook",
         lambda hook, **kw: [{"context": POLICY}] if hook == "pre_llm_call" else [],
     )
     # Titling is not under test; its daemon thread would outlive the turn holding ``db`` and race

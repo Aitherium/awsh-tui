@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from hermes_cli.local_runtime.estimator import HardwareBudget
-from hermes_cli.local_runtime.hardware import usable_beside_prompt_cache
+from aither_cli.local_runtime.estimator import HardwareBudget
+from aither_cli.local_runtime.hardware import usable_beside_prompt_cache
 
 
 def test_usable_beside_prompt_cache_handles_unknown_commit_room() -> None:

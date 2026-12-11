@@ -49,7 +49,7 @@ def test_non_bot_chat_tokens_pass_through():
 
 
 def test_unknown_profile_resolves_to_none():
-    with mock.patch("hermes_cli.profiles.profile_exists", return_value=False):
+    with mock.patch("aither_cli.profiles.profile_exists", return_value=False):
         assert _resolve_bot_chat_target({"id": "j1"}, "ghost") is None
 
 
@@ -85,7 +85,7 @@ def test_preflight_still_blocks_unknown_platforms():
 def test_create_validation_rejects_unknown_profile():
     from tools.cronjob_tools import _validate_bot_chat_deliver
 
-    with mock.patch("hermes_cli.profiles.profile_exists", return_value=False):
+    with mock.patch("aither_cli.profiles.profile_exists", return_value=False):
         err = _validate_bot_chat_deliver("bot-chat:ghost")
     assert err is not None
 
@@ -96,7 +96,7 @@ def test_create_validation_accepts_bare_and_existing():
     assert _validate_bot_chat_deliver("bot-chat") is None
     assert _validate_bot_chat_deliver(None) is None
     assert _validate_bot_chat_deliver("telegram:-100") is None
-    with mock.patch("hermes_cli.profiles.profile_exists", return_value=True):
+    with mock.patch("aither_cli.profiles.profile_exists", return_value=True):
         assert _validate_bot_chat_deliver("bot-chat:research") is None
 
 
@@ -162,7 +162,7 @@ def test_busy_owner_refusal_defers_instead_of_failing(tmp_path, monkeypatch):
     tick drains — it must not end in the failed lane (#141890)."""
     import json
 
-    from hermes_cli.gateway_client import GatewayRPCError
+    from aither_cli.gateway_client import GatewayRPCError
     from bots import live_delivery as mailbox
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
@@ -186,7 +186,7 @@ def test_busy_owner_refusal_defers_instead_of_failing(tmp_path, monkeypatch):
 def test_terminal_refusal_stays_unverified_and_defers_nothing(tmp_path, monkeypatch):
     """Every other RPC refusal (permission_denied, admission_conflict, ...) is final for the
     delivery: today's unverified outcome, never a parked record."""
-    from hermes_cli.gateway_client import GatewayRPCError
+    from aither_cli.gateway_client import GatewayRPCError
     from bots import live_delivery as mailbox
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
@@ -205,7 +205,7 @@ def test_dial_failure_before_the_send_is_parked_but_a_later_one_is_not(tmp_path,
     """The authority vanishing between discovery and the dial (a gateway restart) is a definite
     no-send: parked like an absent authority. A transport failure after the RPC went out may have
     been admitted, so it keeps the unverified outcome and parks nothing."""
-    from hermes_cli.gateway_client import GatewayClientError
+    from aither_cli.gateway_client import GatewayClientError
     from bots import live_delivery as mailbox
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
@@ -261,7 +261,7 @@ def test_failure_notice_to_a_profile_hiding_warnings_is_suppressed_not_sent(tmp_
 # ── delivery-targets listing (UI pickers) ────────────────────────────────────
 
 def test_delivery_targets_include_local_profiles():
-    with mock.patch("hermes_cli.profiles.list_profile_names",
+    with mock.patch("aither_cli.profiles.list_profile_names",
                     return_value=["default", "research"]):
         targets = sched_delivery.cron_delivery_targets()
     ids = [t["id"] for t in targets]

@@ -3,7 +3,7 @@
 The known-provider gate, the binary, the argv and the env var names used to be
 spelled out for one vendor, so a profile registered from a plugin died with
 "Unknown provider" before any client was built. This registers a provider the
-way a standalone package does — before importing ``hermes_cli`` — and walks the
+way a standalone package does — before importing ``aither_cli`` — and walks the
 real resolution path.
 """
 
@@ -55,8 +55,8 @@ def fake_cli(tmp_path, monkeypatch):
 
 
 def test_an_out_of_tree_external_process_provider_resolves_end_to_end(fake_cli, monkeypatch):
-    from hermes_cli.auth import PROVIDER_REGISTRY, resolve_external_process_provider_credentials, resolve_provider
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.auth import PROVIDER_REGISTRY, resolve_external_process_provider_credentials, resolve_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     assert PROVIDER_REGISTRY["acme"] is PROVIDER_REGISTRY["acme-acp"]
     assert PROVIDER_REGISTRY["acme-acp"].auth_type == "external_process"
@@ -81,7 +81,7 @@ def test_a_pooled_login_reaches_every_client_of_an_external_process_provider(fak
     placeholder that makes the CLI fall back to its default login (another account, or none)."""
     from agent.auxiliary_client import resolve_provider_client
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     load_pool("acme-acp").add_entry(PooledCredential(
         provider="acme-acp", id="work01", label="work", auth_type=AUTH_TYPE_OAUTH, priority=0,
@@ -103,8 +103,8 @@ def test_a_pool_whose_every_login_is_out_never_falls_back_to_the_cli_default_log
     import time
 
     from agent.credential_pool import AUTH_TYPE_OAUTH, STATUS_DEAD, STATUS_EXHAUSTED, PooledCredential, load_pool
-    from hermes_cli.auth import resolve_external_process_provider_credentials
-    from hermes_cli.auth_constants import MODEL_RATE_LIMITED_CODE, AuthError
+    from aither_cli.auth import resolve_external_process_provider_credentials
+    from aither_cli.auth_constants import MODEL_RATE_LIMITED_CODE, AuthError
 
     pool = load_pool("acme-acp")
     for index, name in enumerate(("work", "home")):
@@ -137,7 +137,7 @@ def test_a_named_profile_never_borrows_the_root_profiles_agent_cli_logins(fake_c
     import json
 
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
-    from hermes_cli.auth import read_credential_pool, resolve_external_process_provider_credentials
+    from aither_cli.auth import read_credential_pool, resolve_external_process_provider_credentials
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     root = tmp_path / ".hermes"
@@ -223,7 +223,7 @@ def test_each_runtime_resolution_picks_the_login_the_configured_strategy_names(f
     carries the pool already on the login it picked (a 429 benches that row)."""
     import hermes_yaml as yaml
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
     from hermes_constants import get_hermes_home
 
     if strategy:
@@ -250,7 +250,7 @@ def test_side_tasks_run_on_the_login_the_main_agent_is_on(fake_cli):
     import hermes_yaml as yaml
     from agent.auxiliary_client import resolve_provider_client
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
     from hermes_constants import get_hermes_home
 
     (get_hermes_home() / "config.yaml").write_text(yaml.safe_dump({"credential_pool_strategies": {"acme-acp": "round_robin"}}))
@@ -292,8 +292,8 @@ def test_a_running_session_never_restores_or_picks_a_login_another_process_chang
     import time
 
     from agent.credential_pool import load_pool
-    from hermes_cli.auth import read_credential_pool
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.auth import read_credential_pool
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     _two_logins()
     chat = resolve_runtime_provider(requested="acme", target_model="acme")
@@ -322,8 +322,8 @@ def test_a_signed_out_pool_keeps_refusing_after_the_dead_row_ages(fake_cli, dead
     import time
 
     from agent.credential_pool import STATUS_DEAD, load_pool
-    from hermes_cli.auth import read_credential_pool, resolve_external_process_provider_credentials
-    from hermes_cli.auth_constants import AuthError
+    from aither_cli.auth import read_credential_pool, resolve_external_process_provider_credentials
+    from aither_cli.auth_constants import AuthError
 
     _two_logins(names=("work",))
     pool = load_pool("acme-acp")
@@ -341,7 +341,7 @@ def test_two_chats_in_one_process_get_side_tasks_on_their_own_logins(fake_cli):
     a side task configured for the same provider (titles) is served from the client cache, which must not hand chat 2
     the client built with chat 1's login."""
     from agent.auxiliary_client import _get_cached_client
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     _two_logins("round_robin")
     runtimes = [resolve_runtime_provider(requested="acme", target_model="acme") for _chat in range(2)]
@@ -362,8 +362,8 @@ def test_least_used_spreads_fresh_runtimes_and_overlapping_picks_both_count(fake
     from concurrent.futures import ThreadPoolExecutor
 
     from agent import credential_pool
-    from hermes_cli.auth import read_credential_pool
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.auth import read_credential_pool
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     _two_logins("least_used")
     held = credential_pool.load_pool("acme-acp")  # a chat that loaded the pool before these runs

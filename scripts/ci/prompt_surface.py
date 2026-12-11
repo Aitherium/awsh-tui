@@ -147,13 +147,13 @@ def _enabled_toolsets(platform: str) -> list[str]:
     if platform in TUI_GATEWAY_PLATFORMS:
         from tui_gateway.server import _load_enabled_toolsets
         return list(_load_enabled_toolsets(platform) or [])
-    from hermes_cli.config import load_config
+    from aither_cli.config import load_config
     from tools.toolsets import _get_platform_tools
     return sorted(_get_platform_tools(load_config(), platform))
 
 
 def _render_surface(home: Path, platform: str, model: str, code: bool) -> tuple[dict[str, str], dict]:
-    from hermes_cli.config import load_config, save_config
+    from aither_cli.config import load_config, save_config
     from agent.system_prompt import build_system_prompt_parts
     from run_agent import AIAgent
 

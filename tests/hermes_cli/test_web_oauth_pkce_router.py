@@ -12,12 +12,12 @@ from urllib.request import urlopen
 
 import pytest
 
-import hermes_cli.auth
-import hermes_cli.auth_plugin_providers
-from hermes_cli import web_server_profiles
+import aither_cli.auth
+import aither_cli.auth_plugin_providers
+from aither_cli import web_server_profiles
 import providers
-from hermes_cli import auth_oauth_pkce_plugin as pkce
-from hermes_cli.web_server_oauth import _oauth_sessions, _oauth_sessions_lock
+from aither_cli import auth_oauth_pkce_plugin as pkce
+from aither_cli.web_server_oauth import _oauth_sessions, _oauth_sessions_lock
 from providers import register_provider
 from providers.base import ProviderProfile
 from tests.waiting import wait_until
@@ -47,7 +47,7 @@ def pkce_app(monkeypatch, tmp_path, request):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from hermes_cli.web_routers import oauth as oauth_router
+    from aither_cli.web_routers import oauth as oauth_router
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     monkeypatch.setattr(oauth_router, "_require_token", lambda _req: None)
@@ -102,8 +102,8 @@ def pkce_app(monkeypatch, tmp_path, request):
     ))
     request.addfinalizer(lambda: (
         providers._REGISTRY.pop(provider_name, None),
-        hermes_cli.auth.PROVIDER_REGISTRY.pop(provider_name, None),
-        hermes_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(provider_name),
+        aither_cli.auth.PROVIDER_REGISTRY.pop(provider_name, None),
+        aither_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(provider_name),
     ))
     app = FastAPI()
     app.include_router(oauth_router.router)
@@ -276,7 +276,7 @@ def test_cancel_before_save_skips_on_complete_and_activation(pkce_app, monkeypat
     and /submit reports ``{ok: False, status: "cancelled"}``."""
     client, provider, hooks = pkce_app
     activated: list[str] = []
-    monkeypatch.setattr(hermes_cli.auth, "mark_provider_active_if_unset", activated.append)
+    monkeypatch.setattr(aither_cli.auth, "mark_provider_active_if_unset", activated.append)
     hooks["gate"] = threading.Event()
     started = client.post(f"/api/providers/oauth/{provider}/start").json()
     submit, out, _ = _in_thread(lambda: _submit(client, provider, started, "code-cancel"))
@@ -347,8 +347,8 @@ def test_account_card_presentation_metadata_passes_through_validated(pkce_app, r
     for name in (rich, bad):
         request.addfinalizer(lambda name=name: (
             providers._REGISTRY.pop(name, None),
-            hermes_cli.auth.PROVIDER_REGISTRY.pop(name, None),
-            hermes_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(name),
+            aither_cli.auth.PROVIDER_REGISTRY.pop(name, None),
+            aither_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(name),
         ))
     rows = {p["id"]: p for p in client.get("/api/providers/oauth").json()["providers"]}
     extras = {k: v for k, v in rows[rich].items() if k not in _BASE_ROW_KEYS}
@@ -360,7 +360,7 @@ def test_account_card_presentation_metadata_passes_through_validated(pkce_app, r
         "links": [{"label": "Plans", "url": "https://example.invalid/plans"},
                   {"label": "Docs", "url": "http://example.invalid/docs"}],
     }
-    from hermes_cli.web_routers.oauth import _OAUTH_PROVIDER_CATALOG
+    from aither_cli.web_routers.oauth import _OAUTH_PROVIDER_CATALOG
 
     builtin_ids = {entry["id"] for entry in _OAUTH_PROVIDER_CATALOG}
     assert set(rows[bad]) == _BASE_ROW_KEYS
@@ -407,7 +407,7 @@ def test_submit_losing_to_failing_loopback_callback_publishes_error(pkce_app):
 def test_disconnect_account_refuses_results_that_removed_nothing(outcome, status):
     from fastapi import HTTPException
 
-    from hermes_cli.web_routers import oauth_pkce
+    from aither_cli.web_routers import oauth_pkce
 
     def http_error(code: int, name: str) -> HTTPException:
         return HTTPException(code, f"{code} {name}")

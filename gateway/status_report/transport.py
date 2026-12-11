@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from typing import Any, Literal, Optional
 
 from gateway.status_report.target import ReportTarget
-from hermes_cli.urllib_security import NoRedirectHandler
+from aither_cli.urllib_security import NoRedirectHandler
 
 logger = logging.getLogger(__name__)
 

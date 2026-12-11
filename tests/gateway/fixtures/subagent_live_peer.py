@@ -100,8 +100,8 @@ async def probe(release, started):
     from gateway.run import GatewayRunner
     from gateway.run_api import start_gateway_api, stop_gateway_api
     from gateway.session_authority import initialize_session_authority
-    from hermes_cli import web_server
-    from hermes_cli.dashboard_auth.ws_tickets import mint_ticket
+    from aither_cli import web_server
+    from aither_cli.dashboard_auth.ws_tickets import mint_ticket
 
     runner = GatewayRunner()
     await initialize_session_authority(runner, profile_id='fixture', instance_id='subagent-live')

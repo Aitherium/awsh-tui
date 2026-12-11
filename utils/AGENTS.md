@@ -38,8 +38,8 @@ Code that fails a test has an owner elsewhere:
 | Hermes home and paths | `hermes_constants.py` |
 | Host facts, executable lookup | `hermes_platform/` |
 | Secrets and credentials | `agent/secret_scope.py` |
-| `.env` file contents, process-global env names, the process's own home | `hermes_cli/profile_env.py` |
-| Config reads and writes | `hermes_cli/config.py`, `hermes_cli/config_backend.py` |
+| `.env` file contents, process-global env names, the process's own home | `aither_cli/profile_env.py` |
+| Config reads and writes | `aither_cli/config.py`, `aither_cli/config_backend.py` |
 | YAML parsing policy | `hermes_yaml.py` |
 
 Before writing a helper anywhere, search here first: private copies of `read_json_or_empty`,
@@ -68,7 +68,7 @@ packages, or pass the value in.
   background thread, no work at import time, no module-level mutable state.
 - New callers import from the module: `from utils.files import atomic_replace`. `utils/__init__.py`
   is a docstring plus re-exports that keep the existing `from utils import name` callers and the
-  names published as `utils:<name>` in `hermes_cli/data/plugin_api.json` working. Add no re-export
+  names published as `utils:<name>` in `aither_cli/data/plugin_api.json` working. Add no re-export
   for a new helper.
 - `files.py` imports `hermes_yaml` (ruamel) at module top, so importing anything from `utils` loads
   it. Code that must run on the standard library alone (the updater takeover, `pm`) does not import

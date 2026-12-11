@@ -57,7 +57,7 @@ class TestCliResumeCommand:
         cli_obj._session_db.resolve_resume_session_id.return_value = "sess_001"
 
         with (
-            patch("hermes_cli.main._resolve_session_by_name_or_id", return_value=None),
+            patch("aither_cli.main._resolve_session_by_name_or_id", return_value=None),
             patch("cli._cprint") as mock_cprint,
         ):
             cli_obj._handle_resume_command("/resume 2")
@@ -110,7 +110,7 @@ class TestCliResumeRestoresCwd:
         cli_obj = self._resumable_cli({"id": "sess_dir", "title": "Dir", "cwd": recorded})
 
         with (
-            patch("hermes_cli.main._resolve_session_by_name_or_id", return_value="sess_dir"),
+            patch("aither_cli.main._resolve_session_by_name_or_id", return_value="sess_dir"),
             patch("cli._cprint"),
             patch.object(cli_obj, "_console_print"),
             patch("os.chdir") as mock_chdir,
@@ -166,7 +166,7 @@ class TestPendingResumeNumberedSelection:
         cli_obj._session_db.resolve_resume_session_id.return_value = "sess_001"
 
         with (
-            patch("hermes_cli.main._resolve_session_by_name_or_id", return_value=None),
+            patch("aither_cli.main._resolve_session_by_name_or_id", return_value=None),
             patch("cli._cprint"),
         ):
             consumed = cli_obj._consume_pending_resume_selection("2")
@@ -212,7 +212,7 @@ class TestResumeFlushesBeforeEndSession:
         cli_obj._session_db.resolve_resume_session_id.return_value = "target"
 
         with (
-            patch("hermes_cli.main._resolve_session_by_name_or_id", return_value="target"),
+            patch("aither_cli.main._resolve_session_by_name_or_id", return_value="target"),
             patch("cli._cprint"),
         ):
             cli_obj._handle_resume_command("/resume target")
@@ -230,9 +230,9 @@ class TestResumeOpensTheTargetOnTheGateway:
     a ``GatewaySessionStore`` and skips it); the gateway double admits or refuses ``session.resume``."""
 
     def _switch(self, refusal=None):
-        from hermes_cli.gateway_client import GatewayRPCError
-        from hermes_cli.gateway_connection import GatewayConnection
-        from hermes_cli.gateway_session_store import GatewaySessionStore
+        from aither_cli.gateway_client import GatewayRPCError
+        from aither_cli.gateway_connection import GatewayConnection
+        from aither_cli.gateway_session_store import GatewaySessionStore
 
         calls = []
 
@@ -258,7 +258,7 @@ class TestResumeOpensTheTargetOnTheGateway:
         cli_obj = _make_cli()
         cli_obj._session_db = store
         with (
-            patch("hermes_cli.main._resolve_session_by_name_or_id", return_value="target"),
+            patch("aither_cli.main._resolve_session_by_name_or_id", return_value="target"),
             patch("cli._cprint") as mock_cprint,
         ):
             cli_obj._handle_resume_command("/resume target")

@@ -17,8 +17,8 @@ from unittest.mock import patch
 
 import pytest
 
-from hermes_cli import doctor_tools
-from hermes_cli.doctor_report import Finding
+from aither_cli import doctor_tools
+from aither_cli.doctor_report import Finding
 
 
 def _audit_json(critical=0, high=0, moderate=0):
@@ -56,7 +56,7 @@ def test_root_remedy_never_prescribes_local_audit_fix(capsys):
 
 def test_npm_audit_only_finding_does_not_offer_doctor_fix(capsys):
     """npm lockfile findings need an upstream image or lockfile update (#136806)."""
-    from hermes_cli import doctor
+    from aither_cli import doctor
 
     doctor._print_summary(False, Finding(manual_issues=["web workspace has 1 npm vulnerability"]))
 
@@ -85,7 +85,7 @@ def test_failed_audit_is_never_reported_as_clean(capsys):
 def test_root_audit_row_is_not_mislabeled_as_agent_browser(monkeypatch, tmp_path, capsys):
     """The root package.json row (js-yaml, semver, eslint tooling) names itself, not a browser
     driver it never audits (#122223)."""
-    import hermes_cli.doctor as doctor_mod
+    import aither_cli.doctor as doctor_mod
 
     project = tmp_path / "project"
     (project / "node_modules").mkdir(parents=True)
@@ -105,7 +105,7 @@ def test_root_audit_row_is_not_mislabeled_as_agent_browser(monkeypatch, tmp_path
 def test_doctor_npm_audit_never_touches_sealed_bundle_or_creates_mirror(monkeypatch, tmp_path):
     """Read-only doctor checks must not write inside a sealed bundle or mirror scripts into HERMES_HOME."""
     from pathlib import Path
-    import hermes_cli.doctor as doctor_mod
+    import aither_cli.doctor as doctor_mod
 
     project = tmp_path / "Hermes.app" / "Contents" / "Resources" / "agent-payload" / "hermes-agent"
     install_bridge = project / "scripts" / "whatsapp-bridge"
@@ -118,7 +118,7 @@ def test_doctor_npm_audit_never_touches_sealed_bundle_or_creates_mirror(monkeypa
     hermes_home.mkdir()
 
     monkeypatch.setattr(doctor_mod, "PROJECT_ROOT", project)
-    monkeypatch.setattr("hermes_cli._startup_fast.project_root_str", lambda: str(project))
+    monkeypatch.setattr("aither_cli._startup_fast.project_root_str", lambda: str(project))
     monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: hermes_home)
     monkeypatch.setattr(doctor_tools, "_pm_tool_path", lambda name: None)
 
@@ -142,7 +142,7 @@ def test_doctor_npm_audit_audits_existing_hermes_home_mirror_on_sealed_bundle(mo
     """When WhatsApp deps are already installed in the HERMES_HOME mirror, doctor audits that mirror
     without touching the sealed bundle."""
     from pathlib import Path
-    import hermes_cli.doctor as doctor_mod
+    import aither_cli.doctor as doctor_mod
 
     project = tmp_path / "Hermes.app" / "Contents" / "Resources" / "agent-payload" / "hermes-agent"
     install_bridge = project / "scripts" / "whatsapp-bridge"
@@ -156,7 +156,7 @@ def test_doctor_npm_audit_audits_existing_hermes_home_mirror_on_sealed_bundle(mo
     (mirror / "node_modules").mkdir(parents=True)
 
     monkeypatch.setattr(doctor_mod, "PROJECT_ROOT", project)
-    monkeypatch.setattr("hermes_cli._startup_fast.project_root_str", lambda: str(project))
+    monkeypatch.setattr("aither_cli._startup_fast.project_root_str", lambda: str(project))
     monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: hermes_home)
     monkeypatch.setattr(doctor_tools, "_pm_tool_path", lambda name: "/usr/bin/npm" if name == "npm" else None)
 
@@ -189,7 +189,7 @@ def test_doctor_npm_audit_audits_existing_hermes_home_mirror_on_sealed_bundle(mo
 def test_doctor_npm_audit_audits_the_checkout_bridge_over_a_leftover_mirror(monkeypatch, tmp_path):
     """A source checkout runs WhatsApp from its own writable bridge dir, so a mirror an earlier desktop install
     left in the same HERMES_HOME is not the tree doctor audits."""
-    import hermes_cli.doctor as doctor_mod
+    import aither_cli.doctor as doctor_mod
 
     project = tmp_path / "checkout"
     install_bridge = project / "scripts" / "whatsapp-bridge"
@@ -219,7 +219,7 @@ def test_doctor_npm_audit_audits_the_checkout_bridge_over_a_leftover_mirror(monk
 @pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root writes through mode 0o555")
 def test_doctor_npm_audit_audits_the_mirror_of_a_read_only_install(monkeypatch, tmp_path):
     """A read-only install tree (Docker /opt/hermes) runs the bridge from its HERMES_HOME mirror (#49561)."""
-    import hermes_cli.doctor as doctor_mod
+    import aither_cli.doctor as doctor_mod
 
     project = tmp_path / "opt-hermes"
     install_bridge = project / "scripts" / "whatsapp-bridge"

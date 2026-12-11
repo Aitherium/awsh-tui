@@ -1,7 +1,7 @@
 """Env-gated pytest hooks for pooled worker runs (per-file timing + shuffle).
 
 Driven through environment variables rather than ``-p <plugin>`` CLI flags so
-``hermes_cli.main`` never misreads a pytest ``-p`` token as a profile name.
+``aither_cli.main`` never misreads a pytest ``-p`` token as a profile name.
 """
 from __future__ import annotations
 

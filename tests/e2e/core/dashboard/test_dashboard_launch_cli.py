@@ -36,7 +36,7 @@ def dash(tmp_path_factory: pytest.TempPathFactory):
 
 
 def _second_dashboard(dash: H.Dashboard, *, terminal: bool) -> str:
-    argv = [sys.executable, "-m", "hermes_cli.main", "dashboard", "--no-open", "--skip-build"]
+    argv = [sys.executable, "-m", "aither_cli.main", "dashboard", "--no-open", "--skip-build"]
     env = dash.sb.env({"HERMES_WEB_DIST": str(dash.sb.root / "web_dist")})
     if not terminal:
         done = subprocess.run(argv, cwd=str(dash.sb.home), env=env, stdin=subprocess.DEVNULL,

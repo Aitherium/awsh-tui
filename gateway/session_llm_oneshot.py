@@ -243,7 +243,7 @@ async def oneshot(connection, ref, params):
             raise AuthorityRefusal('permission_denied')
         if params.get('profile'):
             from pathlib import Path
-            from hermes_cli.profiles import profile_matches_home
+            from aither_cli.profiles import profile_matches_home
             if not profile_matches_home(params['profile'], Path(authority.profile_id)):
                 raise AuthorityRefusal('profile_mismatch')
         runtime = lambda: None  # the task backend

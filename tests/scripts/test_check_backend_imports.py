@@ -77,7 +77,7 @@ def test_the_storage_layer_and_tests_may_import_the_backend(tmp_path, rel):
     "import persistence.sqlite_helpers\n",
 ])
 def test_mentions_and_neighbouring_names_pass(tmp_path, source):
-    _write(tmp_path, {"hermes_cli/thing.py": source})
+    _write(tmp_path, {"aither_cli/thing.py": source})
 
     assert _run(tmp_path).returncode == 0
 
@@ -98,7 +98,7 @@ def test_each_offending_line_is_named(tmp_path):
 @pytest.mark.parametrize("source", [
     "from hermes_constants import get_hermes_home\n",
     "import hermes_constants\n\ndef root():\n    return hermes_constants.get_default_hermes_root()\n",
-    "def config():\n    from hermes_cli.config import load_config_readonly\n    return load_config_readonly()\n",
+    "def config():\n    from aither_cli.config import load_config_readonly\n    return load_config_readonly()\n",
     "from hermes_state import SessionDB\n",
     "import hermes_state\n",
 ])

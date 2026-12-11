@@ -286,12 +286,12 @@ def _managed_unload_end(base_url: str, idle_from: float) -> Optional[float]:
     """When Hermes' own managed llama-server has certainly unloaded an idle model (and its prompt cache):
     the idle-unload limit plus two sweeps after the model went idle (the last request finished). A
     user's own local server has no time-based expiry (None)."""
-    from hermes_cli.local_runtime.growth import is_managed_endpoint
+    from aither_cli.local_runtime.growth import is_managed_endpoint
 
     if not is_managed_endpoint(base_url):
         return None
-    from hermes_cli.local_runtime.bootstrap import _SWEEP_EVERY_S
-    from hermes_cli.local_runtime.supervisor import LlamaServerSupervisor
+    from aither_cli.local_runtime.bootstrap import _SWEEP_EVERY_S
+    from aither_cli.local_runtime.supervisor import LlamaServerSupervisor
 
     return idle_from + LlamaServerSupervisor.IDLE_UNLOAD_S + 2 * _SWEEP_EVERY_S
 
@@ -310,7 +310,7 @@ def _confidence(verdict: _Verdict, previous: Optional[CacheEvent], carried: bool
 
 
 def _route_key(provider: Any, base_url: Any, model: Any) -> tuple[str, str, str]:
-    from hermes_cli.route_identity import normalize_route_base_url
+    from aither_cli.route_identity import normalize_route_base_url
     return (str(provider or ""), normalize_route_base_url(str(base_url or "")), str(model or ""))
 
 

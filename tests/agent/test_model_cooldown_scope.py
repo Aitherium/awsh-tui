@@ -72,7 +72,7 @@ def test_reset_elsewhere_leaves_no_orphan_kind_on_save(pool, tmp_path):
     """A live pool adopting another writer's `hermes auth reset` drops the cleared cooldowns' kinds
     with them, so its next save never writes an orphan entitlement kind back."""
     from agent.credential_pool import load_pool
-    from hermes_cli.auth import read_credential_pool
+    from aither_cli.auth import read_credential_pool
 
     _seed_benched_row(tmp_path / "hermes-root", time.time())
     live = load_pool("openai-codex")

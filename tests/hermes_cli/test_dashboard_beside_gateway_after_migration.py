@@ -10,7 +10,7 @@ import json
 
 import pytest
 
-from tests.hermes_cli.live_gateway import live_gateway
+from tests.aither_cli.live_gateway import live_gateway
 
 pytestmark = pytest.mark.platforms("linux")
 
@@ -53,7 +53,7 @@ def test_the_old_command_on_another_address_of_the_gateways_port_stops_after_a_m
 def test_without_a_retired_backend_the_bind_probe_alone_decides(gateway, state, monkeypatch):
     """As on main: another address of the gateway's port is free to bind when no migration retired the
     old backend here (no manifest, or one that put the old backend back)."""
-    from hermes_cli.web_server_lifecycle import _port_bind_conflict
+    from aither_cli.web_server_lifecycle import _port_bind_conflict
     _manifest(gateway, state)
     try:
         monkeypatch.setenv("HERMES_HOME", str(gateway.home))
@@ -63,7 +63,7 @@ def test_without_a_retired_backend_the_bind_probe_alone_decides(gateway, state, 
 
 
 def test_with_a_retired_backend_the_gateway_on_that_port_is_named(gateway, monkeypatch):
-    from hermes_cli.web_server_port_holder import gateway_port_after_migration
+    from aither_cli.web_server_port_holder import gateway_port_after_migration
     _manifest(gateway, "done")
     try:
         monkeypatch.setenv("HERMES_HOME", str(gateway.home))

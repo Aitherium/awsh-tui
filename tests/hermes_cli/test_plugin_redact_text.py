@@ -2,7 +2,7 @@
 
 import pytest
 
-import hermes_cli.plugins as plugins_mod
+import aither_cli.plugins as plugins_mod
 from agent import redact
 
 KEY = "sk-proj-" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6"

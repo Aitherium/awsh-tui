@@ -1,4 +1,4 @@
-"""Tests for ``hermes approvals suggest`` (hermes_cli/approvals_suggest.py).
+"""Tests for ``hermes approvals suggest`` (aither_cli/approvals_suggest.py).
 
 Approval history in Hermes is implied, not ledgered: the session DB
 (state.db) stores every assistant ``terminal`` tool call plus its paired
@@ -19,7 +19,7 @@ import pytest
 import approval.gate as approval_module
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_messages, seed_session
-from hermes_cli.approvals_suggest import (
+from aither_cli.approvals_suggest import (
     Proposal,
     apply_proposals,
     build_proposals,
@@ -392,7 +392,7 @@ class TestRankingAndSafety:
 
     def test_every_proposable_class_is_one_the_detector_produces(self):
         """A renamed description must not leave a dead entry in the proposable list."""
-        from hermes_cli.approvals_suggest import _PROPOSABLE_CLASSES
+        from aither_cli.approvals_suggest import _PROPOSABLE_CLASSES
         from approval.detection.patterns import DANGEROUS_PATTERNS
 
         assert set(_PROPOSABLE_CLASSES) <= {description for _pattern, description in DANGEROUS_PATTERNS}
@@ -555,7 +555,7 @@ class TestParserWiring:
     def test_build_approvals_parser_wires_suggest(self):
         import argparse
 
-        from hermes_cli.subcommands.approvals import build_approvals_parser
+        from aither_cli.subcommands.approvals import build_approvals_parser
 
         sentinel = object()
         parser = argparse.ArgumentParser()
@@ -577,7 +577,7 @@ class TestParserWiring:
     def test_suggest_defaults_are_dry_and_bounded(self):
         import argparse
 
-        from hermes_cli.subcommands.approvals import build_approvals_parser
+        from aither_cli.subcommands.approvals import build_approvals_parser
 
         parser = argparse.ArgumentParser()
         subparsers = parser.add_subparsers(dest="command")

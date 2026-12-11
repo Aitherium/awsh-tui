@@ -170,7 +170,7 @@ def test_additional_candidates_are_discovered_by_sync_and_passive_probe(client, 
 
 
 def test_memory_setup_sends_candidate_paths_instead_of_discovery_callbacks(tmp_path, monkeypatch):
-    from hermes_cli.memory_setup import memory_provider_dependency_inputs
+    from aither_cli.memory_setup import memory_provider_dependency_inputs
     candidate = tmp_path / "provider"
     candidate.mkdir()
     (candidate / "plugin.yaml").write_text("name: provider\npython_dependencies: [fixture-dep==1]\n")
@@ -230,7 +230,7 @@ def test_worker_death_recovers_at_each_durable_publication_boundary(
         payload = metadata
     # Exit immediately after the real durable write, not a simulated publication.
     injection = (
-        "import json\nimport pm.publication as publication\nimport hermes_cli.runtime_state as state\n"
+        "import json\nimport pm.publication as publication\nimport aither_cli.runtime_state as state\n"
         "original = state._atomic_bytes\n"
         "def write(path, data):\n    original(path, data)\n"
         f"    if {phase!r} == 'journal' and path.name == 'publication.json': os._exit(17)\n"
@@ -414,7 +414,7 @@ def test_inactive_portable_publication_does_not_inspect_unrelated_dependency_man
     (home / "config.yaml").write_text("plugins:\n  enabled: [sibling]\n")
     staged = tmp_path / "staged"
     staged.mkdir()
-    from hermes_cli.agent_plugins import PLUGIN_SCHEMA_V1
+    from aither_cli.agent_plugins import PLUGIN_SCHEMA_V1
     (staged / "plugin.json").write_text(json.dumps({"$schema": PLUGIN_SCHEMA_V1, "name": "inactive", "version": "1.0.0"}))
     client.sync_venv(explicit=True, plugins=StagedUpdate({
         "target": str(target), "staged": str(staged), "target_digest": tree_digest(target),
@@ -458,8 +458,8 @@ def test_explicit_publication_keeps_its_intent_through_tool_acquisition(client, 
 
 
 def test_stale_enablement_cannot_replace_a_newer_selection(client, tmp_path, monkeypatch):
-    from hermes_cli import plugins_cmd as pc
-    from hermes_cli.plugins_admission import AdmissionRefused
+    from aither_cli import plugins_cmd as pc
+    from aither_cli.plugins_admission import AdmissionRefused
     from utils import fast_safe_load
     _current_environment(tmp_path, monkeypatch, [])
     config = tmp_path / "home/config.yaml"
@@ -482,7 +482,7 @@ def test_enablement_waits_out_another_process_installer_pass(tmp_path, monkeypat
     """Another process's unattended installer pass (the default-plugins child a fresh home starts) commits
     an enable while it holds the installer lock: a user's enable waits that pass out before reading, so it
     lands on that selection instead of being refused as stale."""
-    from hermes_cli import plugins_cmd as pc
+    from aither_cli import plugins_cmd as pc
     from hermes_constants import get_hermes_home
     from pm.environments import dependency_home_root
     from utils import fast_safe_load
@@ -493,7 +493,7 @@ def test_enablement_waits_out_another_process_installer_pass(tmp_path, monkeypat
     checkout = Path(__file__).resolve().parents[2]
     installer = subprocess.Popen([sys.executable, "-I", "-B", "-c", (
         f"import sys, time; from pathlib import Path; sys.path.insert(0, {str(checkout)!r})\n"
-        "from hermes_cli.default_plugins import installer_lock\n"
+        "from aither_cli.default_plugins import installer_lock\n"
         "from pm.environments import dependency_home_root\n"
         "with installer_lock(30):\n"
         "    print(dependency_home_root(), flush=True)\n"

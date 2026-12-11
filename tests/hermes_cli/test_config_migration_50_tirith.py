@@ -7,7 +7,7 @@ class TestRetiredTirithKeys:
     def test_v50_drops_tirith_keys_and_enables_nothing(self, tmp_path, monkeypatch):
         """The scanner left core: its keys are dropped, sibling security settings survive, and no
         plugin is enabled in its place."""
-        from hermes_cli.config import DEFAULT_CONFIG
+        from aither_cli.config import DEFAULT_CONFIG
         from tests.migration_helpers import run_migrations
 
         config_path = tmp_path / "config.yaml"

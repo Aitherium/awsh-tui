@@ -13,7 +13,7 @@ from unittest import mock
 
 import pytest
 
-from hermes_cli import secrets_cli as bw_cli
+from aither_cli import secrets_cli as bw_cli
 
 
 def _cfg(override_existing=...):
@@ -92,7 +92,7 @@ def test_onepassword_sync_honours_preserve_existing_in_preview_and_apply(monkeyp
     advertised as an override nor replaced, and neither the preview nor --apply resolves it,
     so a missing ``op`` fails neither."""
     from agent.secret_sources import onepassword as op_src
-    from hermes_cli import onepassword_secrets_cli as op_cli
+    from aither_cli import onepassword_secrets_cli as op_cli
     op_cfg = {"enabled": True, "env": {"EXISTING_VAR": "op://V/I/F"}}
     cfg = {"secrets": {"onepassword": op_cfg}}
     if kept_by == "preserve_existing":

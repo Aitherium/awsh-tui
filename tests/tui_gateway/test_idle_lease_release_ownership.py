@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.active_sessions import try_acquire_active_session
+from aither_cli.active_sessions import try_acquire_active_session
 from persistence.conversation.messages import ConversationRequest
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_read import conversation
@@ -126,8 +126,8 @@ def test_idle_released_record_never_rewinds_the_new_owners_transcript(resident, 
 
 @pytest.mark.parametrize("work", ["loop", "heartbeat", "process_notification"])
 def test_idle_release_keeps_the_lease_of_a_record_driving_local_wakeups(resident, work):
-    from hermes_cli.heartbeat import HeartbeatManager
-    from hermes_cli.loops import LoopManager
+    from aither_cli.heartbeat import HeartbeatManager
+    from aither_cli.loops import LoopManager
     from terminal_backends.process_registry import process_registry
     from agent.completion_notices.awaiting import release, take_ready
 
@@ -157,7 +157,7 @@ def test_idle_release_keeps_the_lease_of_a_record_driving_local_wakeups(resident
 def test_a_refused_loop_wakeup_rolls_its_tick_back(resident):
     """A due tick whose turn is refused at admission (another surface owns the chat) never settles: it is
     abandoned back to the countdown instead of leaving the loop awaiting a response forever."""
-    from hermes_cli.loops import LoopManager, save_loop
+    from aither_cli.loops import LoopManager, save_loop
 
     sid = "refused-loop"
     record = resident.add(sid)

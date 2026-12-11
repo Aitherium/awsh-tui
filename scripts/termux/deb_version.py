@@ -51,7 +51,7 @@ def deb_version_for_tag(tag: str) -> str:
 def release_version_for_tag(tag: str) -> str:
     """The version a release tag carries: ``X.Y.Z``, ``X.Y.Z+canary.<stamp>`` or ``X.Y.Z+commit.<stamp>``.
 
-    The same value as hermes_cli.update_channel.release_version; build_deb.sh stamps it as the
+    The same value as aither_cli.update_channel.release_version; build_deb.sh stamps it as the
     package's base version and cannot import the application package.
     """
     m = _match_tag(tag)

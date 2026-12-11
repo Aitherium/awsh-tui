@@ -35,7 +35,7 @@ def held(tmp_path):
     """``run(script, plugin_body=None, server_cls=FakeLLMServer, **agent_kwargs)
     -> (result, shown, displayed history, server, db)`` for one held turn."""
     from gateway.session_controls import display_projection
-    from hermes_cli import plugins
+    from aither_cli import plugins
     from persistence_assembly import open_persistence, profile_scope
 
     home = Path(os.environ["HERMES_HOME"])

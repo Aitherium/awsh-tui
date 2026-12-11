@@ -14,9 +14,9 @@ async def test_runtime_preserves_browser_ticket_gate(tmp_path):
     from gateway.run_runtime_listener import start_gateway_runtime_api
     from gateway.runtime_ownership import process_ownership
     from hermes_constants import get_hermes_home
-    from hermes_cli.dashboard_auth import register_provider, clear_providers
-    from hermes_cli.dashboard_auth.ws_tickets import mint_ticket
-    from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
+    from aither_cli.dashboard_auth import register_provider, clear_providers
+    from aither_cli.dashboard_auth.ws_tickets import mint_ticket
+    from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider
 
     home = get_hermes_home()
     (home / 'config.yaml').write_text('dashboard:\n  public_url: https://gateway.example.test\n')

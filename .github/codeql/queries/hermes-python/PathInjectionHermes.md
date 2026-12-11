@@ -2,7 +2,7 @@
 
 A file path built from user-controlled data can let an attacker read or write files outside the intended directory, for example with `../` segments or an absolute path.
 
-This is the repository's version of `py/path-injection`. It knows that `hermes_cli.profiles.get_profile_dir` and `hermes_cli.kanban_db._normalize_board_slug` validate a name against an anchored pattern, and it does not report the spot-editor save route (`fs_write_text`), which writes a caller-chosen path by design.
+This is the repository's version of `py/path-injection`. It knows that `aither_cli.profiles.get_profile_dir` and `aither_cli.kanban_db._normalize_board_slug` validate a name against an anchored pattern, and it does not report the spot-editor save route (`fs_write_text`), which writes a caller-chosen path by design.
 
 ## Recommendation
 

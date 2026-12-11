@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-from hermes_cli.model_switch import switch_model
+from aither_cli.model_switch import switch_model
 
 
 _ACCEPTED = {
@@ -53,11 +53,11 @@ def _run_switch(
     if runtime_resolver is _runtime_resolver_with_xiaomi:
         env["XIAOMI_API_KEY"] = "xiaomi-token"
     with patch.dict(os.environ, env, clear=True), \
-         patch("hermes_cli.model_switch.list_provider_models", return_value=catalog or []), \
-         patch("hermes_cli.runtime_provider.resolve_runtime_provider", side_effect=runtime_resolver), \
-         patch("hermes_cli.models_validate.validate_requested_model", return_value=_ACCEPTED), \
-         patch("hermes_cli.model_switch.get_model_info", return_value=None), \
-         patch("hermes_cli.model_switch.get_model_capabilities", return_value=None):
+         patch("aither_cli.model_switch.list_provider_models", return_value=catalog or []), \
+         patch("aither_cli.runtime_provider.resolve_runtime_provider", side_effect=runtime_resolver), \
+         patch("aither_cli.models_validate.validate_requested_model", return_value=_ACCEPTED), \
+         patch("aither_cli.model_switch.get_model_info", return_value=None), \
+         patch("aither_cli.model_switch.get_model_capabilities", return_value=None):
         return switch_model(
             raw_input=raw_input,
             current_provider=current_provider,

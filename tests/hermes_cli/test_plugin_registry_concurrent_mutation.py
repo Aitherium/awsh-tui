@@ -5,7 +5,7 @@
 races a discovery still inserting on a background thread.
 
 ``register()`` bodies run on worker threads (``run_with_load_deadline`` in
-``hermes_cli/plugins_loader.py``) that insert into the manager's ``_plugins``
+``aither_cli/plugins_loader.py``) that insert into the manager's ``_plugins``
 dict while sibling plugins — including advisory ``requires_plugins`` probes —
 may call ``ctx.has_plugin()`` from their own worker. A bare lazy ``.items()``
 iteration raises ``RuntimeError: dictionary changed size during iteration``
@@ -28,7 +28,7 @@ from __future__ import annotations
 import sys
 import types
 
-from hermes_cli.plugins import (
+from aither_cli.plugins import (
     LoadedPlugin,
     PluginContext,
     PluginManager,

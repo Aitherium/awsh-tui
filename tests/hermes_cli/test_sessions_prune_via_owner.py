@@ -18,7 +18,7 @@ import pytest
 
 from gateway.session_authority import LiveSession, SessionAuthority
 from gateway.session_controls import AuthorityConnection
-from hermes_cli import sessions_cmd
+from aither_cli import sessions_cmd
 from persistence.authority.runtime import Reset
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_holder import raw_holder
@@ -101,10 +101,10 @@ def owned_store(monkeypatch, tmp_path):
 
 
 def test_prune_under_the_live_owner_is_applied_by_the_owner_not_refused(owned_store, monkeypatch, capsys):
-    from hermes_cli import gateway_client
-    from hermes_cli import gateway_runtime
+    from aither_cli import gateway_client
+    from aither_cli import gateway_runtime
     import persistence_assembly
-    from hermes_cli.gateway_client import rpc_error
+    from aither_cli.gateway_client import rpc_error
     store = owned_store
     holder = subprocess.Popen([sys.executable, '-c', _HOLDER, str(store.path)],
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)

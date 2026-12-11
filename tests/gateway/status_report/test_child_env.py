@@ -63,7 +63,7 @@ def test_a_child_for_another_profile_never_sees_them(stamped, child_env):
 
 def test_a_gateway_this_process_starts_keeps_them(stamped):
     from gateway.run_shutdown import GatewayShutdownMixin
-    from hermes_cli.gateway_restart_env import restart_watcher_env
+    from aither_cli.gateway_restart_env import restart_watcher_env
 
     assert _stamps(local.host_gateway_child_env()) == stamped
     assert _stamps(GatewayShutdownMixin._restart_watcher_env()) == stamped
@@ -92,8 +92,8 @@ def test_a_gateway_started_for_another_profile_keeps_them(stamped):
 
 
 def test_a_dashboard_gateway_action_for_another_profile_keeps_them_and_other_actions_do_not(stamped, monkeypatch):
-    from hermes_cli import profiles as profiles_mod
-    from hermes_cli.web_server_gateway import _profile_action_environment
+    from aither_cli import profiles as profiles_mod
+    from aither_cli.web_server_gateway import _profile_action_environment
 
     other = Path(os.environ["HERMES_HOME"]) / "profiles" / "other"
     other.mkdir(parents=True)
@@ -137,7 +137,7 @@ def test_a_gateway_for_a_profile_keeps_that_profiles_own_sleep_url(stamped, chil
 
 
 def test_dashboard_actions_without_a_profile_drop_them_except_update(stamped, child_env):
-    from hermes_cli.web_server_gateway import _profile_action_environment
+    from aither_cli.web_server_gateway import _profile_action_environment
 
     assert _stamps(_profile_action_environment(["skills", "install", "x", "--yes"])) == dict.fromkeys(STAMPS)
     assert _stamps(_profile_action_environment(["update"])) == stamped

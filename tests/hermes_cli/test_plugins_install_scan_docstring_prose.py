@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.plugins_install_scan import scan_plugin, should_allow_plugin_install
+from aither_cli.plugins_install_scan import scan_plugin, should_allow_plugin_install
 
 PASSPHRASE = "/etc/passwd"
 

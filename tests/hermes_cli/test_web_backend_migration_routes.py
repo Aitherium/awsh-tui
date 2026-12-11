@@ -16,12 +16,12 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
-from hermes_cli import web_server
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli import gateway_migrate_backends_plan
-from hermes_cli.gateway_migrate_backends import BackendItem
-from hermes_cli.gateway_migrate_backends_host import SystemHost
-from hermes_cli.web_routers import backend_migration as routes
+from aither_cli import web_server
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli import gateway_migrate_backends_plan
+from aither_cli.gateway_migrate_backends import BackendItem
+from aither_cli.gateway_migrate_backends_host import SystemHost
+from aither_cli.web_routers import backend_migration as routes
 from tests.waiting import wait_until
 
 _PASSWORD = "pw-route-never-returned-5e2a"
@@ -133,14 +133,14 @@ def spawned(home, tmp_path, monkeypatch):
     """Records each launcher instead of starting it; the launcher answers as the real one does when its
     background run holds the lock: exit 0 and its ``--json`` line (``confirmed: true``) in its own output."""
     calls: list[dict] = []
-    monkeypatch.setattr("hermes_cli.web_server_gateway._ACTION_LOG_DIR", tmp_path / "action-logs")
+    monkeypatch.setattr("aither_cli.web_server_gateway._ACTION_LOG_DIR", tmp_path / "action-logs")
 
     def record(subcommand, name, *, env_overrides=None, output=None):
         calls.append({"argv": list(subcommand), "name": name, "env": dict(env_overrides or {})})
         launcher_says(Path((env_overrides or {})["HERMES_HOME"]), output, confirmed=True)
         return SimpleNamespace(pid=777, poll=lambda: 0, wait=lambda timeout=None: 0)
 
-    monkeypatch.setattr("hermes_cli.web_server_gateway._spawn_hermes_action", record)
+    monkeypatch.setattr("aither_cli.web_server_gateway._spawn_hermes_action", record)
     return calls
 
 
@@ -167,8 +167,8 @@ def test_routes_need_the_dashboard_session_and_restore_runs_detached_on_the_gate
 
     # A signed-in-only bind (the old dashboard on 0.0.0.0 with a password): the cookie gate, even with the
     # loopback session token, which that gate does not accept.
-    from hermes_cli.dashboard_auth import clear_providers, register_provider
-    from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
+    from aither_cli.dashboard_auth import clear_providers, register_provider
+    from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider
     state = web_server.app.state
     prev_gate = (getattr(state, "bound_host", None), getattr(state, "bound_port", None),
                  getattr(state, "auth_required", None))
@@ -262,7 +262,7 @@ def test_status_passes_the_engine_status_through(home, spawned, monkeypatch):
 @pytest.fixture
 def work(home, monkeypatch):
     """A second profile, ``work``, beside the process's own (default) home."""
-    from hermes_cli import profiles
+    from aither_cli import profiles
     w = home / "profiles" / "work"
     (w / "logs").mkdir(parents=True)
     (w / "config.yaml").write_text("model:\n  default: fake-model\n", encoding="utf-8")
@@ -328,10 +328,10 @@ def test_a_profile_this_server_does_not_have_is_404_and_never_another_home(home,
 
 def test_a_profile_a_plugin_runs_elsewhere_is_not_moved_from_the_dashboard(home, work, spawned, monkeypatch):
     """The move would write the profile's ``.env`` and ``config.yaml`` and start a gateway for it on this
-    host, and a plugin runs that profile elsewhere (``hermes_cli.profiles_run_elsewhere``). The button's
+    host, and a plugin runs that profile elsewhere (``aither_cli.profiles_run_elsewhere``). The button's
     request is answered with the refusal and starts no run; the plan it shows first carries the same
     refusal as a blocker."""
-    from hermes_cli import profiles_run_elsewhere as pre
+    from aither_cli import profiles_run_elsewhere as pre
     pre.mark_profile_run_elsewhere("work", "sandbox-plugin", root=home)
     refusal = pre.run_elsewhere_refusal(work)
     assert refusal  # the fixture's profile is the marked one
@@ -353,7 +353,7 @@ def test_a_recorded_move_of_a_profile_a_plugin_runs_elsewhere_is_left_alone_from
     """The undo of a finished move stops the gateway, writes the profile's files back and starts the old
     backend; an unfinished one is answered with the command that rolls it back. For a profile a plugin runs
     elsewhere both buttons' requests are answered with the refusal, start no run and name no command."""
-    from hermes_cli import profiles_run_elsewhere as pre
+    from aither_cli import profiles_run_elsewhere as pre
     engine.write_manifest(work, _manifest(state))
     pre.mark_profile_run_elsewhere("work", "sandbox-plugin", root=home)
     refusal = pre.run_elsewhere_refusal(work)
@@ -406,8 +406,8 @@ def test_refusals_name_the_profile_in_the_commands_they_offer(home, work, spawne
 @pytest.fixture
 def gated(monkeypatch):
     """The old dashboard on a public bind behind the sign-in gate (stub provider), signed in."""
-    from hermes_cli.dashboard_auth import clear_providers, register_provider
-    from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
+    from aither_cli.dashboard_auth import clear_providers, register_provider
+    from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider
     for key, value in (("bound_host", "hermes.example"), ("bound_port", 443), ("auth_required", True)):
         monkeypatch.setattr(web_server.app.state, key, value, raising=False)
     clear_providers()
@@ -440,7 +440,7 @@ def test_a_signed_in_move_from_another_pages_origin_is_refused(home, spawned, mo
 def test_on_the_gateways_listener_desktop_moves_and_restores_the_profile_it_names(home, work, spawned, monkeypatch):
     """Native Desktop reaches the gateway's own listener with a per-request grant; a restore asked there (the
     gateway it stops answers it) starts the detached run for that profile."""
-    from tests.hermes_cli.native_gateway_client import native_desktop_client
+    from tests.aither_cli.native_gateway_client import native_desktop_client
     monkeypatch.setattr(routes, "_host", lambda target_home: FakeHost(target_home))
     desktop = native_desktop_client(monkeypatch, profiles={"work": work})
 
@@ -572,7 +572,7 @@ def test_a_launch_for_one_profile_never_blocks_another_but_blocks_its_own(home, 
             return held
         return SimpleNamespace(pid=778, poll=lambda: 0, wait=lambda timeout=None: 0)
 
-    monkeypatch.setattr("hermes_cli.web_server_gateway._spawn_hermes_action", spawn)
+    monkeypatch.setattr("aither_cli.web_server_gateway._spawn_hermes_action", spawn)
     client = _client(home, monkeypatch)
     answers: dict = {}
     first = threading.Thread(target=lambda: answers.setdefault(
@@ -607,7 +607,7 @@ def test_a_launch_nobody_confirmed_is_reported_as_unconfirmed_never_as_started(h
             return 0
         return SimpleNamespace(pid=779, poll=lambda: None if launcher == "timeout" else 0, wait=wait)
 
-    monkeypatch.setattr("hermes_cli.web_server_gateway._spawn_hermes_action", spawn)
+    monkeypatch.setattr("aither_cli.web_server_gateway._spawn_hermes_action", spawn)
     client = _client(home, monkeypatch)
     r = client.post("/api/gateway/migrate/backends/apply", json={})
     assert r.status_code == 202, r.text
@@ -718,7 +718,7 @@ def test_the_launchers_exit_codes_map_to_answers(home, spawned, monkeypatch, cod
                                              if line.get("detached") else {})}) + "\n").encode())
         return SimpleNamespace(pid=780, poll=lambda: code, wait=lambda timeout=None: code)
 
-    monkeypatch.setattr("hermes_cli.web_server_gateway._spawn_hermes_action", spawn)
+    monkeypatch.setattr("aither_cli.web_server_gateway._spawn_hermes_action", spawn)
     r = _client(home, monkeypatch).post("/api/gateway/migrate/backends/apply", json={})
     assert r.status_code == status, r.text
     if error:
@@ -838,7 +838,7 @@ def test_a_launcher_exit_6_is_the_unsupported_refusal_with_the_steps(home, spawn
                                   "plan": {"unsupported": [{"unit": "x"}]}}) + "\n").encode())
         return SimpleNamespace(pid=781, poll=lambda: 6, wait=lambda timeout=None: 6)
 
-    monkeypatch.setattr("hermes_cli.web_server_gateway._spawn_hermes_action", spawn)
+    monkeypatch.setattr("aither_cli.web_server_gateway._spawn_hermes_action", spawn)
     client = TestClient(web_server.app)
     client.headers[web_server._SESSION_HEADER_NAME] = web_server._SESSION_TOKEN
     r = client.post("/api/gateway/migrate/backends/apply?profile=default", json={})
@@ -923,7 +923,7 @@ def test_another_profiles_launcher_line_never_answers_this_launch(home, spawned,
     """A refusal another profile's launcher writes while this home's launcher runs (exit 3: another run holds
     this home's lock) is not this launch's answer: it stays "already running", never "not started" with the
     other profile's message. This launch's own output file is removed once read."""
-    import hermes_cli.web_server_gateway as gw
+    import aither_cli.web_server_gateway as gw
 
     def spawn(subcommand, name, **kw):
         spawned.append(list(subcommand))
@@ -934,7 +934,7 @@ def test_another_profiles_launcher_line_never_answers_this_launch(home, spawned,
                                  "message": "work profile refusal"}) + "\n")
         return SimpleNamespace(pid=790, poll=lambda: 3, wait=lambda timeout=None: 3)
 
-    monkeypatch.setattr("hermes_cli.web_server_gateway._spawn_hermes_action", spawn)
+    monkeypatch.setattr("aither_cli.web_server_gateway._spawn_hermes_action", spawn)
     r = _client(home, monkeypatch).post("/api/gateway/migrate/backends/apply", json={})
     assert (r.status_code, r.json()["error"]) == (409, "already_running"), r.text
     assert "work profile refusal" not in r.text
@@ -969,7 +969,7 @@ def test_a_launchs_output_never_has_a_file_in_the_home(home, spawned, monkeypatc
             return code
         return SimpleNamespace(pid=793, poll=lambda: None if outcome == "timeout" else code, wait=wait)
 
-    monkeypatch.setattr("hermes_cli.web_server_gateway._spawn_hermes_action", spawn)
+    monkeypatch.setattr("aither_cli.web_server_gateway._spawn_hermes_action", spawn)
     r = _client(home, monkeypatch).post("/api/gateway/migrate/backends/apply", json={})
     assert during == [set()], during
     assert _home_files(home) - before == set()
@@ -991,7 +991,7 @@ def test_two_profiles_launching_at_once_each_read_only_their_own_answer(home, wo
         both.wait()
         return SimpleNamespace(pid=794, poll=lambda: 3, wait=lambda timeout=None: 3)
 
-    monkeypatch.setattr("hermes_cli.web_server_gateway._spawn_hermes_action", spawn)
+    monkeypatch.setattr("aither_cli.web_server_gateway._spawn_hermes_action", spawn)
     client = _client(home, monkeypatch)
     answers: dict = {}
     threads = [threading.Thread(target=lambda p=p: answers.__setitem__(p, client.post(
@@ -1017,7 +1017,7 @@ def test_a_restore_of_a_hand_started_backend_answers_with_the_engines_refusal(ho
                                   "message": message}) + "\n").encode())
         return SimpleNamespace(pid=795, poll=lambda: 3, wait=lambda timeout=None: 3)
 
-    monkeypatch.setattr("hermes_cli.web_server_gateway._spawn_hermes_action", spawn)
+    monkeypatch.setattr("aither_cli.web_server_gateway._spawn_hermes_action", spawn)
     engine.write_manifest(home, _manifest("done", started_at=1.0))
     r = _client(home, monkeypatch).post("/api/gateway/migrate/backends/restore")
     assert (r.status_code, r.json()["error"], r.json()["message"]) == (409, "not_started", message), r.text
@@ -1061,7 +1061,7 @@ def test_a_detach_refused_for_a_non_file_config_backend_answers_with_the_engines
         output.write((line + "\n").encode())
         return SimpleNamespace(pid=990, poll=lambda: 3, wait=lambda timeout=None: 3)
 
-    monkeypatch.setattr("hermes_cli.web_server_gateway._spawn_hermes_action", spawn)
+    monkeypatch.setattr("aither_cli.web_server_gateway._spawn_hermes_action", spawn)
     client = _client(home, monkeypatch)
     r = client.post("/api/gateway/migrate/backends/apply", json={})
     assert (r.status_code, r.json()["error"], r.json()["message"]) == (409, "not_started", _NON_FILE), r.text

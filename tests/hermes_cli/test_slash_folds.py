@@ -10,9 +10,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from hermes_cli import goals
-from hermes_cli.config import load_config, save_config
-from tests.hermes_cli.test_goal_dispatch import _surface
+from aither_cli import goals
+from aither_cli.config import load_config, save_config
+from tests.aither_cli.test_goal_dispatch import _surface
 
 
 def _config() -> dict:
@@ -39,7 +39,7 @@ def test_goal_add_remove_subgoals_do_what_subgoal_did(surface, monkeypatch):
 
 
 def test_goal_subgoal_verbs_dispatch_mid_run_and_list():
-    from hermes_cli.goal_command import dispatch_goal_command, is_goal_control
+    from aither_cli.goal_command import dispatch_goal_command, is_goal_control
     goals._DB_CACHE.clear()
     mgr = goals.GoalManager(session_id="goal-subgoals-list")
     mgr.set("ship the feature")
@@ -82,11 +82,11 @@ def _reset_runtime():
 @pytest.mark.parametrize("value", ["", "bogus", "auto", "codex_app_server"])
 def test_model_runtime_flag_is_codex_runtime_on_cli_and_gateway(value, monkeypatch):
     import cli as cli_module
-    from hermes_cli import codex_runtime_switch as crs
+    from aither_cli import codex_runtime_switch as crs
     # The real parse + persist, never the developer's codex install or its ~/.codex/config.toml.
     monkeypatch.setattr(crs, "check_codex_binary_ok", lambda *a, **k: (True, "0.130.0"))
     report = MagicMock(migrated=[], migrated_plugins=[], plugin_query_error=None, wrote_permissions_default=None)
-    monkeypatch.setattr("hermes_cli.codex_runtime_plugin_migration.migrate", lambda config: report)
+    monkeypatch.setattr("aither_cli.codex_runtime_plugin_migration.migrate", lambda config: report)
     lines = []
     monkeypatch.setattr(cli_module, "_cprint", lambda text="", *a, **k: lines.append(str(text)))
     cli, _ = _cli()
@@ -191,7 +191,7 @@ def _gated_runner(allowed):
     (["status", "egress"], True),  # a list written before the fold keeps what it granted
 ])
 def test_status_egress_block_follows_its_own_permission(allowed, sees_egress, monkeypatch):
-    monkeypatch.setattr("hermes_cli.status_report.egress_status_lines", lambda: ["", "Egress proxy status"])
+    monkeypatch.setattr("aither_cli.status_report.egress_status_lines", lambda: ["", "Egress proxy status"])
     runner, source = _gated_runner(allowed)
     assert (runner._status_egress_lines(source) == ["", "Egress proxy status"]) is sees_egress
 

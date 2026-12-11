@@ -52,7 +52,7 @@ def test_failed_read_is_an_answer_not_an_rpc_error(tmp_path):
 
 
 def test_inspect_pin_reads_that_commits_declarations_and_separates_cached_revisions(tmp_path):
-    from hermes_cli.plugin_capabilities import capability_disclosure
+    from aither_cli.plugin_capabilities import capability_disclosure
 
     old_manifest = "name: pkg\nversion: 1.0.0\ncapabilities:\n  - conversation.cards\n"
     repo = _repo(tmp_path / "pkg", {"plugin.yaml": old_manifest, "__init__.py": ""})
@@ -82,7 +82,7 @@ def test_inspect_unknown_pin_fails_instead_of_reviewing_default_head(tmp_path):
 
 
 def test_inspect_rejects_non_commit_refs_before_clone(tmp_path, monkeypatch):
-    from hermes_cli import plugins_cmd
+    from aither_cli import plugins_cmd
 
     monkeypatch.setattr(plugins_cmd, "_clone_plugin_repo", lambda *a, **k: (_ for _ in ()).throw(AssertionError("cloned")))
     result = _manage(action="inspect", identifier=(tmp_path / "pkg").as_uri(), ref="main")["result"]

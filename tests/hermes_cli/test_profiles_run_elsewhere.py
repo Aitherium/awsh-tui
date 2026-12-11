@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import profiles_run_elsewhere as pre
+from aither_cli import profiles_run_elsewhere as pre
 
 
 @pytest.fixture
@@ -127,7 +127,7 @@ def test_a_home_resolves_to_its_own_profile_and_root(root):
 
 
 def test_profiles_to_serve_skips_marked_profiles_unless_asked(root):
-    from hermes_cli.profiles import profiles_to_serve
+    from aither_cli.profiles import profiles_to_serve
 
     assert _names(profiles_to_serve(True)) == ["default", "dev", "ops"]
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
@@ -146,7 +146,7 @@ def test_profiles_to_serve_skips_marked_profiles_unless_asked(root):
 
 def test_an_unreadable_marker_folder_serves_nothing(root, monkeypatch):
     """Any error listing the folder other than "missing" or "denied" fails closed."""
-    from hermes_cli.profiles import profiles_to_serve
+    from aither_cli.profiles import profiles_to_serve
 
     (root / "profiles_run_elsewhere").mkdir()
     _fail_listing_marker_folder(monkeypatch, OSError(errno.EIO, "I/O error"))
@@ -157,7 +157,7 @@ def test_an_unreadable_marker_folder_serves_nothing(root, monkeypatch):
 
 def test_a_process_denied_the_marker_folder_refuses_nothing(root, monkeypatch):
     """The plugin denies the folder to the backend it runs elsewhere; that backend keeps running."""
-    from hermes_cli.profiles import profiles_to_serve
+    from aither_cli.profiles import profiles_to_serve
 
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
     _fail_listing_marker_folder(monkeypatch, PermissionError(errno.EACCES, "Access is denied"))
@@ -184,7 +184,7 @@ def test_installed_profile_enumerators_keep_marked_profiles(root, monkeypatch):
 def test_marked_profiles_keep_a_multi_profile_host_multiplexing(root, monkeypatch):
     """Running elsewhere is reversible like parking: a host whose other profiles are all marked
     still counts them, so it keeps its multiplexer (and the rescan that serves them again)."""
-    from hermes_cli import gateway_migrate, gateway_multiplex_mode as mode
+    from aither_cli import gateway_migrate, gateway_multiplex_mode as mode
 
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
     pre.mark_profile_run_elsewhere("dev", "sandbox-plugin")
@@ -231,8 +231,8 @@ def test_worktree_sweep_reads_the_pins_of_a_marked_profile(root, tmp_path):
 
 def test_dashboard_refuses_requests_scoped_to_a_marked_profile(root):
     from fastapi import HTTPException
-    from hermes_cli import web_server_cron
-    from hermes_cli.web_routers import profiles as profiles_router
+    from aither_cli import web_server_cron
+    from aither_cli.web_routers import profiles as profiles_router
 
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
     assert "ops" not in _names(profiles_router._profile_targets("test"))
@@ -246,8 +246,8 @@ def test_dashboard_refuses_requests_scoped_to_a_marked_profile(root):
 
 def test_dashboard_file_requests_never_dial_a_marked_profiles_ssh_workspace(root, monkeypatch):
     from fastapi import HTTPException
-    from hermes_cli import ssh_workspace_fs
-    from hermes_cli.web_routers import files as file_routes
+    from aither_cli import ssh_workspace_fs
+    from aither_cli.web_routers import files as file_routes
 
     for name in ("ops", "dev"):
         (root / "profiles" / name / "config.yaml").write_text(
@@ -264,10 +264,10 @@ def test_dashboard_file_requests_never_dial_a_marked_profiles_ssh_workspace(root
 
 def test_desktop_cron_ticker_never_ticks_a_marked_profile(root, monkeypatch):
     from cron import scheduler_provider as sp
-    from hermes_cli import web_server
+    from aither_cli import web_server
 
-    monkeypatch.setattr("hermes_cli.profiles._check_gateway_running", lambda home: False)
-    monkeypatch.setattr("hermes_cli.profiles._served_by_running_multiplexer", lambda name: False)
+    monkeypatch.setattr("aither_cli.profiles._check_gateway_running", lambda home: False)
+    monkeypatch.setattr("aither_cli.profiles._served_by_running_multiplexer", lambda name: False)
     monkeypatch.setattr("hermes_logging.enable_profile_log_routing", lambda homes: None)
     captured = {}
 
@@ -294,7 +294,7 @@ def test_an_external_cron_reconcile_still_counts_the_marked_profiles(root, monke
     """The external registry is not profile-scoped: reconciling it toward one profile's jobs would
     cancel the armed one-shots of the profiles the plugins run elsewhere."""
     from cron import scheduler_provider as sp
-    from hermes_cli import web_server_cron
+    from aither_cli import web_server_cron
 
     reconciled = []
 
@@ -331,7 +331,7 @@ def test_denied_profiles_folder_still_raises_for_a_default_profile_process(root,
     caller that fails closed on a profiles folder it cannot list still does: the host's eager
     multi-profile activation cannot prove the host is single-profile, and arms the credential guard."""
     from agent import secret_scope
-    from hermes_cli import profiles
+    from aither_cli import profiles
     from tui_gateway import launch_profile_policy
 
     _deny_profiles_folder(monkeypatch, profiles._get_profiles_root())
@@ -351,7 +351,7 @@ def test_denied_profiles_folder_still_lists_the_backends_own_profile(root, monke
     """A named profile's backend sees its own profile, even with the tombstone folder denied too."""
     import hermes_constants
     from agent import secret_scope
-    from hermes_cli import profiles
+    from aither_cli import profiles
     from tui_gateway import launch_profile_policy
 
     monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
@@ -375,14 +375,14 @@ def test_denied_profiles_folder_still_lists_the_backends_own_profile(root, monke
 
 
 def test_ensure_refuses_a_marked_profile_before_discovery_or_start(root, monkeypatch):
-    from hermes_cli import gateway_runtime as runtime
+    from aither_cli import gateway_runtime as runtime
 
     def must_not_run(*_args, **_kwargs):
         raise AssertionError("a profile a plugin runs elsewhere must not be discovered or started")
 
     monkeypatch.setattr(runtime, "discover_gateway_endpoint", must_not_run)
-    monkeypatch.setattr("hermes_cli.gateway_runtime_start.spawn_unmanaged_gateway", must_not_run)
-    monkeypatch.setattr("hermes_cli.gateway_runtime_service.start_existing_gateway_service", must_not_run)
+    monkeypatch.setattr("aither_cli.gateway_runtime_start.spawn_unmanaged_gateway", must_not_run)
+    monkeypatch.setattr("aither_cli.gateway_runtime_service.start_existing_gateway_service", must_not_run)
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
     pre.mark_profile_run_elsewhere("default", "sandbox-plugin")
 
@@ -394,7 +394,7 @@ def test_ensure_refuses_a_marked_profile_before_discovery_or_start(root, monkeyp
 
 
 def test_ensure_still_runs_for_an_unmarked_profile(root, monkeypatch):
-    from hermes_cli import gateway_runtime as runtime
+    from aither_cli import gateway_runtime as runtime
 
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
     observed = runtime.GatewayDiscovery("inaccessible", reason_code="authorization")
@@ -403,8 +403,8 @@ def test_ensure_still_runs_for_an_unmarked_profile(root, monkeypatch):
 
 
 def test_ensure_refuses_a_marked_profile_whose_directory_is_a_link_out_of_the_root(root, tmp_path, monkeypatch):
-    from hermes_cli import gateway_runtime as runtime
-    from hermes_cli.gateway_runtime_attach import attach_gateway
+    from aither_cli import gateway_runtime as runtime
+    from aither_cli.gateway_runtime_attach import attach_gateway
 
     monkeypatch.setattr(runtime, "discover_gateway_endpoint", lambda *a, **k: pytest.fail("discovered"))
     outside = tmp_path / "other-disk" / "ops"
@@ -424,8 +424,8 @@ def test_a_gateway_client_refuses_a_marked_profile_whose_directory_is_a_link_out
     sessions discard`` and ``adopt`` and the cron and Kanban clients call it, and none of them passes
     the command line's own refusal first."""
     import asyncio
-    from hermes_cli import gateway_client
-    from hermes_cli import gateway_runtime as runtime
+    from aither_cli import gateway_client
+    from aither_cli import gateway_runtime as runtime
 
     monkeypatch.setattr(runtime, "discover_gateway_endpoint", lambda *a, **k: pytest.fail("discovered"))
     monkeypatch.delenv("HERMES_TUI_GATEWAY_URL", raising=False)
@@ -447,7 +447,7 @@ def test_a_gateway_client_refuses_a_marked_profile_whose_directory_is_a_link_out
 
 def test_gateway_ensure_command_prints_the_refusal(root, monkeypatch, capsys):
     from argparse import Namespace
-    from hermes_cli.gateway_runtime_cli import cmd_gateway_ensure
+    from aither_cli.gateway_runtime_cli import cmd_gateway_ensure
 
     monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin", root=root)
@@ -463,9 +463,9 @@ def test_gateway_ensure_command_prints_the_refusal(root, monkeypatch, capsys):
 
 
 def test_dispatcher_never_claims_a_card_for_a_marked_profile(root, all_assignees_spawnable):
-    from hermes_cli import kanban_db as kb
-    from hermes_cli import kanban_db_connect as kbc
-    from hermes_cli import kanban_db_dispatch as kbd
+    from aither_cli import kanban_db as kb
+    from aither_cli import kanban_db_connect as kbc
+    from aither_cli import kanban_db_dispatch as kbd
 
     kb.init_db()
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
@@ -504,7 +504,7 @@ def alias(root):
 
 def test_a_link_to_a_marked_profiles_home_is_not_served_either(root, alias):
     """The served list asks by home: marking ``ops`` takes its other name out with it."""
-    from hermes_cli.profiles import profiles_to_serve
+    from aither_cli.profiles import profiles_to_serve
 
     assert _names(profiles_to_serve(True)) == ["default", "alias", "dev", "ops"]
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
@@ -518,7 +518,7 @@ def test_a_link_to_a_marked_profiles_home_is_not_served_either(root, alias):
 
 def test_dashboard_refuses_requests_scoped_to_a_link_to_a_marked_profiles_home(root, alias):
     from fastapi import HTTPException
-    from hermes_cli import web_server_cron
+    from aither_cli import web_server_cron
 
     assert web_server_cron._cron_profile_home("alias")[0] == "alias"
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
@@ -529,9 +529,9 @@ def test_dashboard_refuses_requests_scoped_to_a_link_to_a_marked_profiles_home(r
 
 
 def test_dispatcher_never_claims_a_card_for_a_link_to_a_marked_profiles_home(root, alias, all_assignees_spawnable):
-    from hermes_cli import kanban_db as kb
-    from hermes_cli import kanban_db_connect as kbc
-    from hermes_cli import kanban_db_dispatch as kbd
+    from aither_cli import kanban_db as kb
+    from aither_cli import kanban_db_connect as kbc
+    from aither_cli import kanban_db_dispatch as kbd
 
     kb.init_db()
     assert pre.profile_exists_here("alias") is True
@@ -546,7 +546,7 @@ def test_dispatcher_never_claims_a_card_for_a_link_to_a_marked_profiles_home(roo
 def test_the_served_list_of_a_large_host_is_answered_from_stats(root, monkeypatch):
     """The list asks about every profile at each rescan. The kept answers hold a whole host's
     profiles, so a rescan with nothing changed reads no home and no marker folder again."""
-    from hermes_cli.profiles import profiles_to_serve
+    from aither_cli.profiles import profiles_to_serve
 
     for index in range(300):
         home = root / "profiles" / f"p{index:03d}"
@@ -582,7 +582,7 @@ def linked(root):
 def test_the_directory_of_a_marked_link_is_not_served_under_its_own_name(root, linked):
     """The backend elsewhere runs in one directory. Marking a name that is a link to it takes the
     directory's own name out of the served list as well."""
-    from hermes_cli.profiles import profiles_to_serve
+    from aither_cli.profiles import profiles_to_serve
 
     assert _names(profiles_to_serve(True)) == ["default", "dev", "linked", "ops"]
     pre.mark_profile_run_elsewhere("linked", "sandbox-plugin")
@@ -605,7 +605,7 @@ def test_no_agent_is_built_in_the_directory_of_a_marked_link(root, linked):
 
 def test_no_env_value_is_read_from_the_directory_of_a_marked_link(root, linked):
     from agent import secret_scope
-    from hermes_cli import profile_env
+    from aither_cli import profile_env
 
     (linked / ".env").write_text("LINKED_KEY=written-by-the-backend-elsewhere\n", encoding="utf-8")
     assert profile_env.load_env_file(linked / ".env") == {"LINKED_KEY": "written-by-the-backend-elsewhere"}
@@ -616,7 +616,7 @@ def test_no_env_value_is_read_from_the_directory_of_a_marked_link(root, linked):
 
 def test_dashboard_refuses_requests_scoped_to_the_directory_of_a_marked_link(root, linked):
     from fastapi import HTTPException
-    from hermes_cli import web_server_cron
+    from aither_cli import web_server_cron
 
     assert web_server_cron._cron_profile_home("dev")[0] == "dev"
     pre.mark_profile_run_elsewhere("linked", "sandbox-plugin")
@@ -627,9 +627,9 @@ def test_dashboard_refuses_requests_scoped_to_the_directory_of_a_marked_link(roo
 
 
 def test_dispatcher_never_claims_a_card_for_the_directory_of_a_marked_link(root, linked, all_assignees_spawnable):
-    from hermes_cli import kanban_db as kb
-    from hermes_cli import kanban_db_connect as kbc
-    from hermes_cli import kanban_db_dispatch as kbd
+    from aither_cli import kanban_db as kb
+    from aither_cli import kanban_db_connect as kbc
+    from aither_cli import kanban_db_dispatch as kbd
 
     kb.init_db()
     assert pre.profile_exists_here("dev") is True

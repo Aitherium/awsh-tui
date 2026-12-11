@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import gateway as gw
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli import gateway_migrate_backends_host as host_module
-from hermes_cli import gateway_migrate_backends_timeouts as timeouts
-from hermes_cli.gateway_migrate_backends_host import SystemHost
+from aither_cli import gateway as gw
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli import gateway_migrate_backends_host as host_module
+from aither_cli import gateway_migrate_backends_timeouts as timeouts
+from aither_cli.gateway_migrate_backends_host import SystemHost
 
 
 def _systemd_host(tmp_path, monkeypatch):
@@ -124,13 +124,13 @@ def test_plan_and_host_do_not_import_apply_engine(tmp_path):
     """Importing plan/host and reading their timeout budgets never pulls in the apply engine."""
     script = (
         "import sys\n"
-        "from hermes_cli.gateway_migrate_backends_plan import BackendPlan\n"
-        "from hermes_cli.gateway_migrate_backends_host import _gateway_verb_timeout\n"
+        "from aither_cli.gateway_migrate_backends_plan import BackendPlan\n"
+        "from aither_cli.gateway_migrate_backends_host import _gateway_verb_timeout\n"
         f"plan = BackendPlan(home={str(tmp_path)!r}, new_host='0.0.0.0', new_port=9119)\n"
         "plan.step_titles()\n"
         "for verb in ('restart', 'start', 'stop'):\n"
         "    _gateway_verb_timeout(verb)\n"
-        "assert 'hermes_cli.gateway_migrate_backends_apply' not in sys.modules\n"
+        "assert 'aither_cli.gateway_migrate_backends_apply' not in sys.modules\n"
     )
     res = subprocess.run(
         [sys.executable, "-c", script],
@@ -148,9 +148,9 @@ def test_plan_and_host_do_not_import_apply_engine(tmp_path):
 def test_plan_host_apply_import_cleanly_in_any_order():
     """Importing plan, host, and apply in every permutation succeeds without an import cycle."""
     modules = (
-        "hermes_cli.gateway_migrate_backends_plan",
-        "hermes_cli.gateway_migrate_backends_host",
-        "hermes_cli.gateway_migrate_backends_apply",
+        "aither_cli.gateway_migrate_backends_plan",
+        "aither_cli.gateway_migrate_backends_host",
+        "aither_cli.gateway_migrate_backends_apply",
     )
     env = _subprocess_env()
     for order in itertools.permutations(modules):

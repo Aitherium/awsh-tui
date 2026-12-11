@@ -7,8 +7,8 @@ code" in the same run. The stamp IS the checkout there.
 
 import json
 
-from hermes_cli import update_cmd_fleet_checkout as chk
-from hermes_cli import version_info as vi
+from aither_cli import update_cmd_fleet_checkout as chk
+from aither_cli import version_info as vi
 
 
 def _write_stamp(tmp_path, monkeypatch, sha: str, *, source: str = "docker"):
@@ -48,7 +48,7 @@ def test_git_checkout_still_walks_ancestry(monkeypatch):
 
     monkeypatch.setattr(chk.subprocess, "run", lambda cmd, **k: calls.append(cmd) or _R())
     assert chk.checkout_contains("cafebabe" * 5) is True
-    from hermes_cli.update_custody import git_subcommand
+    from aither_cli.update_custody import git_subcommand
 
     assert calls and calls[0][0] == "git" and git_subcommand(calls[0][1:]) == "merge-base"
     assert calls[0][-3:] == ["--is-ancestor", "cafebabe" * 5, "HEAD"]
@@ -60,7 +60,7 @@ def test_partial_clone_never_downloads_history_for_a_sha_it_lacks(monkeypatch, t
     import subprocess
     from types import SimpleNamespace
 
-    from hermes_cli import update_cmd
+    from aither_cli import update_cmd
 
     def git(cwd, *args):
         return subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", *args], cwd=cwd,

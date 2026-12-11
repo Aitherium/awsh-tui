@@ -26,8 +26,8 @@ def home(tmp_path, monkeypatch):
 
 
 def test_all_logins_cooling_for_the_model_name_the_cooldown(home):
-    from hermes_cli.auth import AuthError
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from aither_cli.auth import AuthError
+    from aither_cli.runtime_provider import resolve_runtime_provider
 
     with pytest.raises(AuthError) as excinfo:
         resolve_runtime_provider(requested="anthropic", target_model="claude-opus-4-6")

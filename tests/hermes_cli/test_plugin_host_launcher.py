@@ -7,8 +7,8 @@ import sys
 import hermes_yaml as yaml
 import pytest
 
-from hermes_cli import plugins as plugins_mod
-from tests.hermes_cli.plugin_host_support import (
+from aither_cli import plugins as plugins_mod
+from tests.aither_cli.plugin_host_support import (
     PROBE_PLUGIN,
     _home_with_plugins,
     _hosted_model_provider,
@@ -18,8 +18,8 @@ from tests.hermes_cli.plugin_host_support import (
 def test_a_marked_profiles_own_launcher_is_not_used(tmp_path, monkeypatch):
     """``plugins.host.launcher`` is an argv prefix the host starts under. The backend of a profile a plugin
     runs elsewhere writes that profile's config.yaml, so only the managed overlay's launcher counts there."""
-    from hermes_cli import profiles_run_elsewhere as pre
-    from hermes_cli.plugin_isolation import host_launcher
+    from aither_cli import profiles_run_elsewhere as pre
+    from aither_cli.plugin_isolation import host_launcher
 
     home = _home_with_plugins(tmp_path, monkeypatch, {})
     (home / "config.yaml").write_text(yaml.safe_dump(
@@ -38,8 +38,8 @@ def test_a_marked_profiles_own_launcher_is_not_used(tmp_path, monkeypatch):
 def test_a_managed_launcher_expands_its_env_refs_for_a_marked_profile_too(tmp_path, monkeypatch):
     """``${VAR}`` refs in the managed overlay expand against the process env. A profile a plugin runs
     elsewhere takes its launcher from that overlay alone, and gets the same expanded value as any profile."""
-    from hermes_cli import profiles_run_elsewhere as pre
-    from hermes_cli.plugin_isolation import host_launcher
+    from aither_cli import profiles_run_elsewhere as pre
+    from aither_cli.plugin_isolation import host_launcher
 
     home = _home_with_plugins(tmp_path, monkeypatch, {})
     managed = tmp_path / "managed"
@@ -87,7 +87,7 @@ def test_a_host_started_inside_the_launch_profiles_bound_scope_takes_its_launche
     (``.env`` over the live env; the dashboard stamps that scope with the launch home). A host started inside such a
     body expands its launcher from that scope, as on main, so a value only the ``.env`` holds (set after the process
     loaded it) still reaches the launcher."""
-    from hermes_cli.web_server_profiles import _config_profile_scope
+    from aither_cli.web_server_profiles import _config_profile_scope
     from tui_gateway import server
 
     ran, runner = tmp_path / "launcher.ran", tmp_path / "runner"
@@ -164,7 +164,7 @@ def test_a_launch_hosts_launcher_and_child_resolve_its_env_file_the_same_way_und
     the live env. A process-global key is read from the process env by both, as the reload since left it, and a
     line naming one sees that value."""
     from agent import secret_scope as ss
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
     from tui_gateway import launch_profile_policy
 
     monkeypatch.setattr(env_loader, "_DOTENV_PUBLISHED", {})
@@ -205,7 +205,7 @@ def test_a_launch_launchers_env_file_template_resolves_as_the_process_loaded_the
     line naming a key the file only sets later takes its default, not that later value. A reload since the freeze
     that changed that value does not change it."""
     from agent import secret_scope as ss
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
     from tui_gateway import server
 
     monkeypatch.setattr(env_loader, "_DOTENV_PUBLISHED", {})
@@ -240,7 +240,7 @@ def test_a_reload_racing_the_launch_env_freeze_cannot_split_the_frozen_env_from_
     import threading
 
     from agent import secret_scope as ss
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
     from tui_gateway import launch_profile_policy, server
 
     monkeypatch.setattr(env_loader, "_DOTENV_PUBLISHED", {})
@@ -505,7 +505,7 @@ def test_a_marked_profiles_managed_launcher_expands_against_the_process_env_unde
     """Under multiplexing too, a profile a plugin runs elsewhere takes its launcher from the managed overlay alone,
     its ``${VAR}``s expanded against the process env as for any profile, not through a scope built for its home."""
     from agent import secret_scope as ss
-    from hermes_cli import profiles_run_elsewhere as pre
+    from aither_cli import profiles_run_elsewhere as pre
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     ran, runner = tmp_path / "launcher.ran", tmp_path / "runner"
@@ -584,7 +584,7 @@ def test_a_secondarys_provider_extraction_runs_under_the_launcher_its_host_start
     child's env. That extraction child runs under the launcher the start chose for the profile, its ``${VAR}``s
     read through the profile's own files, even when only the starting task is multiplexed and the host's own
     context holds no secret scope. An extraction there once the start is over chooses again."""
-    from hermes_cli.plugin_isolation import extraction_launcher
+    from aither_cli.plugin_isolation import extraction_launcher
     from agent import secret_scope as ss
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
@@ -624,7 +624,7 @@ def test_a_launch_body_starts_provider_extraction_under_the_launcher_it_chose_fo
     same launcher, whether its ambient-credential scan or its first import of the child-env builder runs it,
     though the host's own context binds no scope and the process env still holds what the process loaded
     before the ``.env`` was edited."""
-    from hermes_cli.auth import PROVIDER_REGISTRY
+    from aither_cli.auth import PROVIDER_REGISTRY
     from tui_gateway import server
 
     monkeypatch.setenv("RUNNER_TAG", "loaded-before-the-edit")
@@ -648,8 +648,8 @@ def test_a_profile_marked_after_its_start_chose_does_not_lend_that_launcher_to_i
     """A host start lends the launcher it chose to the provider extraction it runs. When the profile is marked to
     run elsewhere between that choice and the extraction, the extraction takes the launcher a marked profile takes
     (the managed overlay's, here none), not the profile's own."""
-    from hermes_cli import plugin_isolation as iso
-    from hermes_cli import profiles_run_elsewhere as pre
+    from aither_cli import plugin_isolation as iso
+    from aither_cli import profiles_run_elsewhere as pre
     import terminal_backends.local  # loaded, as in a running process: its import lists the providers
 
     seen, runner = tmp_path / "seen", tmp_path / "runner"

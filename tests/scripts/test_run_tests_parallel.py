@@ -904,14 +904,14 @@ def test_slice_weights_match_windows_paths_by_their_posix_form() -> None:
     backslash paths, so the weights must still reach them (Windows arm64 slices too)."""
     rtp = _load_runner("rtp_winkeys")
     root = PureWindowsPath(r"C:\work\hermes-agent")
-    files = [root / "tests" / "hermes_cli" / "test_x.py", root / "tests" / "test_y.py",
+    files = [root / "tests" / "aither_cli" / "test_x.py", root / "tests" / "test_y.py",
              PureWindowsPath(r"D:\elsewhere\tests\test_z.py")]
-    weights = {"tests/hermes_cli/test_x.py": 64, "tests/test_gone.py": 8, "tests/test_z.py": 16}
+    weights = {"tests/aither_cli/test_x.py": 64, "tests/test_gone.py": 8, "tests/test_z.py": 16}
 
-    assert rtp._slice_durations(files, weights, root) == {r"tests\hermes_cli\test_x.py": 64}
+    assert rtp._slice_durations(files, weights, root) == {r"tests\aither_cli\test_x.py": 64}
     posix_root = PurePosixPath("/work/hermes-agent")
-    assert rtp._slice_durations([posix_root / "tests/hermes_cli/test_x.py"], weights, posix_root) == {
-        "tests/hermes_cli/test_x.py": 64}
+    assert rtp._slice_durations([posix_root / "tests/aither_cli/test_x.py"], weights, posix_root) == {
+        "tests/aither_cli/test_x.py": 64}
 
 
 _FORK_PROBE = textwrap.dedent("""
@@ -948,7 +948,7 @@ _FORK_PROBE = textwrap.dedent("""
             "path0": sys.path[0],
             "sys_path": sys.path,
             "argv0": sys.argv[0],
-            "product_preloaded": sorted(m for m in ("hermes_cli", "agent", "gateway", "tools") if m in sys.modules),
+            "product_preloaded": sorted(m for m in ("aither_cli", "agent", "gateway", "tools") if m in sys.modules),
             "forkserver_env": os.environ.get("HERMES_TEST_FORKSERVER"),
             "mp_process": multiprocessing.current_process().name,
             "mp_parent": multiprocessing.parent_process(),

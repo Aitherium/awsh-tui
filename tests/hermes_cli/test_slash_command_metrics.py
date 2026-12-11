@@ -6,7 +6,7 @@ from cli import HermesCLI
 def test_cli_counts_each_typed_slash_command_once(monkeypatch):
     calls = []
     monkeypatch.setattr(
-        "hermes_cli.observability.shared_metrics_events.record_slash_command", lambda **kw: calls.append(kw))
+        "aither_cli.observability.shared_metrics_events.record_slash_command", lambda **kw: calls.append(kw))
     ran = []
     monkeypatch.setattr(HermesCLI, "_cmd_new", lambda self, cmd: ran.append(cmd))
     cli = object.__new__(HermesCLI)

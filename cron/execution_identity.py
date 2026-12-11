@@ -39,7 +39,7 @@ _CURRENT: ContextVar[Optional[_BoundCronExecution]] = ContextVar(
 def enter_cron_execution(job: Mapping[str, Any], execution_id: str, record: Mapping[str, Any]) -> Token:
     """Bind this fire's identity from *record*, the ledger row of the running transition."""
     from cron.scheduler_delivery import _snapshot_delivery_job
-    from hermes_cli.profiles import current_profile_name
+    from aither_cli.profiles import current_profile_name
 
     execution = CronExecution(
         job_id=str(job["id"]),

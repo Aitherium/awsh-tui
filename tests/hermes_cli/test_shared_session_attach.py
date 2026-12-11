@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from hermes_cli.active_sessions import try_acquire_active_session
+from aither_cli.active_sessions import try_acquire_active_session
 
 
 def test_discovery_uses_exact_profile_and_owner_handshake(tmp_path):
@@ -16,7 +16,7 @@ def test_discovery_uses_exact_profile_and_owner_handshake(tmp_path):
     import hmac as hmac_mod
     from urllib.parse import parse_qs, urlsplit
 
-    from hermes_cli.shared_session_attach import discover_attach_url
+    from aither_cli.shared_session_attach import discover_attach_url
 
     home = tmp_path / "profile"
     other = tmp_path / "other"
@@ -59,7 +59,7 @@ def test_discovery_uses_exact_profile_and_owner_handshake(tmp_path):
         assert requests == []
         assert discover_attach_url("same-id", registry_home=home) == reply["websocket_url"]
         assert len(requests) == 1
-        from hermes_cli.shared_session_attach import configure_tui_attachment
+        from aither_cli.shared_session_attach import configure_tui_attachment
         env = {"HERMES_TUI_GATEWAY_URL": "   "}
         configure_tui_attachment(env, "same-id", registry_home=home)
         assert env["HERMES_TUI_GATEWAY_URL"] == reply["websocket_url"]
@@ -78,8 +78,8 @@ def test_discovery_uses_exact_profile_and_owner_handshake(tmp_path):
 
 
 def test_discovery_refuses_unsupported_owner_without_releasing_lease(tmp_path, monkeypatch):
-    from hermes_cli.shared_session_attach import discover_attach_url
-    from hermes_cli.active_sessions import active_session_registry_snapshot
+    from aither_cli.shared_session_attach import discover_attach_url
+    from aither_cli.active_sessions import active_session_registry_snapshot
 
     lease, error = try_acquire_active_session(
         session_id="old", surface="desktop", config={}, registry_home=tmp_path,
@@ -95,7 +95,7 @@ def test_discovery_refuses_unsupported_owner_without_releasing_lease(tmp_path, m
         registry = tmp_path / "runtime" / "active_sessions.json"
         with monkeypatch.context() as patch:
             # Our own pid is never probed (#108005), so model a FOREIGN owner whose inspection is denied.
-            from hermes_cli.active_sessions import _read_entries, _write_entries
+            from aither_cli.active_sessions import _read_entries, _write_entries
             entries = _read_entries(registry)
             entries[0]["pid"] = os.getpid() + 2**22
             _write_entries(registry, entries)
@@ -113,7 +113,7 @@ def test_discovery_refuses_unsupported_owner_without_releasing_lease(tmp_path, m
 
 def test_discovery_failure_message_names_state_and_resume_path(tmp_path):
     """A refused handshake keeps the lease and points at the working alternative."""
-    from hermes_cli.shared_session_attach import discover_attach_url
+    from aither_cli.shared_session_attach import discover_attach_url
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -150,7 +150,7 @@ def test_discovery_refuses_a_listener_that_only_echoes_the_request(tmp_path):
     must demand proof of a secret the listener cannot learn from the request."""
     from urllib.parse import parse_qs, urlsplit
 
-    from hermes_cli.shared_session_attach import discover_attach_url
+    from aither_cli.shared_session_attach import discover_attach_url
 
     extra = {}
 
@@ -203,7 +203,7 @@ def test_the_request_never_discloses_the_lease_id(tmp_path):
     import hmac as hmac_mod
     from urllib.parse import parse_qs, urlsplit
 
-    from hermes_cli.shared_session_attach import discover_attach_url
+    from aither_cli.shared_session_attach import discover_attach_url
 
     requests = []
     reply = {}
@@ -289,7 +289,7 @@ def _rogue_server():
 def test_e2e_tui_attachment_refuses_a_rogue_owner_and_keeps_the_env(tmp_path):
     """configure_tui_attachment is the exact seam _launch_tui calls: a rogue
     listener must leave HERMES_TUI_GATEWAY_URL unset and raise."""
-    from hermes_cli.shared_session_attach import configure_tui_attachment
+    from aither_cli.shared_session_attach import configure_tui_attachment
 
     server, thread, origin = _rogue_server()
     lease, error = try_acquire_active_session(
@@ -321,7 +321,7 @@ def test_e2e_launch_tui_exits_cleanly_against_a_rogue_listener(tmp_path, monkeyp
     )
     assert error is None
     try:
-        from hermes_cli.main_tui_launch import _launch_tui
+        from aither_cli.main_tui_launch import _launch_tui
         with pytest.raises(SystemExit) as caught:
             _launch_tui(resume_session_id="prey")
         assert caught.value.code == 1
@@ -337,7 +337,7 @@ def test_e2e_launch_tui_exits_cleanly_against_a_rogue_listener(tmp_path, monkeyp
 def test_registry_entries_are_never_readable_by_other_users(tmp_path):
     """The registry carries the lease ids that key the attach MACs, so every
     write must leave the file and its directory closed to other users."""
-    from hermes_cli.active_sessions import _read_entries, _write_entries
+    from aither_cli.active_sessions import _read_entries, _write_entries
 
     lease, error = try_acquire_active_session(
         session_id="locked", surface="desktop", config={}, registry_home=tmp_path,
@@ -360,7 +360,7 @@ def test_registry_entries_are_never_readable_by_other_users(tmp_path):
 def test_a_loose_registry_is_closed_on_read_without_a_write(tmp_path):
     """Attach discovery only reads: a registry an older build left world-readable
     must not stay readable until some later acquire/release rewrites it."""
-    from hermes_cli.active_sessions import active_session_registry_snapshot
+    from aither_cli.active_sessions import active_session_registry_snapshot
 
     lease, error = try_acquire_active_session(
         session_id="old-build", surface="desktop", config={}, registry_home=tmp_path,
@@ -383,7 +383,7 @@ def test_shared_group_home_keeps_group_access_and_setgid(tmp_path):
     hermes-group users share session fencing. Hardening against other users must only
     strip the 'other' bits: squashing to owner-only locks group members out of
     active_sessions.lock, and their CLI/gateway then run with no lease at all."""
-    from hermes_cli.active_sessions import _read_entries, _write_entries
+    from aither_cli.active_sessions import _read_entries, _write_entries
 
     home = tmp_path / "shared"
     home.mkdir()
@@ -425,7 +425,7 @@ def test_discovery_refuses_a_relay_that_swaps_the_websocket(tmp_path):
     import hmac as hmac_mod
     from urllib.parse import parse_qs, urlsplit
 
-    from hermes_cli.shared_session_attach import discover_attach_url
+    from aither_cli.shared_session_attach import discover_attach_url
 
     home = tmp_path / "profile"
     swap = {"on": False}
@@ -486,7 +486,7 @@ def test_discovery_refuses_a_listener_that_reads_the_registry_as_another_user(tm
     import hmac as hmac_mod
     from urllib.parse import parse_qs, urlsplit
 
-    from hermes_cli.shared_session_attach import discover_attach_url
+    from aither_cli.shared_session_attach import discover_attach_url
 
     home = tmp_path / "profile"
 

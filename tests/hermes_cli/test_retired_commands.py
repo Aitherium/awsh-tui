@@ -5,7 +5,7 @@ import pytest
 
 import cli as cli_mod
 from cli import HermesCLI
-from hermes_cli.commands import (
+from aither_cli.commands import (
     RETIRED_COMMANDS, resolve_command, retired_command_notice, should_bypass_active_session)
 
 
@@ -79,8 +79,8 @@ def test_cli_platforms_pause_points_at_a_chat(capsys):
 def test_retired_names_are_commands_on_input_but_never_on_a_menu():
     """Adapters keep a typed retired name a command (the gateway answers its notice); no menu
     lists it."""
-    from hermes_cli.commands import is_command_on_input
-    from hermes_cli.commands_platforms import slack_native_slashes, slack_subcommand_map, telegram_bot_commands
+    from aither_cli.commands import is_command_on_input
+    from aither_cli.commands_platforms import slack_native_slashes, slack_subcommand_map, telegram_bot_commands
     for old in ("topup", "commands", "subgoal", "codex-runtime", "hatch"):
         assert is_command_on_input(old), old
         assert slack_subcommand_map()[old] == f"/{old}"

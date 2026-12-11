@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-import hermes_cli.plugin_catalog as catalog
+import aither_cli.plugin_catalog as catalog
 
 
 @pytest.fixture(autouse=True)

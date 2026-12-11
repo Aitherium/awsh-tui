@@ -14,7 +14,7 @@ from gateway.memory_status import collect_memory_status
 from gateway.shutdown_watchdog import get_loop_heartbeat_path
 from gateway.status_report import payload
 from gateway.status_report.payload import allowlisted_status, build_report, read_status_source
-from hermes_cli.version_info import get_version_info
+from aither_cli.version_info import get_version_info
 from tests.gateway.status_report.support import assert_matches_contract, fixture
 
 ERROR_TEXT = "401 from https://api.platform.example/bot<token>/getMe for owner@example.com"

@@ -49,7 +49,7 @@ jobs:
 
           /tmp/smoke-venv/bin/python - <<'PY'
           from plugins import aitheros, wesyn
-          from hermes_cli.skin_engine import load_skin
+          from aither_cli.skin_engine import load_skin
 
           reg = []
           class Collector:

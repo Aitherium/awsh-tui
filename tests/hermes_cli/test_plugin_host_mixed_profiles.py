@@ -8,7 +8,7 @@ import sys
 import hermes_yaml as yaml
 import pytest
 
-from hermes_cli import plugins as plugins_mod
+from aither_cli import plugins as plugins_mod
 
 TWO_PROFILE_PLUGIN = '''
 import os
@@ -52,7 +52,7 @@ def test_create_client_profile_is_refused_and_its_sibling_stays_hosted(tmp_path,
     try:
         assert hosted is not None and local is None
         assert hosted.build_extra_body(session_id="s")["pid"] != os.getpid()
-        assert type(hosted).__module__ == "hermes_cli.plugin_host_profiles"
+        assert type(hosted).__module__ == "aither_cli.plugin_host_profiles"
         pids = marker.read_text(encoding="utf-8").split()
         assert pids and str(os.getpid()) not in pids  # it ran, never in this process
         notices = [r.getMessage() for r in caplog.records if "mixlocal" in r.getMessage()]

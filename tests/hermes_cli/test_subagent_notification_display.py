@@ -62,7 +62,7 @@ def test_completion_display_keeps_payload_separate_across_surfaces(monkeypatch, 
         from agent.prompt_caching import build_prompt_cache_plan, strip_anthropic_cache_control
         plan = build_prompt_cache_plan([core_message], tools=None)
         assert strip_anthropic_cache_control(plan.messages)[0]["content"] == payload
-        from hermes_cli.cli_agent_setup_mixin import _collect_resume_entries
+        from aither_cli.cli_agent_setup_mixin import _collect_resume_entries
         from persistence.conversation.messages import NewMessage
         from persistence_assembly import open_persistence, profile_scope
         from tests.fixtures.storage_read import transcript_rows

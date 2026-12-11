@@ -18,7 +18,7 @@ from unittest.mock import patch
 
 import pytest
 
-from hermes_cli import profiles_run_elsewhere as pre
+from aither_cli import profiles_run_elsewhere as pre
 
 
 @pytest.fixture
@@ -38,8 +38,8 @@ def _build_agent():
     from run_agent import AIAgent
     cfg = {"agent": {}}
     with patch("agent.process_bootstrap.OpenAI"), \
-         patch("hermes_cli.config.load_config", return_value=cfg), \
-         patch("hermes_cli.config.load_config_readonly", return_value=cfg):
+         patch("aither_cli.config.load_config", return_value=cfg), \
+         patch("aither_cli.config.load_config_readonly", return_value=cfg):
         return AIAgent(api_key="test-key", base_url="http://127.0.0.1:9/v1", model="test/model",
                        quiet_mode=True, skip_context_files=True, skip_memory=True)
 
@@ -95,11 +95,11 @@ def test_an_unreadable_marker_folder_refuses_every_agent(root, monkeypatch):
 
 
 def test_cli_agent_commands_exit_with_the_refusal_before_startup(root, monkeypatch, capsys):
-    from hermes_cli import main as main_mod
+    from aither_cli import main as main_mod
 
     monkeypatch.setattr(main_mod, "_bypass_chat_launch", lambda _a: False, raising=False)
     monkeypatch.setattr(main_mod, "_guard_noninteractive_user_config", lambda _a: None)
-    monkeypatch.setitem(sys.modules, "hermes_cli.plugins", types.SimpleNamespace(
+    monkeypatch.setitem(sys.modules, "aither_cli.plugins", types.SimpleNamespace(
         discover_plugins=lambda: pytest.fail("plugin discovery before the refusal"),
         start_background_plugin_discovery=lambda: pytest.fail("plugin discovery before the refusal")))
     for command, extra in ((None, {}), ("chat", {}), ("acp", {}), ("cron", {"cron_command": "tick"})):
@@ -127,7 +127,7 @@ def test_cli_refusal_leaves_gateway_run_to_its_own_check_and_spares_unmarked_or_
 @pytest.mark.parametrize("isolated", [False, True])
 def test_serve_and_dashboard_exit_78_before_attaching_or_binding(root, monkeypatch, capsys, isolated):
     from gateway.restart import GATEWAY_FATAL_CONFIG_EXIT_CODE
-    from hermes_cli import main_dashboard
+    from aither_cli import main_dashboard
 
     monkeypatch.setattr(main_dashboard, "_host_backend_attachment",
                         lambda: pytest.fail("attach probed for a profile a plugin runs elsewhere"))
@@ -139,7 +139,7 @@ def test_serve_and_dashboard_exit_78_before_attaching_or_binding(root, monkeypat
 
 
 def test_serve_inside_the_backend_the_plugin_runs_is_not_refused(root, monkeypatch):
-    from hermes_cli import main_dashboard
+    from aither_cli import main_dashboard
 
     _fail_listing_marker_folder(monkeypatch, PermissionError(errno.EACCES, "Access is denied"))
     assert main_dashboard._attach_to_host_backend(Namespace(isolated=True), True) is None

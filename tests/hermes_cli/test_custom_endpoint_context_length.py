@@ -11,8 +11,8 @@ from types import SimpleNamespace
 import pytest
 
 from agent.context_pin import configured_context_length_for_runtime
-from hermes_cli.web_models import CustomEndpointUpdate
-from hermes_cli.web_routers.config_env import _write_custom_endpoint
+from aither_cli.web_models import CustomEndpointUpdate
+from aither_cli.web_routers.config_env import _write_custom_endpoint
 
 _BASE_URL = "http://192.168.1.69:11434/v1"
 _MODEL = "qwen3:8b"
@@ -64,7 +64,7 @@ def test_omitted_context_length_leaves_the_pin_and_a_positive_one_replaces_it():
 
 
 def test_a_per_model_only_pin_is_shown_and_an_unrelated_save_keeps_its_scope():
-    from hermes_cli.web_routers.config_env import _custom_endpoint_response
+    from aither_cli.web_routers.config_env import _custom_endpoint_response
 
     cfg = _cfg_with_pin()
     entry = cfg["providers"]["nasty"]
@@ -88,7 +88,7 @@ def _runtime_context(cfg: dict, provider: str = "custom") -> object:
 
 
 def test_clearing_a_direct_config_endpoint_removes_the_pin_the_runtime_reads():
-    from hermes_cli.web_routers.config_env import _custom_endpoint_response
+    from aither_cli.web_routers.config_env import _custom_endpoint_response
 
     cfg = {"model": {"provider": "custom", "base_url": _BASE_URL, "default": _MODEL, "context_length": 4096}}
     row = _custom_endpoint_response(cfg)["endpoints"][0]
@@ -102,7 +102,7 @@ def test_clearing_a_direct_config_endpoint_removes_the_pin_the_runtime_reads():
 
 
 def test_the_editor_shows_the_context_the_runtime_resolves():
-    from hermes_cli.web_routers.config_env import _custom_endpoint_response
+    from aither_cli.web_routers.config_env import _custom_endpoint_response
 
     cfg = _cfg_with_pin()
     cfg["providers"]["nasty"].update({"context_length": 8192, "models": {_MODEL: {"context_length": 32768}}})

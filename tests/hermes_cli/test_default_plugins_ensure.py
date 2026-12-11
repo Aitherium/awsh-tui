@@ -13,11 +13,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.left_core_migration import migrate as lcm_migrate
-import hermes_cli.plugin_catalog as pc
+from aither_cli.left_core_migration import migrate as lcm_migrate
+import aither_cli.plugin_catalog as pc
 import pm.plugins_state
-from hermes_cli import default_plugins
-from hermes_cli.plugin_catalog import entry_from_mapping
+from aither_cli import default_plugins
+from aither_cli.plugin_catalog import entry_from_mapping
 
 
 def _entry_dict(name: str, *, tier: str = "official", sha: str = "a" * 40, default: bool = True) -> dict:
@@ -321,8 +321,8 @@ def test_ensure_json_stdout_clean_when_installer_prints(tmp_path, monkeypatch, c
 
 
 def test_profile_provision_runs_foreground_ensure_for_new_home(tmp_path, monkeypatch):
-    from hermes_cli import profiles
-    from hermes_cli.profile_provision import ProfileCreateRequest, provision_profile
+    from aither_cli import profiles
+    from aither_cli.profile_provision import ProfileCreateRequest, provision_profile
 
     home = tmp_path / ".hermes"
     home.mkdir()
@@ -346,8 +346,8 @@ def test_profile_provision_runs_foreground_ensure_for_new_home(tmp_path, monkeyp
 
 
 def test_profile_provision_timeout_warns_and_leaves_the_child_running(tmp_path, monkeypatch):
-    from hermes_cli import profiles
-    from hermes_cli.profile_provision import ProfileCreateRequest, provision_profile
+    from aither_cli import profiles
+    from aither_cli.profile_provision import ProfileCreateRequest, provision_profile
 
     home = tmp_path / ".hermes"
     home.mkdir()
@@ -381,7 +381,7 @@ def test_profile_provision_timeout_warns_and_leaves_the_child_running(tmp_path, 
 
 
 def test_cli_subprocess_ensure_json_with_cached_catalog_and_fast_path(tmp_path):
-    """Real subprocess check: `python -m hermes_cli.default_plugins ensure --json` end to end."""
+    """Real subprocess check: `python -m aither_cli.default_plugins ensure --json` end to end."""
     home = tmp_path / "hermes_home"
     cache = home / "cache"
     cache.mkdir(parents=True)
@@ -400,7 +400,7 @@ def test_cli_subprocess_ensure_json_with_cached_catalog_and_fast_path(tmp_path):
 
     # First run reads fresh local cache and writes settled marker.
     p1 = subprocess.run(
-        [sys.executable, "-m", "hermes_cli.default_plugins", "ensure", "--json", "--timeout", "30"],
+        [sys.executable, "-m", "aither_cli.default_plugins", "ensure", "--json", "--timeout", "30"],
         cwd=repo, env=env, capture_output=True, text=True, timeout=30, check=False,
     )
     assert p1.returncode == 0, p1.stderr
@@ -410,7 +410,7 @@ def test_cli_subprocess_ensure_json_with_cached_catalog_and_fast_path(tmp_path):
 
     # Second run takes the fast path.
     p2 = subprocess.run(
-        [sys.executable, "-m", "hermes_cli.default_plugins", "ensure", "--json", "--timeout", "30"],
+        [sys.executable, "-m", "aither_cli.default_plugins", "ensure", "--json", "--timeout", "30"],
         cwd=repo, env=env, capture_output=True, text=True, timeout=30, check=False,
     )
     assert p2.returncode == 0, p2.stderr
@@ -423,7 +423,7 @@ def test_cli_subprocess_ensure_json_with_cached_catalog_and_fast_path(tmp_path):
     # Policy opt-out returns exit 4.
     env_denied = {**env, "HERMES_DISABLE_LAZY_INSTALLS": "1"}
     p3 = subprocess.run(
-        [sys.executable, "-m", "hermes_cli.default_plugins", "ensure", "--json", "--timeout", "30"],
+        [sys.executable, "-m", "aither_cli.default_plugins", "ensure", "--json", "--timeout", "30"],
         cwd=repo, env=env_denied, capture_output=True, text=True, timeout=30, check=False,
     )
     assert p3.returncode == 4, p3.stderr

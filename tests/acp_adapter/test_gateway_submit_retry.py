@@ -10,7 +10,7 @@ from gateway.config import GatewayConfig, Platform
 from gateway.session import SessionSource, SessionStore
 from gateway.session_authority import LiveSession, initialize_session_authority
 from gateway.session_controls import AuthorityConnection
-from hermes_cli.gateway_client import GatewayClientError, GatewayRPCError
+from aither_cli.gateway_client import GatewayClientError, GatewayRPCError
 from tests.waiting import async_wait_until
 from tests.fixtures.storage_seed import seed_session
 

@@ -4,8 +4,8 @@ import stat
 
 import pytest
 
-from hermes_cli.config import load_config
-from hermes_cli.setup import _print_setup_summary
+from aither_cli.config import load_config
+from aither_cli.setup import _print_setup_summary
 
 _GITHUB_ENV = ("GITHUB_TOKEN", "GH_TOKEN", "GITHUB_APP_ID", "GITHUB_APP_PRIVATE_KEY_PATH",
                "GITHUB_APP_INSTALLATION_ID")
@@ -16,7 +16,7 @@ def _summary_with_path(tmp_path, monkeypatch, capsys, bin_dir) -> str:
     for key in _GITHUB_ENV:
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("PATH", str(bin_dir))  # only the fake gh (or nothing) is resolvable
-    monkeypatch.setattr("hermes_cli.nous_subscription.get_nous_portal_account_info", lambda *a, **k: None)
+    monkeypatch.setattr("aither_cli.nous_subscription.get_nous_portal_account_info", lambda *a, **k: None)
     monkeypatch.setattr("agent.auxiliary_client.get_available_vision_backends", list)
     _print_setup_summary(load_config(), tmp_path)
     return capsys.readouterr().out

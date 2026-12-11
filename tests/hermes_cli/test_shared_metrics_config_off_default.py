@@ -18,17 +18,17 @@ from pathlib import Path
 import pytest
 
 import hermes_yaml
-from hermes_cli import lifecycle
-from hermes_cli.observability import relay_shared_metrics, shared_metrics
-from hermes_cli.observability import shared_metrics_contract as contract
-from hermes_cli.observability.shared_metrics import SharedMetricsStore
-from hermes_cli.observability.shared_metrics_config_off_default import off_default_settings
-from tests.hermes_cli import test_relay_shared_metrics_runtime as runtime_tests
+from aither_cli import lifecycle
+from aither_cli.observability import relay_shared_metrics, shared_metrics
+from aither_cli.observability import shared_metrics_contract as contract
+from aither_cli.observability.shared_metrics import SharedMetricsStore
+from aither_cli.observability.shared_metrics_config_off_default import off_default_settings
+from tests.aither_cli import test_relay_shared_metrics_runtime as runtime_tests
 
 direct_runtime = runtime_tests.direct_runtime
 
 SCHEMA_PATH = (
-    Path(__file__).resolve().parents[2] / "hermes_cli" / "observability" / "schemas"
+    Path(__file__).resolve().parents[2] / "aither_cli" / "observability" / "schemas"
     / "hermes.shared_metrics.v4.schema.json"
 )
 RESOURCE = {"architecture": "x86_64", "hermes_version": "test", "install_method": "git", "os_family": "linux"}
@@ -50,7 +50,7 @@ EXPECTED = {
 
 
 def test_the_daily_snapshot_names_only_changed_shipped_settings(direct_runtime, tmp_path, monkeypatch):
-    monkeypatch.setattr("hermes_cli.config.read_raw_config_readonly", lambda: CONFIG)
+    monkeypatch.setattr("aither_cli.config.read_raw_config_readonly", lambda: CONFIG)
     lifecycle.invoke_hook("pre_llm_call", session_id="s1", task_id="t1", platform="cli")
     relay_shared_metrics.finish_task_run(session_id="s1", task_id="t1", platform="cli", result={"completed": True})
     lifecycle.finalize_session(session_id="s1")

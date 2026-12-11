@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from hermes_cli.config import (
+from aither_cli.config import (
     get_container_exec_info,
 )
 
@@ -27,7 +27,7 @@ def container_env(tmp_path, monkeypatch):
     hermes_home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.delenv("HERMES_DEV", raising=False)
-    from hermes_cli import _startup_fast
+    from aither_cli import _startup_fast
     monkeypatch.setattr(_startup_fast, "ROOT_CONTAINER_MODE", str(tmp_path / "no-root-copy"), raising=False)
 
     container_mode = hermes_home / ".container-mode"
@@ -54,7 +54,7 @@ def test_get_container_exec_info_returns_metadata(container_env):
 
 
 # =============================================================================
-# exec_in_container (hermes_cli/main_container.py)
+# exec_in_container (aither_cli/main_container.py)
 # =============================================================================
 
 
@@ -71,7 +71,7 @@ def docker_container_info():
 def test_exec_in_container_calls_execve(docker_container_info):
     """Verifies os.execve is called with correct args: runtime, tty flags,
     user, env vars, container name, binary, and CLI args."""
-    from hermes_cli.main_container import exec_in_container
+    from aither_cli.main_container import exec_in_container
 
     with patch("shutil.which", return_value="/usr/bin/docker"), \
          patch("subprocess.run") as mock_run, \
@@ -120,7 +120,7 @@ def _stand_in(folder, name: str, exit_code: int = 0):
 def entry(tmp_path, monkeypatch):
     """Run ``hermes config path`` through the CLI entry point against a HERMES_HOME holding ``.container-mode``.
 
-    The process start is replayed first: ``hermes_cli.main`` loads the home's ``.env`` at import, which here
+    The process start is replayed first: ``aither_cli.main`` loads the home's ``.env`` at import, which here
     happened long before this test, so ``run`` loads it the same way. The hand-over (``os.execve``, and
     ``os.execvp`` for older code) is recorded rather than replacing the test process; the runtime's inspect
     probe really runs. Returns ``run(mode_text, capsys, dotenv="") -> (exit_code, handed_over, stderr)`` with
@@ -128,9 +128,9 @@ def entry(tmp_path, monkeypatch):
     """
     import sys
 
-    from hermes_cli import env_loader
-    from hermes_cli import main as hermes_main
-    from hermes_cli import main_container
+    from aither_cli import env_loader
+    from aither_cli import main as hermes_main
+    from aither_cli import main_container
 
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir()
@@ -150,7 +150,7 @@ def entry(tmp_path, monkeypatch):
     monkeypatch.setattr(env_loader, "_LOADED_DOTENV_KEYS", set())
     # The NixOS module's root copy (/etc/hermes/container-mode) is the host's own file: none here unless a test
     # writes one at this path.
-    from hermes_cli import _startup_fast
+    from aither_cli import _startup_fast
     monkeypatch.setattr(_startup_fast, "ROOT_CONTAINER_MODE", str(tmp_path / "etc" / "hermes" / "container-mode"),
                         raising=False)
     handed_over: list[tuple[list[str], dict | None]] = []
@@ -326,7 +326,7 @@ def test_container_routing_is_turned_off_by_a_container_marker_at_launch(entry, 
 @pytest.fixture
 def chat_sink(monkeypatch):
     """``cmd_chat`` recorded instead of starting a chat: the host-side end of every chat start-up path."""
-    from hermes_cli import main as hermes_main
+    from aither_cli import main as hermes_main
 
     started: list[str] = []  # "termux" when the Termux shortcut (the only path deferring agent start-up) ran
     monkeypatch.delenv("HERMES_DEFER_AGENT_STARTUP", raising=False)
@@ -389,7 +389,7 @@ def _root_copy(tmp_path, monkeypatch, *, module_home=_UNSET, owned_by_root: bool
                link: bool = False):
     """Write the root copy at the path the entry fixture points the CLI at (*link*: a symlink to it there).
     It names *module_home* (default: the entry fixture's home; None: no ``hermes_home=`` line)."""
-    from hermes_cli import _startup_fast
+    from aither_cli import _startup_fast
 
     home = tmp_path / ".hermes" if module_home is _UNSET else module_home
     path = Path(_startup_fast.ROOT_CONTAINER_MODE)
@@ -459,7 +459,7 @@ def test_the_module_home_includes_its_profiles_and_links_to_it(entry, tmp_path, 
 @pytest.mark.platforms("posix")
 @pytest.mark.parametrize("selection", ["flag", "environment", "explicit default"])
 def test_container_handoff_keeps_the_selected_profile(entry, tmp_path, monkeypatch, capsys, selection):
-    from hermes_cli import main as hermes_main
+    from aither_cli import main as hermes_main
 
     module_home = tmp_path / ".hermes"
     ops = module_home / "profiles" / "ops"
@@ -518,7 +518,7 @@ def test_started_without_home_a_dotenv_home_line_does_not_move_the_account_home_
     """Started with no ``HOME`` and no ``HERMES_HOME`` (``env -i``, a unit without ``HOME``), the home is the
     account's ``~/.hermes`` from the password database (plus any launch ``HERMES_DATA_DIR_SUFFIX``). A ``HOME=``
     line in the module home's ``.env`` moves the live default elsewhere; the module's copy still applies."""
-    from hermes_cli import main_container
+    from aither_cli import main_container
 
     account = tmp_path / "account"
     account.mkdir()
@@ -539,7 +539,7 @@ def test_started_without_home_a_launch_dollar_home_is_judged_as_spelled(entry, t
     """Started without ``HOME``, a launch ``HERMES_HOME`` of ``$HOME/.hermes`` keeps ``$HOME`` literal, as
     ``expandvars`` does for the live home before the ``.env`` loads: the launch value is judged as spelled, not
     as the account home that only a leading ``~`` stands for."""
-    from hermes_cli import main_container
+    from aither_cli import main_container
 
     account = tmp_path / "account"
     account.mkdir()
@@ -561,7 +561,7 @@ def test_a_swap_between_lookups_does_not_move_the_module_home_out_of_scope(entry
     disagree. A home that names the module's home, or a link whose target names it, is in scope by name. Here
     the swap really happens on disk right after the first real-path lookup made while the scope is judged,
     and the command is still handed to the module's container."""
-    from hermes_cli import main_container
+    from aither_cli import main_container
 
     module_home = tmp_path / ".hermes"
     if home == "a link to it":
@@ -702,7 +702,7 @@ def test_a_launch_hermes_home_spelled_from_home_is_not_moved_out_by_the_dotenv(e
 def test_outside_the_module_home_its_own_copy_and_markers_decide_as_before(entry, tmp_path, monkeypatch, capsys):
     """Outside the module's home the home's own ``.container-mode`` decides (it routes here) and a
     run-elsewhere marker keeps the command on the host, as before the root copy existed."""
-    from hermes_cli import profiles_run_elsewhere
+    from aither_cli import profiles_run_elsewhere
 
     (tmp_path / "module-home").mkdir()
     _root_copy(tmp_path, monkeypatch, module_home=tmp_path / "module-home")
@@ -720,7 +720,7 @@ def test_in_the_module_home_a_run_elsewhere_marker_does_not_keep_the_command_her
     """Run-elsewhere markers live in the shared Hermes root, which the container can write. In the module's
     home a marker (here: the answer the marker lookup gives) does not make ``hermes`` a host command; it is
     still handed to the module's container."""
-    from hermes_cli import profiles_run_elsewhere
+    from aither_cli import profiles_run_elsewhere
 
     _root_copy(tmp_path, monkeypatch)
     launch_docker, _ran = _stand_in(tmp_path / "bin", "docker")
@@ -737,7 +737,7 @@ def test_an_unusable_root_copy_stops_the_command(entry, tmp_path, monkeypatch, c
     """A root copy that is not a regular file owned by root and writable only by root, or that does not name
     the module's home as an absolute path, stops the command with an error naming it. It does not fall back to
     the home's copy (valid here) or run on the host."""
-    from hermes_cli import _startup_fast
+    from aither_cli import _startup_fast
 
     path = Path(_startup_fast.ROOT_CONTAINER_MODE)
     if bad == "a root-owned folder":
@@ -761,7 +761,7 @@ def test_an_unusable_root_copy_stops_the_command(entry, tmp_path, monkeypatch, c
 def test_hermes_version_is_not_answered_on_the_host_when_only_the_root_copy_routes(tmp_path, monkeypatch):
     """``hermes --version`` is answered before the heavy imports unless routing may apply. The root copy alone
     (no home copy) is enough to send it down the routing path, which then judges the home's scope."""
-    from hermes_cli import _startup_fast
+    from aither_cli import _startup_fast
 
     home = tmp_path / ".hermes"
     home.mkdir()

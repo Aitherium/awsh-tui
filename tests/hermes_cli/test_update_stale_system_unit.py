@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import gateway as gateway_mod
-from hermes_cli import update_cmd_fleet as fleet
-from hermes_cli.update_cmd_stale_survivors import signal_stale_fleet_survivors, stale_system_unit_home
+from aither_cli import gateway as gateway_mod
+from aither_cli import update_cmd_fleet as fleet
+from aither_cli.update_cmd_stale_survivors import signal_stale_fleet_survivors, stale_system_unit_home
 
-LEGACY_EXEC = "ExecStart=/home/u/.hermes/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace"
+LEGACY_EXEC = "ExecStart=/home/u/.hermes/hermes-agent/venv/bin/python -m aither_cli.main gateway run --replace"
 MAIN_PID = 4321
 
 
@@ -64,7 +64,7 @@ def test_stale_survivor_escalation_skips_only_the_left_running_units_gateways(tm
     unit's cgroup (its MainPID, or one systemd respawned since) lets systemd respawn the stale
     ExecStart; a stale manual gateway is still drained, as before; an unreadable cgroup counts as
     the unit's."""
-    from hermes_cli import update_cmd_posix_pause as pause
+    from aither_cli import update_cmd_posix_pause as pause
 
     svc, out, _mutating, drained = _restart_installed_unit(
         tmp_path, monkeypatch, lambda line: LEGACY_EXEC if line.startswith("ExecStart=") else line)
@@ -113,7 +113,7 @@ def test_unit_that_cannot_be_compared_restarts_as_before(tmp_path, monkeypatch, 
 def test_left_running_unit_gets_no_generic_systemctl_restart_advice(monkeypatch, capsys):
     """``sudo systemctl restart <unit>`` boots the stale ExecStart: the end-of-update warning must not
     advise it for the unit the restart phase left running (its own warning names the root repair)."""
-    from hermes_cli import gateway
+    from aither_cli import gateway
 
     def restart_units(restarted, failed, _scoped, _budget, _pending, left_running):
         failed.extend(["hermes-gateway", "hermes-gateway"])  # a failed user unit, then the system one

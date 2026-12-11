@@ -3,14 +3,14 @@
 import pytest
 from pydantic import ValidationError
 
-import hermes_cli.web_models as _web_models
-import hermes_cli.web_routers.cron as _rt_cron
-import hermes_cli.web_server_cron as _web_server_cron
+import aither_cli.web_models as _web_models
+import aither_cli.web_routers.cron as _rt_cron
+import aither_cli.web_server_cron as _web_server_cron
 
 
 @pytest.fixture()
 def isolated_profiles(tmp_path, monkeypatch):
-    from hermes_cli import profiles
+    from aither_cli import profiles
 
     default_home = tmp_path / ".hermes"
     worker_home = default_home / "profiles" / "worker_alpha"

@@ -3,7 +3,7 @@
 import pytest
 
 from agent.usage_pricing import CanonicalUsage, estimate_usage_cost
-from hermes_cli.models import detect_static_provider_for_model, get_default_model_for_provider
+from aither_cli.models import detect_static_provider_for_model, get_default_model_for_provider
 
 
 @pytest.mark.parametrize("provider", ["openai-api", "openai-codex"])

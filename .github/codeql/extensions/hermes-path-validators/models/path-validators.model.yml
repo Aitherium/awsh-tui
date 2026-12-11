@@ -10,7 +10,7 @@ extensions:
       pack: codeql/python-all
       extensible: barrierModel
     data:
-      # hermes_cli.kanban_db._normalize_board_slug: _BOARD_SLUG_RE or ValueError.
-      - ["hermes_cli", "Member[kanban_db].Member[_normalize_board_slug].ReturnValue", "path-injection"]
-      # hermes_cli.profiles.get_profile_dir: PROFILE_ID_RE or ValueError, then profiles_root / id.
-      - ["hermes_cli", "Member[profiles].Member[get_profile_dir].ReturnValue", "path-injection"]
+      # aither_cli.kanban_db._normalize_board_slug: _BOARD_SLUG_RE or ValueError.
+      - ["aither_cli", "Member[kanban_db].Member[_normalize_board_slug].ReturnValue", "path-injection"]
+      # aither_cli.profiles.get_profile_dir: PROFILE_ID_RE or ValueError, then profiles_root / id.
+      - ["aither_cli", "Member[profiles].Member[get_profile_dir].ReturnValue", "path-injection"]

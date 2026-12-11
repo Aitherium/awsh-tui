@@ -9,7 +9,7 @@ from contextlib import contextmanager
 
 import pytest
 
-from hermes_cli.session_export import to_legacy_export_dict
+from aither_cli.session_export import to_legacy_export_dict
 from persistence.housekeeping.maintenance import PruneCriteria
 from persistence.sqlite.conversation._store.compression import publish_compression_child
 from persistence.sqlite.conversation._store.gateway import list_gateway_sessions

@@ -108,7 +108,7 @@ class TestGenerateTitle:
         hermes_home.write_config({}, merge=False)
         assert _title_language() == ""
 
-        with patch("hermes_cli.config.load_config_readonly", side_effect=RuntimeError("bad config")):
+        with patch("aither_cli.config.load_config_readonly", side_effect=RuntimeError("bad config")):
             assert _title_language() == ""
 
     def test_generate_title_disables_reasoning(self, fake_llm):
@@ -532,7 +532,7 @@ class TestMaybeAutoTitle:
 
     def test_kanban_worker_is_named_after_its_card_without_the_llm_thread(self, tmp_path, monkeypatch):
         """A worker's session takes the board card's title synchronously; no auxiliary model call (#111166)."""
-        from hermes_cli import kanban_db, kanban_db_connect
+        from aither_cli import kanban_db, kanban_db_connect
 
         with kanban_db_connect.connect_closing(board="default") as conn:
             task_id = kanban_db.create_task(conn, title="Fix flaky worker startup", board="default")
@@ -550,7 +550,7 @@ class TestMaybeAutoTitle:
 
     def test_kanban_worker_with_an_overlong_card_title_is_still_named(self, tmp_path, monkeypatch):
         """Cards have no length cap; the store rejects past MAX_TITLE_LENGTH, so the card title is trimmed, not dropped."""
-        from hermes_cli import kanban_db, kanban_db_connect
+        from aither_cli import kanban_db, kanban_db_connect
 
         card = "Investigate why the swap modal intermittently fails to render its confirmation step on mobile Safari after a retry"
         assert len(card) > MAX_TITLE_LENGTH

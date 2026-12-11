@@ -33,8 +33,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import env_loader
-from hermes_cli import profiles_run_elsewhere as pre
+from aither_cli import env_loader
+from aither_cli import profiles_run_elsewhere as pre
 
 PLUGIN = "sandbox-plugin"
 _KEYS = (
@@ -243,7 +243,7 @@ def test_marked_default_profile_loads_nothing_from_the_root_home(root):
 def test_marked_home_keeps_the_hosts_own_layers(root, tmp_path, monkeypatch):
     """The project ``.env``, the administrator-managed ``.env`` and the terminal bridge are not
     the profile backend's to write, and still apply."""
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
 
     ops = root / "profiles" / "ops"
     (ops / ".env").write_text("MHE_DOTENV_KEY=from-home\n", encoding="utf-8")

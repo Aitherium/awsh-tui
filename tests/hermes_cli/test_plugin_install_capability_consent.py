@@ -5,11 +5,11 @@ import subprocess
 
 import pytest
 
-from hermes_cli import plugins_cmd, plugins_cmd_catalog, plugins_cmd_inspect
-from hermes_cli.agent_plugins import PLUGIN_SCHEMA_V1
-from hermes_cli.config import load_config
-from hermes_cli.plugin_capabilities import capability_set_hash, granted_capabilities
-from tests.hermes_cli.plugin_worker_support import (
+from aither_cli import plugins_cmd, plugins_cmd_catalog, plugins_cmd_inspect
+from aither_cli.agent_plugins import PLUGIN_SCHEMA_V1
+from aither_cli.config import load_config
+from aither_cli.plugin_capabilities import capability_set_hash, granted_capabilities
+from tests.aither_cli.plugin_worker_support import (
     isolated_python as isolated_python,  # noqa: PLC0414 -- pytest fixture import
     plugin_world as plugin_world,  # noqa: PLC0414 -- pytest fixture import
 )
@@ -37,7 +37,7 @@ def source(tmp_path, monkeypatch, plugin_world):
     plugins_cmd_inspect._inspections.clear()
     # Activation is the observable boundary: real persisted grants must already be readable here.
     observations = []
-    monkeypatch.setattr("hermes_cli.plugins_activation.activate_plugin_now", lambda name, **_: (
+    monkeypatch.setattr("aither_cli.plugins_activation.activate_plugin_now", lambda name, **_: (
         observations.append(granted_capabilities(name)) or
         {"gateway_reloaded": False, "activation": None, "restart_required": False}))
     monkeypatch.setattr(plugins_cmd, "_set_plugin_enabled", lambda *a, **k: True)
@@ -101,14 +101,14 @@ def test_plain_enable_and_dependency_consent_are_not_capability_consent(source):
 def test_cli_install_uses_main_disclosure_and_consent_record(source, monkeypatch, interactive):
     import io
     from rich.console import Console
-    from hermes_cli.plugin_capabilities import CAPABILITY_REGISTRY
+    from aither_cli.plugin_capabilities import CAPABILITY_REGISTRY
     repo, _ = source
     output = io.StringIO()
     console = Console(file=output, width=240, color_system=None)
     monkeypatch.setattr(console, "input", lambda *a, **k: "y")
     monkeypatch.setattr(plugins_cmd, "_console", lambda: console)
     monkeypatch.setattr(plugins_cmd, "_is_tty", lambda: interactive)
-    monkeypatch.setattr("hermes_cli.plugins_activation.report_activation", lambda *a: None)
+    monkeypatch.setattr("aither_cli.plugins_activation.report_activation", lambda *a: None)
     plugins_cmd.cmd_install(repo.as_uri(), enable=True, yes_deps=True)
     text = output.getvalue()
     assert text.count("the following capabilities:") == 1
@@ -138,7 +138,7 @@ def test_cli_interactive_enter_keeps_default_no(source, monkeypatch):
     monkeypatch.setattr(console, "input", enter)
     monkeypatch.setattr(plugins_cmd, "_console", lambda: console)
     monkeypatch.setattr(plugins_cmd, "_is_tty", lambda: True)
-    monkeypatch.setattr("hermes_cli.plugins_activation.report_activation", lambda *a: None)
+    monkeypatch.setattr("aither_cli.plugins_activation.report_activation", lambda *a: None)
     plugins_cmd.cmd_install(repo.as_uri(), enable=True, yes_deps=True)
     assert any("Grant these capabilities? [y/N]" in prompt for prompt in prompts)
     assert not granted_capabilities("consent-demo")
@@ -194,7 +194,7 @@ def test_installed_manifest_changed_before_grant_is_refused(source, monkeypatch)
 
 
 def test_rpc_install_records_only_the_selected_profiles_grants(source, monkeypatch, tmp_path):
-    from hermes_cli import profiles
+    from aither_cli import profiles
     from hermes_constants import get_hermes_home
     from tui_gateway import server
     repo, observations = source
@@ -219,7 +219,7 @@ def test_rpc_install_records_only_the_selected_profiles_grants(source, monkeypat
 @pytest.mark.parametrize("bad", [{}, {"sha": "a"}, {"sha": 1, "hash": "b"}])
 def test_http_rejects_malformed_consent_before_install(source, monkeypatch, bad):
     from starlette.testclient import TestClient
-    from hermes_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
+    from aither_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
     monkeypatch.setattr(plugins_cmd, "dashboard_install_plugin", lambda *a, **k: pytest.fail("malformed consent reached install"))
     client = TestClient(app, raise_server_exceptions=False, headers={_SESSION_HEADER_NAME: _SESSION_TOKEN})
     response = client.post("/api/dashboard/agent-plugins/install", json={"identifier": "owner/repo", "capability_consent": bad})
@@ -228,7 +228,7 @@ def test_http_rejects_malformed_consent_before_install(source, monkeypatch, bad)
 
 def test_http_install_passes_reviewed_consent_to_the_profile_writer(source):
     from starlette.testclient import TestClient
-    from hermes_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
+    from aither_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
     repo, observations = source
     inspected, consent = review(repo)
     client = TestClient(app, raise_server_exceptions=False, headers={_SESSION_HEADER_NAME: _SESSION_TOKEN})
@@ -249,7 +249,7 @@ def selection_observer(monkeypatch):
 
 
 def test_rpc_install_writes_selection_after_persisted_consent(source, monkeypatch, tmp_path):
-    from hermes_cli import profiles
+    from aither_cli import profiles
     from tui_gateway import server
     repo, observations = source
     selected_home = tmp_path / "selected"
@@ -267,7 +267,7 @@ def test_rpc_install_writes_selection_after_persisted_consent(source, monkeypatc
 
 def test_http_install_writes_selection_after_persisted_consent(source, monkeypatch):
     from starlette.testclient import TestClient
-    from hermes_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
+    from aither_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
     repo, observations = source
     selections = selection_observer(monkeypatch)
     inspected, consent = review(repo)
@@ -291,7 +291,7 @@ def door_install(door, repo, *, force):
         assert "result" in response, response
         return response["result"]
     from starlette.testclient import TestClient
-    from hermes_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
+    from aither_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
     client = TestClient(app, raise_server_exceptions=False, headers={_SESSION_HEADER_NAME: _SESSION_TOKEN})
     response = client.post("/api/dashboard/agent-plugins/install", json={
         "identifier": repo.as_uri(), "force": force, "inspected_sha": inspected["sha"],
@@ -302,7 +302,7 @@ def door_install(door, repo, *, force):
 
 @pytest.mark.parametrize("door", ["rpc", "http"])
 def test_reinstall_matches_main_union_record(source, door):
-    from hermes_cli.plugin_capabilities import record_consent
+    from aither_cli.plugin_capabilities import record_consent
     repo, observations = source
     record_consent("consent-demo", ["tools.override"], ["tools.override"])
     for force in [False, True]:
@@ -359,7 +359,7 @@ def test_subdir_plugin_install_grants_reviewed_capabilities(tmp_path, monkeypatc
     monkeypatch.setattr(plugins_cmd_catalog, "raise_if_removed", lambda *a: None)
     plugins_cmd_inspect._inspections.clear()
     observations = []
-    monkeypatch.setattr("hermes_cli.plugins_activation.activate_plugin_now", lambda name, **_: (
+    monkeypatch.setattr("aither_cli.plugins_activation.activate_plugin_now", lambda name, **_: (
         observations.append(granted_capabilities(name)) or
         {"gateway_reloaded": False, "activation": None, "restart_required": False}))
     monkeypatch.setattr(plugins_cmd, "_set_plugin_enabled", lambda *a, **k: True)
@@ -384,7 +384,7 @@ def test_subdir_plugin_install_grants_reviewed_capabilities(tmp_path, monkeypatc
     ],
 )
 def test_validate_install_consent_fails_closed_on_empty_sha_or_non_mapping(sha, consent):
-    from hermes_cli.plugin_capabilities import validate_install_consent
+    from aither_cli.plugin_capabilities import validate_install_consent
 
     manifest = {"name": "demo", "capabilities": ["conversation.cards"]}
     with pytest.raises(plugins_cmd.PluginSourceMoved):

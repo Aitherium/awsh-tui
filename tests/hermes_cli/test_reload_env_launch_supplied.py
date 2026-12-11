@@ -7,8 +7,8 @@ the running process put it there, so the launch environment survives a reload.
 
 import os
 
-from hermes_cli import env_loader
-from hermes_cli.config import get_env_path, reload_env, save_env_value
+from aither_cli import env_loader
+from aither_cli.config import get_env_path, reload_env, save_env_value
 
 
 def test_reload_keeps_launch_env_and_drops_what_the_process_set_later(monkeypatch):

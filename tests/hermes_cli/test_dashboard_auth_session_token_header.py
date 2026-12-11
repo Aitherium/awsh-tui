@@ -13,9 +13,9 @@ import jwt
 import pytest
 from fastapi.testclient import TestClient
 
-from hermes_cli import web_server, webapp_sign_in
-from hermes_cli.dashboard_auth import ProviderError, clear_providers, register_provider
-from hermes_cli.dashboard_auth.ws_tickets import _reset_for_tests
+from aither_cli import web_server, webapp_sign_in
+from aither_cli.dashboard_auth import ProviderError, clear_providers, register_provider
+from aither_cli.dashboard_auth.ws_tickets import _reset_for_tests
 import plugins.dashboard_auth.nous as nous_plugin
 import plugins.dashboard_auth.session_token as session_token_plugin
 

@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.bundle_migration import (
+from aither_cli.bundle_migration import (
     assess_downgrade_risk,
     compare_versions,
     inspect_git_state,
@@ -20,7 +20,7 @@ from hermes_cli.bundle_migration import (
     is_official_origin_url,
     migrate_from_source,
 )
-from tests.hermes_cli.bundle_migration_test_support import (
+from tests.aither_cli.bundle_migration_test_support import (
     _fake_bundle_root,
     _git,
     _init_source_repo,
@@ -236,8 +236,8 @@ def test_sealed_steward_without_git_is_never_detected_or_deleted(
     bundle_root = _fake_bundle_root(tmp_path)
 
     sealed = hermes_home / "hermes-agent"
-    (sealed / "hermes_cli").mkdir(parents=True)
-    (sealed / "hermes_cli" / "__init__.py").write_text("", encoding="utf-8")
+    (sealed / "aither_cli").mkdir(parents=True)
+    (sealed / "aither_cli" / "__init__.py").write_text("", encoding="utf-8")
     (sealed / "install-stamp.json").write_text(
         json.dumps({"distribution": "nix", "updateMechanism": "external"}),
         encoding="utf-8",
@@ -376,7 +376,7 @@ def test_cli_migrate_from_source_bypasses_bundled_steward_refusal(
         [
             sys.executable,
             "-m",
-            "hermes_cli.bundle_migration",
+            "aither_cli.bundle_migration",
             "inspect",
             "--json",
             "--bundle-version",
@@ -399,15 +399,15 @@ def test_cli_migrate_from_source_bypasses_bundled_steward_refusal(
     assert data["can_delete_checkout"] is True
     assert Path(data["source_root"]).resolve() == source_root.resolve()
 
-    # Now exercise `hermes uninstall --migrate-from-source <path> --yes --json` via hermes_cli.main
+    # Now exercise `hermes uninstall --migrate-from-source <path> --yes --json` via aither_cli.main
     # even while the active runtime is a sealed bundled install (where plain `uninstall` refuses).
-    from hermes_cli import uninstall as uninstall_mod
+    from aither_cli import uninstall as uninstall_mod
 
     bundle_root = _fake_bundle_root(tmp_path)
     monkeypatch.setattr(uninstall_mod, "project_root_str", lambda: str(bundle_root))
     assert uninstall_mod.code_removal_refusal() is not None
 
-    from hermes_cli.main import main as hermes_main
+    from aither_cli.main import main as hermes_main
 
     import io
     from contextlib import redirect_stdout
@@ -443,7 +443,7 @@ def test_dry_run_preview_does_not_delete_checkout_even_with_yes(
 ) -> None:
     import io
     from contextlib import redirect_stdout
-    from hermes_cli.main import main as hermes_main
+    from aither_cli.main import main as hermes_main
 
     _, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     source_root = hermes_home / "hermes-agent"
@@ -479,7 +479,7 @@ def test_cli_migrate_without_yes_requires_confirmation_and_refuses_non_tty(
     import argparse
     import io
     from contextlib import redirect_stdout
-    from hermes_cli.bundle_migration import cleanup_source_install_cli
+    from aither_cli.bundle_migration import cleanup_source_install_cli
 
     _, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     source_root = hermes_home / "hermes-agent"
@@ -564,7 +564,7 @@ def test_gitignored_local_files_block_deletion_while_disposable_caches_allow_it(
     _git(source_root, "update-ref", "refs/remotes/origin/main", sha)
 
     # Disposable __pycache__ alone still counts as clean & safe to delete.
-    pycache = source_root / "hermes_cli" / "__pycache__"
+    pycache = source_root / "aither_cli" / "__pycache__"
     pycache.mkdir(parents=True)
     (pycache / "mod.cpython-314.pyc").write_bytes(b"pyc")
     clean_state = inspect_git_state(source_root, hermes_home=hermes_home)
@@ -590,7 +590,7 @@ def test_windows_base64_cmd_launcher_is_detected_and_removed(
 
     bin_dir = hermes_home / "bin"
     bin_dir.mkdir()
-    script_body = f"import sys\nsys.path.insert(0, {str(source_root)!r})\nfrom hermes_cli.main import main\nmain()\n"
+    script_body = f"import sys\nsys.path.insert(0, {str(source_root)!r})\nfrom aither_cli.main import main\nmain()\n"
     b64 = base64.b64encode(script_body.encode("utf-8")).decode("ascii")
     decode_expr = f"base64.b64decode('{b64}')"
     inline_code = f"import base64;exec({decode_expr})"
@@ -718,7 +718,7 @@ def test_unpushed_local_tag_only_commit_blocks_deletion(
 def test_migration_only_uninstall_flags_rejected_without_migrate_mode(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from hermes_cli.main import main as hermes_main
+    from aither_cli.main import main as hermes_main
 
     _, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     source_root = hermes_home / "hermes-agent"
@@ -736,7 +736,7 @@ def test_migration_only_uninstall_flags_rejected_without_migrate_mode(
 def test_macos_unidentified_hermes_app_is_never_deleted(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import hermes_cli.bundle_migration.launchers as launchers_mod
+    import aither_cli.bundle_migration.launchers as launchers_mod
 
     fake_home, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     source_root = hermes_home / "hermes-agent"
@@ -764,8 +764,8 @@ def test_macos_unidentified_hermes_app_is_never_deleted(
 def test_windows_switch_only_preserves_retained_runtime_path_entries(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hermes_cli.bundle_migration.cleanup import _clean_windows_source_env, _windows_removed_path_dirs
-    from hermes_cli import uninstall as uninstall_mod
+    from aither_cli.bundle_migration.cleanup import _clean_windows_source_env, _windows_removed_path_dirs
+    from aither_cli import uninstall as uninstall_mod
 
     _, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     source_root = hermes_home / "hermes-agent"
@@ -817,7 +817,7 @@ def test_windows_switch_only_preserves_retained_runtime_path_entries(
 def test_junction_at_managed_path_blocks_checkout_deletion(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import hermes_cli.bundle_migration.git_safety as git_safety_mod
+    import aither_cli.bundle_migration.git_safety as git_safety_mod
 
     _, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     source_root = hermes_home / "hermes-agent"
@@ -834,7 +834,7 @@ def test_junction_at_managed_path_blocks_checkout_deletion(
 def test_empty_migrate_from_source_and_zero_commit_date_are_rejected(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from hermes_cli.main import main as hermes_main
+    from aither_cli.main import main as hermes_main
 
     _, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     source_root = hermes_home / "hermes-agent"
@@ -863,7 +863,7 @@ def test_module_cli_rejects_empty_source_root_without_deleting_default_checkout(
 ) -> None:
     import io
     from contextlib import redirect_stdout
-    from hermes_cli.bundle_migration.__main__ import main as module_main
+    from aither_cli.bundle_migration.__main__ import main as module_main
 
     _, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     source_root = hermes_home / "hermes-agent"

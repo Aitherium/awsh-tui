@@ -11,9 +11,9 @@ from concurrent.futures import Future
 import pytest
 
 from agent.secret_scope import reset_secret_scope, set_secret_scope
-from hermes_cli import github_pr_preview as g
-from hermes_cli import web_server
-from hermes_cli.web_routers import git as git_router
+from aither_cli import github_pr_preview as g
+from aither_cli import web_server
+from aither_cli.web_routers import git as git_router
 from hermes_platform.resolver import Candidate, Resolution
 
 _REAL_GH_PATH = g._gh_path

@@ -17,7 +17,7 @@ from cron import jobs
 from cron.execution_identity import enter_cron_execution, exit_cron_execution
 from cron.plugin_api import AmbiguousJobReference, delivery_platforms, ensure_named_job
 from cron.scheduler import CronSchedulerRegistrationError
-from hermes_cli.plugin_validate import validate_plugin_dir
+from aither_cli.plugin_validate import validate_plugin_dir
 from hermes_constants import get_hermes_home
 
 TELEGRAM_CHAT = "-100111222"
@@ -405,8 +405,8 @@ def register(ctx):
 
 @pytest.mark.platforms("any")  # the host is a child process
 def test_a_hook_in_a_plugin_host_reads_firing_delivery_platforms_through_ctx(tmp_path, monkeypatch):
-    from hermes_cli.plugins import PluginManager
-    from tests.hermes_cli.plugin_host_support import _home_with_plugins
+    from aither_cli.plugins import PluginManager
+    from tests.aither_cli.plugin_host_support import _home_with_plugins
 
     _home_with_plugins(tmp_path / "plugins", monkeypatch, {"hostedcron": HOSTED_HOOK_PLUGIN}, isolation="host")
     job = jobs.create_job(
@@ -491,7 +491,7 @@ def test_plugin_importing_the_module_gets_no_private_import_warning(tmp_path):
 
 
 def test_ctx_cron_delivery_platforms_in_process(home_channels):
-    from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
+    from aither_cli.plugins import PluginContext, PluginManager, PluginManifest
 
     ctx = PluginContext(PluginManifest(name="demo"), PluginManager())
     job = jobs.create_job(prompt="p", schedule="every 1h", name="run", deliver="telegram")

@@ -16,8 +16,8 @@ import threading
 
 import pytest
 
-from hermes_cli import process_identity, update_cmd_fleet, update_receipt as ur
-from hermes_cli import web_server_gateway
+from aither_cli import process_identity, update_cmd_fleet, update_receipt as ur
+from aither_cli import web_server_gateway
 from pm import receipt as pm_receipt
 from tests.waiting import wait_until
 
@@ -144,7 +144,7 @@ def test_dashboard_still_shows_real_last_update_after_pm_sync(isolated_home, mon
         from starlette.testclient import TestClient
     except ImportError:
         pytest.skip("fastapi/starlette not installed")
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
     client = TestClient(app)
     client.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN

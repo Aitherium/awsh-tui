@@ -52,7 +52,7 @@ def flavored_assets(icons: Path, assets: Path):
 
 
 def release_version(_repo: Path, tag: str) -> str:
-    from hermes_cli.update_channel import release_version as version_for
+    from aither_cli.update_channel import release_version as version_for
 
     version = version_for(tag)
     if version is None:

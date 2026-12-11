@@ -27,8 +27,8 @@ def _branches(repo):
 
 @pytest.mark.parametrize('case', ['clean', 'clean_with_history', 'dirty', 'pending_turn'])
 def test_tui_worktree_quit_removes_only_a_clean_idle_tree(tmp_path, monkeypatch, case):
-    from hermes_cli import main_tui_launch, session_worktree
-    from hermes_cli.worktree_ops import _setup_worktree
+    from aither_cli import main_tui_launch, session_worktree
+    from aither_cli.worktree_ops import _setup_worktree
     from hermes_constants import get_hermes_home
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session
@@ -81,8 +81,8 @@ def test_tui_worktree_quit_removes_only_a_clean_idle_tree(tmp_path, monkeypatch,
 
 def _quit_with(tmp_path, monkeypatch, prepare):
     """Run ``hermes --tui -w`` whose Ink session ``prepare(store, cwd)`` shapes, then quit; the tree."""
-    from hermes_cli import main_tui_launch, session_worktree
-    from hermes_cli.worktree_ops import _setup_worktree
+    from aither_cli import main_tui_launch, session_worktree
+    from aither_cli.worktree_ops import _setup_worktree
     from hermes_constants import get_hermes_home
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session
@@ -113,13 +113,13 @@ def _scheduled(kind, status='active'):
     """The gateway's own per-session automation row, as /loop, /heartbeat and /goal store it."""
     import time
     if kind == 'loop':
-        from hermes_cli.loops import LoopState
+        from aither_cli.loops import LoopState
         return LoopState(prompt='run the tests', interval_seconds=600, next_due_at=time.time() + 600,
                          status=status, route={'platform': 'local', 'chat_id': 'tui-wt'}).to_json()
     if kind == 'heartbeat':
-        from hermes_cli.heartbeat import HeartbeatState
+        from aither_cli.heartbeat import HeartbeatState
         return HeartbeatState(prompt='check in', interval_seconds=600, status=status).to_json()
-    from hermes_cli.goals import GoalState
+    from aither_cli.goals import GoalState
     return GoalState(goal='ship it', status=status).to_json()
 
 

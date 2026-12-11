@@ -16,7 +16,7 @@ import hermes_yaml as yaml
 
 from agent import side_question_lease
 from agent.side_question_lease import issue_side_question_token
-from hermes_cli.plugin_command_dispatch import invoke_plugin_command
+from aither_cli.plugin_command_dispatch import invoke_plugin_command
 from tests.agent import test_plugin_session_fork as _base
 from tests.agent.test_plugin_session_fork import PLUGIN, _agent, _ctx, _settled, _tool
 
@@ -145,7 +145,7 @@ def test_a_fork_queued_before_its_plugin_unloads_starts_without_the_core_tool_gr
     """The fork's dispatch guard is bound to the plugin load that asked: once it is unloaded the
     operator's ``fork_tools`` grant (still in config.yaml) no longer reaches the queued fork."""
     from agent import review_idle_queue
-    from hermes_cli.plugins import get_pre_tool_call_directive
+    from aither_cli.plugins import get_pre_tool_call_directive
 
     queued: list = []
     monkeypatch.setattr(review_idle_queue, "review_targets_managed_local", lambda agent, cfg: True)

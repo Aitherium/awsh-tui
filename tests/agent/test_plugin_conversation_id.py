@@ -39,7 +39,7 @@ _GETS_CONVERSATION_ID = {"handler", "pre_tool_call", "post_tool_call"}  # the na
 
 @pytest.fixture
 def probe(tmp_path, monkeypatch):
-    from hermes_cli import plugins
+    from aither_cli import plugins
     from tools.registry import registry
 
     home = tmp_path / "home"

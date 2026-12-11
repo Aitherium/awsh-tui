@@ -359,15 +359,15 @@ def test_side_call_fires_no_post_llm_call(provider, issued):
     parent = _make_parent()
     _run_parent_turn(parent, provider, tool_round=False)
     fired: list = []
-    real_invoke = __import__("hermes_cli.plugins", fromlist=["invoke_hook"]).invoke_hook
+    real_invoke = __import__("aither_cli.plugins", fromlist=["invoke_hook"]).invoke_hook
 
     def _spy(name, **kwargs):
         fired.append(name)
         return real_invoke(name, **kwargs)
 
     provider.replies.append(_response("Ask: why 42?", usage=_usage()))
-    with patch("hermes_cli.plugins.invoke_hook", side_effect=_spy), \
-            patch("hermes_cli.lifecycle.invoke_hook", side_effect=_spy, create=True):
+    with patch("aither_cli.plugins.invoke_hook", side_effect=_spy), \
+            patch("aither_cli.lifecycle.invoke_hook", side_effect=_spy, create=True):
         assert redeem_side_question(issued[-1], SIDE_PROMPT, plugin_id="next-prompt") == "Ask: why 42?"
     assert "post_llm_call" not in fired and "transform_llm_output" not in fired
 
@@ -492,7 +492,7 @@ def test_timeout_counts_the_fork_build(provider, issued, monkeypatch):
 @pytest.mark.parametrize('fails', [False, True], ids=['success', 'error'])
 def test_text_only_fork_origin_is_bound_for_auxiliary_hooks(provider, issued, monkeypatch, fails):
     from agent import auxiliary_hooks
-    from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
+    from aither_cli.plugins import PluginContext, PluginManager, PluginManifest
 
     ctx = PluginContext(PluginManifest(name='next-prompt'), PluginManager())
     monkeypatch.setattr(ctx, '_granted_in_own_home', lambda capability: capability == 'llm.side_question')

@@ -5,8 +5,8 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-from hermes_cli import gateway_side
-from hermes_cli.gateway_connection import GatewayConnection
+from aither_cli import gateway_side
+from aither_cli.gateway_connection import GatewayConnection
 
 SID = "local-side"
 

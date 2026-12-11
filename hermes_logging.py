@@ -341,9 +341,9 @@ COMPONENT_PREFIXES = {
     # ``bots``: Bot Mode delivery and the Bot Desktop left ``tools/`` and stay under this component.
     # ``terminal_backends``: the terminal backends left ``tools/environments/`` and stay under this component.
     "tools": ("tools", "browser", "speech", "utils.url_safety", "approval", "bots", "terminal_backends"),
-    "cli": ("hermes_cli", "cli"),
+    "cli": ("aither_cli", "cli"),
     "cron": ("cron",),
-    "gui": ("hermes_cli.web_server", "hermes_cli.pty_bridge", "hermes_cli.desktop", "tui_gateway", "uvicorn"),
+    "gui": ("aither_cli.web_server", "aither_cli.pty_bridge", "aither_cli.desktop", "tui_gateway", "uvicorn"),
 }
 
 
@@ -499,7 +499,7 @@ class _ManagedRotatingFileHandler(RotatingFileHandler):
     """
 
     def __init__(self, *args, **kwargs):
-        from hermes_cli.config import is_managed
+        from aither_cli.config import is_managed
         self._managed = is_managed()
         self._unavailable_reported = False
         # Set by _ProfileRoutingFileHandler: a vanished logs/ dir means the profile was deleted,
@@ -1058,13 +1058,13 @@ def _read_logging_config():
     """Best-effort read of ``logging.*`` from config.yaml."""
     try:
         # Prefer the shared effective-config cache (managed overlay included, so an administrator
-        # can pin logging.*) so this reuses hermes_cli.main's early parse (one config.yaml parse
+        # can pin logging.*) so this reuses aither_cli.main's early parse (one config.yaml parse
         # per process); fall back to a direct parse for bare hermes_logging consumers.
         try:
-            from hermes_cli.config_effective import load_user_config_effective
+            from aither_cli.config_effective import load_user_config_effective
             cfg = load_user_config_effective(get_config_path())
         except Exception:
-            from hermes_cli.config_backend import config_exists, read_config_doc
+            from aither_cli.config_backend import config_exists, read_config_doc
             config_path = get_config_path()
             cfg = (read_config_doc(config_path) or {}) if config_exists(config_path) else {}
         if not cfg:

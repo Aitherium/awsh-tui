@@ -178,12 +178,12 @@ def needs_chromium_sandbox_bypass() -> bool:
 
 
 def _chromium_missing_hint() -> str:
-    from hermes_cli.browser_runtime import chromium_missing_hint
+    from aither_cli.browser_runtime import chromium_missing_hint
     return chromium_missing_hint()
 
 
 def _resolve_executable() -> Optional[str]:
-    from hermes_cli.browser_runtime import chromium_executable
+    from aither_cli.browser_runtime import chromium_executable
     exe = chromium_executable()
     if not exe:
         return None
@@ -206,7 +206,7 @@ def _maybe_autoinstall_chromium() -> bool:
     if _autoinstall_attempted:
         return False
     _autoinstall_attempted = True
-    from hermes_cli.browser_runtime import chromium_executable
+    from aither_cli.browser_runtime import chromium_executable
     from hermes_constants import is_termux
     if running_in_docker() or is_termux() or _explicit_executable_configured(chromium_executable):
         return False
@@ -311,7 +311,7 @@ def _merge_disable_features(argv: list[str]) -> list[str]:
 
 def _spawn_kwargs() -> dict[str, Any]:
     if os.name == "nt":
-        from hermes_cli._subprocess_compat import windows_hide_flags
+        from aither_cli._subprocess_compat import windows_hide_flags
         return {"creationflags": windows_hide_flags() | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)}
     # detached-spawn: ok — a shared-profile Chromium outlives its launcher for its other holders (browser_launcher_holders); a crashed owner's throwaway one is reaped from its launch record by the next Hermes
     return {"start_new_session": True}
@@ -641,7 +641,7 @@ def launch_chromium(key: str, *, executable: Optional[str] = None, user_data_dir
     message it returns is the launch's error, as is. ``verify`` (a persistent dir only) checks a fresh launch
     in that same step, before another process can attach; a message it returns stops that browser and is the
     launch's error."""
-    from hermes_cli.profiles_run_elsewhere import run_elsewhere_refusal
+    from aither_cli.profiles_run_elsewhere import run_elsewhere_refusal
     from hermes_constants import hermes_home_key
     if (refused := run_elsewhere_refusal()) is not None:  # that backend writes browser.executable_path
         return None, refused

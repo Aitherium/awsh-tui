@@ -70,7 +70,7 @@ def _kill_dispatcher_after(board: Board, kind: str | None) -> None:
     """Launch one real dispatch tick and SIGKILL it once a new ``kind`` event lands (None: at once)."""
     before = _event_count(board, kind) if kind else 0
     proc = subprocess.Popen(
-        [PY, "-m", "hermes_cli.main", "kanban", "dispatch", "--json"], cwd=str(board.root),
+        [PY, "-m", "aither_cli.main", "kanban", "dispatch", "--json"], cwd=str(board.root),
         env=board.env(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     try:
@@ -201,7 +201,7 @@ def test_unrecorded_spawn_survives_ttl_expiry_without_duplicate_execution(tmp_pa
         try:
             tid = board.create("unrecorded spawn card")
             spawn_without_pid_record = (
-                "from hermes_cli import kanban_db as kb, kanban_db_connect as kbc, "
+                "from aither_cli import kanban_db as kb, kanban_db_connect as kbc, "
                 "kanban_db_dispatch as kbd, kanban_db_workspace as kbw\n"
                 "with kbc.connect_closing() as conn:\n"
                 f"    claimed = kb.claim_task(conn, {tid!r}, ttl_seconds={ttl})\n"

@@ -4,10 +4,10 @@ from __future__ import annotations
 import pytest
 
 import hermes_yaml
-from hermes_cli import post_update
-from hermes_cli.config_defaults import DEFAULT_CONFIG
-from hermes_cli.config_version_stamp import check_config_version
-from hermes_cli.plugins_admission import AdmissionRefused, admit_plugin_set_change
+from aither_cli import post_update
+from aither_cli.config_defaults import DEFAULT_CONFIG
+from aither_cli.config_version_stamp import check_config_version
+from aither_cli.plugins_admission import AdmissionRefused, admit_plugin_set_change
 from pm.plugin_inputs import Selection
 from tests.pm.test_worker import _current_environment
 
@@ -19,7 +19,7 @@ def _latest_version() -> int:
 
 
 def test_worker_selection_creating_config_stamps_current_version(request, tmp_path, monkeypatch):
-    from hermes_cli.left_core_migration import claim_kept_notices
+    from aither_cli.left_core_migration import claim_kept_notices
 
     client = request.getfixturevalue("client")
     home = tmp_path / "home"
@@ -85,8 +85,8 @@ def test_admit_plugin_set_change_refusal_leaves_no_config_or_notices(request, tm
 def test_admit_plugin_set_change_omitting_expected_config_races_cleanly_on_peer_create(
     request, tmp_path, monkeypatch,
 ):
-    from hermes_cli import config_version_stamp
-    from hermes_cli.plugins_admission import SelectionRaced
+    from aither_cli import config_version_stamp
+    from aither_cli.plugins_admission import SelectionRaced
 
     client = request.getfixturevalue("client")
     home = tmp_path / "home"
@@ -139,7 +139,7 @@ def test_admit_plugin_set_change_preserves_existing_config_version(
 
 
 def test_concurrent_config_creation_during_publication_preserves_peer_file(tmp_path, monkeypatch):
-    from hermes_cli.runtime_state import finish_publication, runtime_lock
+    from aither_cli.runtime_state import finish_publication, runtime_lock
     from pm import paths
     from pm.publication import PluginSelection, SelectionChanged
 
@@ -173,7 +173,7 @@ def test_concurrent_config_creation_during_publication_preserves_peer_file(tmp_p
 
 
 def test_publish_does_not_overwrite_peer_created_after_journal_write(tmp_path, monkeypatch):
-    from hermes_cli.runtime_state import runtime_lock
+    from aither_cli.runtime_state import runtime_lock
     from pm import paths, publication
     from pm.environments import install_state_dir
     from pm.publication import PluginSelection, SelectionChanged
@@ -210,7 +210,7 @@ def test_publish_does_not_overwrite_peer_created_after_journal_write(tmp_path, m
 
 
 def test_plugin_selection_without_created_config_refuses_fresh_creation(tmp_path, monkeypatch):
-    from hermes_cli.runtime_state import runtime_lock
+    from aither_cli.runtime_state import runtime_lock
     from pm import paths
     from pm.publication import PluginSelection, SelectionChanged
 
@@ -230,7 +230,7 @@ def test_plugin_selection_without_created_config_refuses_fresh_creation(tmp_path
 
 @pytest.mark.platforms("posix")
 def test_publish_refuses_dangling_symlink_without_writing_journal_or_target(tmp_path, monkeypatch):
-    from hermes_cli.runtime_state import runtime_lock
+    from aither_cli.runtime_state import runtime_lock
     from pm import paths
     from pm.environments import install_state_dir
     from pm.publication import PluginSelection

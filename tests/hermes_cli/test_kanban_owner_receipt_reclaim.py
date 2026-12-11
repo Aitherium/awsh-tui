@@ -28,16 +28,16 @@ from pathlib import Path
 import psutil
 import pytest
 
-from hermes_cli import kanban_db as kb
-from hermes_cli import kanban_db_connect as kbc
-from hermes_cli import kanban_db_dispatch as kbd
-from hermes_cli import kanban_diagnostics as kd
-from hermes_cli import kanban_owner_recovery
-from hermes_cli.process_identity import worker_birth
+from aither_cli import kanban_db as kb
+from aither_cli import kanban_db_connect as kbc
+from aither_cli import kanban_db_dispatch as kbd
+from aither_cli import kanban_diagnostics as kd
+from aither_cli import kanban_owner_recovery
+from aither_cli.process_identity import worker_birth
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_holder import raw_holder
 from tests.fixtures.storage_seed import seed_admission, seed_session
-from hermes_cli.kanban_owner_recovery import (
+from aither_cli.kanban_owner_recovery import (
     bound_interpreter_gone,
     owner_attempt_provably_over,
     owner_reclaim_blocked,

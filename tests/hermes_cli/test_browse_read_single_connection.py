@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
-from hermes_cli.web_server_sessions import _open_session_db_at_path
+from aither_cli.web_server_sessions import _open_session_db_at_path
 from persistence.conversation.messages import TranscriptRead
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_holder import omit_session_list_revision
@@ -29,7 +29,7 @@ def _seeded(home: Path) -> Path:
 
 
 def _count_opens(monkeypatch, db_path: Path) -> list:
-    import hermes_cli.sqlite_safe_read as ssr
+    import aither_cli.sqlite_safe_read as ssr
 
     original, target, opens = ssr.connect_tracked, db_path.resolve(), []
 
@@ -98,7 +98,7 @@ def test_browse_leaves_the_process_init_error_alone(tmp_path, make, status, requ
 
 
 def test_store_still_behind_after_the_catch_up_is_refused_by_name(tmp_path, monkeypatch):
-    from hermes_cli.web_server_sessions import _SCHEMA_UNAVAILABLE
+    from aither_cli.web_server_sessions import _SCHEMA_UNAVAILABLE
 
     home = tmp_path / "profiles" / "scribe"
     home.mkdir(parents=True)
@@ -116,7 +116,7 @@ def test_desktop_session_reads_open_the_store_once(route, monkeypatch, _isolate_
         from starlette.testclient import TestClient
     except ImportError:
         pytest.skip("fastapi/starlette not installed")
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
     from hermes_constants import get_hermes_home
 
     path = _seeded(get_hermes_home())

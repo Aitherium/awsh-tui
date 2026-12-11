@@ -6,7 +6,7 @@ import logging
 import os
 from contextlib import suppress
 
-from hermes_cli.gateway_client import GatewayClientError
+from aither_cli.gateway_client import GatewayClientError
 
 logger = logging.getLogger(__name__)
 

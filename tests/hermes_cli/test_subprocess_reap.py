@@ -12,7 +12,7 @@ import sys
 import psutil
 import pytest
 
-from hermes_cli._subprocess_compat import reap_in_background
+from aither_cli._subprocess_compat import reap_in_background
 from tests.waiting import wait_until
 
 pytestmark = pytest.mark.platforms("posix")  # zombies are a POSIX process state

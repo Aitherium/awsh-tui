@@ -7,8 +7,8 @@ import shutil
 import pytest
 import hermes_yaml as yaml
 
-import hermes_cli.config as config_mod
-from hermes_cli.config import DEFAULT_CONFIG, load_config, migrate_config, read_raw_config, save_config
+import aither_cli.config as config_mod
+from aither_cli.config import DEFAULT_CONFIG, load_config, migrate_config, read_raw_config, save_config
 
 _CONFIG = """# hand-tuned
 model:
@@ -89,7 +89,7 @@ def _tui_config_set():
 
 def _dashboard_put():
     from starlette.testclient import TestClient
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
     client = TestClient(app, raise_server_exceptions=False)
     r = client.put("/api/config", json={"config": {"display": {"skin": "ares"}}},
                    headers={_SESSION_HEADER_NAME: _SESSION_TOKEN})
@@ -136,8 +136,8 @@ def test_transient_read_error_is_not_recorded_as_a_corrupt_config(read, home, mo
     """One EMFILE on an intact file must not leave the process treating config.yaml as corrupt: the
     provider auto-resolution refusal (`corrupt_config`) keyed on the file signature would otherwise
     fire until the file is next edited, and the good file would be copied away as `.corrupt`."""
-    from hermes_cli.auth import _refuse_env_adoption_if_config_corrupt
-    from hermes_cli.config_read_errors import _CONFIG_PARSE_WARNED, get_active_config_parse_failure
+    from aither_cli.auth import _refuse_env_adoption_if_config_corrupt
+    from aither_cli.config_read_errors import _CONFIG_PARSE_WARNED, get_active_config_parse_failure
     path = home / "config.yaml"
     _fresh_process(home, _CONFIG)
     _CONFIG_PARSE_WARNED.clear()
@@ -159,8 +159,8 @@ def test_unreadable_config_serves_one_cached_fallback_until_it_reads(home, monke
     once, not per call: ~250x slower loads before), and the first load once the file opens again
     reads the real file even though its signature never changed."""
     import builtins
-    from hermes_cli import config_backend, config_backups
-    from hermes_cli.config_read_errors import FailedConfigRead
+    from aither_cli import config_backend, config_backups
+    from aither_cli.config_read_errors import FailedConfigRead
     path = home / "config.yaml"
     _fresh_process(home, _CONFIG)
     load_config()  # leaves the `good` backup a fresh process falls back to
@@ -195,7 +195,7 @@ def test_save_refusal_for_bad_yaml_asks_for_an_edit_not_a_retry(home):
 
 @pytest.mark.parametrize("operation", ["save", "partial_save", "migrate"])
 def test_authored_nulls_survive_config_writes(tmp_path, monkeypatch, operation):
-    from hermes_cli.resource_limits import configured_nofile_soft_limit
+    from aither_cli.resource_limits import configured_nofile_soft_limit
     from agent.agent_runtime_helpers import prompt_caching_disabled_from_config
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
@@ -243,7 +243,7 @@ def _load_while_blank(path, reader):
 def test_blank_load_collapse_refused_in_store_basic_auth_and_retry_succeeds(tmp_path, monkeypatch):
     """Regression for #166276: a blank file at load_config() time must not replace a populated
     config.yaml with defaults + the caller's edit once the file is back at save_config() time."""
-    from hermes_cli import dashboard_password
+    from aither_cli import dashboard_password
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     path = tmp_path / "config.yaml"
@@ -273,7 +273,7 @@ def test_blank_load_collapse_refused_in_store_basic_auth_and_retry_succeeds(tmp_
 def test_blank_read_refuses_resetting_standard_sections_to_defaults(home, mode):
     """Even when every on-disk key is a DEFAULT_CONFIG section (no key-count drop), a save from
     a blank read must not reset user values such as approvals.deny back to schema defaults."""
-    from hermes_cli.config_backend import ConfigWriteError
+    from aither_cli.config_backend import ConfigWriteError
 
     path = home / "config.yaml"
     _fresh_process(home, _CONFIG)
@@ -321,8 +321,8 @@ def test_empty_read_guard_allows_first_run_multi_save_and_intentional_shrinks(tm
 
 
 def test_mirror_voice_and_inherit_model_keep_empty_read_guard(tmp_path, monkeypatch):
-    from hermes_cli import profile_provision
-    from hermes_cli.config_backend import ConfigWriteError
+    from aither_cli import profile_provision
+    from aither_cli.config_backend import ConfigWriteError
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("voice:\n  enabled: true\n", encoding="utf-8")
@@ -354,7 +354,7 @@ def test_mirror_voice_and_inherit_model_keep_empty_read_guard(tmp_path, monkeypa
 @pytest.mark.parametrize("restore_point", ["save_guard", "roundtrip_load"])
 def test_blank_read_refuses_late_return_before_writer_merge(home, monkeypatch, restore_point):
     import utils.files as files_mod
-    from hermes_cli.config_backend import ConfigWriteError
+    from aither_cli.config_backend import ConfigWriteError
 
     path, original = home / "config.yaml", "display:\n  skin: ares\n"
     _fresh_process(home, "")

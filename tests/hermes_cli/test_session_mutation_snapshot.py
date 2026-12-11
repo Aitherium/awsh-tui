@@ -6,7 +6,7 @@ import pytest
 from fastapi import FastAPI
 
 from gateway.session_authority import SessionAuthority
-from hermes_cli.web_routers.sessions import manage_router
+from aither_cli.web_routers.sessions import manage_router
 from tests.fixtures.storage_holder import raw_holder
 from tests.fixtures.storage_seed import seed_session
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
@@ -14,7 +14,7 @@ from tests.gateway.fixtures.storage_handles import close_storage_handles, storag
 
 @pytest.mark.asyncio
 async def test_snapshot_reports_real_counters_and_absent_import_anchor(tmp_path, monkeypatch):
-    from hermes_cli import web_server
+    from aither_cli import web_server
     monkeypatch.setattr(web_server, '_SESSION_TOKEN', 'snapshot-token')
     monkeypatch.setenv('HERMES_HOME', str(tmp_path))
     app = FastAPI()

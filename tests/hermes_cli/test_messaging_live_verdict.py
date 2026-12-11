@@ -4,7 +4,7 @@ Enabling a platform before its credentials are saved makes the running gateway t
 restart would fail the same way, yet the save answered ``applied: false`` and both UIs put up a sticky
 "Restart the messaging gateway" banner. The gateway's own "configured" verdict decides instead.
 """
-from hermes_cli.web_routers import messaging
+from aither_cli.web_routers import messaging
 
 
 def _verdict(tmp_path, monkeypatch, dotenv):
@@ -16,7 +16,7 @@ def _verdict(tmp_path, monkeypatch, dotenv):
     monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
     answer = {"applied": True, "changed": True, "started": ["telegram"], "restarted": [], "stopped": [],
               "platforms": {"telegram": "unavailable"}, "reasons": {}}
-    monkeypatch.setattr("hermes_cli.gateway_platform_live.reconcile_running_gateway_platforms",
+    monkeypatch.setattr("aither_cli.gateway_platform_live.reconcile_running_gateway_platforms",
                         lambda name, home: answer)
     return messaging._apply_platform_live(None, "telegram")
 

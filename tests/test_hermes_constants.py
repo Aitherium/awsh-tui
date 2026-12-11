@@ -106,7 +106,7 @@ class TestGetDefaultHermesRoot:
     def test_dotdot_home_keeps_a_symlinked_profiles_dir_under_its_root(self, tmp_path, monkeypatch):
         """Only a ".." right after a symlink climbs the link's target: with <root>/profiles linked to
         another disk, both ".." spellings still name <root>, for the root, -p default and the guard."""
-        from hermes_cli import profiles
+        from aither_cli import profiles
 
         custom_root = tmp_path / "deployment"
         (custom_root / "tmp").mkdir(parents=True)
@@ -129,7 +129,7 @@ class TestGetDefaultHermesRoot:
                     os.mkdir(mkdir_spelling)
 
     def test_dotdot_profile_is_named_for_its_real_leaf(self, tmp_path, monkeypatch):
-        from hermes_cli import profiles
+        from aither_cli import profiles
 
         custom_root = tmp_path / "deployment"
         for name in ("x", "w"):

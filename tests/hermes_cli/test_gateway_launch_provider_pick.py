@@ -5,9 +5,9 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-from hermes_cli.gateway_connection import GatewayConnection
-from hermes_cli.gateway_session_store import GatewaySessionStore
-from tests.hermes_cli.test_gateway_session_store import FakeClient, _frozen_launch
+from aither_cli.gateway_connection import GatewayConnection
+from aither_cli.gateway_session_store import GatewaySessionStore
+from tests.aither_cli.test_gateway_session_store import FakeClient, _frozen_launch
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def test_explicit_provider_without_model_survives_launch_policy(store):
     """`--provider <entry>` without `-m` reaches session.create as a provider-only pick: the owner fills the
     entry's default model, so the CLI's resolved default is never sent as a typed `-m` (which the owner would
     decode as a same-named alias, onto that alias's endpoint)."""
-    from hermes_cli.cli_init_mixin import CLIInitMixin
+    from aither_cli.cli_init_mixin import CLIInitMixin
 
     db, client = store
     host = types.SimpleNamespace(
@@ -51,7 +51,7 @@ def test_explicit_provider_without_model_survives_launch_policy(store):
 def test_config_default_alias_provider_is_not_a_launch_pick(store):
     """No `--provider` and no `-m`: a provider the CLI derived from its own config default (an alias) is not
     launch policy, so a (remote) gateway runs its own profile default route."""
-    from hermes_cli.cli_init_mixin import CLIInitMixin
+    from aither_cli.cli_init_mixin import CLIInitMixin
 
     db, client = store
     host = types.SimpleNamespace(session_id="local-old", _resumed=False, enabled_toolsets=["file"],
@@ -68,8 +68,8 @@ def test_url_bearing_default_alias_sends_its_model_with_its_endpoint(store, monk
     model and provider go with them (the owner never decodes a model beside an explicit endpoint)."""
     import json
     import cli
-    from hermes_cli import model_switch
-    from hermes_cli.cli_init_mixin import CLIInitMixin
+    from aither_cli import model_switch
+    from aither_cli.cli_init_mixin import CLIInitMixin
     from hermes_constants import get_hermes_home
 
     cfg = {"model": {"provider": "custom", "default": "localqwen", "base_url": "http://profile.invalid/v1",
@@ -91,7 +91,7 @@ def test_url_bearing_default_alias_sends_its_model_with_its_endpoint(store, monk
 def test_provider_only_resume_keeps_the_frozen_route(store):
     """`-r <id> --provider <the session's entry>` without `-m` resumes on the session's frozen model: the
     provider-only pick (and the model it resolves to) is for a NEW session, never a refused `-m` change."""
-    from hermes_cli.cli_init_mixin import CLIInitMixin
+    from aither_cli.cli_init_mixin import CLIInitMixin
 
     db, client = store
     _frozen_launch(client, {"model": "other-b", "provider": "custom:opencode-go"})

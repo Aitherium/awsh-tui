@@ -20,12 +20,12 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.local_runtime.hardware as hw
-from hermes_cli.local_runtime import binaries, presets
-from hermes_cli.local_runtime.binaries import Engine
-from hermes_cli.local_runtime.catalog import AssetFile, QuantVariant
-from hermes_cli.local_runtime.estimator import HardwareBudget, as_loaded, profile_from_gguf
-from hermes_cli.local_runtime.gguf import read_gguf_header
+import aither_cli.local_runtime.hardware as hw
+from aither_cli.local_runtime import binaries, presets
+from aither_cli.local_runtime.binaries import Engine
+from aither_cli.local_runtime.catalog import AssetFile, QuantVariant
+from aither_cli.local_runtime.estimator import HardwareBudget, as_loaded, profile_from_gguf
+from aither_cli.local_runtime.gguf import read_gguf_header
 from hermes_platform.host import gpu_adapters
 
 GIB = 1 << 30

@@ -15,8 +15,8 @@ def homes(tmp_path, monkeypatch):
     managed.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
-    import hermes_cli.config as cfg
-    from hermes_cli import managed_scope
+    import aither_cli.config as cfg
+    from aither_cli import managed_scope
 
     cfg._LOAD_CONFIG_CACHE.clear()
     cfg._RAW_CONFIG_CACHE.clear()
@@ -36,7 +36,7 @@ def test_cli_config_honors_managed_skin(homes):
     home, managed = homes
     (home / "config.yaml").write_text("display:\n  skin: user_skin\n", encoding="utf-8")
     (managed / "config.yaml").write_text("display:\n  skin: charizard\n", encoding="utf-8")
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
 
     managed_scope.invalidate_managed_cache()
     cfg = _load_cli_config(home)
@@ -50,7 +50,7 @@ def test_cli_config_managed_leaf_preserves_user_siblings(homes):
         "display:\n  skin: user_skin\n  show_reasoning: true\n", encoding="utf-8"
     )
     (managed / "config.yaml").write_text("display:\n  skin: charizard\n", encoding="utf-8")
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
 
     managed_scope.invalidate_managed_cache()
     cfg = _load_cli_config(home)
@@ -67,9 +67,9 @@ def test_a_managed_model_leaf_keeps_the_users_bare_model_name(homes):
     home, managed = homes
     (home / "config.yaml").write_text("model: my-model\n", encoding="utf-8")
     (managed / "config.yaml").write_text("model:\n  provider: openrouter\n", encoding="utf-8")
-    from hermes_cli import managed_scope
-    from hermes_cli.config import load_config
-    from hermes_cli.config_effective import load_user_config_effective
+    from aither_cli import managed_scope
+    from aither_cli.config import load_config
+    from aither_cli.config_effective import load_user_config_effective
 
     managed_scope.invalidate_managed_cache()
     for model in (_load_cli_config(home)["model"], load_config()["model"], load_user_config_effective()["model"]):
@@ -90,7 +90,7 @@ def test_a_managed_falsy_value_beats_the_cli_default_and_the_user(
     home, managed = homes
     (home / "config.yaml").write_text(user_file.format(section=section, key=key, user_value=user_value), encoding="utf-8")
     (managed / "config.yaml").write_text(f"{section}:\n  {key}: {yaml_value}\n", encoding="utf-8")
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
 
     managed_scope.invalidate_managed_cache()
     assert _load_cli_config(home)[section][key] == value

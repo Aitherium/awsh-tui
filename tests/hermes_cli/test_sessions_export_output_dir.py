@@ -3,7 +3,7 @@
 import json
 import sys
 
-import hermes_cli.main as main_mod
+import aither_cli.main as main_mod
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_messages, seed_session
 

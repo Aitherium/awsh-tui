@@ -15,7 +15,7 @@ from contextlib import closing
 import pytest
 from fastapi import HTTPException
 
-from hermes_cli.web_server_sessions import _open_session_db_at_path
+from aither_cli.web_server_sessions import _open_session_db_at_path
 from persistence.conversation.sessions import SessionQuery, SessionWindow
 from persistence_assembly import open_persistence, open_store_admin, profile_scope
 from tests.fixtures.storage_holder import (
@@ -174,8 +174,8 @@ def test_messages_route_for_lagging_profile(monkeypatch, tmp_path):
         from starlette.testclient import TestClient
     except ImportError:
         pytest.skip("fastapi/starlette not installed")
-    from hermes_cli import profiles as profiles_mod
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli import profiles as profiles_mod
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
     home = _profile_home(tmp_path)
     _pre_merge_store(home / "state.db")
@@ -198,8 +198,8 @@ def own_store_client(monkeypatch, _isolate_hermes_home):
         from starlette.testclient import TestClient
     except ImportError:
         pytest.skip("fastapi/starlette not installed")
-    from hermes_cli.web_routers import profiles as profiles_routes
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aither_cli.web_routers import profiles as profiles_routes
+    from aither_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
     from hermes_constants import get_hermes_home
 
     monkeypatch.setattr(profiles_routes, "_SIDEBAR_CACHE_TTL_SECONDS", 0.0)
@@ -263,7 +263,7 @@ def test_session_list_reconciles_once_only_when_unowned(own_store_client, missin
 def test_startup_eager_reconcile_heals_only_an_unowned_stale_store(own_store_client):
     """After `hermes update` an old-schema store must not fail every poll (#79531/#80037); the
     dashboard is never a second writer while a gateway owns it (#107688)."""
-    from hermes_cli import web_server_lifecycle
+    from aither_cli import web_server_lifecycle
 
     _client, path = own_store_client
     _drop_session_column(path, "last_read_at")
@@ -357,7 +357,7 @@ _PROC_BROWSE = r'''
 import sys, time
 from pathlib import Path
 from fastapi import HTTPException
-from hermes_cli.web_server_sessions import _open_session_db_at_path
+from aither_cli.web_server_sessions import _open_session_db_at_path
 go = float(sys.argv[2])
 while time.time() < go:
     time.sleep(0.0005)
@@ -528,9 +528,9 @@ def test_gateway_boot_waits_while_the_holder_has_not_published_its_record(tmp_pa
 _SLOW_BROWSE = r'''
 import json, os, sqlite3, sys, time
 from pathlib import Path
-import hermes_cli.sqlite_safe_read as ssr
+import aither_cli.sqlite_safe_read as ssr
 from fastapi import HTTPException
-from hermes_cli.web_server_sessions import _open_session_db_at_path
+from aither_cli.web_server_sessions import _open_session_db_at_path
 
 phase = sys.argv[2]
 original = ssr.connect_tracked

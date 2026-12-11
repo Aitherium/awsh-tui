@@ -33,7 +33,7 @@ async def probe(peer):
     from gateway.session_authority import initialize_session_authority
     from gateway.session_contract import SessionRef
     from gateway.session_envelope import prepare_native, restore_native
-    from hermes_cli import web_server
+    from aither_cli import web_server
     from persistence.core.errors import AuthorityRefusal
     from tests.fixtures.storage_holder import raw_holder
     from tests.waiting import async_wait_until

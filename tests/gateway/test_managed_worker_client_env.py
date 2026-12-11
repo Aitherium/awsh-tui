@@ -118,7 +118,7 @@ def test_managed_workers_run_each_sessions_tools_under_its_client_toolchain(tmp_
     assert outputs['beta'].strip().endswith('/nvm/beta|beta'), outputs
     assert outputs['desktop'].strip().endswith('|daemon'), outputs  # no client_env: the gateway's own
     from dataclasses import asdict
-    from hermes_cli.session_export import to_legacy_export_dict
+    from aither_cli.session_export import to_legacy_export_dict
     from persistence.conversation.sessions import SessionOrder, SessionQuery, SessionWindow
     from persistence_assembly import open_persistence, profile_scope
     with open_persistence(profile_scope(home=home)) as db:

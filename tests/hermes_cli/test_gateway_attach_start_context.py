@@ -9,8 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.gateway_runtime import GatewayDiscovery, GatewayEndpoint
-from hermes_cli.gateway_runtime_cli import cmd_gateway_attach
+from aither_cli.gateway_runtime import GatewayDiscovery, GatewayEndpoint
+from aither_cli.gateway_runtime_cli import cmd_gateway_attach
 
 READY = GatewayDiscovery("ready", endpoint=GatewayEndpoint(
     profile_id="p", instance_id="owner", authority_epoch=1, runtime_protocol=1,
@@ -26,11 +26,11 @@ def _attach(monkeypatch, capsys, *flags, session=None, elevated=None, verdict=RE
         monkeypatch.setattr("hermes_platform.host.windows_session_id", lambda: session)
     if elevated is not None:
         monkeypatch.setattr("hermes_dir_acl.process_is_elevated", lambda: elevated)
-    monkeypatch.setattr("hermes_cli.gateway_runtime.ensure_gateway_runtime",
+    monkeypatch.setattr("aither_cli.gateway_runtime.ensure_gateway_runtime",
                         lambda home, **kw: ran.append("start") or verdict)
-    monkeypatch.setattr("hermes_cli.gateway_runtime.discover_gateway_endpoint",
+    monkeypatch.setattr("aither_cli.gateway_runtime.discover_gateway_endpoint",
                         lambda home, **kw: ran.append("discover") or verdict)
-    monkeypatch.setattr("hermes_cli.gateway_client._session_ticket", lambda home, endpoint: "one-ticket")
+    monkeypatch.setattr("aither_cli.gateway_client._session_ticket", lambda home, endpoint: "one-ticket")
     args = SimpleNamespace(start="--start" in flags, recover=False, timeout=timeout)
     with pytest.raises(SystemExit) as exit_:
         cmd_gateway_attach(args)

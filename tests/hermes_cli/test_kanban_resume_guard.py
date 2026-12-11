@@ -1,6 +1,6 @@
 """Kanban worker transcripts must not resume as ordinary write-capable sessions (#68779).
 
-Behaviour tests for the centralized guard (`hermes_cli/kanban_resume_guard.py`) and the two
+Behaviour tests for the centralized guard (`aither_cli/kanban_resume_guard.py`) and the two
 CLI resume surfaces it protects: startup `--resume` (`_preload_resumed_session`) and mid-chat
 `/resume`. The gateway surface is covered in `tests/tui_gateway/test_kanban_resume_guard.py`.
 """
@@ -18,7 +18,7 @@ def _db(tmp_path, *, source="cli", flip_source_to=None, parent=None, end_reason=
         session_id="sess-plain", with_message=True):
     """The classic CLI's session store, reading the store seeded at ``tmp_path`` (its gateway
     connection is a stand-in no test reaches); ``.persistence`` is the storage interface handle."""
-    from hermes_cli.gateway_session_store import GatewaySessionStore, SurfaceLabelReader
+    from aither_cli.gateway_session_store import GatewaySessionStore, SurfaceLabelReader
     store = storage_handle(tmp_path)
     seed_session(store, session_id, source, parent_session_id=parent)
     if flip_source_to:  # simulate a later surface flipping live ``source`` (created_source stays)
@@ -72,7 +72,7 @@ def test_branch_child_of_kanban_worker_is_not_owned(tmp_path):
 # ── the centralized guard ────────────────────────────────────────────
 
 def _refusal(db, sid):
-    from hermes_cli.kanban_resume_guard import kanban_resume_refusal
+    from aither_cli.kanban_resume_guard import kanban_resume_refusal
     return kanban_resume_refusal(db, sid)
 
 

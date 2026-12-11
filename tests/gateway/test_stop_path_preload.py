@@ -22,7 +22,7 @@ import asyncio, json, os, signal, sys, threading, time
 from pathlib import Path
 repo, stop = Path(sys.argv[1]), sys.argv[2]
 sys.path.insert(0, str(repo))
-import hermes_cli.env_loader as env_loader
+import aither_cli.env_loader as env_loader
 env_loader.load_hermes_dotenv = lambda **_kwargs: []
 from gateway import restart_when_idle, run_api, run_bootstrap, run_runtime
 from gateway.config import GatewayConfig

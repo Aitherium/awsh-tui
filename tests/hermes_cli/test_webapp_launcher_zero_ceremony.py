@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import webapp_launcher as launcher
+from aither_cli import webapp_launcher as launcher
 
 LINK = "http://127.0.0.1:9120/webapp/launch#ticket=" + "t" * 43
 SERVING = {"ok": True, "result": {"state": "serving", "url": "http://127.0.0.1:9120", "reason": None}}
@@ -231,7 +231,7 @@ def test_a_failed_restart_names_the_profile_whose_gateway_it_was(world, capsys):
 def test_a_bind_beyond_this_machine_keeps_the_sign_in_gate(world, capsys):
     """--host 0.0.0.0 is saved as asked, but the command never opens a sign-in-free link for it: the
     gateway's own gate refuses it without a sign-in provider, and the command says so."""
-    from hermes_cli.web_server_boundary import should_require_auth
+    from aither_cli.web_server_boundary import should_require_auth
     assert should_require_auth("0.0.0.0")
     world["config"].write_text("webapp:\n  enabled: true\n", encoding="utf-8")
     reason = "Dashboard sign-in is required on 0.0.0.0 but no sign-in provider is registered"
@@ -260,7 +260,7 @@ def test_an_invalid_host_or_port_is_refused_before_anything_changes(world, capsy
 
 def test_the_parser_takes_host_and_port():
     import argparse
-    from hermes_cli.subcommands.webapp import build_webapp_parser
+    from aither_cli.subcommands.webapp import build_webapp_parser
     parser = argparse.ArgumentParser()
     build_webapp_parser(parser.add_subparsers(), cmd_webapp=lambda args: None)
     args = parser.parse_args(["webapp", "--host", "::1", "--port", "9200"])
@@ -462,7 +462,7 @@ def test_a_write_that_fails_leaves_no_partial_settings(world, capsys):
 
 def _pin(world, tmp_path, pinned: str) -> None:
     """The administrator's managed scope pins *pinned* (a config.yaml text)."""
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
     managed = tmp_path / "managed"
     managed.mkdir()
     (managed / "config.yaml").write_text(pinned, encoding="utf-8")

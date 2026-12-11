@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.runtime_provider_missing_key import switch_probe_key
+from aither_cli.runtime_provider_missing_key import switch_probe_key
 
 A, B = "https://gateway-a.example/v1", "https://gateway-b.example/v1"
 
@@ -21,7 +21,7 @@ def test_switch_probe_key(new_key, new_url, expected):
 
 
 def test_gateway_preflight_probe_never_sends_the_old_key_to_the_new_host(monkeypatch):
-    from hermes_cli import context_switch_guard as guard
+    from aither_cli import context_switch_guard as guard
     seen = {}
 
     def _ctx(model, provider, *, base_url, api_key, **_kw):
@@ -47,7 +47,7 @@ def test_cli_switch_summary_probe_never_sends_the_old_key_to_the_new_host(monkey
         {"model": {"provider": "custom", "base_url": A, "default": "old-model", "api_key": "old-key"},
          "providers": {"myep": {"name": "myep", "base_url": "https://saved-a.example/v1", "key_env": "MYEP_KEY",
                                 "discover_models": False, "models": {"b-model": {}}}}}))
-    from hermes_cli.model_switch import switch_model
+    from aither_cli.model_switch import switch_model
     edited = {"myep": {"name": "myep", "base_url": B, "discover_models": False, "models": {"b-model": {}}}}
     result = switch_model(raw_input="b-model", current_provider="custom", current_model="old-model",
                           current_base_url=A, current_api_key="old-key", is_global=False, explicit_provider="myep",
@@ -55,7 +55,7 @@ def test_cli_switch_summary_probe_never_sends_the_old_key_to_the_new_host(monkey
     assert (result.success, result.base_url.rstrip("/"), result.api_key) == (True, B, "")
 
     import cli as climod
-    from hermes_cli import cli_model_switch_mixin as mixin
+    from aither_cli import cli_model_switch_mixin as mixin
 
     class FakeCLI(mixin.CLIModelSwitchMixin):
         pass
@@ -72,7 +72,7 @@ def test_cli_switch_summary_probe_never_sends_the_old_key_to_the_new_host(monkey
         seen.append((base_url.rstrip("/"), api_key))
         return 100_000
 
-    from hermes_cli import model_switch
+    from aither_cli import model_switch
     monkeypatch.setattr(model_switch, "resolve_display_context_length", _ctx)
     monkeypatch.setattr(climod, "_cprint", lambda *a, **k: None)
     monkeypatch.setattr(FakeCLI, "_persist_model_switch", lambda *a, **k: None, raising=False)

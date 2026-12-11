@@ -430,7 +430,7 @@ def test_mixed_full_refresh_and_scoped_delta_keeps_scoped_profile_targeted(multi
 
 
 def test_read_session_fingerprints_handles_untrackable_connection_error(tmp_path, monkeypatch):
-    from hermes_cli.sqlite_safe_read import UntrackableConnectionError
+    from aither_cli.sqlite_safe_read import UntrackableConnectionError
     from tui_gateway import change_notice_log
 
     db = tmp_path / "state.db"

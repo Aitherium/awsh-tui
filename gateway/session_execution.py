@@ -21,7 +21,7 @@ from gateway.platforms.base import BasePlatformAdapter
 from gateway.session_api_turn import api_runtime_locked
 from gateway.turn_context import TurnContext
 from gateway.user_device_bridge import turn_device
-from hermes_cli.config import cfg_get
+from aither_cli.config import cfg_get
 from tools.user_device.descriptor import device_fingerprint, user_device_build_scope
 from utils import is_truthy_value
 

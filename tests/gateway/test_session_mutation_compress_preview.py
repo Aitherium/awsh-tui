@@ -11,8 +11,8 @@ import pytest
 from gateway.session_authority import SessionAuthority
 from gateway.session_controls import AuthorityConnection
 from gateway.session_local import create_local_session
-from hermes_cli.gateway_client import GatewayClientError
-from hermes_cli.gateway_mutations import slash_mutation
+from aither_cli.gateway_client import GatewayClientError
+from aither_cli.gateway_mutations import slash_mutation
 from tests.fixtures.storage_read import conversation, session_row, transcript_rows
 from tests.fixtures.storage_seed import seed_messages
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle

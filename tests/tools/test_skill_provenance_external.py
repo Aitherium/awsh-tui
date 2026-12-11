@@ -131,7 +131,7 @@ class TestWebRouterProvenanceTwin:
         except ImportError:
             pytest.skip("fastapi/starlette not installed")
 
-        from hermes_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
+        from aither_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
 
         c = TestClient(app)
         c.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN

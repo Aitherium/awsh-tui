@@ -8,8 +8,8 @@ import os
 
 import pytest
 
-from hermes_cli.plugins_provenance import plugins_provenance
-from hermes_cli.plugins_updates import check_local_provenance
+from aither_cli.plugins_provenance import plugins_provenance
+from aither_cli.plugins_updates import check_local_provenance
 
 
 def _checkout(path):
@@ -38,7 +38,7 @@ def test_linked_checkout_is_told_to_pull_where_it_lives(tmp_path):
 
 @pytest.mark.platforms("posix")
 def test_named_verb_on_a_linked_plugin_says_where_to_update_it(tmp_path, monkeypatch, capsys):
-    from hermes_cli.plugins_cmd_update import cmd_adopt
+    from aither_cli.plugins_cmd_update import cmd_adopt
 
     home = tmp_path / "home"
     checkout = _checkout(tmp_path / "src[bold]" / "plug")  # brackets in a path are text, not markup

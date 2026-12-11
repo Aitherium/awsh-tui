@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.main as cli_main
-from hermes_cli import update_cmd, update_cmd_git, update_custody
+import aither_cli.main as cli_main
+from aither_cli import update_cmd, update_cmd_git, update_custody
 
 _TRACKED = "plugin-catalog/board-insights.yaml"
 _QUOTED = "plugin-catalog/böard insights.yaml"  # git quotes it in plain --name-only output

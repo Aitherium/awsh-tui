@@ -75,7 +75,7 @@ class _FakeDB:
         self.close()
 
 def _run(monkeypatch, capsys, argv_tail, db):
-    import hermes_cli.main as main_mod
+    import aither_cli.main as main_mod
     import persistence_assembly
 
     def open_writer(scope, eager=False):

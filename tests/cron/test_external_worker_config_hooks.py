@@ -44,7 +44,7 @@ def homes(tmp_path, monkeypatch):
     yield launch, profile
     from agent import outbound_webhooks
     from agent import shell_hooks
-    from hermes_cli.plugins import _reset_plugin_managers_for_tests
+    from aither_cli.plugins import _reset_plugin_managers_for_tests
 
     shell_hooks.reset_for_tests()
     outbound_webhooks.reset_for_tests()

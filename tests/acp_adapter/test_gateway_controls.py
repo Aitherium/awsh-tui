@@ -2,7 +2,7 @@
 import pytest
 
 from acp_adapter.server import HermesACPAgent
-from hermes_cli.gateway_client import GatewayClientError
+from aither_cli.gateway_client import GatewayClientError
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_messages, seed_session
 

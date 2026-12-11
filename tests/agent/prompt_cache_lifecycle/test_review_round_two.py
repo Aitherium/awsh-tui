@@ -38,7 +38,7 @@ def _record_write(agent, at):
 @pytest.mark.parametrize("managed", [True, False])
 def test_a_managed_local_model_goes_cold_after_its_unload_and_a_users_own_server_never(monkeypatch, managed):
     from agent.prompt_cache_clock import cache_certainly_cold, cache_certainly_warm, cache_window
-    from hermes_cli.local_runtime import growth
+    from aither_cli.local_runtime import growth
 
     monkeypatch.setattr(growth, "is_managed_endpoint", lambda base_url: managed and base_url == _LOCAL)
     agent = SimpleNamespace(provider="custom", base_url=_LOCAL, model="qwen3.8-27b", api_mode="chat_completions",
@@ -60,7 +60,7 @@ def test_a_managed_local_models_unload_is_counted_from_when_its_reply_finished(m
     """The managed server's 15 min idle wait starts when the model goes idle: a reply that took ten
     minutes is still warm nine minutes after it finished, and cold once the unload (+ two sweeps) ran."""
     import agent.prompt_cache_clock as clock
-    from hermes_cli.local_runtime import growth
+    from aither_cli.local_runtime import growth
 
     monkeypatch.setattr(growth, "is_managed_endpoint", lambda base_url: base_url == _LOCAL)
     agent = SimpleNamespace(provider="custom", base_url=_LOCAL, model="qwen3.8-27b", api_mode="chat_completions",

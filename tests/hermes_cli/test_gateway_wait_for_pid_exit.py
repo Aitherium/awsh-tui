@@ -1,5 +1,5 @@
 from agent import deadline as agent_deadline
-from hermes_cli import gateway as gateway_cli
+from aither_cli import gateway as gateway_cli
 
 
 def _record_pid_checks(monkeypatch, events, alive_checks):

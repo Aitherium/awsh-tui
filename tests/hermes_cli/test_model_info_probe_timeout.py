@@ -17,7 +17,7 @@ def _config(model: str, provider: str, base_url: str) -> dict:
 
 
 def test_model_info_degrades_when_the_context_probe_exceeds_its_budget(monkeypatch):
-    from hermes_cli.web_routers import models as router
+    from aither_cli.web_routers import models as router
 
     monkeypatch.setattr(
         router, "_load_config_scoped",
@@ -46,7 +46,7 @@ def test_model_info_degrades_when_the_context_probe_exceeds_its_budget(monkeypat
 
 
 def test_model_info_surfaces_the_context_value_when_the_probe_is_fast(monkeypatch):
-    from hermes_cli.web_routers import models as router
+    from aither_cli.web_routers import models as router
 
     monkeypatch.setattr(
         router, "_load_config_scoped",
@@ -73,9 +73,9 @@ def test_model_info_bounds_the_endpoint_key_lookup_behind_a_held_auth_lock(monke
     is inside the route's budget, not in front of it."""
     import threading
 
-    from hermes_cli.auth import _auth_store_lock
-    from hermes_cli.config import save_config
-    from hermes_cli.web_routers import models as router
+    from aither_cli.auth import _auth_store_lock
+    from aither_cli.config import save_config
+    from aither_cli.web_routers import models as router
 
     base = "http://127.0.0.1:47970/v1"
     save_config({"model": {"default": "qwen-lab", "provider": "custom", "base_url": base},

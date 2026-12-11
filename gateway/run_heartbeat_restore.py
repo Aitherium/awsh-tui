@@ -28,7 +28,7 @@ async def restore_heartbeat_watches(runner) -> None:
     """
     from gateway.run import _profile_runtime_scope
     from gateway.run_idle_gates import profile_active_heartbeat_ids
-    from hermes_cli.heartbeat import HeartbeatManager
+    from aither_cli.heartbeat import HeartbeatManager
     from hermes_constants import get_hermes_home
 
     store = runner.session_store

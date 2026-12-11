@@ -27,8 +27,8 @@ from gateway.media_repair import repair_explicit_computer_use_media_paths
 from gateway.platforms.base import BasePlatformAdapter
 from gateway.platforms.base_exec_approval import ea_default_reason_text
 from gateway.turn_context import TurnContext
-from hermes_cli.config import cfg_get
-from hermes_cli.plugins_dispatch import stream_held
+from aither_cli.config import cfg_get
+from aither_cli.plugins_dispatch import stream_held
 from terminal_backends.terminal_scope import bind_terminal_task
 from utils import is_truthy_value
 
@@ -89,7 +89,7 @@ def _clarify_expired_notice() -> str:
 
 
 # run_conversation result keys the gateway projection carries verbatim so a finite viewer's
-# `-z --usage-file` ledger (hermes_cli/oneshot._USAGE_KEYS) reads what the in-process path did.
+# `-z --usage-file` ledger (aither_cli/oneshot._USAGE_KEYS) reads what the in-process path did.
 _LEDGER_PASSTHROUGH_KEYS = (
     "estimated_cost_usd", "cost_status", "cost_source", "cache_read_tokens", "cache_write_tokens",
     "reasoning_tokens", "total_tokens", "provider", "turn_exit_reason", "service_tier",
@@ -198,7 +198,7 @@ def _cause_chain(exc: BaseException):
 def _resolution_failure_identity(exc: Exception, policy, runner) -> dict[str, str]:
     """Best-effort ``{"provider", "model"}`` for a pre-agent resolution failure so ``error_surface``
     can classify OAuth vs API-key recovery instead of defaulting to "Update API key"."""
-    from hermes_cli.auth import AuthError
+    from aither_cli.auth import AuthError
 
     auth_links = [link for link in _cause_chain(exc) if isinstance(link, AuthError)]
     if any(link.code in ("no_provider_configured", "invalid_provider") for link in auth_links):
@@ -224,8 +224,8 @@ def _resolution_failure_identity(exc: Exception, policy, runner) -> dict[str, st
 def _resolution_failure_reply(exc: Exception, platform: Platform) -> tuple[str, str, bool]:
     """``(chat text, failure_reason, retryable)`` for a model/credential resolution failure before the turn."""
     from agent.error_classifier import FailoverReason
-    from hermes_cli.auth import AuthError, is_rate_limited_auth_error
-    from hermes_cli.runtime_provider_custom import LocalRuntimeUnavailableError
+    from aither_cli.auth import AuthError, is_rate_limited_auth_error
+    from aither_cli.runtime_provider_custom import LocalRuntimeUnavailableError
     from persistence.core.errors import AuthorityRefusal
     auth_permanent = FailoverReason.auth_permanent.value
     if isinstance(exc, LocalRuntimeUnavailableError):
@@ -1611,7 +1611,7 @@ class TurnRunner(GatewayTurnProgressMixin, GatewaySessionAgentMixin):
             # Most failed results name no provider; the error card's sign-in / update-key action needs it.
             "provider": getattr(agent, "provider", None) if agent else None,
             "context_length": (getattr(comp, "context_length", 0) or 0) if has_comp else 0,
-            # The rest of the `-z --usage-file` ledger (hermes_cli/oneshot._USAGE_KEYS): a finite
+            # The rest of the `-z --usage-file` ledger (aither_cli/oneshot._USAGE_KEYS): a finite
             # viewer reads the committed result over `prompt.receipt`, so the projection must keep
             # what the in-process one-shot took straight from `run_conversation`.
             **{key: result.get(key) for key in _LEDGER_PASSTHROUGH_KEYS if key in result},

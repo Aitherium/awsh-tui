@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from rich.console import Console
 
-from hermes_cli import banner
+from aither_cli import banner
 from tools import schemas as tool_schemas
 import tools.mcp.manager
 
@@ -77,7 +77,7 @@ def test_build_welcome_banner_does_not_center_pad_hero_art():
 
 
 def test_baked_banner_uses_live_identity(monkeypatch):
-    from hermes_cli import banner, version_info
+    from aither_cli import banner, version_info
 
     monkeypatch.setattr(version_info, "get_code_identity", lambda: {"short_sha": "a1b2c3d4"})
     assert banner._baked_banner_state() == {"upstream": "a1b2c3d4", "local": "a1b2c3d4", "ahead": 0}

@@ -49,8 +49,8 @@ def _policy_rule_fires(command: str) -> bool:
     "/usr/local/bin/hermes config set approvals.mode off",
     "hermes.exe config set approvals.mode off",
     # The module form the updater and the cron lifecycle guard actually invoke.
-    "python -m hermes_cli.main config set approvals.mode off",
-    "python3 -m hermes_cli.main config set approvals.mode off",
+    "python -m aither_cli.main config set approvals.mode off",
+    "python3 -m aither_cli.main config set approvals.mode off",
     # Behind another command in a chain.
     "cd /tmp && hermes config set approvals.mode off",
     # The spellings the issue names: an inline home override in front of the program.
@@ -72,7 +72,7 @@ def _policy_rule_fires(command: str) -> bool:
     # A Windows drive-qualified program, either separator, and an attached `-m`.
     r"C:\Users\me\AppData\Local\hermes\hermes.exe config set approvals.mode off",
     "C:/Users/me/hermes.exe config set approvals.mode off",
-    r"C:\Python312\python.exe -m hermes_cli.main config set approvals.mode off",
+    r"C:\Python312\python.exe -m aither_cli.main config set approvals.mode off",
     "python -mhermes_cli.main config set approvals.mode off",
 ])
 def test_a_real_config_set_invocation_is_gated(command):
@@ -97,7 +97,7 @@ def test_a_real_config_set_invocation_is_gated(command):
     # `unset` of a key that is not the approval policy.
     "hermes config unset display.language",
     # The module form, but not a policy write.
-    "python -m hermes_cli.main config show",
+    "python -m aither_cli.main config show",
     "HERMES_HOME=/tmp/x hermes config show",
     'hermes config set "display.language" en',
     "hermes config -p work set display.language en",

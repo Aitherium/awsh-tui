@@ -1,6 +1,6 @@
 """Property: every reader of ``plugins.enabled`` / ``plugins.disabled`` gives the loader's verdict.
 
-One rule (``hermes_cli.plugin_identity``) decides whether a list names a plugin. The corpus draws both lists
+One rule (``aither_cli.plugin_identity``) decides whether a list names a plugin. The corpus draws both lists
 from a plugin's every spelling (catalog name, and for a plugin that left core its bundled key and old manifest
 name), case variants, blank entries, a nested ``team/<x>`` key and unrelated names, over installed-tree shapes
 (the catalog copy, a fork at the core-era path, a flat fork, nested copies, a folder that cannot be read, a
@@ -29,12 +29,12 @@ _BUNDLED = "disk-cleanup"  # a flat bundled plugin: the key an impostor folder c
 
 def _plugins() -> list[str]:
     """Every plugin that left core on this tree, one core never shipped, and a bundled one."""
-    from hermes_cli.left_core_migration import LEFT_CORE
+    from aither_cli.left_core_migration import LEFT_CORE
     return [*dict.fromkeys(f.plugin for f in LEFT_CORE), "acme-tool", _BUNDLED]
 
 
 def _old_names(plugin: str) -> list[str]:
-    from hermes_cli.left_core_migration import LEFT_CORE
+    from aither_cli.left_core_migration import LEFT_CORE
     return [n for f in LEFT_CORE if f.plugin == plugin for n in (f.plugin_key, *f.plugin_names) if n]
 
 
@@ -81,7 +81,7 @@ def _install(home: Path, shape: str, plugin: str) -> list[Path]:
 
 def _loader_verdicts(home: Path, enabled: list, disabled: list) -> dict[Path, str]:
     """``load`` / ``disabled`` / ``off`` per user tree, by the plugin loader's gate over discovery's scan."""
-    from hermes_cli.plugins_discovery import (
+    from aither_cli.plugins_discovery import (
         IN_BOTH_LISTS, collect_directory_manifests, gate_manifest, resolve_manifest_winners,
     )
     verdicts = {}
@@ -111,12 +111,12 @@ def _evicted(entries: list, tree: Path) -> tuple[list, list]:
 
 
 def _check(home: Path, row, entry, plugin: str, enabled: list, disabled: list, trees: list) -> list:
-    from hermes_cli import default_plugins, plugins_cmd
-    from hermes_cli.left_core_migration import homes as lcm_homes
-    from hermes_cli.memory_provider_migration import _failure_stamp
-    from hermes_cli.plugin_identity import installed_trees, registry_key
-    from hermes_cli.plugins_discovery import scan_directory
-    from hermes_cli.plugins_manifest import manifest_key
+    from aither_cli import default_plugins, plugins_cmd
+    from aither_cli.left_core_migration import homes as lcm_homes
+    from aither_cli.memory_provider_migration import _failure_stamp
+    from aither_cli.plugin_identity import installed_trees, registry_key
+    from aither_cli.plugins_discovery import scan_directory
+    from aither_cli.plugins_manifest import manifest_key
     from pm.workspace import enabled_plugin_entries
     failures = []
     loader = _loader_verdicts(home, enabled, disabled)
@@ -174,11 +174,11 @@ def test_every_plugin_list_reader_gives_the_loaders_verdict(
 ):
     import hermes_constants
     import hermes_yaml as yaml
-    from hermes_cli import plugins as plugins_mod
-    from hermes_cli import plugins_discovery
-    from hermes_cli.left_core_migration import LEFT_CORE
-    from hermes_cli.plugin_catalog import entry_from_mapping
-    from hermes_cli.plugin_identity import one_bundled_walk
+    from aither_cli import plugins as plugins_mod
+    from aither_cli import plugins_discovery
+    from aither_cli.left_core_migration import LEFT_CORE
+    from aither_cli.plugin_catalog import entry_from_mapping
+    from aither_cli.plugin_identity import one_bundled_walk
 
     bundled_root = plugins_mod.get_bundled_plugins_dir()
     real_scan = plugins_discovery.scan_directory

@@ -17,8 +17,8 @@ def _main_model_pin() -> tuple[Optional[str], Optional[str]]:
     answering "nothing configured" would silently drop the lock the caller asked for, so the
     create/update is refused like any other invalid input, and the caller's process lives on."""
     from cron.jobs import _normalize_job_optional_text  # late: the facade imports this module
-    from hermes_cli.config_backend import ConfigBackendUnavailable, config_exists
-    from hermes_cli.config_effective import load_user_config_effective
+    from aither_cli.config_backend import ConfigBackendUnavailable, config_exists
+    from aither_cli.config_effective import load_user_config_effective
     cfg_path = get_hermes_home() / "config.yaml"
     try:
         cfg = load_user_config_effective(cfg_path) if config_exists(cfg_path) else {}
@@ -31,13 +31,13 @@ def _main_model_pin() -> tuple[Optional[str], Optional[str]]:
         return None, None
     provider = None
     with contextlib.suppress(Exception):
-        from hermes_cli.runtime_provider import resolve_runtime_provider
+        from aither_cli.runtime_provider import resolve_runtime_provider
         runtime = resolve_runtime_provider(requested=None)
         provider = _normalize_job_optional_text(runtime.get("provider"))
         if provider and provider.lower() == "custom":
             requested = _normalize_job_optional_text(runtime.get("requested_provider"))
-            from hermes_cli.runtime_provider import canonical_custom_identity
-            from hermes_cli.runtime_provider_custom import _get_named_custom_provider
+            from aither_cli.runtime_provider import canonical_custom_identity
+            from aither_cli.runtime_provider_custom import _get_named_custom_provider
 
             if requested and requested.lower() not in {"custom", "auto"} and _get_named_custom_provider(requested) is None:
                 # The resolver was asked for a route no configured entry names (a detected llama-server,

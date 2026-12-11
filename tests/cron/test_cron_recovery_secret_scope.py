@@ -13,7 +13,7 @@ import pytest
 
 from agent import secret_scope
 from cron import executions, jobs, scheduler_authority
-from hermes_cli import gateway_client
+from aither_cli import gateway_client
 
 
 def peer(monkeypatch, call):

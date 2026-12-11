@@ -9,7 +9,7 @@ import pytest
 
 
 def _run_cli(monkeypatch, argv_tail):
-    import hermes_cli.main as main_mod
+    import aither_cli.main as main_mod
 
     monkeypatch.setattr(sys, "argv", ["hermes", "sessions", *argv_tail])
     try:
@@ -138,7 +138,7 @@ def test_redirected_null_stdin_is_unattended_on_every_os(tmp_path):
     _old_ended_session(home / "state.db")
     root = str(Path(__file__).resolve().parents[2])
     env = {**os.environ, "HERMES_HOME": str(home), "PYTHONPATH": root}
-    proc = subprocess.run([sys.executable, "-m", "hermes_cli.main", "sessions", "delete", "s-old"], cwd=root,
+    proc = subprocess.run([sys.executable, "-m", "aither_cli.main", "sessions", "delete", "s-old"], cwd=root,
                           env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
                           errors="replace", timeout=120, check=False)
     assert proc.returncode == 1, proc.stdout + proc.stderr

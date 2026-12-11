@@ -25,7 +25,7 @@ from tests.fixtures.storage_seed import seed_messages, seed_session
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
 
 
-@patch("hermes_cli.plugins.invoke_hook")
+@patch("aither_cli.plugins.invoke_hook")
 def test_cleanup_forwards_session_messages(mock_invoke_hook):
     """_run_cleanup forwards a populated ``_session_messages`` list."""
     import cli as cli_mod
@@ -54,7 +54,7 @@ def test_cleanup_forwards_session_messages(mock_invoke_hook):
 
 
 
-@patch("hermes_cli.plugins.invoke_hook")
+@patch("aither_cli.plugins.invoke_hook")
 def test_cleanup_provider_exception_is_swallowed(mock_invoke_hook):
     """A raising ``shutdown_memory_provider`` must not crash CLI exit."""
     import cli as cli_mod

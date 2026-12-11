@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from agent.error_classifier import classify_api_error
-from tests.hermes_cli.anon_portal import make_jwt
+from tests.aither_cli.anon_portal import make_jwt
 from agent.error_surface import build_error_surface_from_result
 from agent.turn_recovery import max_retries_exhausted_result, nonretryable_client_error_result
 
@@ -113,7 +113,7 @@ def test_free_model_limit_pins_the_subscription_and_clears_only_on_its_upgrade(m
     # An account with no subscription is Free even if the picker only lists paid plans.
     payload = {"org": {"id": "org_acme"}, "current": None,
                "tiers": [{"tierId": "plus", "tierOrder": 1, "name": "Plus", "dollarsPerMonthDisplay": "20"}]}
-    monkeypatch.setattr("hermes_cli.nous_billing.get_subscription_state", lambda **_: payload)
+    monkeypatch.setattr("aither_cli.nous_billing.get_subscription_state", lambda **_: payload)
     agent = agent_for(make_jwt(account_tier="free", client_id="hermes-cli", org_id="org_acme"), NAMED)
     assert not _quota_429(agent, exhausted=False)  # upstream capacity
     assert guard_for(agent).action == "fallthrough"

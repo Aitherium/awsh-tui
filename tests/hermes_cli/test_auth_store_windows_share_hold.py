@@ -1,6 +1,6 @@
 """auth.json reads ride out a real Windows no-share hold (AV scanners, other processes' exclusive opens).
 
-Uses the production retry budget (``hermes_cli.auth_store_read.read_store_text``); off Windows a PermissionError still
+Uses the production retry budget (``aither_cli.auth_store_read.read_store_text``); off Windows a PermissionError still
 raises at once (test_auth_store_read_failure.py).
 
 Contributed by @zachariahismyname (from #133151) and verified on Windows 10/11
@@ -14,7 +14,7 @@ import time
 
 import pytest
 
-from hermes_cli import auth
+from aither_cli import auth
 
 pytestmark = pytest.mark.platforms("windows")
 

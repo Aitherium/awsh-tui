@@ -98,7 +98,7 @@ async def test_a_reference_stamped_by_an_older_gateway_still_runs_its_session(tm
 
 @pytest.mark.asyncio
 async def test_model_re_stamps_a_reference_an_older_gateway_wrote(tmp_path, monkeypatch):
-    from hermes_cli import model_switch
+    from aither_cli import model_switch
     from gateway.session_policy_credentials import PREFIX, policy_identity
     monkeypatch.setattr(model_switch, 'switch_model', lambda **k: model_switch.ModelSwitchResult(
         success=True, new_model='m2', target_provider='custom', base_url='http://127.0.0.1:9/v1'))
@@ -127,7 +127,7 @@ async def test_model_re_stamps_a_reference_an_older_gateway_wrote(tmp_path, monk
 async def test_a_non_secret_profile_edit_keeps_the_session_and_its_model_switch(tmp_path, monkeypatch, edit):
     """The profile edit the issue names, then a restart, a resume (its settings refresh re-stamps the
     reference) and the session's next turn read and ``/model``."""
-    from hermes_cli import model_switch
+    from aither_cli import model_switch
     monkeypatch.setattr(model_switch, 'switch_model', lambda **k: model_switch.ModelSwitchResult(
         success=True, new_model='m2', target_provider='custom', base_url='http://127.0.0.1:9/v1'))
     home = _home(monkeypatch)
@@ -470,7 +470,7 @@ def test_a_moved_route_never_sends_its_frozen_key_to_the_new_endpoint(tmp_path, 
             else:
                 from agent import auxiliary_client
                 from agent.auxiliary_task_config import session_auxiliary_scope
-                from hermes_cli import runtime_provider
+                from aither_cli import runtime_provider
                 config = frozen.config(authority)
                 with runtime_provider.frozen_runtime_config(config), session_auxiliary_scope(config['auxiliary']):
                     client, model = auxiliary_client.get_text_auxiliary_client('compression')
@@ -546,7 +546,7 @@ def _stamped_before_151775(policy, monkeypatch):
     declared."""
     from gateway import session_route_identity
     from gateway.session_policy_credentials import PREFIX, _binding
-    from hermes_cli.runtime_provider_custom import _shadowed_by_builtin
+    from aither_cli.runtime_provider_custom import _shadowed_by_builtin
     real = session_route_identity._named_entry
     with monkeypatch.context() as patch:
         patch.setattr(session_route_identity, '_named_entry',

@@ -1,7 +1,7 @@
 """Home maintenance and a profile a plugin runs elsewhere.
 
 After an installed revision changes, the first start of each profile runs home maintenance once
-(``hermes_cli.boot_bootstrap``): it migrates ``config.yaml``, first copying ``config.yaml`` and
+(``aither_cli.boot_bootstrap``): it migrates ``config.yaml``, first copying ``config.yaml`` and
 ``.env`` beside themselves, drops the home's plugin-catalog cache, and more. Every ``hermes``
 command and the gateway process make that call for their own profile, before any command can
 refuse. While a plugin runs the profile elsewhere, its home is written by the backend the plugin
@@ -21,8 +21,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import boot_bootstrap, post_update
-from hermes_cli import profiles_run_elsewhere as pre
+from aither_cli import boot_bootstrap, post_update
+from aither_cli import profiles_run_elsewhere as pre
 
 PLUGIN = "sandbox-plugin"
 KEYS = "MADE_UP_PROVIDER_KEY=sk-made-up-0123456789\n"
@@ -94,7 +94,7 @@ def _link(link: Path, target: Path) -> None:
 
 def _outdated_home(home: Path) -> dict[str, bytes]:
     """Give *home* a config one schema version behind and a keys file; returns their bytes."""
-    from hermes_cli.config import DEFAULT_CONFIG
+    from aither_cli.config import DEFAULT_CONFIG
 
     (home / "config.yaml").write_text(
         f"_config_version: {int(DEFAULT_CONFIG['_config_version']) - 1}\n", encoding="utf-8")
@@ -305,9 +305,9 @@ def test_the_marker_is_asked_once_per_start_and_before_the_lock(root, install, s
 
 def test_one_plain_log_line_says_why(root, install, steps, caplog):
     _mark(root)
-    with caplog.at_level(logging.INFO, logger="hermes_cli.boot_bootstrap"):
+    with caplog.at_level(logging.INFO, logger="aither_cli.boot_bootstrap"):
         boot_bootstrap.maybe_run_boot_bootstrap(install)
-    lines = [record.getMessage() for record in caplog.records if record.name == "hermes_cli.boot_bootstrap"]
+    lines = [record.getMessage() for record in caplog.records if record.name == "aither_cli.boot_bootstrap"]
     assert lines == [
         "home maintenance: the 'sandbox-plugin' plugin runs profile 'ops' elsewhere, so this host leaves "
         "its home alone; it is owed until the profile runs here"

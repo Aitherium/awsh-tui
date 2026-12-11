@@ -16,7 +16,7 @@ from unittest.mock import MagicMock, patch
 import hermes_yaml as yaml
 import pytest
 
-import hermes_cli.plugins as plugins_mod
+import aither_cli.plugins as plugins_mod
 
 _TOOLS = [
     {"type": "function", "function": {"name": name, "description": name,

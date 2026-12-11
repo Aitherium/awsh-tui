@@ -24,8 +24,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.gateway_runtime_discovery import resolve_private_socket_path
-from tests.hermes_cli.live_gateway import (
+from aither_cli.gateway_runtime_discovery import resolve_private_socket_path
+from tests.aither_cli.live_gateway import (
     REPO_ROOT, audited_launcher, free_port, home_env, live_gateway, unix_connects, write_config,
 )
 
@@ -35,7 +35,7 @@ pytestmark = pytest.mark.platforms("linux")
 def _launcher(directory) -> str:
     """A ``hermes`` launcher that keeps running while the CLI runs as its child."""
     path = directory / "hermes"
-    path.write_text(f'#!/bin/sh\n"{sys.executable}" -m hermes_cli.main "$@"\n', encoding="utf-8")
+    path.write_text(f'#!/bin/sh\n"{sys.executable}" -m aither_cli.main "$@"\n', encoding="utf-8")
     path.chmod(0o755)
     return str(path)
 
@@ -75,7 +75,7 @@ def _wait_ready(proc: subprocess.Popen, lines: list[str]) -> bool:
 def _start_backend(env: dict, port: int, *host: str):
     """A real ``hermes serve`` on *port* (``--host`` *host* when given), yielded once it is ready."""
     argv = [*(("--host", *host) if host else ()), "--port", str(port)]
-    backend = subprocess.Popen([sys.executable, "-m", "hermes_cli.main", "serve", *argv],
+    backend = subprocess.Popen([sys.executable, "-m", "aither_cli.main", "serve", *argv],
                                cwd=REPO_ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     lines: list[str] = []
     try:
@@ -243,7 +243,7 @@ def test_a_backend_listening_on_another_address_of_the_same_port_does_not_hide_t
 def _exec_status(tmp_path, env: dict, *argv: str) -> tuple[int, int, str]:
     """``hermes dashboard --status`` through the launcher ``mint_launcher`` writes (``#!/bin/sh`` + ``exec``):
     (CLI pid, exit code, output)."""
-    from hermes_cli._launchers import mint_launcher
+    from aither_cli._launchers import mint_launcher
     out_dir = tmp_path / "bin"
     out_dir.mkdir(exist_ok=True)
     launcher = mint_launcher("hermes", REPO_ROOT, out_dir, Path(sys.executable), None)
@@ -274,7 +274,7 @@ def test_status_through_an_exec_launcher_names_the_gateway(tmp_path):
 
 
 def test_status_through_an_exec_launcher_names_a_gateway_on_this_machines_lan_address(tmp_path):
-    from hermes_cli.webapp_access import lan_address
+    from aither_cli.webapp_access import lan_address
     lan = lan_address()
     if lan is None:
         pytest.skip("no LAN IPv4 address")

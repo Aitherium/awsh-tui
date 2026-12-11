@@ -16,15 +16,15 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 
 from persistence.sqlite._state.holders import foreign_state_db_holders, read_only_db_uri
-from hermes_cli.sqlite_safe_read import connect_tracked, read_header_bytes_preopen
+from aither_cli.sqlite_safe_read import connect_tracked, read_header_bytes_preopen
 
 from .._backend import translated
 
 from . import _recovery
 from ._base import AdminFile
 
-logger = logging.getLogger("hermes_cli.backup_restore")
-_backup_sqlite_logger = logging.getLogger("hermes_cli.backup_sqlite")
+logger = logging.getLogger("aither_cli.backup_restore")
+_backup_sqlite_logger = logging.getLogger("aither_cli.backup_sqlite")
 
 _SQLITE_HEADER = b"SQLite format 3\0"
 
@@ -372,7 +372,7 @@ def verify_sqlite_integrity(
 def _restore_epoch(path: Path) -> int:
     if not path.exists():
         return 0
-    from hermes_cli.sqlite_safe_read import connect_tracked
+    from aither_cli.sqlite_safe_read import connect_tracked
 
     with closing(connect_tracked(read_only_db_uri(path), uri=True, tracking_path=path,
                                  connect_fn=sqlite3.connect)) as conn:
@@ -451,7 +451,7 @@ def _restore_db_pages(src: Path, dst: Path, before_publish: Optional[Callable[[]
     connection can commit to it: a copy of what is about to be replaced taken there holds every
     acknowledged commit. If it raises, nothing is published and the restore returns ``False``.
     """
-    from hermes_cli.sqlite_safe_read import connect_tracked
+    from aither_cli.sqlite_safe_read import connect_tracked
 
     dst_conn: Optional[sqlite3.Connection] = None
     try:
@@ -531,7 +531,7 @@ def _backup_with_writers_held_off(src_conn: sqlite3.Connection, dst_conn: sqlite
 
 def _replace_db_file(src: Path, dst: Path, before_publish: Optional[Callable[[], None]]) -> bool:
     """The unlink+move fallback of ``_restore_db_pages``; ``False`` (logged) when refused or failed."""
-    from hermes_cli.sqlite_safe_read import (
+    from aither_cli.sqlite_safe_read import (
         LiveConnectionError,
         offline_file_access,
     )
@@ -710,7 +710,7 @@ class BackupAdmin(AdminFile):
         if not path.is_file():
             return None
         try:
-            from hermes_cli.sqlite_safe_read import connect_tracked
+            from aither_cli.sqlite_safe_read import connect_tracked
 
             conn = connect_tracked(read_only_db_uri(path), uri=True, tracking_path=path, connect_fn=sqlite3.connect)
         except sqlite3.Error:
@@ -731,7 +731,7 @@ class BackupAdmin(AdminFile):
         if not db_path.is_file():
             return False
         try:
-            from hermes_cli.sqlite_safe_read import connect_tracked
+            from aither_cli.sqlite_safe_read import connect_tracked
 
             with closing(connect_tracked(read_only_db_uri(db_path), uri=True, timeout=5.0, tracking_path=db_path,
                                          connect_fn=sqlite3.connect)) as conn:

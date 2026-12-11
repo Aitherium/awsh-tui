@@ -125,7 +125,7 @@ def test_a_gateway_without_the_stamp_loads_no_status_report_code(tmp_path):
             "run.GatewayRunner._start_status_report_watcher(run.GatewayRunner.__new__(run.GatewayRunner)); "
             "print(json.dumps(sorted(m for m in sys.modules "
             "if m.startswith(('gateway.status_report.reporter', 'gateway.status_report.payload', "
-            "'gateway.status_report.transport', 'hermes_cli.web_routers')))))")
+            "'gateway.status_report.transport', 'aither_cli.web_routers')))))")
     child = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, env=env, text=True,
                            capture_output=True, timeout=120, check=False)
 

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.update_inventory import RuntimeRecord, UpdatePlan
+from aither_cli.update_inventory import RuntimeRecord, UpdatePlan
 from tests.gateway.fixtures.local_recovery_probe import child_env
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -35,8 +35,8 @@ def _hook(event, args):
     elif event in _WRITES or (event == "open" and isinstance(args[2], int) and args[2] & _WRITE_FLAGS):
         print("WRITE " + json.dumps([event, str(args[0])]), file=sys.stderr)
 sys.addaudithook(_hook)
-from hermes_cli.update_backend_notice import print_old_backend_notice
-from hermes_cli.update_inventory import RuntimeRecord, UpdatePlan
+from aither_cli.update_backend_notice import print_old_backend_notice
+from aither_cli.update_inventory import RuntimeRecord, UpdatePlan
 print_old_backend_notice(UpdatePlan(runtimes=[RuntimeRecord("serve", "default", int(sys.argv[1]),
                                                              "manual-serve")]), None)
 """
@@ -76,7 +76,7 @@ def _audit(result, kind: str) -> list[list[str]]:
 def test_an_old_backend_of_this_home_gets_one_paragraph_with_the_plan_command_and_nothing_changes(tmp_path):
     home, env = _home(tmp_path)
     port = _free_port()
-    backend = subprocess.Popen([sys.executable, "-m", "hermes_cli.main", "serve", "--port", str(port)],
+    backend = subprocess.Popen([sys.executable, "-m", "aither_cli.main", "serve", "--port", str(port)],
                                cwd=REPO_ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     ready = threading.Event()
 
@@ -140,9 +140,9 @@ def test_a_plan_that_saw_a_backend_of_another_home_prints_nothing(tmp_path):
                                                         RuntimeRecord("dashboard", "default", 8, "systemd")]), [], True),
 ])
 def test_only_an_update_that_met_a_backend_no_desktop_owns_looks_for_one(plan, restarted, saw):
-    from hermes_cli.profiles import get_active_profile_name
-    from hermes_cli.update_backend_notice import update_saw_old_backend
-    from hermes_cli.update_cmd_fleet import _GatewayRestartOutcome
+    from aither_cli.profiles import get_active_profile_name
+    from aither_cli.update_backend_notice import update_saw_old_backend
+    from aither_cli.update_cmd_fleet import _GatewayRestartOutcome
     assert get_active_profile_name() == "default"  # the test home is the default profile
     restart = _GatewayRestartOutcome(
         incomplete=False, phase_errors=[], pre_restart_gateway_pids=[], restarted_services=restarted,
@@ -151,8 +151,8 @@ def test_only_an_update_that_met_a_backend_no_desktop_owns_looks_for_one(plan, r
 
 
 def test_a_failing_detection_prints_nothing_and_never_raises(monkeypatch, capsys):
-    import hermes_cli.gateway_migrate_backends as backends
-    from hermes_cli.update_backend_notice import print_old_backend_notice
+    import aither_cli.gateway_migrate_backends as backends
+    from aither_cli.update_backend_notice import print_old_backend_notice
 
     def broken():
         raise OSError("scan failed")
@@ -163,9 +163,9 @@ def test_a_failing_detection_prints_nothing_and_never_raises(monkeypatch, capsys
 
 
 def _notice_for(home, monkeypatch) -> str:
-    import hermes_cli.gateway_migrate_backends as backends
-    from hermes_cli.gateway_migrate_backends import BackendItem
-    from hermes_cli.update_backend_notice import old_backend_notice
+    import aither_cli.gateway_migrate_backends as backends
+    from aither_cli.gateway_migrate_backends import BackendItem
+    from aither_cli.update_backend_notice import old_backend_notice
     home.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(backends, "collect_backends", lambda: [
         BackendItem("manual", True, pid=7, argv=["hermes", "serve", "--port", "9119"], this_home=True)])
@@ -240,11 +240,11 @@ def test_a_stopped_unit_a_migration_retired_is_not_named_but_a_running_backend_a
         state, stopped_unit_named, tmp_path, monkeypatch):
     """The manifest is the one the migration writes: while it says the old backend stays down (or cannot be
     read), a stopped unit it left `static` is not a leftover; a running backend is named in every state."""
-    import hermes_cli.gateway_migrate_backends as backends
-    import hermes_cli.gateway_migrate_backends_host as backends_host
-    from hermes_cli.gateway_migrate_backends import BackendItem
-    from hermes_cli.gateway_migrate_backends_apply import MANIFEST_NAME, write_manifest
-    from hermes_cli.update_backend_notice import old_backend_notice
+    import aither_cli.gateway_migrate_backends as backends
+    import aither_cli.gateway_migrate_backends_host as backends_host
+    from aither_cli.gateway_migrate_backends import BackendItem
+    from aither_cli.gateway_migrate_backends_apply import MANIFEST_NAME, write_manifest
+    from aither_cli.update_backend_notice import old_backend_notice
     if state == "unreadable":
         (tmp_path / MANIFEST_NAME).write_text("{not json", encoding="utf-8")
     elif state is not None:
@@ -266,10 +266,10 @@ def test_a_profile_a_plugin_runs_elsewhere_gets_no_notice_about_a_backend_of_its
                                                                                       marked):
     """The backend a plugin runs for a profile can be a ``serve`` process of this machine. The update that
     saw it offers no move for it: that move is blocked for the profile, and the backend is not an old one."""
-    import hermes_cli.gateway_migrate_backends as backends
-    from hermes_cli import profiles_run_elsewhere as pre
-    from hermes_cli.gateway_migrate_backends import BackendItem
-    from hermes_cli.update_backend_notice import old_backend_notice
+    import aither_cli.gateway_migrate_backends as backends
+    from aither_cli import profiles_run_elsewhere as pre
+    from aither_cli.gateway_migrate_backends import BackendItem
+    from aither_cli.update_backend_notice import old_backend_notice
     home = tmp_path / "hermes-home"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -286,8 +286,8 @@ def test_a_profile_a_plugin_runs_elsewhere_gets_no_notice_about_a_backend_of_its
 def test_an_update_with_no_serve_or_dashboard_candidate_resolves_nothing_else(monkeypatch):
     """The gate answers from the update's own lists first: with no candidate it never asks which profile
     is active (nor anything else)."""
-    from hermes_cli import profiles
-    from hermes_cli.update_backend_notice import update_saw_old_backend
+    from aither_cli import profiles
+    from aither_cli.update_backend_notice import update_saw_old_backend
 
     def unexpected():
         raise AssertionError("resolved the active profile without a candidate")
@@ -299,7 +299,7 @@ def test_an_update_with_no_serve_or_dashboard_candidate_resolves_nothing_else(mo
 
 
 def _restart(units):
-    from hermes_cli.update_cmd_fleet import _GatewayRestartOutcome
+    from aither_cli.update_cmd_fleet import _GatewayRestartOutcome
     return _GatewayRestartOutcome(
         incomplete=False, phase_errors=[], pre_restart_gateway_pids=[1234], restarted_services=units,
         failed_or_stale_units=[], relaunched_profiles=[], externally_supervised_profiles=[], killed_pids=set())
@@ -309,10 +309,10 @@ def _restart(units):
 def test_a_notice_that_raises_never_fails_the_update(broken, monkeypatch, capsys):
     """The whole notice (the gate and the report) is optional: the post-update check still finishes,
     prints its fleet lines and clears the restart marker."""
-    import hermes_cli.gateway_migrate_backends as backends
-    from hermes_cli import profiles
-    from hermes_cli import update_cmd, update_cmd_fleet, update_cmd_maint, update_receipt
-    from hermes_cli import update_cmd_fleet_verify as fleet_verify
+    import aither_cli.gateway_migrate_backends as backends
+    from aither_cli import profiles
+    from aither_cli import update_cmd, update_cmd_fleet, update_cmd_maint, update_receipt
+    from aither_cli import update_cmd_fleet_verify as fleet_verify
 
     def boom(*args, **kwargs):
         raise RuntimeError(f"{broken} failed")
@@ -323,7 +323,7 @@ def test_a_notice_that_raises_never_fails_the_update(broken, monkeypatch, capsys
     monkeypatch.setattr(update_cmd, "_surviving_pre_update_serve_runtimes", lambda plan: [])
     monkeypatch.setattr(update_cmd_maint, "_refresh_dashboard_after_update", lambda **kwargs: set())
     monkeypatch.setattr(update_receipt, "_code_identity", lambda **kwargs: {})
-    monkeypatch.setattr("hermes_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: None)
+    monkeypatch.setattr("aither_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: None)
     monkeypatch.setattr(fleet_verify, "_collect_fleet_snapshot", lambda outcome, rows_expected: [
         {"profile": "default", "pid": 1234, "state": "current"}])
     cleared = []
@@ -343,10 +343,10 @@ def test_a_notice_that_raises_never_fails_the_update(broken, monkeypatch, capsys
 def test_stopped_sibling_user_unit_is_not_named_while_this_homes_unit_is(tmp_path, monkeypatch):
     """Stopped user units use the planner's ownership check: `-p/--profile` in ExecStart and a later
     `EnvironmentFile=` overriding `HERMES_HOME` exclude sibling units just as the dry run does."""
-    import hermes_cli.gateway_migrate_backends as backends
-    import hermes_cli.gateway_migrate_backends_host as backends_host
-    from hermes_cli.gateway_migrate_backends import BackendItem
-    from hermes_cli.update_backend_notice import old_backend_notice
+    import aither_cli.gateway_migrate_backends as backends
+    import aither_cli.gateway_migrate_backends_host as backends_host
+    from aither_cli.gateway_migrate_backends import BackendItem
+    from aither_cli.update_backend_notice import old_backend_notice
 
     root = _standard_root(tmp_path, monkeypatch)
     work_home = root / "profiles" / "work"
@@ -406,10 +406,10 @@ def test_a_stopped_system_unit_is_judged_by_the_planner_too(tmp_path, monkeypatc
     """A stopped systemd system unit is named exactly when the dry run would move it: by its User= and the
     environment systemd gives it, so a later `EnvironmentFile=` that picks a sibling home excludes it."""
     import getpass
-    import hermes_cli.gateway_migrate_backends as backends
-    import hermes_cli.gateway_migrate_backends_host as backends_host
-    from hermes_cli.gateway_migrate_backends import BackendItem
-    from hermes_cli.update_backend_notice import old_backend_notice
+    import aither_cli.gateway_migrate_backends as backends
+    import aither_cli.gateway_migrate_backends_host as backends_host
+    from aither_cli.gateway_migrate_backends import BackendItem
+    from aither_cli.update_backend_notice import old_backend_notice
 
     root = _standard_root(tmp_path, monkeypatch)
     sibling_env = tmp_path / "work.env"
@@ -465,8 +465,8 @@ for key in [a.split("=", 1)[1] for a in args if a.startswith("--property=")]:
 def _system_units_notice(tmp_path, monkeypatch, unit_body: str):
     """The notice for one stopped system unit, found by the real discovery from a real unit file."""
     import types
-    import hermes_cli.gateway_migrate_backends as backends
-    from hermes_cli.update_backend_notice import old_backend_notice
+    import aither_cli.gateway_migrate_backends as backends
+    from aither_cli.update_backend_notice import old_backend_notice
 
     root = _standard_root(tmp_path, monkeypatch)
     units, bin_dir = tmp_path / "system-units", tmp_path / "bin"
@@ -517,9 +517,9 @@ def test_a_stopped_system_unit_is_named_only_for_its_own_inline_home_that_no_fil
 
 def _stopped_unit_and_running_backend(tmp_path, monkeypatch, probes):
     """A stopped user unit of this home whose ownership probe raises, beside a running hand-started backend."""
-    import hermes_cli.gateway_migrate_backends as backends
-    import hermes_cli.gateway_migrate_backends_host as backends_host
-    from hermes_cli.gateway_migrate_backends import BackendItem
+    import aither_cli.gateway_migrate_backends as backends
+    import aither_cli.gateway_migrate_backends_host as backends_host
+    from aither_cli.gateway_migrate_backends import BackendItem
 
     root = _standard_root(tmp_path, monkeypatch)
     unit = BackendItem("systemd", False, unit="hermes-dashboard.service", scope="user", state="enabled",
@@ -540,8 +540,8 @@ def test_a_stopped_unit_the_migration_retired_is_not_probed_and_a_running_backen
         tmp_path, monkeypatch):
     """Retirement is checked before ownership: a stopped unit a migration retired is not asked about, so a
     failing `systemctl show` for it cannot hide the running backend the notice must name."""
-    from hermes_cli.backend_migration_marker import MANIFEST_NAME
-    from hermes_cli.update_backend_notice import old_backend_notice
+    from aither_cli.backend_migration_marker import MANIFEST_NAME
+    from aither_cli.update_backend_notice import old_backend_notice
 
     probes: list[str] = []
     root = _stopped_unit_and_running_backend(tmp_path, monkeypatch, probes)
@@ -555,7 +555,7 @@ def test_a_stopped_unit_the_migration_retired_is_not_probed_and_a_running_backen
 def test_a_unit_whose_ownership_probe_fails_does_not_hide_a_running_backend(tmp_path, monkeypatch):
     """Each backend's ownership is read on its own: a stopped unit whose probe raises is left out (the dry
     run reports it), and the running backend is still named."""
-    from hermes_cli.update_backend_notice import old_backend_notice
+    from aither_cli.update_backend_notice import old_backend_notice
 
     probes: list[str] = []
     root = _stopped_unit_and_running_backend(tmp_path, monkeypatch, probes)
@@ -568,9 +568,9 @@ def test_stopped_system_launchd_daemon_without_hermes_home_is_not_named(tmp_path
     """Only stopped systemd units use the planner's `_for_this_home`; a stopped system-scope
     launchd daemon with no HERMES_HOME must not be attributed to this user's default home."""
     import types
-    import hermes_cli.gateway_migrate_backends as backends
-    from hermes_cli.gateway_migrate_backends import BackendItem
-    from hermes_cli.update_backend_notice import old_backend_notice
+    import aither_cli.gateway_migrate_backends as backends
+    from aither_cli.gateway_migrate_backends import BackendItem
+    from aither_cli.update_backend_notice import old_backend_notice
 
     root = _standard_root(tmp_path, monkeypatch)
     try:
@@ -587,7 +587,7 @@ def test_stopped_system_launchd_daemon_without_hermes_home_is_not_named(tmp_path
 def test_notice_runs_after_clearing_restart_marker_and_still_prints_when_restart_incomplete(monkeypatch, capsys):
     """On a complete restart the notice runs only after `_clear_fleet_restart_pending_marker()`; on an
     incomplete restart the marker stays armed and the notice still prints before returning."""
-    from hermes_cli import (
+    from aither_cli import (
         update_backend_notice,
         update_cmd,
         update_cmd_fleet,
@@ -595,14 +595,14 @@ def test_notice_runs_after_clearing_restart_marker_and_still_prints_when_restart
         update_cmd_maint,
         update_receipt,
     )
-    from hermes_cli.update_cmd_fleet import _GatewayRestartOutcome
+    from aither_cli.update_cmd_fleet import _GatewayRestartOutcome
 
     order: list[str] = []
     monkeypatch.setattr(fleet_verify, "_print_legacy_units_warning", lambda: None)
     monkeypatch.setattr(update_cmd, "_surviving_pre_update_serve_runtimes", lambda plan: [])
     monkeypatch.setattr(update_cmd_maint, "_refresh_dashboard_after_update", lambda **kwargs: set())
     monkeypatch.setattr(update_receipt, "_code_identity", lambda **kwargs: {})
-    monkeypatch.setattr("hermes_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: order.append("migrate"))
+    monkeypatch.setattr("aither_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: order.append("migrate"))
     monkeypatch.setattr(fleet_verify, "_collect_fleet_snapshot", lambda outcome, rows_expected: [
         {"profile": "default", "pid": 1234, "state": "current"}])
     monkeypatch.setattr(update_cmd_fleet, "_clear_fleet_restart_pending_marker", lambda: order.append("clear"))
@@ -640,7 +640,7 @@ def test_notice_runs_after_clearing_restart_marker_and_still_prints_when_restart
 
 def test_keyboard_interrupt_in_notice_leaves_every_required_step_done(monkeypatch):
     """Ctrl-C during the notice wait cannot skip any required post-update step on either path."""
-    from hermes_cli import (
+    from aither_cli import (
         update_backend_notice,
         update_cmd,
         update_cmd_fleet,
@@ -648,7 +648,7 @@ def test_keyboard_interrupt_in_notice_leaves_every_required_step_done(monkeypatc
         update_cmd_maint,
         update_receipt,
     )
-    from hermes_cli.update_cmd_fleet import _GatewayRestartOutcome
+    from aither_cli.update_cmd_fleet import _GatewayRestartOutcome
 
     steps: list[str] = []
     monkeypatch.setattr(fleet_verify, "_print_legacy_units_warning", lambda: None)
@@ -659,7 +659,7 @@ def test_keyboard_interrupt_in_notice_leaves_every_required_step_done(monkeypatc
         {"profile": "default", "pid": 1234, "state": "current"}])
     monkeypatch.setattr(update_receipt, "finalize_update_receipt", lambda *args, **kwargs: steps.append("receipt"))
     monkeypatch.setattr(update_cmd_fleet, "_clear_fleet_restart_pending_marker", lambda: steps.append("clear"))
-    monkeypatch.setattr("hermes_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: steps.append("migrate"))
+    monkeypatch.setattr("aither_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: steps.append("migrate"))
 
     def interrupt_notice(*args, **kwargs):
         steps.append("notice")
@@ -692,8 +692,8 @@ def test_keyboard_interrupt_in_notice_leaves_every_required_step_done(monkeypatc
 
 def test_a_hanging_scan_times_out_at_the_deadline_and_prints_nothing(monkeypatch, capsys):
     """The caller waits at most the deadline for a hanging backend scan and prints nothing on timeout."""
-    import hermes_cli.gateway_migrate_backends as backends
-    from hermes_cli.update_backend_notice import print_old_backend_notice
+    import aither_cli.gateway_migrate_backends as backends
+    from aither_cli.update_backend_notice import print_old_backend_notice
 
     started = threading.Event()
     release = threading.Event()
@@ -719,9 +719,9 @@ def test_a_hanging_scan_times_out_at_the_deadline_and_prints_nothing(monkeypatch
 
 
 def test_the_notice_says_the_moved_address_serves_the_webapp_and_points_at_the_dry_run(tmp_path, monkeypatch):
-    import hermes_cli.gateway_migrate_backends as backends
-    from hermes_cli.gateway_migrate_backends import BackendItem
-    from hermes_cli.update_backend_notice import old_backend_notice
+    import aither_cli.gateway_migrate_backends as backends
+    from aither_cli.gateway_migrate_backends import BackendItem
+    from aither_cli.update_backend_notice import old_backend_notice
     running = BackendItem("manual", True, pid=7, argv=["hermes", "dashboard", "--port", "9119"], this_home=True)
     monkeypatch.setattr(backends, "collect_backends", lambda: [running])
     notice = old_backend_notice(tmp_path)
@@ -741,9 +741,9 @@ _RELAYED_CHATS = ("Chats from phones and browsers connected to it already run in
 def _notice_of_home_with_config(tmp_path, monkeypatch, config_text) -> str:
     """The notice for a backend home other than the active one, whose own config.yaml is *config_text*
     (None: no file). The active home says the opposite, so only the backend home's value can answer."""
-    import hermes_cli.gateway_migrate_backends as backends
-    from hermes_cli.gateway_migrate_backends import BackendItem
-    from hermes_cli.update_backend_notice import old_backend_notice
+    import aither_cli.gateway_migrate_backends as backends
+    from aither_cli.gateway_migrate_backends import BackendItem
+    from aither_cli.update_backend_notice import old_backend_notice
     monkeypatch.delenv("HERMES_HOSTING", raising=False)
     active, home = tmp_path / "active", tmp_path / "backend-home"
     active.mkdir()
@@ -796,7 +796,7 @@ def test_a_config_backend_that_is_unavailable_keeps_the_second_copy_wording_and_
         tmp_path, monkeypatch):
     """``ConfigBackendUnavailable`` is a ``SystemExit``: it must not escape the notice (and end the update's
     report with a traceback). The mode is not known, so today's wording stays."""
-    from hermes_cli.config_backend import BACKEND_ENV, ConfigBackendUnavailable, get_config_backend
+    from aither_cli.config_backend import BACKEND_ENV, ConfigBackendUnavailable, get_config_backend
     monkeypatch.setenv(BACKEND_ENV, "a-backend-this-build-does-not-provide")
     with pytest.raises(ConfigBackendUnavailable):  # the precondition: a config read raises it
         get_config_backend()
@@ -814,9 +814,9 @@ def _hook(event, args):
                      or (event == "open" and isinstance(args[2], int) and args[2] & _WRITE_FLAGS)):
         print("WRITE " + json.dumps([event, str(args[0])]), file=sys.stderr)
 sys.addaudithook(_hook)
-import hermes_cli.gateway_migrate_backends as backends
-from hermes_cli.gateway_migrate_backends import BackendItem
-from hermes_cli.update_backend_notice import old_backend_notice
+import aither_cli.gateway_migrate_backends as backends
+from aither_cli.gateway_migrate_backends import BackendItem
+from aither_cli.update_backend_notice import old_backend_notice
 backends.collect_backends = lambda: [
     BackendItem("manual", True, pid=7, argv=["hermes", "dashboard", "--port", "9119"], this_home=True)]
 watching.append(True)

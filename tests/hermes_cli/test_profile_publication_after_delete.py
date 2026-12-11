@@ -14,8 +14,8 @@ from unittest.mock import patch
 
 import pytest
 
-from hermes_cli import profiles, profiles_initialization
-from hermes_cli.profile_distribution import DistributionManifest, install_distribution, write_manifest
+from aither_cli import profiles, profiles_initialization
+from aither_cli.profile_distribution import DistributionManifest, install_distribution, write_manifest
 
 
 @pytest.fixture()
@@ -29,8 +29,8 @@ def profile_env(tmp_path, monkeypatch):
 
 def _create_and_delete(name: str) -> None:
     profiles.create_profile(name, no_alias=True)
-    with patch("hermes_cli.profiles._cleanup_gateway_service"), \
-         patch("hermes_cli.profiles._live_default_multiplexer", return_value=False):
+    with patch("aither_cli.profiles._cleanup_gateway_service"), \
+         patch("aither_cli.profiles._live_default_multiplexer", return_value=False):
         profiles.delete_profile(name, yes=True)
 
 
@@ -51,7 +51,7 @@ def _publish_by_install(tmp_path: Path, name: str) -> None:
 
 def _publish_by_rename(tmp_path: Path, name: str) -> None:
     profiles.create_profile("source", no_alias=True)
-    with patch("hermes_cli.profiles._cleanup_gateway_service"):
+    with patch("aither_cli.profiles._cleanup_gateway_service"):
         profiles.rename_profile("source", name)
 
 
@@ -121,7 +121,7 @@ def test_a_losing_import_removes_the_read_only_files_it_extracted(profile_env, m
 
 def test_an_import_waits_for_a_create_of_the_same_name_in_this_process(profile_env, monkeypatch):
     """An in-process create and import of one name serialize on the create lock: the import waits."""
-    from hermes_cli import profile_provision
+    from aither_cli import profile_provision
 
     archive = _archive(profile_env)
     real_lock, asked, done = profile_provision._create_lock, threading.Event(), threading.Event()
@@ -170,8 +170,8 @@ def test_a_rename_racing_a_publish_of_the_new_name_refuses_and_keeps_both(profil
         _publish_winner("beta")
 
     monkeypatch.setattr(profiles, "_stop_bot_desktop", publish_meanwhile)
-    with patch("hermes_cli.profiles._cleanup_gateway_service", return_value=False), \
-         patch("hermes_cli.profiles._live_default_multiplexer", return_value=False), \
+    with patch("aither_cli.profiles._cleanup_gateway_service", return_value=False), \
+         patch("aither_cli.profiles._live_default_multiplexer", return_value=False), \
          pytest.raises(FileExistsError, match="already exists"):
         profiles.rename_profile("alpha", "beta")
     assert (profiles.get_profile_dir("alpha") / "MARK_ALPHA").exists()

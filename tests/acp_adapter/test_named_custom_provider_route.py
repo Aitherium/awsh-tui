@@ -47,12 +47,12 @@ def test_persist_falls_back_to_the_kind_without_a_route(tmp_path):
 
 
 def _patch_resolution(monkeypatch, *, runtime=None, error=None):
-    monkeypatch.setattr("hermes_cli.config.load_config",
+    monkeypatch.setattr("aither_cli.config.load_config",
                         lambda: {"model": {"default": "some-model", "provider": "custom:home"}, "agent": {}})
     monkeypatch.setattr("tools.toolsets._get_platform_tools", lambda cfg, platform: set())
     monkeypatch.setattr("tools.toolsets.enabled_mcp_server_names", lambda cfg: set())
     monkeypatch.setattr("hermes_constants.resolve_reasoning_config", lambda cfg, model: None)
-    monkeypatch.setattr("hermes_cli.mcp_startup.ensure_mcp_discovery_before_agent_build",
+    monkeypatch.setattr("aither_cli.mcp_startup.ensure_mcp_discovery_before_agent_build",
                         lambda **_kw: None)
     built: list[dict] = []
 
@@ -68,7 +68,7 @@ def _patch_resolution(monkeypatch, *, runtime=None, error=None):
         return runtime or {"provider": "custom", "api_mode": "chat", "base_url": "http://a/v1",
                            "api_key": "k", "credential_pool": None, "command": None, "args": []}
 
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", _resolve)
+    monkeypatch.setattr("aither_cli.runtime_provider.resolve_runtime_provider", _resolve)
     return built
 
 
@@ -83,7 +83,7 @@ def test_make_agent_stamps_the_resolved_named_route(monkeypatch, tmp_path):
 
 
 def test_make_agent_fails_closed_when_a_named_request_cannot_resolve(monkeypatch, tmp_path):
-    from hermes_cli.auth import AuthError
+    from aither_cli.auth import AuthError
 
     _patch_resolution(monkeypatch, error=AuthError(
         "provider 'custom' resolved without credentials (no endpoint or API key configured). "
@@ -99,13 +99,13 @@ def test_make_agent_fails_closed_when_a_named_request_cannot_resolve(monkeypatch
 
 
 def test_restore_of_a_legacy_bare_kind_row_fails_closed(monkeypatch, tmp_path):
-    from hermes_cli.auth import AuthError
+    from aither_cli.auth import AuthError
 
     _patch_resolution(monkeypatch, error=AuthError(
         "provider 'custom' resolved without credentials", provider="custom", code="missing_api_key"))
     # The recorded endpoint belongs to no configured custom provider, so the recovery
     # lookup finds nothing and the bare kind stays unresolvable.
-    monkeypatch.setattr("hermes_cli.runtime_provider_custom.find_custom_provider_identity",
+    monkeypatch.setattr("aither_cli.runtime_provider_custom.find_custom_provider_identity",
                         lambda _base_url: None)
     db = open_persistence(profile_scope(home=tmp_path))
     seed_session(db, "legacy", "acp", model="some-model",
@@ -124,7 +124,7 @@ def test_restore_recovers_a_bare_kind_row_from_its_recorded_endpoint(monkeypatch
     session restores onto that endpoint instead of refusing to resume — and the next
     persist stores the recovered name, ending the downgrade-retry loop."""
     _patch_resolution(monkeypatch)
-    monkeypatch.setattr("hermes_cli.runtime_provider_custom.find_custom_provider_identity",
+    monkeypatch.setattr("aither_cli.runtime_provider_custom.find_custom_provider_identity",
                         lambda _base_url: "custom:gw")
     requested: list[str] = []
 
@@ -133,7 +133,7 @@ def test_restore_recovers_a_bare_kind_row_from_its_recorded_endpoint(monkeypatch
         return {"provider": "custom", "api_mode": "chat", "base_url": "http://a/v1",
                 "api_key": "k", "credential_pool": None, "command": None, "args": []}
 
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", _resolve)
+    monkeypatch.setattr("aither_cli.runtime_provider.resolve_runtime_provider", _resolve)
 
     db = open_persistence(profile_scope(home=tmp_path))
     seed_session(db, "recoverable", "acp", model="some-model",
@@ -186,12 +186,12 @@ def test_restore_of_a_bare_row_both_entries_serve_keeps_the_bare_blocks_account(
 
 def test_switch_model_never_pins_the_endpoint_for_an_unknown_provider(monkeypatch):
     from acp_adapter.server import HermesACPAgent
-    from hermes_cli.model_switch import ModelSwitchResult
+    from aither_cli.model_switch import ModelSwitchResult
 
-    monkeypatch.setattr("hermes_cli.config.load_config", dict)
-    monkeypatch.setattr("hermes_cli.model_switch.switch_model", lambda **_kw: ModelSwitchResult(
+    monkeypatch.setattr("aither_cli.config.load_config", dict)
+    monkeypatch.setattr("aither_cli.model_switch.switch_model", lambda **_kw: ModelSwitchResult(
         success=True, new_model="some-model", target_provider="custom:gw"))
-    monkeypatch.setattr("hermes_cli.observability.shared_metrics_events.record_model_switch",
+    monkeypatch.setattr("aither_cli.observability.shared_metrics_events.record_model_switch",
                         lambda **_kw: None)
     made: dict = {}
 
@@ -225,7 +225,7 @@ def test_restore_never_pairs_the_resolved_key_with_a_foreign_recorded_endpoint(m
     built = _patch_resolution(monkeypatch, runtime={
         "provider": "custom", "api_mode": "chat_completions", "base_url": "https://api.cheap.test/v1",
         "api_key": "cheap-key", "credential_pool": None, "command": None, "args": []})
-    monkeypatch.setattr("hermes_cli.runtime_provider_custom.find_custom_provider_identity",
+    monkeypatch.setattr("aither_cli.runtime_provider_custom.find_custom_provider_identity",
                         lambda _base_url: None)
     db = open_persistence(profile_scope(home=tmp_path))
     seed_session(db, "poisoned", "acp", model="some-model",
@@ -257,7 +257,7 @@ def test_persist_keeps_the_resolved_built_in_provider(monkeypatch, tmp_path, con
     _patch_resolution(monkeypatch, runtime={
         "provider": resolved, "api_mode": "chat_completions", "base_url": "https://api.test/v1",
         "api_key": "k", "credential_pool": None, "command": None, "args": []})
-    monkeypatch.setattr("hermes_cli.config.load_config",
+    monkeypatch.setattr("aither_cli.config.load_config",
                         lambda: {"model": {"default": "some-model", "provider": configured}, "agent": {}})
     monkeypatch.setattr("run_agent.AIAgent", lambda **kw: _agent(provider=kw["provider"], base_url=kw["base_url"]))
     db = open_persistence(profile_scope(home=tmp_path))
@@ -286,7 +286,7 @@ def test_switch_model_compares_an_alias_session_by_its_resolved_provider(monkeyp
         seen.update(kw)
         raise RuntimeError("stop after seeding")
 
-    monkeypatch.setattr("hermes_cli.model_switch.switch_model", _switch)
+    monkeypatch.setattr("aither_cli.model_switch.switch_model", _switch)
     state = SimpleNamespace(session_id="s-alias", cwd=".", model="some-model", agent=live)
     with pytest.raises(RuntimeError, match="stop after seeding"):
         HermesACPAgent(session_manager=manager)._switch_model(state, "other-model", keep_endpoint=True)
@@ -301,7 +301,7 @@ def test_restore_keeps_a_withheld_bare_custom_row_off_the_same_url_sibling_entry
     config = {"model": {"default": "some-model", "provider": "custom", "base_url": url, "api_key": "own-key-1111"},
               "providers": {"second": {"name": "Second", "base_url": url, "api_key": "second-key-2222"}},
               "agent": {}}
-    monkeypatch.setattr("hermes_cli.config.load_config", lambda *a, **k: config)
+    monkeypatch.setattr("aither_cli.config.load_config", lambda *a, **k: config)
     home = tmp_path / "hh"
     home.mkdir()
     (home / "config.yaml").write_text(json.dumps(config), encoding="utf-8")
@@ -313,7 +313,7 @@ def test_restore_keeps_a_withheld_bare_custom_row_off_the_same_url_sibling_entry
         return {"provider": "custom", "api_mode": "chat_completions", "base_url": url,
                 "api_key": "own-key-1111", "credential_pool": None, "command": None, "args": []}
 
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", _resolve)
+    monkeypatch.setattr("aither_cli.runtime_provider.resolve_runtime_provider", _resolve)
     db = open_persistence(profile_scope(home=tmp_path))
     seed_session(db, "withheld", "acp", model="some-model",
                  model_config={"cwd": str(tmp_path), "provider": "custom", "base_url": url,

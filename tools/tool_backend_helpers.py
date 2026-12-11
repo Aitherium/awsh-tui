@@ -21,7 +21,7 @@ def managed_nous_tools_enabled(*, force_fresh: bool = False) -> bool:
     pool). Fails closed on unknown/error — never blocks startup. Callers narrow per category
     via ``tool_gateway_entitled_for``; ``force_fresh`` is for flows needing a just-bought grant."""
     try:
-        from hermes_cli.nous_account import get_nous_portal_account_info
+        from aither_cli.nous_account import get_nous_portal_account_info
         # Branched call, not ``force_fresh=force_fresh``: tests stub the reader with zero-arg lambdas.
         account_info = (get_nous_portal_account_info(force_fresh=True) if force_fresh
                         else get_nous_portal_account_info())
@@ -34,7 +34,7 @@ def nous_tool_gateway_unavailable_message(capability: str = "the Nous Tool Gatew
                                           force_fresh: bool = False) -> str:
     """Return account-aware guidance for an unavailable Nous Tool Gateway path."""
     try:
-        from hermes_cli.nous_account import (
+        from aither_cli.nous_account import (
             format_nous_portal_entitlement_message, get_nous_portal_account_info)
         message = format_nous_portal_entitlement_message(
             get_nous_portal_account_info(force_fresh=force_fresh), capability=capability,
@@ -110,9 +110,9 @@ def _scoped_credential(name: str) -> str:
 
 
 def _dotenv_value(env_var: str) -> str:
-    """``.env`` value via ``hermes_cli.config.get_env_value`` (``""`` when unavailable)."""
+    """``.env`` value via ``aither_cli.config.get_env_value`` (``""`` when unavailable)."""
     try:
-        from hermes_cli.config import get_env_value
+        from aither_cli.config import get_env_value
         return str(get_env_value(env_var) or "").strip()
     except Exception:  # pragma: no cover — config is in-repo
         return ""
@@ -125,7 +125,7 @@ def _env_source_suppressed(provider_id: str, env_var: str) -> bool:
     if not provider_id:
         return False
     try:
-        from hermes_cli.auth import is_source_suppressed
+        from aither_cli.auth import is_source_suppressed
         return is_source_suppressed(provider_id, f"env:{env_var}")
     except Exception:  # pragma: no cover — auth store unreadable: keep prior behavior
         return False
@@ -142,7 +142,7 @@ def resolve_provider_secret(env_var: str, provider_id: str, config_value: str = 
                             env_getter=None) -> str:
     """Resolve a voice-provider API key (single owner for STT/TTS lookup). Order: explicit
     ``config_value`` -> profile secret scope / env -> ``.env`` via ``env_getter`` (or
-    ``hermes_cli.config.get_env_value``) -> credential pool for ``provider_id``. Under an
+    ``aither_cli.config.get_env_value``) -> credential pool for ``provider_id``. Under an
     active multiplex turn the profile scope is authoritative for env/.env, and the pool is read
     only for a bound scope and only the active profile's own auth.json rows (never the
     global-root fallback another profile owns, #156913). Never raises. The env/.env tier is skipped
@@ -164,7 +164,7 @@ def resolve_provider_secret(env_var: str, provider_id: str, config_value: str = 
     if key or not provider_id or (multiplexed and current_secret_scope() is None):
         return key
     try:
-        # health: allow PLC0415 -- credential_pool pulls in hermes_cli.config/auth; tool registration imports this module
+        # health: allow PLC0415 -- credential_pool pulls in aither_cli.config/auth; tool registration imports this module
         from agent.credential_pool import _load_auth_store, load_pool
         # config.yaml ``providers.<name>`` entries are pooled under ``custom:<name>``. Multiplexed:
         # the chosen row must be one of the ACTIVE profile's own auth.json rows, checked after
@@ -256,7 +256,7 @@ def selection_config_keys() -> frozenset[str]:
 def _raw_section(section: str) -> dict[str, Any] | None:
     """The RAW (unmerged) config.yaml mapping for ``section``, or None."""
     try:
-        from hermes_cli.config import read_raw_config_readonly
+        from aither_cli.config import read_raw_config_readonly
         cfg = read_raw_config_readonly() or {}
         raw = cfg.get(section) if isinstance(cfg, dict) else None
         return raw if isinstance(raw, dict) else None

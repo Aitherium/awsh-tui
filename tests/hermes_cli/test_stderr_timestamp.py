@@ -1,4 +1,4 @@
-"""Tests for hermes_cli.stderr_timestamp."""
+"""Tests for aither_cli.stderr_timestamp."""
 
 import os
 import re
@@ -15,7 +15,7 @@ from gateway.restart import (
     GATEWAY_SERVICE_RESTART_EXIT_CODE,
     LAUNCHD_LABEL_ENV,
 )
-from hermes_cli import stderr_timestamp
+from aither_cli import stderr_timestamp
 
 
 def _script(tmp_path, name: str, source: str) -> str:
@@ -35,7 +35,7 @@ def _script(tmp_path, name: str, source: str) -> str:
 _STALE_GATEWAY_ARGV = [
     sys.executable,
     "-m",
-    "hermes_cli.main",
+    "aither_cli.main",
     "gateway",
     "run",
     "--replace",
@@ -89,7 +89,7 @@ def test_wrapper_timestamps_child_stdout_into_its_own_stdout(tmp_path):
 
     with open(stdout_log, "ab") as out:
         rc = subprocess.run(
-            [sys.executable, "-m", "hermes_cli.stderr_timestamp", "--error-log", str(error_log), "--",
+            [sys.executable, "-m", "aither_cli.stderr_timestamp", "--error-log", str(error_log), "--",
              sys.executable, "-c", code],
             stdout=out,
             timeout=30,
@@ -186,7 +186,7 @@ def test_main_injects_flag_into_stale_gateway_child(tmp_path, monkeypatch):
         f"Path({str(marker_path)!r}).write_text("
         "'\\n'.join(sys.argv[1:]), encoding='utf-8')\n",
     )
-    stale = [sys.executable, script, "-m", "hermes_cli.main", "gateway", "run", "--replace"]
+    stale = [sys.executable, script, "-m", "aither_cli.main", "gateway", "run", "--replace"]
 
     rc = stderr_timestamp.main(
         ["--error-log", str(log_path), "--", *stale]
@@ -259,7 +259,7 @@ def test_main_maps_gateway_ex_config_to_clean_stop(tmp_path):
     turn gateway EX_CONFIG (78) into that clean stop without swallowing the
     please-restart code (75) or a non-gateway child's 78."""
     log_path = tmp_path / "gateway.error.log"
-    gateway_tail = ["-m", "hermes_cli.main", "gateway", "run"]
+    gateway_tail = ["-m", "aither_cli.main", "gateway", "run"]
     exit_config = _script(tmp_path, "exit_config.py", f"raise SystemExit({GATEWAY_FATAL_CONFIG_EXIT_CODE})\n")
     exit_restart = _script(tmp_path, "exit_restart.py", f"raise SystemExit({GATEWAY_SERVICE_RESTART_EXIT_CODE})\n")
 
@@ -315,7 +315,7 @@ def test_wrapper_forwards_sigusr1_restart_request_to_child(tmp_path):
         "sys.exit(1)\n"
     )
     wrapper = subprocess.Popen(
-        [sys.executable, "-m", "hermes_cli.stderr_timestamp", "--error-log", str(log_path), "--",
+        [sys.executable, "-m", "aither_cli.stderr_timestamp", "--error-log", str(log_path), "--",
          sys.executable, "-c", child],
         stderr=subprocess.DEVNULL,
         start_new_session=True,

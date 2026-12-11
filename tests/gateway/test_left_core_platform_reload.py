@@ -34,7 +34,7 @@ async def test_a_platform_installed_by_this_start_is_in_the_runners_config(tmp_p
 
     monkeypatch.setattr("gateway.run.load_gateway_config_for_runner", load_config)
     monkeypatch.setattr("gateway.config.load_gateway_config", load_config)
-    monkeypatch.setattr("hermes_cli.left_core_migration.recover_at_startup", recover_at_startup)
+    monkeypatch.setattr("aither_cli.left_core_migration.recover_at_startup", recover_at_startup)
     _no_catalog_scan(monkeypatch)
     monkeypatch.setattr("gateway.run._host_attach_or_none", lambda replace, force: _none())
     monkeypatch.setattr("gateway.status.get_running_pid", lambda: None)
@@ -70,7 +70,7 @@ async def test_a_named_launch_stays_standalone_across_the_reload(tmp_path, monke
     seen = {}
     decisions = []
 
-    import hermes_cli.gateway_multiplex_mode as mux
+    import aither_cli.gateway_multiplex_mode as mux
     monkeypatch.setattr(mux, "log_multiplex_decision", decisions.append)
 
     class Runner(gateway_run.GatewayRunner):  # the multiplex preflight reads its class attributes
@@ -90,7 +90,7 @@ async def test_a_named_launch_stays_standalone_across_the_reload(tmp_path, monke
         seen["multiplex_active_at_migration"] = is_multiplex_active()
         return installed
 
-    monkeypatch.setattr("hermes_cli.left_core_migration.recover_at_startup", recover_at_startup)
+    monkeypatch.setattr("aither_cli.left_core_migration.recover_at_startup", recover_at_startup)
     _no_catalog_scan(monkeypatch)
     monkeypatch.setattr("gateway.run._host_attach_or_none", lambda replace, force: _none())
     monkeypatch.setattr("gateway.status.get_running_pid", lambda *a, **kw: None)
@@ -137,7 +137,7 @@ async def test_a_default_launch_keeps_its_reserved_homes_across_the_reload(tmp_p
     from agent.secret_scope import set_multiplex_active
     monkeypatch.setattr("agent.secret_scope._MULTIPLEX_ACTIVE", False)
     monkeypatch.setattr("agent.secret_scope._AUTO_PINNED_HOME", None)
-    monkeypatch.setattr("hermes_cli.left_core_migration.recover_at_startup",
+    monkeypatch.setattr("aither_cli.left_core_migration.recover_at_startup",
                         lambda *, say=None, gateway_start=False: ["yuanbao"])
     _no_catalog_scan(monkeypatch)
     monkeypatch.setattr("gateway.run._host_attach_or_none", lambda replace, force: _none())
@@ -168,7 +168,7 @@ def _no_catalog_scan(monkeypatch):
     (seconds of parsing on a cold cache). These homes have none, and the recovery must finish inside the
     start's head start (``_RECOVERY_HEAD_START_SECS``) for the reload under test to run at all: under a
     loaded box an unstubbed scan outlived it, the start went on without the reload, and the test failed."""
-    monkeypatch.setattr("hermes_cli.catalog_platforms.recover_in", lambda home, *, report: [])
+    monkeypatch.setattr("aither_cli.catalog_platforms.recover_in", lambda home, *, report: [])
 
 
 def test_the_launch_homes_migration_reads_its_own_secrets_on_a_multiplexing_start(tmp_path, monkeypatch):
@@ -190,7 +190,7 @@ def test_the_launch_homes_migration_reads_its_own_secrets_on_a_multiplexing_star
         read.append((str(hermes_constants.get_hermes_home()), get_secret("YUANBAO_APP_ID")))
         return []
 
-    monkeypatch.setattr("hermes_cli.left_core_migration.recover_at_startup", recover_at_startup)
+    monkeypatch.setattr("aither_cli.left_core_migration.recover_at_startup", recover_at_startup)
     from gateway.run_startup import recover_left_core_at_gateway_start
     previous = is_multiplex_active()
     set_multiplex_active(True)

@@ -346,7 +346,7 @@ async def test_the_resume_hint_the_tui_prints_opens_the_session(tmp_path, monkey
     from pathlib import Path
 
     from gateway.session_local import create_local_session
-    from hermes_cli.chat_launch import _short_resume_id
+    from aither_cli.chat_launch import _short_resume_id
     from persistence_assembly import open_persistence_reader
 
     authority, connection = await _owner(tmp_path, monkeypatch, 'first')

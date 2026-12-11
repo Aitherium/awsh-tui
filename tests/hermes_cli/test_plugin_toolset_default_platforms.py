@@ -4,7 +4,7 @@ import pytest
 
 import hermes_yaml as yaml
 
-from hermes_cli.plugins import discover_plugins, get_plugin_toolset_default_platforms, get_plugin_toolsets
+from aither_cli.plugins import discover_plugins, get_plugin_toolset_default_platforms, get_plugin_toolsets
 from tools.toolsets import _get_platform_tools
 
 _PLUGIN = '''
@@ -104,7 +104,7 @@ def _cache(home, blob):
 def test_names_and_default_platforms_come_from_one_read(tmp_path, monkeypatch):
     """Greptile #159651: discovery finishing between the names read (last launch's cache) and the rules read
     (live registry, which renamed the toolset) left the cached name with no rule: on for every platform."""
-    from hermes_cli import plugins
+    from aither_cli import plugins
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
@@ -121,7 +121,7 @@ def test_names_and_default_platforms_come_from_one_read(tmp_path, monkeypatch):
 def test_a_cache_from_before_default_platforms_does_not_wait_for_discovery(tmp_path, monkeypatch):
     """Greptile #159651: the first start after the upgrade reads a cache with names but no rules field; that
     cache's names had no rule, so it is read as is instead of joining the discovery thread."""
-    from hermes_cli import plugins
+    from aither_cli import plugins
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))

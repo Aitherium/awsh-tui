@@ -42,7 +42,7 @@ def test_an_inherited_process_value_loses_to_explicit_yaml(monkeypatch):
 
 def test_a_dotenv_value_still_beats_yaml(tmp_path, monkeypatch):
     """#109032: ``TELEGRAM_REACTIONS=true`` in ``.env`` beats the stock ``reactions: false``."""
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
 
     for attr in ("_LOADED_DOTENV_KEYS", "_MANAGED_DOTENV_KEYS"):
         monkeypatch.setattr(env_loader, attr, set())
@@ -156,7 +156,7 @@ def test_every_authorization_name_is_refreshed_by_the_real_adapter_hooks(monkeyp
 def test_the_restart_child_env_keeps_the_value_and_its_marker(monkeypatch, tmp_path):
     """End-to-end over the real restart builder: the child must inherit both, or nothing refreshes.
 
-    ``hermes_cli/gateway_runtime_start.py`` builds the replacement daemon's environment with
+    ``aither_cli/gateway_runtime_start.py`` builds the replacement daemon's environment with
     ``served_profile_child_env``; if that step dropped or rewrote ``HERMES_BRIDGED_*``, the marker
     scheme would be correct in unit tests and dead in production.
     """
@@ -184,7 +184,7 @@ def test_the_restart_child_env_keeps_the_value_and_its_marker(monkeypatch, tmp_p
 
 def test_a_dotenv_value_survives_even_when_it_matches_the_bridge(monkeypatch):
     """#109032 holds when .env happens to hold the same string the bridge wrote earlier."""
-    from hermes_cli import env_loader
+    from aither_cli import env_loader
 
     monkeypatch.setattr(env_loader, "_LOADED_DOTENV_KEYS", {"TELEGRAM_REACTIONS"}, raising=False)
     monkeypatch.setenv("TELEGRAM_REACTIONS", "false")

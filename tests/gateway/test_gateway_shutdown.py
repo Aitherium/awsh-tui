@@ -424,7 +424,7 @@ deadline.start()
 repo_root, ending = sys.argv[1:3]
 sys.path.insert(0, repo_root)
 
-import hermes_cli.env_loader as env_loader
+import aither_cli.env_loader as env_loader
 env_loader.load_hermes_dotenv = lambda **_kwargs: []
 
 from unittest.mock import AsyncMock

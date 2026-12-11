@@ -12,8 +12,8 @@ import pytest
 
 @pytest.fixture
 def status_with_store(monkeypatch):
-    from hermes_cli import web_server_sessions
-    from hermes_cli.web_routers import status
+    from aither_cli import web_server_sessions
+    from aither_cli.web_routers import status
     from persistence.conversation.sessions import NewSession
 
     writer = web_server_sessions._open_session_db_for_profile(None, read_only=False)
@@ -74,7 +74,7 @@ def test_a_poll_that_saw_no_count_reuses_one_that_finished_before_it_took_the_lo
 
 def test_a_poll_during_a_slow_count_does_not_start_another(status_with_store, monkeypatch):
     status, opens = status_with_store
-    from hermes_cli import web_server_sessions
+    from aither_cli import web_server_sessions
 
     release, started = threading.Event(), threading.Event()
     counting_open = web_server_sessions._open_session_db_for_profile

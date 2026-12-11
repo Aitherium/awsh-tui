@@ -11,7 +11,7 @@ from tests.fakes.fake_llm_provider import Error, Text
 
 
 def test_hermes_home_writes_real_config_and_invalidates_readonly_cache(hermes_home):
-    from hermes_cli.config import load_config_readonly
+    from aither_cli.config import load_config_readonly
 
     hermes_home.write_config({"compression": {"enabled": False, "threshold": 0.42}})
     cfg = load_config_readonly()

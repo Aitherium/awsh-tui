@@ -1,6 +1,6 @@
 """The standalone update-check entry keeps bare ``git`` off the current folder on Windows.
 
-Desktop runs ``hermes_cli/source_check.py`` by path when an install has no launcher, and the module
+Desktop runs ``aither_cli/source_check.py`` by path when an install has no launcher, and the module
 also runs as ``python -m``. Neither route goes through an entry point that imports
 ``hermes_bootstrap``, which sets the Windows switch (``NoDefaultCurrentDirectoryInExePath``) that
 keeps bare ``git`` off the current folder. The check is passive, so it sets just that switch rather
@@ -44,9 +44,9 @@ subprocess.Popen = record
 sys.argv = ["source_check", "--install-root", sys.argv[2], "--home", sys.argv[3], "--git", "git"]
 try:
     if {style!r} == "by-path":
-        runpy.run_path("hermes_cli/source_check.py")["main"]()
+        runpy.run_path("aither_cli/source_check.py")["main"]()
     else:
-        runpy.run_module("hermes_cli.source_check", run_name="__main__", alter_sys=True)
+        runpy.run_module("aither_cli.source_check", run_name="__main__", alter_sys=True)
 except Stop:
     pass
 """

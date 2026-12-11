@@ -92,7 +92,7 @@ def test_credentials_set_on_a_running_gateway_for_a_missing_plugin_say_how_it_ar
     _root, mux = _gateway(tmp_path, f"WEBHOOK_ENABLED=true\nWEBHOOK_PORT={port}\n")
     proc, _desc = start_daemon(mux)
     try:
-        done = subprocess.run([sys.executable, "-m", "hermes_cli.main", "config", "set", "HASS_TOKEN", "t"],
+        done = subprocess.run([sys.executable, "-m", "aither_cli.main", "config", "set", "HASS_TOKEN", "t"],
                               env=mux["env"], cwd=Path(__file__).resolve().parents[2], capture_output=True,
                               text=True, timeout=120, check=False)
         assert done.returncode == 0, (done.stdout, done.stderr)

@@ -12,8 +12,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from agent.idle_schedule import CLAIM_STALE_SECONDS
-from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
-from hermes_cli.plugins_idle_tasks import load_state, run_plugin_idle_tasks
+from aither_cli.plugins import PluginContext, PluginManager, PluginManifest
+from aither_cli.plugins_idle_tasks import load_state, run_plugin_idle_tasks
 
 T0 = datetime(2026, 10, 1, 12, 0, tzinfo=UTC)
 IDLE = 3 * 3600.0

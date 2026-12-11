@@ -45,11 +45,11 @@ def configured_update(source_launch, tmp_path, monkeypatch):
     # Application source is unchanged; the toy manifest keeps PM resolution
     # offline while exercising the real selected-environment launch boundary.
     for path in repository.iterdir():
-        if (path.name in {"hermes_cli", "gateway", "agent", "tools", "browser", "plugins", "pm", "hermes_platform", "providers", "utils",
+        if (path.name in {"aither_cli", "gateway", "agent", "tools", "browser", "plugins", "pm", "hermes_platform", "providers", "utils",
                           "persistence", "session_rules", "speech", "approval", "bots", "terminal_backends"}
                 or path.suffix == ".py"):
             if (root / path.name).exists():
-                # source_launch already stubs hermes_cli/source_completion.py; link the rest of that
+                # source_launch already stubs aither_cli/source_completion.py; link the rest of that
                 # package's modules beside it.
                 for module in path.iterdir():
                     if not (root / path.name / module.name).exists():
@@ -59,7 +59,7 @@ def configured_update(source_launch, tmp_path, monkeypatch):
     def build_in_child():
         script = (
             "import json, sys; from pathlib import Path\n"
-            "from hermes_cli import source_build\n"
+            "from aither_cli import source_build\n"
             "source_build.source_build_env = lambda **kwargs: {}\n"
             "source_build.prepare_source_dependencies = lambda *args, **kwargs: None\n"
             "source_build.build_source_tui = lambda *args, **kwargs: None\n"
@@ -129,7 +129,7 @@ def test_unconfigured_or_disabled_features_are_quiet(configured_update, capfd):
 
 def test_update_installs_the_extras_configured_features_need(monkeypatch, tmp_path, capsys):
     """#124228: an enabled platform's SDK joins the environment instead of only a warning."""
-    from hermes_cli import main_install_repair as repair
+    from aither_cli import main_install_repair as repair
 
     (tmp_path / "pyproject.toml").write_text(
         '[project]\nname = "x"\nversion = "0"\n'
@@ -156,7 +156,7 @@ def test_update_installs_matrix_e2ee_by_the_profiles_own_mode(monkeypatch, tmp_p
     """#139398: the updater picks Matrix's extras with the E2EE mode its adapter connects with
     (config.yaml here outranks a stray process env), not one read from the environment alone."""
     import pm.extras
-    from hermes_cli import main_install_repair as repair
+    from aither_cli import main_install_repair as repair
     from plugins.platforms.matrix import adapter as matrix_adapter
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
@@ -190,7 +190,7 @@ def test_plain_matrix_beside_a_kept_python_olm_still_installs_the_e2ee_extra(mon
     (mautrix.crypto also needs unpaddedbase64, pycryptodome and base58): [matrix-e2ee] is still owed."""
     from types import ModuleType
 
-    from hermes_cli import main_install_repair as repair
+    from aither_cli import main_install_repair as repair
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     for name in ("MATRIX_ACCESS_TOKEN", "MATRIX_PASSWORD", "MATRIX_HOMESERVER", "MATRIX_ENCRYPTION", "MATRIX_E2EE_MODE"):

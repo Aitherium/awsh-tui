@@ -22,7 +22,7 @@ def _commit_an_environment(root):
     records one after a sync."""
     from pathlib import Path
 
-    from hermes_cli._startup_fast import project_root_str
+    from aither_cli._startup_fast import project_root_str
     from pm.environments import install_key
     state = root / "installs" / install_key(Path(project_root_str()))
     generation = state / "environments" / "g1"
@@ -36,7 +36,7 @@ def _commit_an_environment(root):
 @pytest.mark.platforms("linux")
 @pytest.mark.spawns_gateway_lookalike  # stub interpreters record their path then exit; reaped below
 def test_unmanaged_daemon_boots_on_the_committed_python(tmp_path, monkeypatch):
-    from hermes_cli import gateway_runtime_start as start
+    from aither_cli import gateway_runtime_start as start
     store = tmp_path / "store"
     store.mkdir()
     (store / "facts.json").write_text(json.dumps({"packages": {"python": {"entry": "py"}}}), encoding="utf-8")
@@ -67,7 +67,7 @@ def test_an_install_with_nothing_committed_keeps_the_clients_interpreter(tmp_pat
     (an installed Hermes beside it, or ``HERMES_RUNTIME_DIR``): nothing is committed for this install,
     so the bare store Python would exit with nothing to import. The client's interpreter carries the
     packages."""
-    from hermes_cli import gateway_runtime_start as start
+    from aither_cli import gateway_runtime_start as start
     store = tmp_path / "store"
     store.mkdir()
     (store / "facts.json").write_text(json.dumps({"packages": {"python": {"entry": "py"}}}), encoding="utf-8")
@@ -97,7 +97,7 @@ def test_the_daemons_home_decides_not_the_clients(tmp_path, monkeypatch):
     environment committed under the client's own root is not one the daemon will find there."""
     from hermes_constants import get_default_hermes_root
 
-    from hermes_cli import gateway_runtime_start as start
+    from aither_cli import gateway_runtime_start as start
     store = tmp_path / "store"
     store.mkdir()
     (store / "facts.json").write_text(json.dumps({"packages": {"python": {"entry": "py"}}}), encoding="utf-8")
@@ -126,7 +126,7 @@ def test_the_daemons_home_decides_not_the_clients(tmp_path, monkeypatch):
 def test_named_install_state_keeps_the_launchers_prepared_python(tmp_path, monkeypatch):
     """A launcher that named an install state runs Hermes on an interpreter it prepared; under that
     state bootstrap selects no recorded environment, so the bare store Python could not start."""
-    from hermes_cli import gateway_runtime_start as start
+    from aither_cli import gateway_runtime_start as start
     store = tmp_path / "store"
     store.mkdir()
     (store / "facts.json").write_text(json.dumps({"packages": {"python": {"entry": "py"}}}), encoding="utf-8")
@@ -158,8 +158,8 @@ def test_unreadable_record_keeps_the_store_python(tmp_path, monkeypatch):
     reports the damage with its repair remedy."""
     from pathlib import Path
 
-    from hermes_cli import gateway_runtime_start as start
-    from hermes_cli._startup_fast import project_root_str
+    from aither_cli import gateway_runtime_start as start
+    from aither_cli._startup_fast import project_root_str
     from pm.environments import install_key
 
     store = tmp_path / "store"
@@ -191,7 +191,7 @@ def test_unreadable_record_keeps_the_store_python(tmp_path, monkeypatch):
 def test_profile_home_uses_its_root_committed_environment(tmp_path, monkeypatch):
     """A named profile home (<root>/profiles/<name>) selects the environment committed under its
     owning root, so its daemon runs on the store's Python."""
-    from hermes_cli import gateway_runtime_start as start
+    from aither_cli import gateway_runtime_start as start
 
     store = tmp_path / "store"
     store.mkdir()

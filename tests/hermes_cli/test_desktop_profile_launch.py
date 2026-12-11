@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import main as cli_main
-from hermes_cli import main_desktop
+from aither_cli import main as cli_main
+from aither_cli import main_desktop
 
 
 def _ns(**kwargs):

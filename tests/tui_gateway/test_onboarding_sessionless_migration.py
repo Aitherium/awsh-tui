@@ -11,7 +11,7 @@ import pytest
 from agent import onboarding_record
 from session_rules.onboarding_flow import End, Facts, new_record
 from agent.onboarding_session import onboarding_chat_toolsets
-from hermes_cli.onboarding_run import set_run
+from aither_cli.onboarding_run import set_run
 from persistence.conversation.lineage import CompressionChild
 from persistence.conversation.messages import NewMessage, TranscriptRead, TranscriptView
 from persistence.conversation.sessions import NewSession

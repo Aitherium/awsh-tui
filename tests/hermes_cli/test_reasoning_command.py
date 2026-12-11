@@ -68,7 +68,7 @@ class TestHandleReasoningCommand(unittest.TestCase):
 
 
     def test_a_display_toggle_whose_save_is_refused_does_not_say_saved(self):
-        from hermes_cli.cli_commands_mixin import CLICommandsMixin
+        from aither_cli.cli_commands_mixin import CLICommandsMixin
 
         stub = self._make_cli()
         stub._current_reasoning_callback = lambda: None
@@ -80,7 +80,7 @@ class TestHandleReasoningCommand(unittest.TestCase):
 
     def test_effort_defaults_to_session_only(self):
         """Plain /reasoning <level> is session-scoped — no config write."""
-        from hermes_cli.cli_commands_mixin import CLICommandsMixin
+        from aither_cli.cli_commands_mixin import CLICommandsMixin
 
         stub = self._make_cli(reasoning_config={"enabled": True, "effort": "medium"})
         with patch("cli.save_config_value") as save_config, patch("cli._cprint"):
@@ -163,7 +163,7 @@ class TestHandleReasoningCommand(unittest.TestCase):
             CLI_CONFIG,
             {"model": {"default": "config-default-model", "provider": "openrouter"}},
         ), patch(
-            "hermes_cli.model_switch.switch_model", return_value=fake_result
+            "aither_cli.model_switch.switch_model", return_value=fake_result
         ):
             HermesCLI.new_session(stub, silent=True)
 

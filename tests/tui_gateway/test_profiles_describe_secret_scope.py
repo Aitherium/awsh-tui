@@ -43,7 +43,7 @@ def hosted(tmp_path, monkeypatch):
 
 def _enabled_under_own_scope(home: Path) -> set:
     """What `hermes -p <profile> tools list` resolves: that profile's config under its own secrets."""
-    from hermes_cli.config import load_config
+    from aither_cli.config import load_config
     from tools.toolsets import _get_platform_tools
 
     home_token = set_hermes_home_override(str(home))

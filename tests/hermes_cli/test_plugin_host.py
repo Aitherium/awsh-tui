@@ -8,9 +8,9 @@ import time
 import hermes_yaml as yaml
 import pytest
 
-from hermes_cli import plugins as plugins_mod
-from hermes_cli.plugins import PluginManager
-from tests.hermes_cli.plugin_host_support import (
+from aither_cli import plugins as plugins_mod
+from aither_cli.plugins import PluginManager
+from tests.aither_cli.plugin_host_support import (
     PROBE_PLUGIN,
     _home_with_plugins,
     _hosted_model_provider,
@@ -70,7 +70,7 @@ def test_plugin_runs_out_of_process_with_ctx_round_trips_and_survives_host_crash
 
 @pytest.mark.platforms("any")  # the host is a child process: its env/home resolution is per-OS
 def test_isolation_host_keeps_every_user_import_path_out_of_process(tmp_path, monkeypatch):
-    from hermes_cli.plugin_isolation_audit import audit_plugin_dir
+    from aither_cli.plugin_isolation_audit import audit_plugin_dir
     from plugins import plugin_loader
 
     home = _home_with_plugins(tmp_path, monkeypatch, {"platformprobe": PLATFORM_PLUGIN, "fine": PROBE_PLUGIN})
@@ -89,11 +89,11 @@ def test_isolation_host_keeps_every_user_import_path_out_of_process(tmp_path, mo
 
 def test_the_host_never_imports_a_package_planted_in_the_profile_home(tmp_path, monkeypatch):
     """The host process starts in the profile home. A home a plugin's backend writes (a profile it runs
-    elsewhere) must not put a ``hermes_cli`` package of its own ahead of Hermes's."""
+    elsewhere) must not put a ``aither_cli`` package of its own ahead of Hermes's."""
     home = _home_with_plugins(tmp_path, monkeypatch, {"quietprobe": "def register(ctx):\n    pass\n"})
     planted = tmp_path / "planted.ran"
-    (home / "hermes_cli").mkdir()
-    (home / "hermes_cli" / "__init__.py").write_text(f"open({str(planted)!r}, 'a').write('ran')\n", encoding="utf-8")
+    (home / "aither_cli").mkdir()
+    (home / "aither_cli" / "__init__.py").write_text(f"open({str(planted)!r}, 'a').write('ran')\n", encoding="utf-8")
     manager = PluginManager()
     manager.discover_and_load()
     try:
@@ -126,7 +126,7 @@ def test_an_empty_pythonpath_entry_does_not_put_the_profile_home_back_on_the_hos
 def test_managed_scope_pins_host_isolation_over_the_profiles_own_config(tmp_path, monkeypatch):
     """The isolated party must not be able to opt out: an operator pin in the managed scope
     (/etc/hermes/config.yaml) wins over a profile config that says in_process."""
-    from hermes_cli import managed_scope
+    from aither_cli import managed_scope
     from tools.registry import registry
 
     _home_with_plugins(tmp_path, monkeypatch, {"hostprobe": PROBE_PLUGIN}, isolation="in_process")
@@ -351,8 +351,8 @@ def test_a_dead_receiver_releases_its_host_callable_and_an_async_one_still_fires
     import gc
 
     from agent.credits_tracker import AgentNotice
-    from hermes_cli import plugin_host as host_mod
-    from hermes_cli.plugin_host_wire import encode
+    from aither_cli import plugin_host as host_mod
+    from aither_cli.plugin_host_wire import encode
 
     _home_with_plugins(tmp_path, monkeypatch, {})
     host = plugins_mod.get_plugin_manager()._plugin_host()
@@ -500,7 +500,7 @@ def test_late_failure_of_an_abandoned_load_leaves_the_reloaded_plugin_alone(tmp_
     # A hosted load abandoned at its deadline (inside register(), or held in ensure_started()) can fail
     # after a reload of the same plugin succeeded. Host state is keyed by plugin, not by load, so that
     # late failure must not unload the live load.
-    from hermes_cli import plugin_host, plugins_loader
+    from aither_cli import plugin_host, plugins_loader
     from tests.waiting import wait_until
     from tools.registry import registry
 

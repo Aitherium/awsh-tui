@@ -228,7 +228,7 @@ def test_the_idle_window_is_the_resolver_offline_for_every_route(tmp_path, monke
     from agent.model_metadata import _config_override_context_length, get_model_context_length, save_context_length
     from gateway.session_mutation_compress import _configured_context_length
     from gateway.session_tui_reads import _idle_lookup, _idle_route
-    from hermes_cli.config import get_compatible_custom_providers, load_config_readonly
+    from aither_cli.config import get_compatible_custom_providers, load_config_readonly
     from hermes_constants import OPENROUTER_BASE_URL
 
     attempts = []
@@ -300,7 +300,7 @@ def test_an_idle_read_reaches_no_credential_or_cloud_api_and_keeps_a_measured_re
     from agent import bedrock_adapter
     from agent.usage_anchor import anchored_reading, capture_usage_anchor
     from gateway.session_tui_reads import _idle_gauge, _idle_lookup
-    from hermes_cli import runtime_provider
+    from aither_cli import runtime_provider
 
     calls = []
     monkeypatch.setattr(runtime_provider, 'resolve_runtime_provider', lambda **kw: calls.append(('runtime', kw)) or {})

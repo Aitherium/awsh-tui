@@ -26,7 +26,7 @@ from tests.gateway.test_run_progress_topics import _make_runner
 
 async def _local_turn(*, hold, monkeypatch):
     import gateway.run as gateway_run
-    from hermes_cli import plugins
+    from aither_cli import plugins
 
     home = Path(os.environ["HERMES_HOME"])
     authority = MagicMock()

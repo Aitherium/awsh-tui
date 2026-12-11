@@ -5,8 +5,8 @@ from __future__ import annotations
 import logging
 import threading
 
-from hermes_cli.cloud_agents.state import MachinePass
-from tests.hermes_cli.test_cloud_machines import (
+from aither_cli.cloud_agents.state import MachinePass
+from tests.aither_cli.test_cloud_machines import (
     INSTALL,
     TEAM_A,
     _install_login,
@@ -60,7 +60,7 @@ def test_two_grant_scope_refusals_keep_actions_disabled_until_a_listing_succeeds
 def test_an_in_flight_token_mint_finishing_after_sign_out_is_not_reused_after_re_sign_in(gateway, portal, monkeypatch):
     """A pass mint that was waiting on Portal when sign-out forgot the account must not populate
     the cache and be handed back after signing back in."""
-    from hermes_cli.cloud_agents import portal as nous
+    from aither_cli.cloud_agents import portal as nous
 
     (http, home), (server, _url) = gateway, portal
     server.listings[INSTALL] = (200, {"org": TEAM_A, "agents": [_machine("m1", "https://one.example.test")]})
@@ -110,7 +110,7 @@ def test_an_in_flight_token_mint_finishing_after_sign_out_is_not_reused_after_re
 def test_an_unexpected_relist_crash_logs_and_does_not_leave_the_account_stuck_loading(gateway, portal, monkeypatch, caplog):
     """An uncaught error inside a background re-list worker is logged and clears the loading state
     so the Machines card does not stay stuck spinning."""
-    from hermes_cli.cloud_agents import portal as nous
+    from aither_cli.cloud_agents import portal as nous
 
     (http, _home), (server, _url) = gateway, portal
     server.listings[INSTALL] = (200, {"org": TEAM_A, "agents": [_machine("m1", "https://one.example.test")]})
@@ -120,7 +120,7 @@ def test_an_unexpected_relist_crash_logs_and_does_not_leave_the_account_stuck_lo
         raise OSError("disk full")
 
     monkeypatch.setattr(nous, "discover", boom)
-    with caplog.at_level(logging.ERROR, logger="hermes_cli.cloud_agents.state"):
+    with caplog.at_level(logging.ERROR, logger="aither_cli.cloud_agents.state"):
         [card] = _refresh(http).json()["accounts"]
 
     assert card["state"] != "loading"

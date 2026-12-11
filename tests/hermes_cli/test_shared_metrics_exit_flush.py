@@ -22,10 +22,10 @@ from pathlib import Path
 import pytest
 
 from agent import relay_runtime
-from hermes_cli import lifecycle, plugins
-from hermes_cli.observability import relay_shared_metrics
-from hermes_cli.observability import shared_metrics_process as process_metrics
-from hermes_cli.plugins import PluginManager
+from aither_cli import lifecycle, plugins
+from aither_cli.observability import relay_shared_metrics
+from aither_cli.observability import shared_metrics_process as process_metrics
+from aither_cli.plugins import PluginManager
 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 from tests.waiting import wait_until
 
@@ -77,7 +77,7 @@ def metrics_home(tmp_path, monkeypatch):
     policy = {"on": True}
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr(
-        "hermes_cli.config.read_raw_config_readonly",
+        "aither_cli.config.read_raw_config_readonly",
         lambda: {"telemetry": {"shared_metrics": {"enabled": policy["on"], "send": False}}},
     )
     _zero_plugin_runtimes(monkeypatch)
@@ -116,8 +116,8 @@ def _run_gateway_hard_exit_relay_child(
     tmp_path: Path, *, active_operation: bool = False,
 ) -> tuple[subprocess.CompletedProcess[str], Path]:
     _require_native_relay()
-    from hermes_cli.relay_plugin_cutover import RELAY_PLUGINS_CONFIG_ENV
-    from hermes_cli.relay_plugin_migrate import dumps_toml
+    from aither_cli.relay_plugin_cutover import RELAY_PLUGINS_CONFIG_ENV
+    from aither_cli.relay_plugin_migrate import dumps_toml
     from nemo_relay import observability as obs
 
     home = tmp_path / "home"
@@ -237,7 +237,7 @@ def test_sigtermed_kanban_worker_writes_the_open_sessions_summary(metrics_home, 
     import signal
 
     import cli
-    from hermes_cli import cli_single_query
+    from aither_cli import cli_single_query
 
     home, _ = metrics_home
     _finished_task_in_open_session()
@@ -418,8 +418,8 @@ def test_graceful_exit_drains_the_root_profiles_deferred_host_count(tmp_path, mo
     was deferred in memory; the graceful exit still writes it there (and only there) once the store
     frees, instead of losing it to ``os._exit``."""
     import gateway.run as gateway_run
-    from hermes_cli.observability import shared_metrics_engagement as engagement
-    from hermes_cli.observability.shared_metrics import SharedMetricsStore
+    from aither_cli.observability import shared_metrics_engagement as engagement
+    from aither_cli.observability.shared_metrics import SharedMetricsStore
 
     root = (tmp_path / "root").resolve()
     profile = root / "profiles" / "work"
@@ -452,8 +452,8 @@ def test_exit_flush_drains_deferred_rows_before_a_slow_core_relay_close(tmp_path
     """A core Relay host with no lease out closes inline, and that close flushes the trace exporters.
     A slow collector can hold it past the flush bound, so the deferred rows are written first: the
     exit gives up on the close, never on a local row that only needed its store to be free."""
-    from hermes_cli.observability import shared_metrics_engagement as engagement
-    from hermes_cli.observability.shared_metrics import SharedMetricsStore
+    from aither_cli.observability import shared_metrics_engagement as engagement
+    from aither_cli.observability.shared_metrics import SharedMetricsStore
 
     _require_native_relay()
     root = (tmp_path / "root").resolve()

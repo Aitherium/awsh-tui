@@ -16,9 +16,9 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from hermes_cli import web_server
-from hermes_cli.dashboard_auth import clear_providers, register_provider
-from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
+from aither_cli import web_server
+from aither_cli.dashboard_auth import clear_providers, register_provider
+from tests.aither_cli.conftest_dashboard_auth import StubAuthProvider
 
 
 @pytest.fixture
@@ -113,12 +113,12 @@ _READY = {"state": "ready", "url": _WEBAPP_URL}
 
 @pytest.fixture
 def hosted_webapp(monkeypatch):
-    from hermes_cli.web_routers import status
+    from aither_cli.web_routers import status
     monkeypatch.setattr(status, "_hosted_webapp_move", lambda: _READY)
 
 
 def test_status_names_the_webapp_to_a_signed_in_hosted_dashboard(gated_client, monkeypatch):
-    from hermes_cli.web_routers import status
+    from aither_cli.web_routers import status
     monkeypatch.setattr(status, "_hosted_webapp_move", lambda: pytest.fail("asked for a signed-out caller"))
     signed_out = gated_client.get("/api/status").json()  # signed out: gateway not queried
     assert "webapp_url" not in signed_out and "webapp_state" not in signed_out
@@ -130,7 +130,7 @@ def test_status_names_the_webapp_to_a_signed_in_hosted_dashboard(gated_client, m
 
 @pytest.mark.parametrize("state", ["starting", "down", "not_available"])
 def test_status_reports_a_webapp_that_is_not_up_without_an_address(gated_client, monkeypatch, state):
-    from hermes_cli.web_routers import status
+    from aither_cli.web_routers import status
     monkeypatch.setattr(status, "_hosted_webapp_move", lambda: {"state": state, "url": None})
     _login(gated_client)
     body = gated_client.get("/api/status").json()
@@ -179,8 +179,8 @@ def _move(state, url=None):
     (True, None, _access(public_url=""), None),
 ])
 def test_hosted_webapp_move(monkeypatch, layout, stamp, access, expected):
-    from hermes_cli import web_server_files, webapp_access
-    from hermes_cli.web_routers import status
+    from aither_cli import web_server_files, webapp_access
+    from aither_cli.web_routers import status
     monkeypatch.setattr(web_server_files, "_default_hermes_root_is_opt_data", lambda: layout)
     monkeypatch.delenv("HERMES_HOSTING", raising=False)
     if stamp:
@@ -190,8 +190,8 @@ def test_hosted_webapp_move(monkeypatch, layout, stamp, access, expected):
 
 
 def test_local_dashboard_never_asks_the_gateway_about_the_webapp(monkeypatch):
-    from hermes_cli import web_server_files, webapp_access
-    from hermes_cli.web_routers import status
+    from aither_cli import web_server_files, webapp_access
+    from aither_cli.web_routers import status
     monkeypatch.setattr(web_server_files, "_default_hermes_root_is_opt_data", lambda: False)
     monkeypatch.delenv("HERMES_HOSTING", raising=False)
     monkeypatch.setattr(webapp_access, "access_status", lambda: pytest.fail("queried the gateway"))

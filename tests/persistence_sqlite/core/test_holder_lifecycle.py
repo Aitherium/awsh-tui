@@ -274,7 +274,7 @@ class TestOpenFailureLatch:
 
 class TestReadWithOwnTimeout:
     """A read that keeps a legacy call site's own lock wait (``timeout=2`` in main's
-    hermes_cli/worktree_ops.py reads) on the holder's pooled reader, and gives the reader its budget back."""
+    aither_cli/worktree_ops.py reads) on the holder's pooled reader, and gives the reader its budget back."""
 
     def test_the_block_waits_the_given_time_and_the_reader_gets_its_budget_back(self, holder):
         with holder._read_ctx_with_timeout(2) as conn:

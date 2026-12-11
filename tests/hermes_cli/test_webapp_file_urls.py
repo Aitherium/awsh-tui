@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from starlette.testclient import TestClient
 
-from hermes_cli import web_server
+from aither_cli import web_server
 
 PROFILE = "default"
 

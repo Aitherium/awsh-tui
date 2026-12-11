@@ -61,9 +61,9 @@ def _make_cli(env_overrides=None, config_overrides=None, **kwargs):
             finally:
                 imported = {name: mod for name, mod in sys.modules.items() if name not in before}
     finally:
-        # patch.dict drops every module first imported under the stubs (e.g. hermes_cli.model_switch),
+        # patch.dict drops every module first imported under the stubs (e.g. aither_cli.model_switch),
         # but the import also bound it on its parent package. Left there, a later test's
-        # ``from hermes_cli import model_switch`` patches that orphan while the code under test
+        # ``from aither_cli import model_switch`` patches that orphan while the code under test
         # re-imports a fresh copy by name and never sees the patch. Unbind them too.
         for name, mod in imported.items():
             parent, _, child = name.rpartition(".")
@@ -329,7 +329,7 @@ class TestPromptToolkitTerminalCompatibility:
 
         The native-Windows arm (``_terminal_may_leak_cpr() is False``, plus
         the ``PROMPT_TOOLKIT_NO_CPR`` override that outranks it) lives in
-        ``tests/hermes_cli/test_cpr_local_leak.py`` under ``platforms("windows")``, where it
+        ``tests/aither_cli/test_cpr_local_leak.py`` under ``platforms("windows")``, where it
         runs against a real Windows console.
         """
         from cli import _terminal_may_leak_cpr
@@ -641,7 +641,7 @@ class TestRootLevelProviderOverride:
 
     def test_normalize_root_model_keys_moves_to_model(self):
         """_normalize_root_model_keys migrates root keys into model section."""
-        from hermes_cli.config import _normalize_root_model_keys
+        from aither_cli.config import _normalize_root_model_keys
 
         config = {
             "provider": "opencode-go",
@@ -660,7 +660,7 @@ class TestRootLevelProviderOverride:
 
     def test_normalize_root_model_keys_does_not_override_existing(self):
         """Existing model.provider is never overridden by root-level key."""
-        from hermes_cli.config import _normalize_root_model_keys
+        from aither_cli.config import _normalize_root_model_keys
 
         config = {
             "provider": "stale-provider",
@@ -686,7 +686,7 @@ class TestRootLevelProviderOverride:
 
     def test_normalize_model_alias_to_default(self):
         """model.model becomes model.default."""
-        from hermes_cli.config import _normalize_root_model_keys
+        from aither_cli.config import _normalize_root_model_keys
 
         result = _normalize_root_model_keys({"model": {"model": "via-model-key"}})
         assert result["model"]["default"] == "via-model-key"
@@ -696,7 +696,7 @@ class TestRootLevelProviderOverride:
 
     def test_normalize_model_wins_over_name(self):
         """Precedence: model > name when both are aliases and default is empty."""
-        from hermes_cli.config import _normalize_root_model_keys
+        from aither_cli.config import _normalize_root_model_keys
 
         result = _normalize_root_model_keys({"model": {"model": "m-key", "name": "n-key"}})
         assert result["model"]["default"] == "m-key"
@@ -712,7 +712,7 @@ class TestRootLevelProviderOverride:
 
     def test_nested_dict_default_flattens_model_and_provider(self):
         """dict model.default -> string default + provider, no outer provider set."""
-        from hermes_cli.config import _normalize_root_model_keys
+        from aither_cli.config import _normalize_root_model_keys
 
         result = _normalize_root_model_keys({
             "model": {
@@ -724,7 +724,7 @@ class TestRootLevelProviderOverride:
 
     def test_nested_dict_default_provider_wins_over_auto(self):
         """Nested provider replaces the merged default "auto"."""
-        from hermes_cli.config import _normalize_root_model_keys
+        from aither_cli.config import _normalize_root_model_keys
 
         result = _normalize_root_model_keys({
             "model": {
@@ -737,7 +737,7 @@ class TestRootLevelProviderOverride:
 
     def test_nested_dict_default_never_overrides_explicit_provider(self):
         """An explicitly configured model.provider beats the nested provider."""
-        from hermes_cli.config import _normalize_root_model_keys
+        from aither_cli.config import _normalize_root_model_keys
 
         result = _normalize_root_model_keys({
             "model": {
@@ -750,7 +750,7 @@ class TestRootLevelProviderOverride:
 
     def test_nested_dict_model_alias_flattens_to_default(self):
         """dict model.model alias also flattens (default > model > name)."""
-        from hermes_cli.config import _normalize_root_model_keys
+        from aither_cli.config import _normalize_root_model_keys
 
         result = _normalize_root_model_keys({
             "model": {
@@ -770,8 +770,8 @@ class TestRootLevelProviderOverride:
         from unittest.mock import patch
 
         import hermes_yaml as yaml
-        from hermes_cli import config_providers
-        from hermes_cli.config import load_config, save_config
+        from aither_cli import config_providers
+        from aither_cli.config import load_config, save_config
 
         monkeypatch.setattr(config_providers, "_PROVIDER_NORMALIZE_WARNED", set())
         (tmp_path / "config.yaml").write_text(yaml.safe_dump({"model": {
@@ -794,7 +794,7 @@ class TestRootLevelProviderOverride:
         assert model["base_url"] == "https://outer.example/v1"
 
     def test_nested_extras_do_not_change_endpoint_precedence(self):
-        from hermes_cli.config import _normalize_root_model_keys
+        from aither_cli.config import _normalize_root_model_keys
 
         result = _normalize_root_model_keys({"model": {
             "api_base": "https://outer.invalid",
@@ -807,7 +807,7 @@ class TestRootLevelProviderOverride:
 
     def test_flat_string_default_untouched(self):
         """Plain string defaults keep existing behavior exactly."""
-        from hermes_cli.config import _normalize_root_model_keys
+        from aither_cli.config import _normalize_root_model_keys
 
         result = _normalize_root_model_keys({
             "model": {"default": "flat-default-model", "provider": "auto"},
@@ -820,7 +820,7 @@ class TestPluginToolsetStartupValidation:
     """Plugin toolsets are only known where plugins load (the gateway), so the CLI's toolset init
     neither probes plugins nor judges names (#71650, PLG-7): the gateway refuses an unknown picked
     name at session.create and reports a stale profile one with the session
-    (tests/hermes_cli/test_cli_profile_toolsets.py)."""
+    (tests/aither_cli/test_cli_profile_toolsets.py)."""
 
     def test_init_probes_no_plugins_and_keeps_the_list(self, monkeypatch):
         import cli as _cli_mod
@@ -831,7 +831,7 @@ class TestPluginToolsetStartupValidation:
         monkeypatch.setattr(_cli_mod, "CLI_CONFIG", {"agent": {}})
         for name in ("get_plugin_toolset_keys_nowait", "get_plugin_toolset_view_nowait", "discover_plugins",
                      "get_plugin_manager"):
-            monkeypatch.setattr(f"hermes_cli.plugins.{name}", lambda *_a: pytest.fail("probed plugins"))
+            monkeypatch.setattr(f"aither_cli.plugins.{name}", lambda *_a: pytest.fail("probed plugins"))
         stub._init_toolsets(["terminal", "voice_stack", "voice_stak"])
         assert printed == []
         assert stub.enabled_toolsets == ["terminal", "voice_stack", "voice_stak"]

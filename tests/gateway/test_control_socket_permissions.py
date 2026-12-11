@@ -15,7 +15,7 @@ from gateway.control_socket import (
     identify_gateway,
     resolve_client_socket_path,
 )
-from hermes_cli.gateway_runtime_discovery import (
+from aither_cli.gateway_runtime_discovery import (
     DiscoveryError,
     resolve_private_socket_path,
     query_identify,

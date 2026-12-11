@@ -39,8 +39,8 @@ def plane(tmp_path, monkeypatch):
 
 @pytest.fixture
 def client(monkeypatch):
-    from hermes_cli import web_server
-    from hermes_cli.web_routers import ops
+    from aither_cli import web_server
+    from aither_cli.web_routers import ops
 
     spawned: list[list[str]] = []
 

@@ -121,7 +121,7 @@ def make_startup_runner(tmp_path):
 
 def patch_startup_side_effects(monkeypatch, tmp_path):
     monkeypatch.setattr(gateway_run, "_hermes_home", tmp_path)
-    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
+    monkeypatch.setattr("aither_cli.plugins.discover_plugins", lambda: None)
     monkeypatch.setattr("agent.shell_hooks.register_from_config", lambda *args, **kwargs: None)
     monkeypatch.setattr("terminal_backends.process_registry.process_registry.recover_from_checkpoint", lambda: 0)
 
@@ -382,7 +382,7 @@ async def test_failure_exit_still_stops_cron_housekeeping_and_mcp(monkeypatch, s
 
     monkeypatch.setattr(gateway_run, "_await_thread_exit", observe_drain)
     monkeypatch.setattr(gateway_run, "_stop_cron_provider", stopped.append)
-    monkeypatch.setattr("hermes_cli.nous_auth_keepalive.stop_nous_auth_keepalive", lambda: None)
+    monkeypatch.setattr("aither_cli.nous_auth_keepalive.stop_nous_auth_keepalive", lambda: None)
     boot = object()
     live_provider, live_thread = (object(), threading.Thread()) if swapped else (boot, threads[0])
     runner = MagicMock(should_exit_with_failure=True, exit_reason="boom", exit_code=None,

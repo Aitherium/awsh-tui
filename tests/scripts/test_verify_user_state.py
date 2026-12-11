@@ -114,7 +114,7 @@ def _write(path, text):
 def test_a_rebuilt_profile_cache_is_advisory_but_its_kept_subdirs_stay_judged(tmp_path, external):
     # profiles/<p>/cache/schema_columns.json is rewritten whenever a release changes
     # the session schema, so it must not fail the check; the citations ledger under
-    # the same cache/ is durable (hermes_cli/backup.py keeps it), so losing it must.
+    # the same cache/ is durable (aither_cli/backup.py keeps it), so losing it must.
     home = _home(tmp_path)
     profiles_dir = str(tmp_path / "ext-profiles") if external else None
     base = profiles_dir or os.path.join(home, "profiles")
@@ -595,7 +595,7 @@ def test_any_sqlite_database_is_judged_by_rows_not_bytes(tmp_path):
 # --- retired provider vars ---------------------------------------------------
 
 def test_retired_env_vars_come_from_the_migration_source(tmp_path):
-    """The set is read from hermes_cli/config_migrations.py, not invented here.
+    """The set is read from aither_cli/config_migrations.py, not invented here.
 
     The 12 -> 13 migration clears LLM_MODEL/OPENAI_MODEL: the old setup wizard
     wrote them and nothing reads them now. A verifier carrying its own copy of
@@ -678,7 +678,7 @@ def _write_good_backup(base_dir, stamp, body="model: a\n"):
 @pytest.mark.parametrize("name", ["work", "profiles"])
 @pytest.mark.parametrize("external", [False, True], ids=["home-profiles", "profiles-dir"])
 def test_real_config_backup_rotation_is_tolerated_and_named(tmp_path, monkeypatch, external, name):
-    from hermes_cli.config_backups import DEFAULT_KEEP, backup_config
+    from aither_cli.config_backups import DEFAULT_KEEP, backup_config
 
     home = _home(tmp_path)
     profiles_dir = str(tmp_path / "ext-profiles") if external else None
@@ -686,7 +686,7 @@ def test_real_config_backup_rotation_is_tolerated_and_named(tmp_path, monkeypatc
     profile_dir.mkdir(parents=True, exist_ok=True)
     cfg = profile_dir / "config.yaml"
     stamps = iter(f"20261207-21120{i}" for i in range(1, DEFAULT_KEEP + 3))
-    monkeypatch.setattr("hermes_cli.config_backups.time.strftime", lambda _fmt: next(stamps))
+    monkeypatch.setattr("aither_cli.config_backups.time.strftime", lambda _fmt: next(stamps))
 
     cfg.write_text("step: 1\n", encoding="utf-8")
     first = backup_config(cfg, "good")
@@ -878,7 +878,7 @@ def test_replacing_good_backup_with_symlinks_fails(tmp_path):
 
 
 def test_config_backup_keep_comes_from_source_and_fails_closed(tmp_path, monkeypatch):
-    from hermes_cli.config_backups import DEFAULT_KEEP
+    from aither_cli.config_backups import DEFAULT_KEEP
 
     assert vus.config_backup_keep() == DEFAULT_KEEP
     assert vus.config_backup_keep(tmp_path / "absent.py") is None
@@ -904,7 +904,7 @@ def test_config_backup_keep_comes_from_source_and_fails_closed(tmp_path, monkeyp
 
 
 def test_multiple_rotated_good_backups_and_sidecar_render_with_distinct_reasons(tmp_path):
-    from hermes_cli.config_backups import DEFAULT_KEEP
+    from aither_cli.config_backups import DEFAULT_KEEP
 
     home = _home(tmp_path)
     profile = home / "profiles" / "work"

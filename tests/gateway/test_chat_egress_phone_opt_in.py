@@ -68,8 +68,8 @@ def test_phone_numbers_stay_masked_unless_explicitly_false(home, security):
 
 def test_a_refused_config_backend_keeps_numbers_masked_without_aborting_the_reply(home, monkeypatch):
     """``ConfigBackendUnavailable`` is a ``SystemExit``: it must fail closed, not escape delivery."""
-    from hermes_cli import config as hermes_config
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from aither_cli import config as hermes_config
+    from aither_cli.config_backend import ConfigBackendUnavailable
 
     home({"redact_phone_numbers": "false"})
 

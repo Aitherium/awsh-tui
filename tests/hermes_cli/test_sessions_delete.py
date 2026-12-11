@@ -38,7 +38,7 @@ def _use_store(monkeypatch, store):
 
 
 def test_sessions_delete_accepts_unique_id_prefix(monkeypatch, capsys):
-    import hermes_cli.main as main_mod
+    import aither_cli.main as main_mod
 
     captured = {}
 
@@ -77,7 +77,7 @@ def test_sessions_delete_accepts_unique_id_prefix(monkeypatch, capsys):
 def test_sessions_delete_with_unfinished_turn_points_to_discard(tmp_path, monkeypatch, capsys, status):
     """P3: the ledger's session_busy / unknown_execution refusal is a user-facing answer (exit 1
     with what to do), not an uncaught AuthorityRefusal traceback."""
-    import hermes_cli.main as main_mod
+    import aither_cli.main as main_mod
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_read import session_row
     from tests.fixtures.storage_seed import seed_session
@@ -104,7 +104,7 @@ def test_sessions_delete_with_unfinished_turn_points_to_discard(tmp_path, monkey
 def _run_prune(monkeypatch, capsys, argv_tail, candidates=None, skipped_open=0, sub="prune"):
     """Run `hermes sessions <sub> <argv_tail>` (prune/archive) against a fake store handle, capturing
     the bounds and criteria passed to list_prune_candidates. Auto-confirms."""
-    import hermes_cli.main as main_mod
+    import aither_cli.main as main_mod
     from persistence.conversation.sessions import ArchiveChange
 
     seen = {}

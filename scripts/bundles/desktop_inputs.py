@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 @contextmanager
 def build_lock(source: Path):
-    from hermes_cli.runtime_state import _lock
+    from aither_cli.runtime_state import _lock
 
     directory = source / ".build"
     if directory.is_symlink():
@@ -69,7 +69,7 @@ def identity_environment(request: BuildRequest, variant: str, inherited: Mapping
         env.pop("HERMES_PAYLOAD_TAG", None)
         env.pop("GITHUB_REF_NAME", None)
     else:
-        from hermes_cli.update_channel import is_commit_tag
+        from aither_cli.update_channel import is_commit_tag
 
         # A commit build's claim tag versions the packages; the commit identity (Commit<sha7>, no
         # feed, updates refused) still comes from HERMES_BUILD_COMMIT.

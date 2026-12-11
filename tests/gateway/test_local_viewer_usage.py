@@ -142,7 +142,7 @@ def test_usage_frame_carries_the_tui_view_the_desktop_status_bar_reads():
     from tui_gateway.contracts.registry import EVENTS
     frame = usage_frame(usage_stats(_agent()))
     EVENTS['session.usage'].payload.model_validate(frame)
-    # The classic CLI / TUI mirror (``hermes_cli.gateway_agent.apply_session_usage``) reads these.
+    # The classic CLI / TUI mirror (``aither_cli.gateway_agent.apply_session_usage``) reads these.
     assert frame['tokens_per_s'] == 10.0 and frame['context_length'] == 128000
     # The Desktop status bar reads these: context bar, cache-hit rate, throughput.
     usage = frame['usage']
@@ -287,7 +287,7 @@ def test_a_reopened_window_plan_session_reads_the_accounts_cached_gauge(monkeypa
     account snapshot the pickers already cached answers instead, and a passed reset does not."""
     import time
 
-    from hermes_cli import nous_account
+    from aither_cli import nous_account
     from gateway.session_usage import snapshot_usage
     row = {'input_tokens': 150, 'output_tokens': 40, 'api_call_count': 3, 'model': 'm'}
     record = SimpleNamespace(as_session_row=lambda: row)

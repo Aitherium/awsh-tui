@@ -10,16 +10,16 @@ import logging
 
 import pytest
 
-from hermes_cli.logs import _line_matches_component
+from aither_cli.logs import _line_matches_component
 from hermes_logging import COMPONENT_PREFIXES, _ComponentFilter
 
 SAMPLES = {
     "gateway": ("gateway.run", "plugins.platforms.telegram.adapter", "agent.memory_caller_scope"),
     "agent": ("agent.conversation_loop", "run_agent"),
     "tools": ("tools.file_tools",),
-    "cli": ("hermes_cli.update_cmd", "cli"),
+    "cli": ("aither_cli.update_cmd", "cli"),
     "cron": ("cron.scheduler",),
-    "gui": ("hermes_cli.web_server", "tui_gateway.server"),
+    "gui": ("aither_cli.web_server", "tui_gateway.server"),
 }
 
 

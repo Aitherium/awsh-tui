@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import gateway, gateway_windows, gateway_windows_store
-from hermes_cli.gateway_runtime_service_identity import _vbs_identity
+from aither_cli import gateway, gateway_windows, gateway_windows_store
+from aither_cli.gateway_runtime_service_identity import _vbs_identity
 
 pytestmark = pytest.mark.platforms("any")
 

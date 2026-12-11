@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 import pytest
 
-from hermes_cli import _subprocess_compat, dashboard_procs, gateway_migrate_backends_windows, main_dashboard
+from aither_cli import _subprocess_compat, dashboard_procs, gateway_migrate_backends_windows, main_dashboard
 
 
 def _argv(port: int) -> list[str]:

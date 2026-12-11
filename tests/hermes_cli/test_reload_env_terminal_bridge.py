@@ -12,8 +12,8 @@ import types
 
 import pytest
 
-from hermes_cli import env_loader
-from hermes_cli.config import get_env_path, reload_env
+from aither_cli import env_loader
+from aither_cli.config import get_env_path, reload_env
 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 from tools import terminal_tool
 
@@ -110,7 +110,7 @@ def test_reload_env_under_a_routed_home_does_not_bridge_that_profile_into_proces
 def test_terminal_lookup_while_reload_reads_config_yaml_still_sees_the_configured_backend(monkeypatch):
     """The bridge's config.yaml read can wait on the config lock; a terminal lookup in that window
     (the gateway reloads off-thread) must not resolve a backend the reload has dropped or not settled yet."""
-    from hermes_cli import config as config_mod
+    from aither_cli import config as config_mod
 
     env_path = get_env_path()
     (env_path.parent / "config.yaml").write_text(_SSH_CONFIG, encoding="utf-8")

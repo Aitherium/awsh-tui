@@ -24,19 +24,19 @@ import pytest
 
 from gateway import hosted_rooms
 from gateway.hosted_rooms_gateway_import import handoff_gateway_id
-from hermes_cli import lifecycle
-from hermes_cli.observability import relay_shared_metrics
-from hermes_cli.observability import shared_metrics_contract as contract
-from hermes_cli.observability.shared_metrics import SharedMetricsStore
-from hermes_cli.observability.shared_metrics_snapshot import collect_install_snapshot
+from aither_cli import lifecycle
+from aither_cli.observability import relay_shared_metrics
+from aither_cli.observability import shared_metrics_contract as contract
+from aither_cli.observability.shared_metrics import SharedMetricsStore
+from aither_cli.observability.shared_metrics_snapshot import collect_install_snapshot
 from persistence.sqlite.gateway._hosted_rooms_schema import ROOMS_STEP
 from persistence.sqlite.gateway._hosted_store import _connect_shared
-from tests.hermes_cli import test_relay_shared_metrics_runtime as runtime_tests
+from tests.aither_cli import test_relay_shared_metrics_runtime as runtime_tests
 
 direct_runtime = runtime_tests.direct_runtime  # the Relay runtime fixture the lifecycle test runs on
 
 SCHEMA_PATH = (
-    Path(__file__).resolve().parents[2] / "hermes_cli" / "observability" / "schemas"
+    Path(__file__).resolve().parents[2] / "aither_cli" / "observability" / "schemas"
     / "hermes.shared_metrics.v4.schema.json"
 )
 RESOURCE = {"architecture": "x86_64", "hermes_version": "test", "install_method": "git", "os_family": "linux"}

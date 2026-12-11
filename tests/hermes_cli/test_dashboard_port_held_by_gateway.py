@@ -11,7 +11,7 @@ import socket
 
 import pytest
 
-from tests.hermes_cli.live_gateway import live_gateway
+from tests.aither_cli.live_gateway import live_gateway
 
 pytestmark = pytest.mark.platforms("linux")
 
@@ -90,7 +90,7 @@ def test_another_address_on_the_gateways_port_held_by_something_else_keeps_the_o
 
 
 def test_the_old_command_points_a_windows_user_at_task_scheduler_and_the_startup_folder():
-    from hermes_cli.web_server_port_holder import launcher_examples
+    from aither_cli.web_server_port_holder import launcher_examples
     assert launcher_examples("win32") == "Task Scheduler task or Startup-folder entry"
     assert launcher_examples("linux") == launcher_examples("darwin") == "systemd unit or launchd job"
 
@@ -103,8 +103,8 @@ def test_only_a_ready_gateway_is_named_as_the_ports_holder(tmp_path, state, drai
     rather than 78, which ``RestartPreventExitStatus=78`` parks for good."""
     import asyncio
 
-    from hermes_cli.web_server_port_holder import gateway_holding_port
-    from tests.hermes_cli.test_gateway_runtime import control_peer
+    from aither_cli.web_server_port_holder import gateway_holding_port
+    from tests.aither_cli.test_gateway_runtime import control_peer
 
     home = tmp_path / "profile"
     identity = str(home.resolve())
@@ -138,7 +138,7 @@ def test_the_hint_names_the_live_listener_not_a_config_edit_it_has_not_applied(t
     gateway really serves, read from the gateway itself, not from the home's config."""
     import json
 
-    from tests.hermes_cli.live_gateway import live_gateway as boot
+    from tests.aither_cli.live_gateway import live_gateway as boot
 
     with boot(tmp_path) as live:
         config = json.loads((live.home / "config.yaml").read_text(encoding="utf-8"))

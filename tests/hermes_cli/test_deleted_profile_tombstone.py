@@ -14,8 +14,8 @@ from unittest.mock import patch
 import pytest
 
 from cron.scheduler_delivery import BOT_CHAT_PLATFORM, cron_delivery_targets
-from hermes_cli.config import ensure_hermes_home
-from hermes_cli.profiles import (
+from aither_cli.config import ensure_hermes_home
+from aither_cli.profiles import (
     backfill_profile_envs,
     create_profile,
     delete_profile,
@@ -49,8 +49,8 @@ def _named_homes(tmp_path: Path) -> list[str]:
 
 
 def _delete(name: str) -> None:
-    with patch("hermes_cli.profiles._cleanup_gateway_service"), patch(
-        "hermes_cli.profiles._stop_profile_backends"
+    with patch("aither_cli.profiles._cleanup_gateway_service"), patch(
+        "aither_cli.profiles._stop_profile_backends"
     ):
         delete_profile(name, yes=True)
 
@@ -58,8 +58,8 @@ def _delete(name: str) -> None:
 class TestDeletedProfileTombstone:
     def test_delete_then_logging_setup_does_not_recreate_home(self, profile_env, monkeypatch):
         profile_dir = create_profile("worker", no_alias=True, no_skills=True)
-        with patch("hermes_cli.profiles._cleanup_gateway_service"), patch(
-            "hermes_cli.profiles._stop_profile_backends"
+        with patch("aither_cli.profiles._cleanup_gateway_service"), patch(
+            "aither_cli.profiles._stop_profile_backends"
         ):
             delete_profile("worker", yes=True)
 
@@ -76,7 +76,7 @@ class TestDeletedProfileTombstone:
 
     def test_late_reasoning_caps_save_does_not_recreate_deleted_home(self, profile_env):
         """A daemon retaining a deleted profile context must not recreate its cache tree."""
-        from hermes_cli import models_reasoning_caps
+        from aither_cli import models_reasoning_caps
 
         profile_dir = create_profile("worker", no_alias=True, no_skills=True)
         _delete("worker")
@@ -110,7 +110,7 @@ class TestDeletedProfileTombstone:
         assert "worker" not in _named_homes(profile_env)
 
     def test_atomic_cache_write_allows_live_profile_home(self, profile_env):
-        from hermes_cli.models import _write_json_cache
+        from aither_cli.models import _write_json_cache
 
         profile_dir = create_profile("worker", no_alias=True, no_skills=True)
         cache_path = profile_dir / "cache" / "models.json"
@@ -120,7 +120,7 @@ class TestDeletedProfileTombstone:
         assert cache_path.read_text(encoding="utf-8") == '{\n  "cached": true\n}'
 
     def test_atomic_cache_write_allows_unrelated_profiles_path(self, tmp_path):
-        from hermes_cli.models import _write_json_cache
+        from aither_cli.models import _write_json_cache
 
         cache_path = tmp_path / "custom" / "profiles" / "cache" / "models.json"
 
@@ -130,8 +130,8 @@ class TestDeletedProfileTombstone:
 
     def test_empty_shell_after_delete_is_not_listed_or_served(self, profile_env):
         profile_dir = create_profile("worker", no_alias=True, no_skills=True)
-        with patch("hermes_cli.profiles._cleanup_gateway_service"), patch(
-            "hermes_cli.profiles._stop_profile_backends"
+        with patch("aither_cli.profiles._cleanup_gateway_service"), patch(
+            "aither_cli.profiles._stop_profile_backends"
         ):
             delete_profile("worker", yes=True)
 
@@ -149,8 +149,8 @@ class TestDeletedProfileTombstone:
 
     def test_tombstoned_home_is_not_bootstrapped(self, profile_env, monkeypatch):
         profile_dir = create_profile("worker", no_alias=True, no_skills=True)
-        with patch("hermes_cli.profiles._cleanup_gateway_service"), patch(
-            "hermes_cli.profiles._stop_profile_backends"
+        with patch("aither_cli.profiles._cleanup_gateway_service"), patch(
+            "aither_cli.profiles._stop_profile_backends"
         ):
             delete_profile("worker", yes=True)
         stale_writer_shell(profile_dir)
@@ -162,8 +162,8 @@ class TestDeletedProfileTombstone:
 
     def test_create_after_delete_clears_tombstone(self, profile_env):
         create_profile("worker", no_alias=True, no_skills=True)
-        with patch("hermes_cli.profiles._cleanup_gateway_service"), patch(
-            "hermes_cli.profiles._stop_profile_backends"
+        with patch("aither_cli.profiles._cleanup_gateway_service"), patch(
+            "aither_cli.profiles._stop_profile_backends"
         ):
             delete_profile("worker", yes=True)
 
@@ -360,15 +360,15 @@ class TestMkdirBoundaryNeverRecreatesNamedHome:
         return fired
 
     def test_config_save_after_a_rename_leaves_no_duplicate_under_the_old_name(self, profile_env, monkeypatch):
-        from hermes_cli.profiles import rename_profile
+        from aither_cli.profiles import rename_profile
         from hermes_constants import named_profile_is_live
         from utils.files import atomic_roundtrip_yaml_save
 
         old = create_profile("before", no_alias=True, no_skills=True)
         for name in ("_cleanup_gateway_service", "_maybe_unregister_gateway_service", "_stop_bot_desktop",
                      "_maybe_register_gateway_service"):
-            monkeypatch.setattr(f"hermes_cli.profiles.{name}", lambda *_a, **_k: None)
-        monkeypatch.setattr("hermes_cli.profiles.check_alias_collision", lambda _name: "skip")
+            monkeypatch.setattr(f"aither_cli.profiles.{name}", lambda *_a, **_k: None)
+        monkeypatch.setattr("aither_cli.profiles.check_alias_collision", lambda _name: "skip")
         fired = self._after_liveness_check(monkeypatch, lambda: rename_profile("before", "after"))
 
         with pytest.raises(FileNotFoundError):
@@ -397,16 +397,16 @@ class TestMkdirBoundaryNeverRecreatesNamedHome:
         pytest.param("mkdir_under_hermes_home", id="boundary-check"),
     ))
     def test_home_initialization_after_a_move_does_not_recreate_the_home(self, profile_env, monkeypatch, site, move):
-        from hermes_cli import config
-        from hermes_cli.config_home import HomeInitializationError
-        from hermes_cli.profiles import rename_profile
+        from aither_cli import config
+        from aither_cli.config_home import HomeInitializationError
+        from aither_cli.profiles import rename_profile
         from hermes_constants import named_profile_is_live
 
         old = create_profile("before", no_alias=True, no_skills=True)
         for name in ("_cleanup_gateway_service", "_maybe_unregister_gateway_service", "_stop_bot_desktop",
                      "_maybe_register_gateway_service"):
-            monkeypatch.setattr(f"hermes_cli.profiles.{name}", lambda *_a, **_k: None)
-        monkeypatch.setattr("hermes_cli.profiles.check_alias_collision", lambda _name: "skip")
+            monkeypatch.setattr(f"aither_cli.profiles.{name}", lambda *_a, **_k: None)
+        monkeypatch.setattr("aither_cli.profiles.check_alias_collision", lambda _name: "skip")
         monkeypatch.setattr(config, "get_hermes_home", lambda: old)
         config._HERMES_HOME_ENSURED.difference_update({str(old), str(old.resolve())})
         action = (lambda: rename_profile("before", "after")) if move == "rename" else (lambda: _delete("before"))

@@ -22,7 +22,7 @@ import zipfile
 import hermes_yaml
 import pytest
 
-from hermes_cli.release_channels import ChannelReader
+from aither_cli.release_channels import ChannelReader
 from scripts.releases import channel_releases, handoff
 from scripts.releases.channels import preview_identity
 from tests.ci.desktop_release_roles import commit_claim_stagers, native_builds, stage_step
@@ -40,7 +40,7 @@ def workflow_jobs():
 
 def _version(tag: str) -> str:
     """The version a fixture tag's packages carry (empty for a tagless commit build)."""
-    from hermes_cli.update_channel import release_version
+    from aither_cli.update_channel import release_version
 
     return release_version(tag) or ""
 def stage_script(target, mode):
@@ -137,7 +137,7 @@ def canary(tmp_path, r2_server, monkeypatch):
 
 
 def native_leg(root, identity, env, platform, arch, *, channel_request: dict | None = None):
-    from hermes_cli.update_channel import artifact_version
+    from aither_cli.update_channel import artifact_version
 
     root.mkdir(parents=True, exist_ok=True)
     version = channel_request["version"] if channel_request is not None else _version(env["RELEASE_TAG"])

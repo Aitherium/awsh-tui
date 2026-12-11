@@ -255,7 +255,7 @@ def test_reload_invalidates_every_identity_slot(tmp_path):
 def test_plugin_skill_projection_cache_survives_profile_switching(tmp_path, monkeypatch):
     """Switching between profile A and profile B must not thrash a single-slot plugin skill cache (#166416)."""
     import agent.skill_commands as sc_mod
-    from hermes_cli import plugins
+    from aither_cli import plugins
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     homes = {}

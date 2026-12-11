@@ -19,7 +19,7 @@ from urllib.response import addinfourl
 
 import pytest
 
-from hermes_cli import gateway_enroll
+from aither_cli import gateway_enroll
 
 
 @pytest.fixture(autouse=True)
@@ -28,7 +28,7 @@ def _isolated(monkeypatch, tmp_path):
     (tmp_path / ".hermes").mkdir()
     for k in ("GATEWAY_RELAY_URL", "GATEWAY_RELAY_ENROLL_TOKEN"):
         monkeypatch.delenv(k, raising=False)
-    monkeypatch.setattr("hermes_cli.config.is_managed", lambda: False)
+    monkeypatch.setattr("aither_cli.config.is_managed", lambda: False)
     monkeypatch.setattr("gateway.relay._resolve_relay_identity_token", lambda: "sentinel-identity")
 
 

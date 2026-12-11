@@ -20,7 +20,7 @@ import pytest
 
 from starlette.requests import Request
 
-import hermes_cli.web_server_cron as _web_server_cron
+import aither_cli.web_server_cron as _web_server_cron
 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 AUD = "agent:inst-dashboard"
@@ -96,7 +96,7 @@ def test_settings_come_from_launch_home_under_a_profile_scope(homes, rsa_keys):
 
 
 def test_dashboard_webhook_verifies_with_launch_home_under_profile_scope(homes, rsa_keys, monkeypatch):
-    from hermes_cli.web_routers.cron import cron_fire_webhook
+    from aither_cli.web_routers.cron import cron_fire_webhook
 
     priv, _ = rsa_keys
     _root, worker = homes

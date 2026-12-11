@@ -2,7 +2,7 @@
 
 Windows spellings, handled with ``ntpath`` by the code under test, so the tests run on every host.
 """
-from hermes_cli import gateway_windows
+from aither_cli import gateway_windows
 
 FULL_NAME = "NousResearchInc.HermesAgent_2026.7946.591.0_x64__sznbd6dv1j3v4"
 PYTHON = rf"C:\Program Files\WindowsApps\{FULL_NAME}\app\resources\agent-payload\tools\python-3.14\python.exe"

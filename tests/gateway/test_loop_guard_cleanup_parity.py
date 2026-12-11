@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli._startup_fast import project_root_str
+from aither_cli._startup_fast import project_root_str
 
 
 @pytest.mark.parametrize("alias_import", [False, True], ids=["canonical", "symlink"])

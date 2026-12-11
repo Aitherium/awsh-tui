@@ -11,11 +11,11 @@ import httpx
 import pytest
 from starlette.testclient import TestClient
 
-from hermes_cli import ssh_workspace_fs, web_server
-from hermes_cli.sqlite_safe_read import connect_tracked
-from hermes_cli.web_routers import files as file_routes
-from hermes_cli.web_routers import webapp_relay_proxy
-from tests.hermes_cli.test_webapp_socket_tickets import _SESSION, serve_webapp
+from aither_cli import ssh_workspace_fs, web_server
+from aither_cli.sqlite_safe_read import connect_tracked
+from aither_cli.web_routers import files as file_routes
+from aither_cli.web_routers import webapp_relay_proxy
+from tests.aither_cli.test_webapp_socket_tickets import _SESSION, serve_webapp
 
 
 @pytest.fixture
@@ -311,7 +311,7 @@ def test_rename_atomic_noreplace_race_and_exdev_handling(fs_workspace, monkeypat
     src.write_text("src")
     dst = work / "race_dst.txt"
 
-    from hermes_cli import web_fs_rename
+    from aither_cli import web_fs_rename
 
     real_noreplace = web_fs_rename._rename_noreplace
 
@@ -398,7 +398,7 @@ def test_ssh_workspace_rename_guard_and_invalid_inputs():
 
 def test_status_advertises_fs_rename_capability_for_verified_callers(fs_workspace, monkeypatch):
     _user, _home, _work, client = fs_workspace
-    from hermes_cli.web_routers import status as status_routes
+    from aither_cli.web_routers import status as status_routes
 
     monkeypatch.setattr(status_routes, "load_config", lambda: {"terminal": {"backend": "local"}})
     local_status = client.get("/api/status").json()
@@ -518,7 +518,7 @@ def test_status_advertises_fs_rename_capability_for_verified_callers(fs_workspac
 
 
 def test_webapp_relay_forwards_fs_rename_to_saved_gateway(tmp_path, monkeypatch):
-    from hermes_cli import gateway_connections
+    from aither_cli import gateway_connections
 
     serving_dir = tmp_path / "serving"
     serving_dir.mkdir()
@@ -568,7 +568,7 @@ def test_webapp_relay_forwards_fs_rename_to_saved_gateway(tmp_path, monkeypatch)
 
 
 def test_rename_refuses_junction_parent_via_canonical_is_junction(fs_workspace, monkeypatch):
-    from hermes_cli import web_fs_rename
+    from aither_cli import web_fs_rename
 
     _user, _home, work, client = fs_workspace
     junction_parent = work / "jdir"
@@ -611,7 +611,7 @@ def test_rename_refuses_windows_junction_parent_without_os_path_isjunction(fs_wo
 def test_rename_noreplace_uses_linux_raw_syscall_when_libc_wrapper_missing(tmp_path, monkeypatch):
     import ctypes
     import errno
-    from hermes_cli import web_fs_rename
+    from aither_cli import web_fs_rename
 
     real_cdll = ctypes.CDLL(None, use_errno=True)
 
@@ -649,7 +649,7 @@ def test_rename_noreplace_uses_linux_raw_syscall_when_libc_wrapper_missing(tmp_p
 
 @pytest.mark.platforms("posix")
 def test_rename_noreplace_fails_closed_for_all_entry_types_without_atomic_primitive(fs_workspace, monkeypatch):
-    from hermes_cli import web_fs_rename
+    from aither_cli import web_fs_rename
 
     _user, _home, work, client = fs_workspace
     src_file = work / "plain.txt"
@@ -685,7 +685,7 @@ def test_rename_noreplace_fails_closed_for_all_entry_types_without_atomic_primit
 
 def test_map_rename_oserror_maps_enotdir_and_eisdir_to_409():
     import errno
-    from hermes_cli import web_fs_rename
+    from aither_cli import web_fs_rename
 
     assert web_fs_rename._map_rename_oserror(OSError(errno.ENOTDIR, "Not a directory")).status_code == 409
     assert web_fs_rename._map_rename_oserror(OSError(errno.EISDIR, "Is a directory")).status_code == 409
@@ -756,7 +756,7 @@ def test_rename_case_only_updates_on_disk_spelling(fs_workspace):
 
 @pytest.mark.platforms("linux")
 def test_rename_case_only_and_hardlink_conflict_distinction(fs_workspace, monkeypatch):
-    from hermes_cli import web_fs_rename
+    from aither_cli import web_fs_rename
 
     _user, _home, work, client = fs_workspace
     # Hardlink with different case on a case-sensitive FS is a distinct entry -> 409.

@@ -19,7 +19,7 @@ def _plugin(home, name, body):
 
 
 def test_a_build_print_taken_during_another_plugins_reload_matches_the_settled_one(tmp_path, monkeypatch):
-    from hermes_cli import plugins
+    from aither_cli import plugins
 
     home = tmp_path / "home"
     _plugin(home, "aa-slow", "import builtins\n\ndef register(ctx):\n    gate = getattr(builtins, '_hot_gate', None)\n"

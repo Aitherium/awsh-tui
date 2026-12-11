@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
-from hermes_cli._subprocess_compat import bounded_git_probe
+from aither_cli._subprocess_compat import bounded_git_probe
 
 logger = logging.getLogger("hermes.coding_context")
 
@@ -182,7 +182,7 @@ def _agent_config_value(config: Optional[dict[str, Any]], key: str, default: Any
     """``config["agent"][key]``, loading config when none was passed."""
     if config is None:
         try:
-            from hermes_cli.config import load_config, load_config_readonly
+            from aither_cli.config import load_config, load_config_readonly
             config = load_config_readonly() if readonly else load_config()
         except Exception:
             config = {}
@@ -281,7 +281,7 @@ def _enabled_mcp_servers(config: Optional[dict[str, Any]]) -> list[str]:
     """Names of MCP servers the user has enabled — kept in the coding posture. The profile default's
     resolver, so plugin-provided servers stay too; *config* None reads the user's config."""
     try:
-        from hermes_cli.config import read_raw_config
+        from aither_cli.config import read_raw_config
         from tools.toolsets import enabled_mcp_server_names
         return sorted(enabled_mcp_server_names(read_raw_config() if config is None else config))
     except Exception:
@@ -551,7 +551,7 @@ def build_coding_workspace_block(cwd: Optional[str | Path] = None) -> str:
     if git_root is not None:
         # ``status`` hashes re-timestamped files through the repo-named clean filter; skip it when
         # the filter overrides cannot be discovered rather than run it half-hardened.
-        from hermes_cli._subprocess_compat import workspace_git
+        from aither_cli._subprocess_compat import workspace_git
         guarded = workspace_git(root)
         status = "" if guarded is None else bounded_git_probe(
             [guarded[0], "-C", str(root), "status", "--porcelain=2", "--branch"], timeout=_GIT_TIMEOUT, env=guarded[1])

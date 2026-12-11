@@ -37,9 +37,9 @@ ISOLATED_FILES: frozenset[str] = frozenset({
     "tests/agent/test_review_engine.py",
     "tests/agent/test_shell_hooks_tree_kill.py",
     "tests/gateway/test_restart_drain.py",
-    "tests/hermes_cli/test_cli_output.py",
-    "tests/hermes_cli/test_update_pause_step_interruptions.py",
-    "tests/hermes_cli/test_update_wedged_gateway.py",
+    "tests/aither_cli/test_cli_output.py",
+    "tests/aither_cli/test_update_pause_step_interruptions.py",
+    "tests/aither_cli/test_update_wedged_gateway.py",
 })
 
 DEFAULT_BATCH_SIZE = 30

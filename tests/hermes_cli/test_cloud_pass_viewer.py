@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from tests.hermes_cli.test_cloud_machines import (
+from tests.aither_cli.test_cloud_machines import (
     INSTALL,
     TEAM_A,
     _jwt,
@@ -23,7 +23,7 @@ VIEWER = "viewer-token"
 
 def _signed_in_on_cloud(monkeypatch, app, token: str = VIEWER) -> None:
     """*app* serves a Hermes Cloud machine whose browser is signed in to the Portal."""
-    from hermes_cli import hosting
+    from aither_cli import hosting
 
     monkeypatch.setattr(hosting, "on_hermes_cloud_machine", lambda: True)
 
@@ -50,8 +50,8 @@ def test_the_gateway_test_button_mints_for_the_signed_in_viewer(gateway, portal,
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from hermes_cli import gateway_connections_probe as probe
-    from hermes_cli.web_routers import gateway_connections
+    from aither_cli import gateway_connections_probe as probe
+    from aither_cli.web_routers import gateway_connections
 
     (http, home), (server, _url) = gateway, portal
     server.listings[INSTALL] = (200, {"org": TEAM_A, "agents": [_machine("m1", "https://one.example.test")]})
@@ -79,7 +79,7 @@ def test_a_refreshed_sign_in_of_the_same_viewer_reuses_its_pass(gateway, portal)
     """The per-viewer slot is the viewer's ``sub``, so a refreshed access token is the same viewer."""
     import asyncio
 
-    from hermes_cli import webapp_relay_target as relay
+    from aither_cli import webapp_relay_target as relay
 
     (http, home), (server, _url) = gateway, portal
     server.listings[INSTALL] = (200, {"org": TEAM_A, "agents": [_machine("m1", "https://one.example.test")]})
@@ -91,8 +91,8 @@ def test_a_refreshed_sign_in_of_the_same_viewer_reuses_its_pass(gateway, portal)
 
 
 def test_forgetting_a_machine_drops_its_per_viewer_passes_only(gateway):
-    from hermes_cli.cloud_agents import state
-    from hermes_cli.cloud_agents.state import MachinePass
+    from aither_cli.cloud_agents import state
+    from aither_cli.cloud_agents.state import MachinePass
 
     held = MachinePass("p", 2**31, "")
     for slot in ("m1", "m1#user-1", "m1#user-2", "m10#user-1"):
@@ -103,7 +103,7 @@ def test_forgetting_a_machine_drops_its_per_viewer_passes_only(gateway):
 
 
 def _oauth_row() -> str:
-    from hermes_cli import gateway_connections as store
+    from aither_cli import gateway_connections as store
 
     saved, _registry = store.save_connection(
         {"kind": "remote", "label": "M", "url": "https://m.example.test", "authMode": "oauth"})
@@ -122,8 +122,8 @@ def _answers(*codes: int):
 
 
 def test_the_far_machines_socket_and_plugin_tickets_are_minted_for_the_viewer_and_retried_for_them(gateway, monkeypatch):
-    from hermes_cli import gateway_connections_reach as reach
-    from hermes_cli.cloud_agents import passes
+    from aither_cli import gateway_connections_reach as reach
+    from aither_cli.cloud_agents import passes
 
     asked: list[str] = []
 
@@ -141,7 +141,7 @@ def test_the_far_machines_socket_and_plugin_tickets_are_minted_for_the_viewer_an
 
 
 def test_a_relayed_targets_socket_credentials_are_minted_for_its_viewer(monkeypatch):
-    from hermes_cli import webapp_relay_target as relay
+    from aither_cli import webapp_relay_target as relay
 
     asked: list[str] = []
 

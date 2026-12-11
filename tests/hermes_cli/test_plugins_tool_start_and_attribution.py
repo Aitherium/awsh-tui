@@ -10,9 +10,9 @@ import threading
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-import hermes_cli.plugins as plugins_mod
-import hermes_cli.plugins_dispatch as dispatch
-from hermes_cli.plugins import (
+import aither_cli.plugins as plugins_mod
+import aither_cli.plugins_dispatch as dispatch
+from aither_cli.plugins import (
     _PRE_TOOL_CALL_TIMEOUT_BLOCK_MESSAGE,
     VALID_HOOKS,
     PluginContext,
@@ -60,7 +60,7 @@ def _bind_manager(monkeypatch, mgr: PluginManager) -> None:
 
 def test_pre_tool_call_timeout_and_suppressed_name_real_plugin_for_partial(monkeypatch, caplog):
     """Tracked functools.partial pre_tool_call callback fails closed and names its real plugin."""
-    monkeypatch.setattr("hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 0.05)
+    monkeypatch.setattr("aither_cli.plugins._resolve_hook_callback_timeout", lambda: 0.05)
     started = threading.Event()
     release = threading.Event()
     mgr = PluginManager()
@@ -69,7 +69,7 @@ def test_pre_tool_call_timeout_and_suppressed_name_real_plugin_for_partial(monke
     ctx.register_hook("pre_tool_call", cb)
 
     try:
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aither_cli.plugins"):
             res1 = mgr.invoke_hook("pre_tool_call", tool_name="terminal", args={"command": "ls"}, tool_call_id="c1")
             assert started.wait(timeout=2.0)
             res2 = mgr.invoke_hook("pre_tool_call", tool_name="terminal", args={"command": "ls"}, tool_call_id="c2")
@@ -91,7 +91,7 @@ def test_pre_tool_call_timeout_and_suppressed_name_real_plugin_for_partial(monke
 
 def test_pre_tool_call_abandoned_cap_and_worker_start_failure_name_real_plugin(monkeypatch, caplog):
     """Abandoned-worker cap and worker-start RuntimeError both fail closed and name the owning plugin."""
-    monkeypatch.setattr("hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 0.05)
+    monkeypatch.setattr("aither_cli.plugins._resolve_hook_callback_timeout", lambda: 0.05)
     started = threading.Event()
     release = threading.Event()
     mgr = PluginManager()
@@ -101,7 +101,7 @@ def test_pre_tool_call_abandoned_cap_and_worker_start_failure_name_real_plugin(m
     ctx.register_hook("pre_tool_call", cb)
 
     try:
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aither_cli.plugins"):
             for i in range(dispatch._HOOK_MAX_ABANDONED_WORKERS + 1):
                 res = mgr.invoke_hook("pre_tool_call", tool_name="read_file", args={}, tool_call_id=f"ab-{i}")
                 assert len(res) == 1 and res[0]["action"] == "block"
@@ -122,7 +122,7 @@ def test_pre_tool_call_abandoned_cap_and_worker_start_failure_name_real_plugin(m
         raise RuntimeError("can't start new thread")
 
     monkeypatch.setattr(threading.Thread, "start", _fail_start)
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+    with caplog.at_level(logging.WARNING, logger="aither_cli.plugins"):
         res = mgr2.invoke_hook("pre_tool_call", tool_name="read_file", args={}, tool_call_id="rt-1")
 
     assert len(res) == 1 and res[0]["action"] == "block"
@@ -133,7 +133,7 @@ def test_pre_tool_call_abandoned_cap_and_worker_start_failure_name_real_plugin(m
 
 def test_untracked_partial_falls_back_to_wrapped_module_and_default_block_message(monkeypatch, caplog):
     """Untracked partial callback keeps default block message and logs wrapped function's module."""
-    monkeypatch.setattr("hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 0.05)
+    monkeypatch.setattr("aither_cli.plugins._resolve_hook_callback_timeout", lambda: 0.05)
     started = threading.Event()
     release = threading.Event()
     mgr = PluginManager()
@@ -141,7 +141,7 @@ def test_untracked_partial_falls_back_to_wrapped_module_and_default_block_messag
     mgr._hooks["pre_tool_call"] = [cb]
 
     try:
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aither_cli.plugins"):
             res = mgr.invoke_hook("pre_tool_call", tool_name="read_file", args={}, tool_call_id="u-1")
 
         assert res == [{"action": "block", "message": _PRE_TOOL_CALL_TIMEOUT_BLOCK_MESSAGE}]
@@ -159,7 +159,7 @@ def test_on_tool_start_hook_registration_and_fail_open_dispatch(monkeypatch, cap
     assert "on_tool_start" in dispatch._HOOK_TIMEOUT_BOUNDED_HOOKS
     assert "on_tool_start" not in dispatch._HOOK_TIMEOUT_FAIL_CLOSED_HOOKS
 
-    monkeypatch.setattr("hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 0.05)
+    monkeypatch.setattr("aither_cli.plugins._resolve_hook_callback_timeout", lambda: 0.05)
     started = threading.Event()
     release = threading.Event()
     seen: list[dict] = []
@@ -180,7 +180,7 @@ def test_on_tool_start_hook_registration_and_fail_open_dispatch(monkeypatch, cap
     PluginContext(PluginManifest(name="good-observer"), mgr).register_hook("on_tool_start", _good)
 
     try:
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aither_cli.plugins"):
             mgr.invoke_hook(
                 "on_tool_start",
                 tool_name="read_file",
@@ -204,7 +204,7 @@ def test_tool_executor_fires_on_tool_start_after_pre_tool_call_and_skips_when_bl
     and never lets a hanging/raising on_tool_start block tool execution."""
     from agent.tool_executor import _ManagedToolResult, _ToolCallRef, _dispatch_authorized_once
 
-    monkeypatch.setattr("hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 0.05)
+    monkeypatch.setattr("aither_cli.plugins._resolve_hook_callback_timeout", lambda: 0.05)
     monkeypatch.setattr("agent.tool_executor._emit_terminal_post_tool_call", lambda *_a, **_kw: None)
 
     events: list[tuple[str, dict]] = []
@@ -288,7 +288,7 @@ def test_invoke_tool_and_handle_function_call_on_tool_start_contract(monkeypatch
     from agent.agent_runtime_helpers import invoke_tool
     from tools.calls import handle_function_call
 
-    monkeypatch.setattr("hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 0.05)
+    monkeypatch.setattr("aither_cli.plugins._resolve_hook_callback_timeout", lambda: 0.05)
 
     # 1. invoke_tool approved (pre_tool_block_checked=False) -> single on_tool_start fire, fail-open on hang.
     mgr = PluginManager()
@@ -371,7 +371,7 @@ def test_invoke_tool_and_handle_function_call_on_tool_start_contract(monkeypatch
 
 def test_ainvoke_hook_timeout_and_unload_cleanup_preserve_attribution(monkeypatch, caplog):
     """Async pre_tool_call timeout names the real owning plugin, and handle disposal drops ownership."""
-    monkeypatch.setattr("hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 0.05)
+    monkeypatch.setattr("aither_cli.plugins._resolve_hook_callback_timeout", lambda: 0.05)
 
     async def _slow_async(_tag: str, **_kwargs):
         await asyncio.Event().wait()
@@ -382,7 +382,7 @@ def test_ainvoke_hook_timeout_and_unload_cleanup_preserve_attribution(monkeypatc
     handle = ctx.register_hook("pre_tool_call", cb)
     assert ("pre_tool_call", id(cb)) in mgr._hook_owners
 
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+    with caplog.at_level(logging.WARNING, logger="aither_cli.plugins"):
         res = asyncio.run(mgr.ainvoke_hook("pre_tool_call", tool_name="terminal", args={}))
 
     assert len(res) == 1 and res[0]["action"] == "block"

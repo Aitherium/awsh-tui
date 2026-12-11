@@ -46,7 +46,7 @@ def test_an_enabled_webapp_binds_its_environment_expanded_port(tmp_path, monkeyp
 
 @pytest.mark.parametrize("template", ["${WEBAPP_PORT}", "${env:WEBAPP_PORT}"])
 def test_an_enabled_webapp_expands_port_from_dotenv_end_to_end(tmp_path, monkeypatch, template):
-    from hermes_cli.env_loader import load_hermes_dotenv
+    from aither_cli.env_loader import load_hermes_dotenv
 
     home = _home(tmp_path, f"webapp:\n  enabled: true\n  port: {template}\n")
     (home / ".env").write_text("WEBAPP_PORT=9555\n", encoding="utf-8")
@@ -355,7 +355,7 @@ def _lan_webapp(monkeypatch, tmp_path, *, registered=None, address=LAN, public_u
     """A gateway serving the Webapp on every interface (``webapp.host: 0.0.0.0``) behind the sign-in
     gate, this machine's LAN address being *address*, after Web Access Start registered Nous sign-in
     for the callback *registered* (None: never)."""
-    from hermes_cli import webapp_access
+    from aither_cli import webapp_access
 
     config = "webapp:\n  enabled: true\n  host: 0.0.0.0\n  port: 9555\n"
     runner, _, home = _start_runtime_api(monkeypatch, tmp_path, config)

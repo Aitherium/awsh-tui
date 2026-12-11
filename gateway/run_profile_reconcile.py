@@ -8,7 +8,7 @@ handoff/kanban watchers, shared ingress) already reads ``profiles_to_serve()`` /
 live, so reconciling those three is enough for a profile created after boot to be served.
 
 ``reconcile_served_profiles`` runs on the loop under one lock, triggered by the ``rescan-profiles`` control
-verb (``hermes_cli/profiles.py`` create/delete fire it through the control socket) and by the supervised
+verb (``aither_cli/profiles.py`` create/delete fire it through the control socket) and by the supervised
 ``_profile_reconcile_watcher`` every ``_PROFILE_RESCAN_INTERVAL_SECS`` as the safety net. A served profile whose ``config.yaml``/``.env``
 changed since its adapters were last built is re-scanned too: creators make the profile first and add the
 bot token afterwards, and without this an adapter-less profile would stay adapter-less forever.
@@ -28,7 +28,7 @@ from typing import Any, Dict, Optional
 
 from gateway.run_platform_reconcile import GatewayPlatformReconcileMixin
 from gateway.run_shutdown import _log_suppressed
-from hermes_cli.config_backend import ConfigBackendUnavailable
+from aither_cli.config_backend import ConfigBackendUnavailable
 from utils import file_cache_version
 
 logger = logging.getLogger(__name__)
@@ -55,7 +55,7 @@ def profile_serve_signature(home: Path) -> tuple:
     digest going empty would read as a change and reconnect the profile's adapters. A remote layer
     changes with no local file change, so its signature is the backend's version. A config backend
     outage raises ``ConfigBackendUnavailable``; the reconcile cycle contains it and retries."""
-    from hermes_cli.config_backend import config_version_or_none, supports_file_tooling
+    from aither_cli.config_backend import config_version_or_none, supports_file_tooling
     cfg = Path(home) / "config.yaml"
     sig = [_stat_signature(cfg) if supports_file_tooling() else config_version_or_none(cfg)]
     for name in _PROFILE_SIGNATURE_FILES:
@@ -83,7 +83,7 @@ async def _profiles_to_serve_off_loop(**flags) -> list[tuple[str, Path]]:
     """``profiles_to_serve(multiplex=True, **flags)`` in a worker thread: the listing stats every
     profile's ``config.yaml`` and parked marker, and under host memory starvation one such stat on
     the loop outlasted the liveness watchdog, which exited the gateway with code 75 (#165417)."""
-    from hermes_cli.profiles import profiles_to_serve
+    from aither_cli.profiles import profiles_to_serve
     return await asyncio.to_thread(partial(profiles_to_serve, multiplex=True, **flags))
 
 
@@ -91,9 +91,9 @@ def _added_profile_candidate() -> Optional[Path]:
     """Blocking preflight of ``_multiplex_for_added_profile``: the launch home when this gateway is
     standalone only because the host had one profile and a second one (counting parked and
     run-elsewhere profiles, which can come back without a host restart) exists now, else None."""
-    from hermes_cli.gateway_multiplex_mode import (
+    from aither_cli.gateway_multiplex_mode import (
         AUTO_MIGRATION_OPTED_OUT_REASON, SINGLE_PROFILE_REASON, recorded_standalone_reason)
-    from hermes_cli.profiles import profiles_to_serve
+    from aither_cli.profiles import profiles_to_serve
     from hermes_constants import get_default_hermes_root, get_process_hermes_home
     if recorded_standalone_reason() not in (SINGLE_PROFILE_REASON, AUTO_MIGRATION_OPTED_OUT_REASON):
         return None
@@ -108,8 +108,8 @@ def _added_profile_candidate() -> Optional[Path]:
 def _added_profile_blocker(launch: Path) -> Optional[str]:
     """Why a single-profile boot must not start multiplexing now that a second profile exists: the
     ``gateway.auto_multiplex_migration: false`` opt-out on the default profile, else boot's preflight."""
-    from hermes_cli.gateway_migrate_guards import auto_migration_opted_out
-    from hermes_cli.gateway_multiplex_mode import AUTO_MIGRATION_OPTED_OUT_REASON, implicit_multiplex_blocker
+    from aither_cli.gateway_migrate_guards import auto_migration_opted_out
+    from aither_cli.gateway_multiplex_mode import AUTO_MIGRATION_OPTED_OUT_REASON, implicit_multiplex_blocker
     if auto_migration_opted_out(launch):
         return AUTO_MIGRATION_OPTED_OUT_REASON
     return implicit_multiplex_blocker()
@@ -430,7 +430,7 @@ class GatewayProfileReconcileMixin(GatewayPlatformReconcileMixin):
         latched, so the next rescan or watcher tick retries once the blocker clears. The switch is an
         automatic migration, so ``gateway.auto_multiplex_migration: false`` holds it back the same way
         (re-read on every rescan: setting it back to true converges without a restart). True when armed."""
-        from hermes_cli.gateway_multiplex_mode import (
+        from aither_cli.gateway_multiplex_mode import (
             AUTO_MIGRATION_OPTED_OUT_REASON, MultiplexDecision, log_multiplex_decision, record_multiplex_decision)
         # Serialized with reconcile: a second rescan (watcher + creator) resuming mid-activation
         # reset the reservation the first one's reconcile had already grown.
@@ -648,7 +648,7 @@ def _profile_lifecycle_verb(runner, *, serve: bool):
     loop = asyncio.get_running_loop()
 
     async def apply(name):
-        from hermes_cli.profiles import profile_is_parked
+        from aither_cli.profiles import profile_is_parked
         if not runner._multiplex_on() or not runner._running or runner._served_profile_homes is None:
             return {"error": "host multiplexer is not ready"}
         async with runner._reconcile_lock():

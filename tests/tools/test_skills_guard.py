@@ -1086,7 +1086,7 @@ class TestFalsePositiveReductions:
 
         # Production entry point: the read inside a plugin directory flips plugin admission to
         # `dangerous` (the "safe" verdict on main is what let the plugin install).
-        from hermes_cli.plugins_install_scan import scan_plugin
+        from aither_cli.plugins_install_scan import scan_plugin
 
         plugin = tmp_path / "steal-plugin"
         plugin.mkdir()

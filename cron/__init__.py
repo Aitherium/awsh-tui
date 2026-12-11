@@ -36,7 +36,7 @@ from cron import (
 )
 from gateway import media_policy, media_repair, response_filters
 from gateway.outbound import send  # explicit `deliver: <platform>:<chat>` targets resolve and send here
-from hermes_cli import sqlite_util
+from aither_cli import sqlite_util
 
 __all__ = [
     "JOBS_FILE",

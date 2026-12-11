@@ -34,14 +34,14 @@ def overlay_provider():
 
 
 def _switch(provider):
-    from hermes_cli.model_switch import switch_model
+    from aither_cli.model_switch import switch_model
 
     return switch_model("gpt-x", current_provider=provider, current_model="gpt-x", explicit_provider=provider)
 
 
 def test_switching_to_an_overlay_provider_saves_its_own_id(overlay_provider):
     (Path(os.environ["HERMES_HOME"]) / ".env").write_text("ZZ_COPILOT_TOKEN=test-token\n")
-    from hermes_cli.model_switch import model_selection_config_updates
+    from aither_cli.model_switch import model_selection_config_updates
 
     for requested in (overlay_provider, "zz-github-copilot"):
         result = _switch(requested)

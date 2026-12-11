@@ -10,10 +10,10 @@ from __future__ import annotations
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from hermes_cli import gateway_migrate_backends_plan as plan_mod
-from hermes_cli.gateway_migrate_backends import BackendItem
-from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost, _BACKEND_PID
+from aither_cli import gateway_migrate_backends_apply as engine
+from aither_cli import gateway_migrate_backends_plan as plan_mod
+from aither_cli.gateway_migrate_backends import BackendItem
+from tests.aither_cli.test_gateway_migrate_backends_apply import FakeHost, _BACKEND_PID
 
 
 class _HeadlessHost(FakeHost):
@@ -23,7 +23,7 @@ class _HeadlessHost(FakeHost):
                  argv: list[str] | None = None, supervisor: str = "systemd", scope: str = "user"):
         super().__init__(home, host=host, supervisor=supervisor, scope=scope)
         self.argv = list(argv) if argv is not None else [
-            "/venv/bin/python", "-m", "hermes_cli.main", mode, "--host", host, "--port", str(port),
+            "/venv/bin/python", "-m", "aither_cli.main", mode, "--host", host, "--port", str(port),
         ]
         self.bundle_present = False
         self.build_calls = 0
@@ -82,7 +82,7 @@ def test_serve_inline_bootstrap_argv_preserves_serve_mode_despite_redaction(home
         "/usr/bin/python3", "-I", "-c",
         "import sys, runpy; sys.path.insert(0, '/root'); "
         "sys.argv = ['main.py', 'serve', '--host', '127.0.0.1', '--port', '9119']; "
-        "sys._hermes_relaunched = True; runpy.run_module('hermes_cli.main', run_name='__main__', alter_sys=True)",
+        "sys._hermes_relaunched = True; runpy.run_module('aither_cli.main', run_name='__main__', alter_sys=True)",
     ]
     host = _HeadlessHost(home, mode="serve", host="127.0.0.1", port=9119, argv=inline_argv)
 
@@ -145,14 +145,14 @@ def test_multiple_backends_preserve_selected_mode(home, pick_port, expect_mode, 
             return [
                 BackendItem(
                     supervisor="systemd", running=True, pid=_BACKEND_PID,
-                    argv=["/venv/bin/python", "-m", "hermes_cli.main", "serve", "--host", "127.0.0.1", "--port", "9119"],
+                    argv=["/venv/bin/python", "-m", "aither_cli.main", "serve", "--host", "127.0.0.1", "--port", "9119"],
                     unit="hermes-serve.service", scope="user",
                     unit_path="/home/u/.config/systemd/user/hermes-serve.service",
                     state="enabled", hermes_home=str(self.home), this_home=True,
                 ),
                 BackendItem(
                     supervisor="systemd", running=True, pid=_BACKEND_PID + 1,
-                    argv=["/venv/bin/python", "-m", "hermes_cli.main", "dashboard", "--host", "127.0.0.1", "--port", "9120"],
+                    argv=["/venv/bin/python", "-m", "aither_cli.main", "dashboard", "--host", "127.0.0.1", "--port", "9120"],
                     unit="hermes-dashboard.service", scope="user",
                     unit_path="/home/u/.config/systemd/user/hermes-dashboard.service",
                     state="enabled", hermes_home=str(self.home), this_home=True,

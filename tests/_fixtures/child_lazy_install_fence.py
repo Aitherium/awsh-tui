@@ -1,6 +1,6 @@
 """Children the suite spawns keep its no-fetch rule even when their environment is rebuilt.
 
-Many tests launch a real ``gateway.run`` or ``hermes_cli.main`` with an env built from scratch
+Many tests launch a real ``gateway.run`` or ``aither_cli.main`` with an env built from scratch
 (``{k: os.environ[k] for k in ("PATH", "LANG", "TZ")}``) or with every ``HERMES_*`` variable
 scrubbed, so the child looks like a real install. That also drops ``HERMES_DISABLE_LAZY_INSTALLS``,
 and a fresh home then boots like a user's: the boot step spawns the detached default-plugins

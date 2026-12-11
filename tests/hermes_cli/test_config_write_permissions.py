@@ -6,9 +6,9 @@ import stat
 import pytest
 
 import hermes_constants
-from hermes_cli.config import atomic_config_replace, atomic_config_write
-from hermes_cli.config_backend import write_config_key
-from hermes_cli.xai_retirement import apply_migration, find_retired_xai_refs
+from aither_cli.config import atomic_config_replace, atomic_config_write
+from aither_cli.config_backend import write_config_key
+from aither_cli.xai_retirement import apply_migration, find_retired_xai_refs
 
 pytestmark = pytest.mark.platforms("posix")  # POSIX permission bits
 
@@ -70,7 +70,7 @@ def test_managed_install_mode_is_left_alone(config_path, monkeypatch):
 def test_xai_migration_drops_world_access(config_path):
     config_path.write_text("principal:\n  provider: xai\n  model: grok-code-fast-1\n", encoding="utf-8")
     os.chmod(config_path, 0o666)
-    from hermes_cli.config import read_user_config_raw
+    from aither_cli.config import read_user_config_raw
     issues = find_retired_xai_refs(read_user_config_raw(config_path))
     assert issues
 

@@ -61,7 +61,7 @@ asyncio.run(main())
 def test_start_gateway_drops_inherited_serve_headless_before_boot(monkeypatch):
     """start_gateway settles its own process env before config/listener/dashboard load."""
     from gateway import run_bootstrap
-    from hermes_cli import update_proxy_env
+    from aither_cli import update_proxy_env
 
     class _StopAfterEnv(BaseException):
         pass
@@ -115,7 +115,7 @@ def test_gateway_webapp_listener_serves_spa_despite_inherited_serve_headless(tmp
 
 def test_mount_spa_never_disables_webapp_surface_but_keeps_standalone_serve_headless(tmp_path, monkeypatch):
     """mount_spa honors the webapp surface while keeping standalone serve headless."""
-    from hermes_cli import web_server, web_server_dashboard
+    from aither_cli import web_server, web_server_dashboard
 
     dist = tmp_path / "dist-webapp"
     (dist / "assets").mkdir(parents=True)

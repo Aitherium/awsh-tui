@@ -4,8 +4,8 @@ import os
 from argparse import Namespace
 from unittest.mock import patch
 
-from hermes_cli import secrets_cli
-from hermes_cli.config import load_env, save_env_value
+from aither_cli import secrets_cli
+from aither_cli.config import load_env, save_env_value
 
 
 def test_save_env_value_drops_only_what_each_value_cannot_hold(tmp_path):

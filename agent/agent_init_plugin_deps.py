@@ -25,8 +25,8 @@ def warn_dependency_blocked_plugins(say=None) -> None:
     for a turn nobody watches (cron, curator, a background fork): it logs under its own key and leaves
     the notice for the next watched turn. The gateway builds an agent per message, so a plugin already
     warned about is not re-checked."""
-    from hermes_cli.plugins import get_plugin_manager
-    from hermes_cli.plugins_loader import missing_python_dependencies
+    from aither_cli.plugins import get_plugin_manager
+    from aither_cli.plugins_loader import missing_python_dependencies
 
     kind = _KIND if say is not None else _LOG_ONLY_KIND
     # ran: its import ran (loaded or failed); a plugin left off (not enabled, version-gated) never did.

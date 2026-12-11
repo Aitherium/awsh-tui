@@ -5,14 +5,14 @@ The sign-in launcher runs ``<alias> [--profile X] gateway run``; nothing else is
 import pytest
 
 import gateway.status as gateway_status
-from hermes_cli import gateway, gateway_windows, gateway_windows_store
-from hermes_cli.gateway_runtime_service_identity import (
+from aither_cli import gateway, gateway_windows, gateway_windows_store
+from aither_cli.gateway_runtime_service_identity import (
     Unverified,
     _vbs_identity,
     launcher_alias_guard,
     verify_gateway_argv,
 )
-from tests.hermes_cli.gateway_windows_store.packaged import (
+from tests.aither_cli.gateway_windows_store.packaged import (
     ALIASES,
     PER_PACKAGE,
     SHARED,

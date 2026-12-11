@@ -51,7 +51,7 @@ def _mint(command: str, label: str) -> tuple[str, Optional[float]]:
     provider is being minted: it gets that profile's own env (secrets + HERMES_HOME), never the multiplexer's
     launch environ — an ``op read`` / ``vault kv get`` helper must sign in as the served profile.
     Never for a profile a plugin runs elsewhere: that backend writes the config.yaml naming *command*."""
-    from hermes_cli.profiles_run_elsewhere import run_elsewhere_refusal
+    from aither_cli.profiles_run_elsewhere import run_elsewhere_refusal
     from terminal_backends.local import served_profile_child_env
 
     if (refused := run_elsewhere_refusal()) is not None:
@@ -98,8 +98,8 @@ def _mint(command: str, label: str) -> tuple[str, Optional[float]]:
             if isinstance(ttl, (int, float)) and ttl > 0:
                 return token, float(ttl)
             # CLI helpers often print an absolute ISO 8601 deadline instead of OAuth's relative
-            # lifetime; honour it or the token 401s once past. Lazy import: hermes_cli.auth imports agent.*.
-            from hermes_cli.auth import _parse_iso_timestamp
+            # lifetime; honour it or the token 401s once past. Lazy import: aither_cli.auth imports agent.*.
+            from aither_cli.auth import _parse_iso_timestamp
 
             for field in ("expiry", "expiresOn"):
                 deadline = _parse_iso_timestamp(payload.get(field))

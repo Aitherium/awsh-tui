@@ -63,14 +63,14 @@ def _platform_name() -> str:
 
 
 def request_surface() -> str:
-    from hermes_cli.observability.shared_metrics_contract import execution_surface
+    from aither_cli.observability.shared_metrics_contract import execution_surface
 
     surface = execution_surface({"execution_surface": _platform_name()})
     return "other" if surface == "unknown" else surface
 
 
 def user_agent() -> str:
-    from hermes_cli.version_info import get_version_info
+    from aither_cli.version_info import get_version_info
     from hermes_platform.host.facts import os_family
 
     os_name = _OS_FAMILY.get(os_family(), "unknown")
@@ -78,8 +78,8 @@ def user_agent() -> str:
 
 
 def _send_consented() -> bool:
-    from hermes_cli.config import read_raw_config_readonly
-    from hermes_cli.observability.shared_metrics_send_config import resolve_send_config
+    from aither_cli.config import read_raw_config_readonly
+    from aither_cli.observability.shared_metrics_send_config import resolve_send_config
 
     return resolve_send_config(read_raw_config_readonly() or {}).send is True
 

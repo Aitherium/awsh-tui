@@ -19,10 +19,10 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from hermes_cli import gateway_connections as store
-from hermes_cli import gateway_connections_oauth as oauth
-from hermes_cli import gateway_connections_reach as reach
-from hermes_cli import web_server
+from aither_cli import gateway_connections as store
+from aither_cli import gateway_connections_oauth as oauth
+from aither_cli import gateway_connections_reach as reach
+from aither_cli import web_server
 
 REMOTE = "https://remote.example:8443/hermes"
 

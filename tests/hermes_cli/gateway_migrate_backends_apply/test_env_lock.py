@@ -11,14 +11,14 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import gateway_migrate_backends_apply as engine
-from tests.hermes_cli.test_gateway_migrate_backends_apply import _PASSWORD, FakeHost, _args, _config_files
+from aither_cli import gateway_migrate_backends_apply as engine
+from tests.aither_cli.test_gateway_migrate_backends_apply import _PASSWORD, FakeHost, _args, _config_files
 from tests.waiting import wait_until
 
 pytestmark = pytest.mark.platforms("linux", "macos")  # the lock is flock between two real processes
 
 _REPO = Path(__file__).resolve().parents[3]
-_HOLD = ("import sys, pathlib; from hermes_cli.config import _env_write_lock; env = pathlib.Path(sys.argv[1]); "
+_HOLD = ("import sys, pathlib; from aither_cli.config import _env_write_lock; env = pathlib.Path(sys.argv[1]); "
          "from tests.waiting import wait_until\n"
          "with _env_write_lock(env):\n"
          "    (env.parent / 'lock-held').write_text('')\n"

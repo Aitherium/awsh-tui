@@ -63,7 +63,7 @@ from pathlib import Path
 
 # The repo's stdlib-only process helpers; the leg runs from a checkout, under the driver tools' Python.
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from hermes_cli._subprocess_compat import pid_exists_stdlib, process_start_time_stdlib
+from aither_cli._subprocess_compat import pid_exists_stdlib, process_start_time_stdlib
 
 _POWERSHELL = ["powershell", "-NoProfile", "-NonInteractive", "-Command"]
 _TRANSIENT_FAILURES = Path(__file__).resolve().parents[3] / "scripts" / "build" / "transient-failures.json"

@@ -38,7 +38,7 @@ def preview_client(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
-    from hermes_cli.web_routers.sessions import manage_router
+    from aither_cli.web_routers.sessions import manage_router
 
     app = FastAPI()
     app.include_router(manage_router)
@@ -272,7 +272,7 @@ def test_messages_around_supports_opt_in_tool_preview_chars(preview_client):
 
 def test_in_process_handler_calls_that_omit_tool_preview_chars_read_full_output(preview_client):
     """Called as plain coroutines, both page handlers default to no preview, like the HTTP routes."""
-    from hermes_cli.web_routers import sessions
+    from aither_cli.web_routers import sessions
 
     db, _, _ = preview_client
     big_output = json.dumps({"output": "Q" * 9000 + "DIRECT_TAIL", "exit_code": 0})
@@ -308,7 +308,7 @@ def test_multi_profile_scoping_for_preview_and_single_message_fetch(tmp_path, mo
     (work_home / "config.yaml").write_text("model: test\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(default_home))
 
-    from hermes_cli.web_routers.sessions import manage_router
+    from aither_cli.web_routers.sessions import manage_router
 
     app = FastAPI()
     app.include_router(manage_router)
@@ -350,7 +350,7 @@ def test_multi_profile_scoping_for_preview_and_single_message_fetch(tmp_path, mo
 @pytest.mark.asyncio
 async def test_api_server_and_peer_relay_and_drain_parity(tmp_path, monkeypatch):
     """api_server honors tool_preview_chars and serves GET /messages/{id}; peer + drain allow it."""
-    from hermes_cli.web_routers.peer import CONTROL, _route
+    from aither_cli.web_routers.peer import CONTROL, _route
 
     assert _route("GET", ["api", "sessions", "s1", "messages", "42"]) == ("api/sessions/*/messages/*", CONTROL)
 

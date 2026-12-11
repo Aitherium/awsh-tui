@@ -156,7 +156,7 @@ def test_a_usage_band_change_replaces_the_line_without_clearing_it():
 
 def test_a_legacy_one_argument_clear_callback_gets_every_clear_once():
     from types import SimpleNamespace
-    from hermes_cli.gateway_agent import GatewayAgent
+    from aither_cli.gateway_agent import GatewayAgent
     keys = []
     relay = SimpleNamespace(notice_clear_callback=keys.append)
     GatewayAgent._on_notice_clear(relay, {"key": "credits.depleted", "scope": "session"}, None, None)

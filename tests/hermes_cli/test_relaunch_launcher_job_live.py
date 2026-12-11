@@ -33,7 +33,7 @@ _PYTHON = getattr(sys, "_base_executable", None) or sys.executable
 
 _PROBE = (
     f"import subprocess, sys; sys.path.insert(0, {str(_REPO_ROOT)!r})\n"
-    "from hermes_cli._subprocess_compat import windows_detach_flags\n"
+    "from aither_cli._subprocess_compat import windows_detach_flags\n"
     "try:\n"
     "    subprocess.Popen([sys.executable, '-c', 'pass'], creationflags=windows_detach_flags(),\n"
     "                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).wait(30)\n"
@@ -80,7 +80,7 @@ def _job(k, flags: int) -> int:
 
 def _exit_code_under_launcher_job(driver_source: str, cwd: Path = _REPO_ROOT) -> int:
     """Run ``python -I -c driver_source`` under hermes.exe's job, inside a no-breakaway job; return its status."""
-    from hermes_cli.update_lock import resume_suspended_child
+    from aither_cli.update_lock import resume_suspended_child
 
     k = _kernel32()
     enclosing = _job(k, 0x2000)  # KILL_ON_JOB_CLOSE alone: forbids breakaway and silent breakaway
@@ -115,7 +115,7 @@ def test_plain_relaunch_cannot_start_detached_gateway():
 
 
 def test_relaunch_keeps_launcher_job_so_detached_gateway_starts():
-    assert _bootstrap_exit_code("hermes_cli.update_lock.call_relaunched") == 0
+    assert _bootstrap_exit_code("aither_cli.update_lock.call_relaunched") == 0
 
 
 def test_post_restore_relaunch_from_the_recovery_closure_keeps_the_launcher_job(tmp_path):
@@ -124,7 +124,7 @@ def test_post_restore_relaunch_from_the_recovery_closure_keeps_the_launcher_job(
     must keep the launcher job as the bootstrap relaunch does, from the closure's modules alone."""
     import shutil
 
-    from hermes_cli._early_recovery import RECOVERY_CLOSURE, RECOVERY_CLOSURE_INIT
+    from aither_cli._early_recovery import RECOVERY_CLOSURE, RECOVERY_CLOSURE_INIT
 
     closure = tmp_path / "closure"
     for rel in RECOVERY_CLOSURE:
@@ -139,7 +139,7 @@ def test_post_restore_relaunch_from_the_recovery_closure_keeps_the_launcher_job(
         "    raise SystemExit(0)\n"
         f"os.environ[{marker!r}] = '1'\n"
         f"sys.path[:] = [{str(closure)!r}] + [p for p in sys.path if p]\n"
-        "from hermes_cli import _early_recovery\n"
+        "from aither_cli import _early_recovery\n"
         f"assert _early_recovery.__file__.startswith({str(closure)!r}), _early_recovery.__file__\n"
         "_early_recovery.relaunch_after_restore()\n")
     assert _exit_code_under_launcher_job(driver, cwd=tmp_path) == 0
