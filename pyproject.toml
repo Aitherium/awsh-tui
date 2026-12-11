@@ -4,7 +4,7 @@
 
 [project]
 name = "awsh-tui"
-version = "3.1.0"
+version = "3.1.1"
 description = "awsh v3 — AitherOS & Wesyn interactive agent TUI (MIT fork of Hermes Agent v1.0) with AitherOS Fusion, live-fleet Router, and Wesyn Security/LoRA tool packs"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
@@ -554,6 +554,7 @@ include = [
   "aither_cli",
   "aither_cli.*",
   "hermes_cli",
+  "locales",
   "gateway",
   "gateway.*",
   "tui_gateway",
@@ -599,6 +600,7 @@ aither_cli = [
   "process_supervisor.sh",
   "assets/**/*",
 ]
+locales = ["*.yaml", "*.json"]
 # gateway/assets/ ships status_phrases.yaml and the Telegram BotFather
 # screenshot. Without this, sealed venvs (uv2nix) silently lose both —
 # status phrases fall back to the tiny hardcoded set and the Telegram

@@ -83,6 +83,9 @@ def _locales_dir() -> Path:
             "HERMES_BUNDLED_LOCALES points to a non-directory path (%s); "
             "falling back to bundled/source locale resolution", override,
         )
+    pkg_locales = Path(__file__).resolve().parents[1] / "locales"
+    if (pkg_locales / "en.yaml").is_file():
+        return pkg_locales
     from aither_cli._startup_fast import project_root_str
     return Path(project_root_str()) / "locales"
 

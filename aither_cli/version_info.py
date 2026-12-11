@@ -317,7 +317,17 @@ def get_version_info() -> VersionInfo:
         if repo_dir is not None:
             info = _git_version_info(repo_dir)
 
-    # 3. Unknown — no stamp, no git
+    # 3. Installed wheel metadata (awsh-tui) before unknown
+    if info is None:
+        try:
+            from importlib.metadata import version as _pkg_version
+            pkg_ver = _pkg_version("awsh-tui")
+            if pkg_ver:
+                info = VersionInfo(pkg_ver, pkg_ver, None, None, None, "build")
+        except Exception:
+            pass
+
+    # 4. Unknown — no stamp, no git, no wheel metadata
     if info is None:
         info = VersionInfo("unknown", "unknown", None, None, None, "unknown")
 
