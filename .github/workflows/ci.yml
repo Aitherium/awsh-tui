@@ -77,4 +77,8 @@ jobs:
               exit 1
             fi
           done
-          /tmp/smoke-venv/bin/hermes --help | head -n 1 | grep -q "^usage: hermes "
+          test -x /tmp/smoke-venv/bin/aither-acp
+          if [ -e /tmp/smoke-venv/bin/hermes ]; then
+            echo "ERROR: legacy 'hermes' binary must not be installed" >&2
+            exit 1
+          fi

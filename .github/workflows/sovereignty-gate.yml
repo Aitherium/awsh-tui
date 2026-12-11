@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - name: Install Python 3.12 and pytest
-        run: uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python pytest pyyaml ruamel.yaml
+        run: uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python pytest pyyaml ruamel.yaml psutil
       - name: Run sovereignty gate tests
         run: PYTHONPATH=. .venv/bin/pytest -q tests/test_aither_sovereignty_gate.py
       - name: Build and smoke-test wheel outside git repo
