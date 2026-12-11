@@ -135,3 +135,18 @@ def test_cli_help_has_zero_nous_or_hermes_agent_leaks(tmp_path: Path) -> None:
     assert proc.returncode == 0, out
     assert "nousresearch.com" not in out.lower()
     assert "hermes-gateway" not in out.lower()
+
+
+def test_setup_parser_accepts_connect_and_mcp() -> None:
+    import argparse
+    from aither_cli.subcommands.setup import build_setup_parser
+
+    parser = argparse.ArgumentParser(prog="aither")
+    sub = parser.add_subparsers()
+    build_setup_parser(sub, cmd_setup=lambda a: None)
+    for sec in ("connect", "mcp", "gateway", "model"):
+        ns = parser.parse_args(["setup", sec])
+        assert ns.section == sec
+    help_text = parser.parse_args(["setup", "--help"]) if False else sub.choices["setup"].format_help()
+    assert "Nous Portal" not in help_text
+    assert "Hermes Agent" not in help_text

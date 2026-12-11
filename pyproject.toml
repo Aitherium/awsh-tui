@@ -4,7 +4,7 @@
 
 [project]
 name = "awsh-tui"
-version = "4.0.2"
+version = "4.0.3"
 description = "awsh v4 — AitherOS & Aither TUI interactive agent shell with AitherOS Fusion, live-fleet Router, and awdk pack integration"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
