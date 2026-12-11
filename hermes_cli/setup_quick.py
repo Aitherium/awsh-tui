@@ -154,10 +154,11 @@ def _own_provider(config: dict) -> None:
 
 def _setup_aither_fleet(config: dict) -> None:
     """Configure AitherOS local/AitherMesh GPU endpoint ($0 local AitherZeal-35B)."""
-    from hermes_cli.setup import prompt_text, save_config
+    from hermes_cli.config import save_config, save_env_value
+    from hermes_cli.setup import prompt
     default_url = "http://100.64.0.2:8126/v1"
-    url = (prompt_text("AitherMesh / local OpenAI-compatible base URL", default_url) or default_url).strip()
-    model_id = (prompt_text("Model ID", "aitherzeal-35b") or "aitherzeal-35b").strip()
+    url = (prompt("AitherMesh / local OpenAI-compatible base URL", default_url) or default_url).strip()
+    model_id = (prompt("Model ID", "aitherzeal-35b") or "aitherzeal-35b").strip()
     config["model"] = {
         "provider": "custom",
         "base_url": url,
@@ -165,6 +166,8 @@ def _setup_aither_fleet(config: dict) -> None:
     }
     config.setdefault("skills", {})["index_mode"] = "lazy"
     save_config(config)
+    save_env_value("OPENAI_BASE_URL", url)
+    save_env_value("OPENAI_API_KEY", "aither-local")
 
 
 # "How do you want to power Aither?": (key, label), in menu order.
