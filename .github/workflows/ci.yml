@@ -22,6 +22,24 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Build sdist and wheel
         run: uv build
+      - name: Verify PyPI-compatible metadata (no direct-URL Requires-Dist)
+        run: |
+          python3 - <<'PY'
+          import glob, tarfile, zipfile
+          for whl in glob.glob("dist/*.whl"):
+              with zipfile.ZipFile(whl) as zf:
+                  meta = next(n for n in zf.namelist() if n.endswith(".dist-info/METADATA"))
+                  text = zf.read(meta).decode("utf-8")
+                  bad = [l for l in text.splitlines() if l.startswith("Requires-Dist:") and " @ " in l]
+                  assert not bad, f"Direct-URL Requires-Dist forbidden by PyPI in {whl}: {bad}"
+          for sdist in glob.glob("dist/*.tar.gz"):
+              with tarfile.open(sdist, "r:gz") as tf:
+                  pkg = next(m for m in tf.getmembers() if m.name.endswith("/PKG-INFO"))
+                  text = tf.extractfile(pkg).read().decode("utf-8")
+                  bad = [l for l in text.splitlines() if l.startswith("Requires-Dist:") and " @ " in l]
+                  assert not bad, f"Direct-URL Requires-Dist forbidden by PyPI in {sdist}: {bad}"
+          print("PyPI METADATA CHECK PASS: 0 direct-URL Requires-Dist entries")
+          PY
       - name: Install wheel into fresh venv and smoke-test
         run: |
           set -euo pipefail
