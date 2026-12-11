@@ -1305,6 +1305,28 @@ def _label_visible_entries(visible_entries: list[dict], skills_by_category: dict
         skills_by_category.setdefault(category, []).append((entry["load_name"], desc))
 
 
+def _skills_index_mode() -> str:
+    """Resolve ``skills.index_mode``: ``full`` | ``lazy`` | ``auto`` (default: ``auto``).
+
+    ``lazy`` (or ``auto`` when >40 skills are installed) emits a compact <500 B
+    category summary pointing at ``skills_list`` / ``skill_view`` instead of
+    dumping 15-25 KB of skill headers into the volatile system-prompt tier on
+    every turn (preventing cold prefill stalls on local models).
+    """
+    env_mode = (os.environ.get("HERMES_SKILLS_INDEX_MODE") or "").strip().lower()
+    if env_mode in ("full", "lazy", "auto"):
+        return env_mode
+    try:
+        from hermes_cli.config import load_config
+        cfg = load_config() or {}
+        mode = str(((cfg.get("skills") or {}).get("index_mode")) or "auto").strip().lower()
+        if mode in ("full", "lazy", "auto"):
+            return mode
+    except Exception:
+        pass
+    return "auto"
+
+
 def _render_skills_index(
     skills_by_category: dict[str, list[tuple[str, str]]],
     compact_categories: frozenset[str] | None, available_tools: set[str] | None, unloadable: list[str] = (),
@@ -1313,6 +1335,19 @@ def _render_skills_index(
     sharing a name AND relative path within one tier — one root or several) get a rename note instead of a row skill_view would refuse."""
     if not skills_by_category:
         return ""
+    total_skills = sum(len(v) for v in skills_by_category.values())
+    mode = _skills_index_mode()
+    if mode == "lazy" or (mode == "auto" and total_skills > 40):
+        cat_counts = ", ".join(
+            f"{cat} ({len(entries)})"
+            for cat, entries in sorted(skills_by_category.items())
+        )
+        return (
+            "## Skills (on-demand)\n"
+            f"{total_skills} skills are installed across categories: {cat_counts}.\n"
+            "Call skills_list(category=...) to search and skill_view(name=...) to load a "
+            "relevant skill before specialized workflows. Do not guess skill instructions."
+        )
     # Demoted categories collapse to one names-only line. NEVER drop entries — agent-created skills are the
     # model's project memory and it won't rediscover them via skills_list. Nested categories follow their parent.
     demoted = frozenset(cat for cat in skills_by_category if cat.split("/", 1)[0] in (compact_categories or frozenset()))
@@ -1398,7 +1433,7 @@ def _build_skills_system_prompt_inner(
         tuple(sorted(str(t) for t in (available_tools or set()))),
         tuple(sorted(str(ts) for ts in (available_toolsets or set()))),
         _platform_hint, tuple(sorted(disabled)), tuple(sorted(compact_categories or ())),
-        _oneshot_prompt_variant(), tuple(plugin_rows), get_skill_desc_limit(),
+        _oneshot_prompt_variant(), tuple(plugin_rows), get_skill_desc_limit(), _skills_index_mode(),
     )
     snapshot = _load_skills_snapshot(skills_dir, manifest)
     app_gated = snapshot is not None and any(
