@@ -1798,8 +1798,39 @@ def _update_run_channel(args) -> str:
         raise
 
 
+def _update_wheel_install() -> bool:
+    """Upgrade a wheel / uv-tool install of awsh-tui directly from PyPI (with GitHub Release wheel fallback)."""
+    import shutil as _shutil
+    import subprocess as _sp
+
+    print("◈ Updating Aither TUI (awsh-tui)...")
+    print()
+    uv_bin = _shutil.which("uv")
+    if uv_bin:
+        print("→ Running: uv tool install --upgrade awsh-tui")
+        rc = _sp.run([uv_bin, "tool", "install", "--upgrade", "awsh-tui"], check=False).returncode
+        if rc == 0:
+            print()
+            print("✓ Aither TUI updated cleanly. Restart your terminal session to use the latest version.")
+            return True
+    print("→ Falling back to pip upgrade (awsh-tui)...")
+    rc = _sp.run([sys.executable, "-m", "pip", "install", "--upgrade", "awsh-tui"], check=False).returncode
+    if rc == 0:
+        print()
+        print("✓ Aither TUI updated cleanly. Restart your terminal session to use the latest version.")
+        return True
+    print("✗ Automatic upgrade failed. Run: uv tool install --upgrade awsh-tui  (or: irm a30.run/awsh | iex)")
+    sys.exit(1)
+
+
 def _cmd_update_impl(args, gateway_mode: bool):
     """Apply the update; the command boundary owns errors, receipts and stdio."""
+    # Wheel / uv-tool / PyPI installs have no .git checkout — upgrade awsh-tui directly from PyPI/uv,
+    # never falling back to a legacy upstream zip checkout.
+    if not (_m().PROJECT_ROOT / ".git").exists():
+        _update_wheel_install()
+        return
+
     # Marks this frame as the CURRENT updater for
     # _old_updater.in_historical_update(); historical on-disk updaters do not
     # declare this local, so only they hand off through retired shims.
@@ -1833,7 +1864,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
     opts = _resolve_update_options(args, gateway_mode)
     gw_input_fn, assume_yes = opts.gw_input_fn, opts.assume_yes
 
-    print("☤ Updating Hermes Agent...")
+    print("◈ Updating Aither TUI...")
     print()
 
     _pre_update_plan = _begin_update_receipt_and_plan(args)
