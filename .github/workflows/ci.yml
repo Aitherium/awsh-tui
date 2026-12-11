@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  wheel-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Build sdist and wheel
+        run: uv build
+      - name: Install wheel into fresh venv and smoke-test
+        run: |
+          set -euo pipefail
+          uv venv --python ">=3.11,<3.15" /tmp/smoke-venv
+          uv pip install --python /tmp/smoke-venv/bin/python dist/*.whl
+          uv pip check --python /tmp/smoke-venv/bin/python
+
+          /tmp/smoke-venv/bin/python - <<'PY'
+          from plugins import aitheros, wesyn
+          from hermes_cli.skin_engine import load_skin
+
+          reg = []
+          class Collector:
+              def register_tool(self, *, name, toolset, schema, handler, description=""):
+                  reg.append((name, toolset))
+
+          aitheros.register(Collector())
+          wesyn.register(Collector())
+
+          aitheros_tools = [n for n, t in reg if t == "aitheros"]
+          wesyn_tools = [n for n, t in reg if t == "wesyn"]
+          assert len(aitheros_tools) == 5, f"expected 5 aitheros tools, got {len(aitheros_tools)}: {aitheros_tools}"
+          assert len(wesyn_tools) == 16, f"expected 16 wesyn tools, got {len(wesyn_tools)}: {wesyn_tools}"
+          assert load_skin("aither").name == "aither"
+          assert load_skin("garg").name == "garg"
+          print(f"SMOKE PASS: aitheros={len(aitheros_tools)}, wesyn={len(wesyn_tools)}, skins=['aither', 'garg']")
+          PY
+
+          for bin_name in aither awsh aither-tui; do
+            help_out="$(/tmp/smoke-venv/bin/${bin_name} --help)"
+            echo "${help_out}" | head -n 3
+            echo "${help_out}" | grep -q "^usage: ${bin_name} "
+            if echo "${help_out}" | grep -q "^usage: hermes "; then
+              echo "ERROR: ${bin_name} --help still reports 'usage: hermes'" >&2
+              exit 1
+            fi
+          done
+          /tmp/smoke-venv/bin/hermes --help | head -n 1 | grep -q "^usage: hermes "

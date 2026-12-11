@@ -85,9 +85,11 @@ def build_serve_parser(
     *, cmd_dashboard: Callable, add_help: bool = True, exit_on_error: bool = True,
 ) -> argparse.ArgumentParser:
     """Build the standalone parser used by the lean ``serve`` dispatch path."""
+    from hermes_cli._parser import resolve_cli_prog
+
     parser = argparse.ArgumentParser(
-        prog="hermes serve",
-        description="Run the Hermes backend server - the JSON-RPC/WebSocket gateway the "
+        prog=f"{resolve_cli_prog()} serve",
+        description="Run the awsh / Hermes backend server - the JSON-RPC/WebSocket gateway the "
             "desktop app and remote clients connect to. Headless: it never opens "
             "a browser UI.",
         epilog=SERVE_DEPRECATION, add_help=add_help, exit_on_error=exit_on_error)

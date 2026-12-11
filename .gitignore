@@ -80,6 +80,8 @@ privvy*
 images/
 __pycache__/
 hermes_agent.egg-info/
+awsh_tui.egg-info/
+*.egg-info/
 wandb/
 testlogs
 playwright-report/

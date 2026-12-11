@@ -28,16 +28,25 @@ def _parse_error(argv: list[str]) -> str:
 
 def test_unknown_subcommand_names_typo_suggests_closest_and_hides_choice_list():
     text = _parse_error(["sesions"])
-    assert "'sesions' is not a `hermes` command" in text
+    assert "'sesions' is not a `awsh` command" in text
     assert "Did you mean: sessions" in text
-    assert "hermes --help" in text
+    assert "awsh --help" in text
     assert "choose from" not in text
     assert "invalid choice" not in text
 
 def test_nested_group_typo_names_the_group_and_suggests():
     text = _parse_error(["gateway", "stat"])
-    assert "'stat' is not a `hermes gateway` command" in text
+    assert "'stat' is not a `awsh gateway` command" in text
     assert "Did you mean:" in text and "status" in text
+
+def test_resolve_cli_prog_uses_invoked_binary_or_awsh():
+    from hermes_cli._parser import resolve_cli_prog
+    assert resolve_cli_prog("/usr/local/bin/aither") == "aither"
+    assert resolve_cli_prog("/usr/local/bin/awsh") == "awsh"
+    assert resolve_cli_prog("/usr/local/bin/aither-tui") == "aither-tui"
+    assert resolve_cli_prog("C:\\bin\\aither.exe") == "aither"
+    assert resolve_cli_prog("/usr/local/bin/hermes") == "hermes"
+    assert resolve_cli_prog("python") == "awsh"
 
 def test_invalid_profile_flag_value_explains_rule_and_exits(monkeypatch):
     from hermes_cli import main as _main

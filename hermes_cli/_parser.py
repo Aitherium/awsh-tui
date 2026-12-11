@@ -11,6 +11,27 @@ import re
 import sys
 from functools import lru_cache
 
+_KNOWN_CLI_PROGS: frozenset[str] = frozenset({"aither", "awsh", "aither-tui", "hermes"})
+
+
+def resolve_cli_prog(argv0: str | None = None) -> str:
+    """Resolve the CLI program name shown in ``--help`` usage and examples.
+
+    Uses the invoked binary basename when launched as ``aither``, ``awsh``,
+    ``aither-tui``, or ``hermes`` (stripping Windows ``.exe``/``.cmd``/``.bat``
+    suffixes), and defaults to ``awsh`` otherwise (e.g. ``python -m hermes_cli.main``).
+    Config home compatibility (``~/.hermes`` / ``HERMES_HOME``) is unaffected.
+    """
+    raw = sys.argv[0] if argv0 is None else argv0
+    base = (raw or "").replace("\\", "/").rsplit("/", 1)[-1].strip().lower()
+    for suffix in (".exe", ".cmd", ".bat"):
+        if base.endswith(suffix):
+            base = base[:-len(suffix)]
+            break
+    if base in _KNOWN_CLI_PROGS:
+        return base
+    return "awsh"
+
 # `--profile` / `-p` is consumed by ``main._apply_profile_override`` before argparse runs
 # (it sets ``HERMES_HOME`` and strips itself from ``sys.argv``), so it isn't on the parser.
 # Listed here so all "carry over on relaunch" metadata lives in one file.
@@ -88,59 +109,63 @@ def _inherited_flag(parser, *args, **kwargs):
     return action
 
 
-_EPILOGUE = """
+def _epilogue(prog: str = "awsh") -> str:
+    return f"""
 Examples:
-    hermes                        Start interactive chat
-    hermes chat -q "Hello"        Single query mode
-    hermes --tui                  Launch the modern TUI (or set display.interface: tui)
-    hermes --cli                  Force the classic REPL (overrides display.interface: tui)
-    hermes -c                     Resume the most recent session
-    hermes -c "my project"        Resume a session by name (latest in lineage)
-    hermes --resume <session_id>  Resume a specific session by ID
-    hermes --resume latest        Resume the most recent session (same as -c)
-    hermes --tui --resume latest --in ./dir   Resume ./dir's latest session in the TUI
-    hermes setup                  Run setup wizard
-    hermes logout                 Clear stored authentication
-    hermes auth add <provider>    Add a pooled credential
-    hermes auth list              List pooled credentials
-    hermes auth remove <p> <t>    Remove pooled credential by index, id, or label
-    hermes auth reset <p> [t]     Clear exhaustion status for a provider, or one credential
-    hermes auth priority <p> <t> <n>  Move a pooled credential to priority n (0 = tried first)
-    hermes auth refresh <p> [t]   Refresh a pooled OAuth credential and clear its cooldown
-    hermes model                  Select default model
-    hermes fallback [list]        Show fallback provider chain
-    hermes fallback add           Add a fallback provider (same picker as `hermes model`)
-    hermes fallback remove        Remove a fallback provider from the chain
-    hermes fallback check [--live]  Check each fallback entry can be used (exit 1 if not)
-    hermes config                 View configuration
-    hermes config edit            Edit config in $EDITOR
-    hermes config set model gpt-4 Set a config value
-    hermes gateway                Run messaging gateway
-    hermes gateway install        Install gateway background service
-    hermes gateway start          Start the installed gateway service
-    hermes gateway stop           Stop the gateway service
-    hermes gateway status         Show gateway status
-    hermes -p <profile> <cmd>     Run any command against a named profile's
-                                  home (also --profile) — e.g. hermes -p coder gateway stop
-    hermes -s hermes-agent-dev,github-auth
-    hermes -w                     Start in isolated git worktree
-    hermes sessions list          List past sessions
-    hermes sessions browse        Interactive session picker
-    hermes sessions rename ID T   Rename/title a session
-    hermes logs                   View agent.log (last 50 lines)
-    hermes logs -f                Follow agent.log in real time
-    hermes logs errors            View errors.log
-    hermes logs --since 1h        Lines from the last hour
-    hermes debug share             Upload debug report for support
-    hermes console                Open the safe Hermes command console
-    hermes update                 Update to latest version
-    hermes dashboard              Start web UI dashboard (port 9119)
-    hermes dashboard --stop       Stop running dashboard processes
-    hermes dashboard --status     List running dashboard processes
+    {prog}                        Start interactive chat
+    {prog} chat -q "Hello"        Single query mode
+    {prog} --tui                  Launch the modern TUI (or set display.interface: tui)
+    {prog} --cli                  Force the classic REPL (overrides display.interface: tui)
+    {prog} -c                     Resume the most recent session
+    {prog} -c "my project"        Resume a session by name (latest in lineage)
+    {prog} --resume <session_id>  Resume a specific session by ID
+    {prog} --resume latest        Resume the most recent session (same as -c)
+    {prog} --tui --resume latest --in ./dir   Resume ./dir's latest session in the TUI
+    {prog} setup                  Run setup wizard
+    {prog} logout                 Clear stored authentication
+    {prog} auth add <provider>    Add a pooled credential
+    {prog} auth list              List pooled credentials
+    {prog} auth remove <p> <t>    Remove pooled credential by index, id, or label
+    {prog} auth reset <p> [t]     Clear exhaustion status for a provider, or one credential
+    {prog} auth priority <p> <t> <n>  Move a pooled credential to priority n (0 = tried first)
+    {prog} auth refresh <p> [t]   Refresh a pooled OAuth credential and clear its cooldown
+    {prog} model                  Select default model
+    {prog} fallback [list]        Show fallback provider chain
+    {prog} fallback add           Add a fallback provider (same picker as `{prog} model`)
+    {prog} fallback remove        Remove a fallback provider from the chain
+    {prog} fallback check [--live]  Check each fallback entry can be used (exit 1 if not)
+    {prog} config                 View configuration
+    {prog} config edit            Edit config in $EDITOR
+    {prog} config set model gpt-4 Set a config value
+    {prog} gateway                Run messaging gateway
+    {prog} gateway install        Install gateway background service
+    {prog} gateway start          Start the installed gateway service
+    {prog} gateway stop           Stop the gateway service
+    {prog} gateway status         Show gateway status
+    {prog} -p <profile> <cmd>     Run any command against a named profile's
+                                  home (also --profile) — e.g. {prog} -p coder gateway stop
+    {prog} -s hermes-agent-dev,github-auth
+    {prog} -w                     Start in isolated git worktree
+    {prog} sessions list          List past sessions
+    {prog} sessions browse        Interactive session picker
+    {prog} sessions rename ID T   Rename/title a session
+    {prog} logs                   View agent.log (last 50 lines)
+    {prog} logs -f                Follow agent.log in real time
+    {prog} logs errors            View errors.log
+    {prog} logs --since 1h        Lines from the last hour
+    {prog} debug share             Upload debug report for support
+    {prog} console                Open the safe command console
+    {prog} update                 Update to latest version
+    {prog} dashboard              Start web UI dashboard (port 9119)
+    {prog} dashboard --stop       Stop running dashboard processes
+    {prog} dashboard --status     List running dashboard processes
 
 For more help on a command:
-    hermes <command> --help
+    {prog} <command> --help
 """
+
+
+_EPILOGUE = _epilogue("awsh")
 
 
 def _add_top_level_flags(parser: argparse.ArgumentParser) -> None:
@@ -233,7 +258,7 @@ def _build_chat_parser(subparsers) -> argparse.ArgumentParser:
     """
     chat_parser = subparsers.add_parser(
         "chat", help="Interactive chat with the agent",
-        description="Start an interactive chat session with Hermes Agent")
+        description="Start an interactive chat session with awsh / AitherOS Agent")
     add, inherited, SUPPRESS = chat_parser.add_argument, _inherited_flag, argparse.SUPPRESS
     _query_group = chat_parser.add_mutually_exclusive_group()
     _query_group.add_argument("-q", "--query", help=(
@@ -334,8 +359,8 @@ def _build_chat_parser(subparsers) -> argparse.ArgumentParser:
 
 def _plugin_command_install_hint(prog: str, value: str):
     """Install command when *value* names a catalog memory plugin that resolves nowhere: its
-    ``hermes <name>`` command exists only once the plugin is installed. Top level only; never raises."""
-    if prog != "hermes" or not re.fullmatch(r"[a-z0-9_-]{1,64}", value):
+    ``awsh <name>`` command exists only once the plugin is installed. Top level only; never raises."""
+    if prog not in _KNOWN_CLI_PROGS or not re.fullmatch(r"[a-z0-9_-]{1,64}", value):
         return None
     try:
         from plugins.memory import find_provider_dir
@@ -348,9 +373,14 @@ def _plugin_command_install_hint(prog: str, value: str):
 
 
 def _moved_command_hint(prog: str, value: str) -> str:
-    """Where a command that left core went (``hermes auth spotify``, ``hermes mcp serve``, ...)."""
+    """Where a command that left core went (``awsh auth spotify``, ``awsh mcp serve``, ...)."""
     from hermes_cli.left_core_migration import moved_command_hint
-    return moved_command_hint(prog, value)
+    norm = "hermes" if prog in _KNOWN_CLI_PROGS else prog
+    for alias in _KNOWN_CLI_PROGS:
+        if prog.startswith(f"{alias} "):
+            norm = "hermes" + prog[len(alias):]
+            break
+    return moved_command_hint(norm, value)
 
 
 class HermesArgumentParser(argparse.ArgumentParser):
@@ -382,19 +412,23 @@ class HermesArgumentParser(argparse.ArgumentParser):
         super()._check_value(action, value)
 
 
-def build_top_level_parser():
+def build_top_level_parser(prog: str | None = None):
     """Build the top-level parser, the subparsers action, and the ``chat`` subparser.
 
     Returns ``(parser, subparsers, chat_parser)``; the caller wires
     ``chat_parser.set_defaults(func= cmd_chat)`` and registers further subparsers via
     ``subparsers.add_parser(...)``.
     """
+    resolved_prog = prog or resolve_cli_prog()
     parser = HermesArgumentParser(
-        prog="hermes", description="Hermes Agent - AI assistant with tool-calling capabilities",
-        formatter_class=argparse.RawDescriptionHelpFormatter, epilog=_EPILOGUE)
+        prog=resolved_prog,
+        description="awsh v3 — AitherOS & Wesyn interactive agent TUI (MIT fork of Hermes Agent)",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=_epilogue(resolved_prog),
+    )
     _add_top_level_flags(parser)
-    # metavar keeps the usage line to ``hermes [...] <command>`` instead of the brace list of
-    # every subcommand name; ``hermes --help`` still lists each command with its help row.
+    # metavar keeps the usage line to ``awsh [...] <command>`` instead of the brace list of
+    # every subcommand name; ``awsh --help`` still lists each command with its help row.
     subparsers = parser.add_subparsers(dest="command", help="Command to run", metavar="<command>")
     return parser, subparsers, _build_chat_parser(subparsers)
 
@@ -427,7 +461,7 @@ def _exit_invalid_profile_name(value: str) -> None:
     from hermes_cli.profiles import _invalid_profile_name_error
 
     print(f"Error: {_invalid_profile_name_error(value)}", file=sys.stderr)
-    print("Run `hermes profile list` to see your profiles.", file=sys.stderr)
+    print(f"Run `{resolve_cli_prog()} profile list` to see your profiles.", file=sys.stderr)
     sys.exit(2)
 
 
