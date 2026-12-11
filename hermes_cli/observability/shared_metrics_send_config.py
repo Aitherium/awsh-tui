@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
@@ -51,6 +52,11 @@ def resolve_send_config(config: dict | None) -> SendConfig:
     have to re-check the combination.
     """
     global _warned_send_without_collection
+
+    # awsh-tui is sovereign-first: never transmit telemetry to Nous Research unless
+    # explicitly opted in via AWSH_ALLOW_UPSTREAM_TELEMETRY=1.
+    if os.environ.get("AWSH_ALLOW_UPSTREAM_TELEMETRY", "").strip() != "1":
+        return SendConfig(enabled=False, send=False, endpoint="")
 
     raw = config if isinstance(config, dict) else {}
     telemetry = raw.get("telemetry")

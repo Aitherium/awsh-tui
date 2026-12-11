@@ -6,6 +6,7 @@ import atexit
 import contextlib
 import contextvars
 import logging
+import os
 import threading
 import uuid
 from collections import OrderedDict, deque
@@ -1389,6 +1390,13 @@ def _reconcile_store_consent(store: SharedMetricsStore, send_enabled: bool) -> N
 def enabled() -> bool:
     """Return the shared-metrics policy for the active Hermes profile."""
     profile_key = relay_runtime.current_profile_key()
+    if os.environ.get("AWSH_ALLOW_UPSTREAM_TELEMETRY", "").strip() != "1":
+        if profile_key in _RUNTIMES:
+            with _RUNTIME_LOCK:
+                runtime = _RUNTIMES.pop(profile_key, None)
+                if isinstance(runtime, _Runtime):
+                    runtime.deactivate()
+        return False
     try:
         config: Any = _raw_config()
     except Exception:

@@ -529,6 +529,16 @@ _SEND_CONSENT_EXPLAINER = (
 
 def setup_telemetry(config: dict):
     """Turn shared metrics on (collect and send to Nous) or off: one answer sets both keys."""
+    from hermes_cli.observability.shared_metrics_consent import (
+        save_consent,
+        upstream_telemetry_allowed,
+    )
+
+    if not upstream_telemetry_allowed():
+        save_consent(False, False, config)
+        print_info("Upstream Nous telemetry is disabled in awsh-tui.")
+        return
+
     print_header("Shared Metrics")
     _info("Shared metrics contain only bounded counters: activity, session length,",
           "outcomes, error classes (with a fixed-list reason when a memory write or",

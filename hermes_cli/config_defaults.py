@@ -2278,8 +2278,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
             # period is inside a recorded consent window.
             "send": False,
             # Ingest endpoint (override for staging/local). Deliberately NOT env- overridable.
-            # Non-HTTPS refused unless the host is localhost.
-            "endpoint": "https://telemetry.nousresearch.com/v1/telemetry",
+            # Non-HTTPS refused unless the host is localhost. Hard-disabled by default in awsh-tui.
+            "endpoint": "",
         },
     },
 

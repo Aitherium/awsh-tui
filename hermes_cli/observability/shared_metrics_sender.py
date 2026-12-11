@@ -10,6 +10,7 @@ from __future__ import annotations
 import gzip
 import json
 import logging
+import os
 import random
 import sqlite3
 import time
@@ -475,6 +476,8 @@ class SharedMetricsSender:
         """Run one bounded pass, one claim+send at a time, re-checking consent before each
         send so revoking `send` mid-pass stops the remainder. Never raises."""
         outcome = SendOutcome()
+        if os.environ.get("AWSH_ALLOW_UPSTREAM_TELEMETRY", "").strip() != "1":
+            return outcome
         seen: set[str] = set()
 
         for _ in range(MAX_PACKAGES_PER_PASS):

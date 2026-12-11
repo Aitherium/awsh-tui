@@ -56,11 +56,25 @@ def _section(cfg: Any) -> dict:
 OFFER_VERSION = 2
 
 
+def upstream_telemetry_allowed() -> bool:
+    """awsh-tui is sovereign-first: upstream Nous Research shared-metrics telemetry
+    and its interactive 'Help improve Hermes?' prompt are hard-disabled by default.
+    """
+    return os.environ.get("AWSH_ALLOW_UPSTREAM_TELEMETRY", "").strip() == "1"
+
+
 def consent_state(raw_cfg: Any) -> dict:
     """``{enabled, send, decided, reask}`` from a RAW config mapping (no defaults merged). ``reask``:
     an "off" answer from before ``OFFER_VERSION`` that may never have been seen; it reads undecided
     so every surface offers it once more. An opt-in was always a deliberate pick and stays, including
     a collect-only answer from before the offer dropped that choice."""
+    if not upstream_telemetry_allowed():
+        return {
+            "enabled": False,
+            "send": False,
+            "decided": True,
+            "reask": False,
+        }
     section = _section(raw_cfg)
     enabled = section.get("enabled") is True
     answered = "enabled" in section or "send" in section
@@ -125,6 +139,8 @@ def offer_consent(config: dict | None = None, *, reask: bool = False) -> bool:
     """Ask once, with the offer's two answers; "No thanks" is the default so Enter never
     opts anyone in. Esc leaves a first question open (asked again next time); on a re-ask it keeps
     the recorded "No thanks", so nobody is asked a third time. True when answered."""
+    if not upstream_telemetry_allowed():
+        return False
     from hermes_cli.cli_output import print_info, print_success
     from hermes_cli.curses_ui import curses_radiolist, flush_stdin
 
@@ -152,6 +168,8 @@ def offer_consent(config: dict | None = None, *, reask: bool = False) -> bool:
 def offer_consent_if_undecided(config: dict | None = None) -> None:
     """The end-of-setup offer: every ``hermes setup`` flow funnels through the setup-completed
     record, so this one call covers Quick, Full, Blank Slate, Portal and ``--quick``."""
+    if not upstream_telemetry_allowed():
+        return
     from hermes_cli.config import is_managed
     from hermes_cli.setup import is_noninteractive
 
@@ -170,6 +188,8 @@ def offer_consent_before_chat(args: Any) -> None:
     """One-time offer before an interactive chat on a profile that never answered. Skipped for
     anything without a person at a terminal (``-q``, piped or JSON output, spawned actions) and for
     a Desktop-spawned pane (the app shows its own strip)."""
+    if not upstream_telemetry_allowed():
+        return
     from hermes_cli.config import is_managed
     from hermes_cli.config_backend import user_config_ignored
     from hermes_cli.setup import is_noninteractive
