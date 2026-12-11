@@ -145,14 +145,17 @@ def get_available_skills() -> dict[str, list[str]]:
 
 
 def _resolve_repo_dir() -> Optional[Path]:
-    """The active Aither git checkout, or None if this isn't a git install.
-
-    Prefers the running code's location: ``$HERMES_HOME/hermes-agent/`` may be a stale copy
-    carried over by ``--clone-all``.
-    """
+    """The active Aither git checkout, or None when running from an installed awsh-tui wheel."""
     repo_dir = Path(project_root_str())
-    if not (repo_dir / ".git").exists():
-        repo_dir = get_hermes_home() / "hermes-agent"
+    if (repo_dir / ".git").exists():
+        return repo_dir
+    try:
+        from importlib.metadata import version as _pkg_version
+        if _pkg_version("awsh-tui"):
+            return None
+    except Exception:
+        pass
+    repo_dir = get_hermes_home() / "hermes-agent"
     return repo_dir if (repo_dir / ".git").exists() else None
 
 

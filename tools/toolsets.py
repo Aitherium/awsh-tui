@@ -55,6 +55,8 @@ _HERMES_CORE_TOOLS = [
     "computer_use",
     # Service-gated connector account status and authorization links.
     "manage_connections",
+    # First-party lean AitherOS orchestration tools (always eager, never hidden behind tool_search).
+    "aither_fusion", "aither_router", "aither_awsh", "aither_gateway", "aither_ask",
 ]
 # An assignment and not a method call: a process that started on a release up to v0.23.5 keeps its
 # loaded registry after an update and imports this file against it.

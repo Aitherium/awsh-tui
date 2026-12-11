@@ -63,7 +63,7 @@ _HERMES_BRANDING: dict[str, str] = _branding(
 _BUILTIN_SKINS: dict[str, dict[str, Any]] = {
     "aither": {
         "name": "aither",
-        "description": "Aitherium Obsidian — awsh v2 Prime Spirit TUI over AitherOS, awdk, and Fusion",
+        "description": "Aitherium Obsidian — awsh v4 Prime Spirit TUI over AitherOS, awdk, and Fusion",
         "colors": {
             "banner_border": "#1E293B", "banner_title": "#00E5FF", "banner_accent": "#38BDF8",
             "banner_dim": "#64748B", "banner_text": "#E2E8F0", "ui_accent": "#00E5FF",
@@ -87,7 +87,7 @@ _BUILTIN_SKINS: dict[str, dict[str, Any]] = {
             "wings": _wings("◈", "❖", "⟐", "✦")},
         "branding": {
             "agent_name": "awsh · AitherOS",
-            "welcome": "Aither online — awsh v2 · AitherOS · awdk · Fusion. Type a task or /help for commands.",
+            "welcome": "Aither online — awsh v4 · AitherOS · awdk · Fusion. Type a task or /help for commands.",
             "goodbye": "Aither standing by. ◈",
             "response_label": " ◈ Aither ",
             "prompt_symbol": "◈",

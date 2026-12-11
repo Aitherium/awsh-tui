@@ -81,14 +81,18 @@ def _run_git(repo_dir: Path, *args: str) -> str | None:
 
 
 def _resolve_repo_dir() -> Path | None:
-    """Use the executing checkout before a profile's optional clone."""
+    """Use the executing checkout's git dir only; installed PyPI wheels must never inherit
+    a stale legacy ``$HERMES_HOME/hermes-agent/.git`` clone."""
     repo_dir = Path(project_root_str())
     if (repo_dir / ".git").exists():
         return repo_dir
-    # The PROCESS home: this is the running code's identity and is cached
-    # process-wide, so a profile's context-local override must not pick it.
+    try:
+        from importlib.metadata import version as _pkg_version
+        if _pkg_version("awsh-tui"):
+            return None
+    except Exception:
+        pass
     from hermes_constants import get_process_hermes_home
-
     candidate = get_process_hermes_home() / "hermes-agent"
     if (candidate / ".git").exists():
         return candidate

@@ -431,6 +431,10 @@ def gate_manifest(
             if lean_reason:
                 return _placeholder(lean_reason, logging.DEBUG, "Lean start: skipping '%s' (%s)", lean_reason)
             return ManifestGate("load_now")
+        # Bundled first-party AitherOS thin orchestrator auto-loads by default
+        # unless explicitly listed in plugins.disabled (already handled above).
+        if manifest.kind == "standalone" and manifest.name == "aitheros":
+            return ManifestGate("load")
         # Bundled platforms register LAZILY: eagerly importing ~20 heavy SDKs added seconds to every `hermes`
         # invocation. A deferred loader keeps every platform available on first use.
         if manifest.kind == "platform":

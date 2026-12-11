@@ -496,10 +496,8 @@ class CLIAgentSetupMixin:
             _cprint(f"  {t('cli.startup.first_run_skipped')}")
             return False
         try:
-            from aither_cli.main import select_provider_and_model
-            from aither_cli.observability.shared_metrics_setup import provider_setup_surface
-            with provider_setup_surface("cli_setup"):
-                select_provider_and_model()
+            from aither_cli.aither_connect import run_aither_connect_wizard
+            run_aither_connect_wizard()
         except (KeyboardInterrupt, EOFError, SystemExit):
             print()
             _cprint(f"  {t('cli.startup.first_run_cancelled')}")
