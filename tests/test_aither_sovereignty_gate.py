@@ -100,11 +100,13 @@ def test_aither_mcp_and_aitherbits_defaults() -> None:
     assert AITHERIUM_MCP_URL == "https://mcp.aitherium.com/mcp"
     assert AITHERBITS_MODEL_ID == "aitherbits-4b-v2"
 
-    cfg: dict = {}
+    cfg: dict = {"mcp_servers": {"aitheros": {"command": "adk"}, "aitherium_mcp": {"url": "https://mcp.aitherium.com/mcp"}}}
     wired = configure_aither_mcp_servers(cfg, token="tok_test")
-    assert any("aitherium_mcp" in w for w in wired)
-    assert cfg["mcp_servers"]["aitherium_mcp"]["url"] == "https://mcp.aitherium.com/mcp"
-    assert cfg["mcp_servers"]["aitherium_mcp"]["headers"]["Authorization"] == "Bearer tok_test"
+    assert any("plugins.aitheros" in w for w in wired)
+    assert "mcp_servers" not in cfg
+    assert cfg["plugins"]["aitheros"]["enabled"] is True
+    assert cfg["plugins"]["aitheros"]["mcp_url"] == "https://mcp.aitherium.com/mcp"
+    assert "skills" in cfg["disabled_toolsets"]
 
 
 def test_locales_bundled_and_branded() -> None:

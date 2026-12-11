@@ -134,26 +134,38 @@ def check_aither_mcp_gateway(token: str = "", timeout: float = 4.0) -> dict[str,
 
 
 def configure_aither_mcp_servers(config: dict, token: str = "") -> list[str]:
-    """Wire canonical AitherOS MCP servers into ``config['mcp_servers']``."""
-    mcp_cfg = config.setdefault("mcp_servers", {})
-    if not isinstance(mcp_cfg, dict):
-        mcp_cfg = {}
-        config["mcp_servers"] = mcp_cfg
+    """Wire lean AitherOS plugin + remove bloated/broken unrouted MCP entries.
 
-    wired: list[str] = []
-    if shutil.which("adk"):
-        mcp_cfg["aitheros"] = {
-            "command": "adk",
-            "args": ["mcp", "serve", "--routed"],
+    Dumping raw 200-tool ``mcp.aitherium.com/mcp`` schemas into ``mcp_servers`` overflows
+    context (~35k tokens on turn 1) and hangs startup on mobile devices. Instead, use the
+    bundled 5-tool ``aitheros`` plugin (~900 tokens) backed by AitherMCPGateway + AitherOS
+    Gateway, while keeping ``context_length`` honest and pruning legacy broken entries.
+    """
+    mcp_cfg = config.get("mcp_servers")
+    if isinstance(mcp_cfg, dict):
+        # Remove previously injected broken `--routed` stdio and unrouted 200-tool HTTP entry
+        for stale in ("aitheros", "aitherium_mcp"):
+            mcp_cfg.pop(stale, None)
+        if not mcp_cfg:
+            config.pop("mcp_servers", None)
+
+    plugins_cfg = config.setdefault("plugins", {})
+    if isinstance(plugins_cfg, dict):
+        plugins_cfg["aitheros"] = {
+            "enabled": True,
+            "gateway_url": "https://gateway.aitherium.com",
+            "mcp_url": AITHERIUM_MCP_URL,
         }
-        wired.append("aitheros (routed stdio via `adk mcp serve --routed`)")
 
-    gw_entry: dict[str, Any] = {"url": AITHERIUM_MCP_URL}
-    if token:
-        gw_entry["headers"] = {"Authorization": f"Bearer {token}"}
-    mcp_cfg["aitherium_mcp"] = gw_entry
-    wired.append(f"aitherium_mcp ({AITHERIUM_MCP_URL})")
-    return wired
+    # Keep first-turn prefill lean (<2k tokens) on mobile & local models
+    disabled = list(config.get("disabled_toolsets") or [])
+    if "skills" not in disabled:
+        disabled.append("skills")
+    config["disabled_toolsets"] = disabled
+
+    return [
+        "plugins.aitheros (5-tool lean orchestrator -> gateway.aitherium.com + mcp.aitherium.com)",
+    ]
 
 
 def setup_aither_mcp(config: dict) -> None:
@@ -325,12 +337,12 @@ def setup_aither_connect(config: dict) -> None:
             model_id = _choose_model_from_live_list(models, models[0][0])
         else:
             print_warning(
-                f"Gateway probe returned '{status}'. Using free/public default 'aither-small' "
+                f"Gateway probe returned '{status}'. Using free/public default '{AITHERBITS_MODEL_ID}' "
                 "(run `adk login` then `aither setup connect` anytime for all models)."
             )
             model_id = _choose_model_from_live_list(
-                [("aither-small", "Aither Free (Bonsai 2 4B, no sign-in)"), ("aither-bonsai", "Bonsai 2.5 27B")],
-                "aither-small",
+                [("aitherzeal-35b", "AitherZeal-35B (flagship)"), (AITHERBITS_MODEL_ID, AITHERBITS_LABEL)],
+                AITHERBITS_MODEL_ID,
             )
         base_url = AITHERIUM_GATEWAY_URL
         api_key = auth["token"] or "aither-free"
@@ -389,6 +401,7 @@ def setup_aither_connect(config: dict) -> None:
         "provider": "custom",
         "base_url": base_url,
         "default": model_id,
+        "context_length": 65536 if "35b" in model_id or "coding" in model_id else 32768,
     }
     config.setdefault("skills", {})["index_mode"] = "lazy"
     auth_now = read_aither_auth_json()
@@ -396,5 +409,9 @@ def setup_aither_connect(config: dict) -> None:
     save_config(config)
     save_env_value("OPENAI_BASE_URL", base_url)
     save_env_value("OPENAI_API_KEY", api_key)
+    save_env_value("AITHER_GATEWAY_URL", "https://gateway.aitherium.com")
+    save_env_value("AITHER_MCP_URL", AITHERIUM_MCP_URL)
+    if auth_now["token"]:
+        save_env_value("AITHER_AUTH_TOKEN", auth_now["token"])
     print_success(f"Connected Aither TUI -> {base_url} (model: {model_id}).")
-    print_success(f"Wired Aitherium MCP servers: {', '.join(wired_mcp)}")
+    print_success(f"Wired AitherOS tools: {', '.join(wired_mcp)}")
