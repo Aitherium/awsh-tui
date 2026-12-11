@@ -1,0 +1,63 @@
+name: Publish awsh-tui to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Build and verify wheel/sdist only ("true" to skip upload).'
+        required: false
+        default: "false"
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Build sdist and wheel
+        run: uv build
+      - name: Smoke-test wheel in a fresh venv
+        run: |
+          uv venv /tmp/smoke-venv
+          uv pip install --python /tmp/smoke-venv/bin/python dist/*.whl
+          /tmp/smoke-venv/bin/python -c "
+          from plugins import aitheros, wesyn
+          from hermes_cli.skin_engine import load_skin
+          reg = []
+          class C:
+              def register_tool(self, *, name, toolset, schema, handler, description=''):
+                  reg.append((name, toolset))
+          aitheros.register(C()); wesyn.register(C())
+          assert sum(1 for _, t in reg if t == 'aitheros') == 5
+          assert sum(1 for _, t in reg if t == 'wesyn') == 16
+          assert load_skin('aither').name == 'aither'
+          assert load_skin('garg').name == 'garg'
+          print('WHEEL SMOKE PASS:', len(reg), 'tools')
+          "
+          /tmp/smoke-venv/bin/aither-tui --version || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish-pypi:
+    needs: build
+    if: ${{ github.event_name == 'release' || inputs.dry_run != 'true' }}
+    runs-on: ubuntu-latest
+    environment: pypi
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Publish to PyPI (OIDC Trusted Publishing or PYPI_API_TOKEN)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          skip-existing: true
