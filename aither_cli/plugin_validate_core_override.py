@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Dict, Iterable, List, Sequence, Set, Tuple
 from aither_cli._startup_fast import project_root_str
 
-from hermes_agent.compat.moves import MOVES
+from aither_agent.compat.moves import MOVES
 
 _SKIP_DIRS = frozenset({"tests", "test", "node_modules", ".git", "__pycache__", ".venv", "venv", "site-packages"})
 

@@ -33,7 +33,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_agent.compat.paths import original_path
+from aither_agent.compat.paths import original_path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MODULE_MARKER = "<module>"
@@ -215,7 +215,7 @@ def _source_files() -> list[Path]:
     files: list[Path] = []
     # os.walk instead of Path.rglob: rglob raises FileNotFoundError when a
     # directory vanishes mid-scan — a sibling CI job's sdist extraction
-    # (hermes_agent-<version>/) gets created and deleted concurrently, and
+    # (aither_agent-<version>/) gets created and deleted concurrently, and
     # that TOCTOU failed this guard on runs 33531869442/33455779041-era
     # workspaces. os.walk tolerates vanishing dirs (onerror=None), and
     # pruning exempt/packaging dirs at the top level also skips their
@@ -270,7 +270,7 @@ def _resolution_sites() -> set[tuple[str, str, str]]:
     sites: set[tuple[str, str, str]] = set()
     for path in _source_files():
         rel = original_path(path.relative_to(REPO_ROOT).as_posix())
-        if rel == "hermes_platform" or rel.startswith("hermes_platform/"):
+        if rel == "aither_platform" or rel.startswith("aither_platform/"):
             continue
         try:
             source = path.read_text(encoding="utf-8")
@@ -323,12 +323,12 @@ def test_bare_which_and_known_path_tables_are_allowlisted():
     assert not unlisted, (
         "Unreviewed command resolution sites:\n"
         + _format_resolution_sites(unlisted)
-        + "\nuse a hermes_platform resolver or add a justified allowlist row"
+        + "\nuse a aither_platform resolver or add a justified allowlist row"
     )
 
 
 def test_resolution_allowlist_has_no_stale_rows():
-    """Remove bootstrap rows as their call sites move to hermes_platform."""
+    """Remove bootstrap rows as their call sites move to aither_platform."""
     stale = _resolution_allowlist() - _resolution_sites()
 
     assert not stale, (

@@ -21,7 +21,7 @@ hit is in the explicit allowlist below.  If you are adding a new spawn site:
 import re
 from pathlib import Path
 
-from hermes_agent.compat.paths import current_path, original_path
+from aither_agent.compat.paths import current_path, original_path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

@@ -22,7 +22,7 @@ import zipfile
 
 import pytest
 
-from hermes_platform.resolver import locate_command
+from aither_platform.resolver import locate_command
 from scripts.bundles import release_artifacts
 from scripts.releases import lanes, r2, stable
 
@@ -251,10 +251,10 @@ def test_commit_claim_page_lists_all_downloadable_assets_commit_link_and_bundle_
     ]
     bundle_env = {"HERMES_PREVIEW_FULL_CONNECTORS": "1", "HERMES_HOME": None}
     page = render.render_page(
-        COMMIT_TAG, {}, PUBLIC_BASE, repo="NousResearch/hermes-agent",
+        COMMIT_TAG, {}, PUBLIC_BASE, repo="Aitherium/awsh-tui",
         commit=COMMIT, bundle_env=bundle_env, commit_files=files,
     )
-    assert f'href="https://github.com/NousResearch/hermes-agent/commit/{COMMIT}"' in page
+    assert f'href="https://github.com/Aitherium/awsh-tui/commit/{COMMIT}"' in page
     assert "Bundle environment" in page and "HERMES_PREVIEW_FULL_CONNECTORS" in page and "Unset" in page
     for expected in (".msixbundle", "-win-x64.msix", "-win-arm64.msix",
                      "-mac-arm64.dmg", "-mac-arm64.zip", ".deb"):

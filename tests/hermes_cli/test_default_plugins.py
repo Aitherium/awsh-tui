@@ -342,7 +342,7 @@ def test_default_entries_keep_the_tier_and_platform_rules(monkeypatch):
     import dataclasses
 
     import aither_cli.plugin_catalog as catalog
-    from hermes_platform.host.facts import os_family
+    from aither_platform.host.facts import os_family
     elsewhere = "linux" if os_family() == "win32" else "windows"
     entries = [_entry("here"), dataclasses.replace(_entry("merged"), tier="community"),
                dataclasses.replace(_entry("elsewhere"), platforms=[elsewhere])]

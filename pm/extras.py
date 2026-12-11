@@ -424,7 +424,7 @@ def _pre_pm_site_packages(root: Path) -> list[Path]:
     """
     return [tree for venv in (root / "venv", root / ".venv") if not _built_by_pm(venv)
             for tree in (*venv.glob("lib/python*/site-packages"), venv / "Lib" / "site-packages")
-            if tree.is_dir() and any(tree.glob("hermes_agent-*.dist-info"))]
+            if tree.is_dir() and any(tree.glob("aither_agent-*.dist-info"))]
 
 
 def _built_by_pm(venv: Path) -> bool:

@@ -26,7 +26,7 @@ from aither_cli._subprocess_compat import (
 )
 from aither_cli.sqlite_safe_read import LiveConnectionError, offline_file_access
 from aither_cli.sizefmt import format_bytes
-from hermes_platform.resolver.git import inspect_git
+from aither_platform.resolver.git import inspect_git
 
 # ── Plugin context-reference provider API ────────────────────────────────────
 

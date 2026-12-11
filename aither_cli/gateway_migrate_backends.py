@@ -34,7 +34,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from hermes_platform.host.facts import os_family
+from aither_platform.host.facts import os_family
 
 # Unit-name patterns for installed-but-not-running units. Running backends are found by argv, so a
 # unit with any other name is still reported while it runs.

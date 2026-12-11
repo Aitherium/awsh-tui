@@ -15,7 +15,7 @@ from cryptography.fernet import Fernet
 
 from agent import vault_keychain as kc
 from agent.vault_store import VaultStore
-from hermes_platform.host.facts import os_family
+from aither_platform.host.facts import os_family
 
 _LOGIN = {"identifier_type": "email", "identifier": "ci@example.com", "password": "dummy-pw-not-real-42"}
 _NO_SUCH_LOGON_SESSION = 1312

@@ -39,8 +39,8 @@ PROJECT_ROOT = Path(__file__).parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from hermes_agent.compat.finder import Finder as _CompatFinder
-from hermes_agent.compat.moves import MOVES as _COMPAT_MOVES
+from aither_agent.compat.finder import Finder as _CompatFinder
+from aither_agent.compat.moves import MOVES as _COMPAT_MOVES
 
 # In-repo code must use current module names; an old name fails here instead of being aliased.
 sys.meta_path.insert(0, _CompatFinder(_COMPAT_MOVES, strict=True))

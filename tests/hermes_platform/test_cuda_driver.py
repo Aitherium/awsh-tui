@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hermes_platform.host import cuda_driver
+from aither_platform.host import cuda_driver
 
 # cuda.h: CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR and _MINOR.
 _MAJOR, _MINOR = 75, 76

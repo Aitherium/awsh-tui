@@ -16,7 +16,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from hermes_agent.compat.paths import current_path
+from aither_agent.compat.paths import current_path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PACKAGES = ("agent", "tools", "browser", "speech", "approval", "bots", "terminal_backends", "aither_cli", "gateway", "tui_gateway", "cron", "acp_adapter", "plugins", "providers")

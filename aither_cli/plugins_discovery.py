@@ -27,8 +27,8 @@ from aither_cli.relay_plugin_cutover import LEGACY_RELAY_PLUGIN_KEYS, RELAY_PLUG
 
 logger = logging.getLogger("aither_cli.plugins")
 
-ENTRY_POINTS_GROUP = "hermes_agent.plugins"
-ENTRY_POINT_CAPABILITIES_GROUP = "hermes_agent.plugin_capabilities"
+ENTRY_POINTS_GROUP = "aither_agent.plugins"
+ENTRY_POINT_CAPABILITIES_GROUP = "aither_agent.plugin_capabilities"
 
 # Set while a caller reads a profile's config WITHOUT wanting that profile's plugins in this process:
 # the multiplex preflight loads a PARKED profile's gateway config for the duplicate-credential guard,
@@ -66,7 +66,7 @@ def _select_entry_point_group(entry_points: Any, group: str) -> list:
 def discover_entrypoint_manifests() -> list[PluginManifest]:
     """Return metadata-only manifests for installed entry-point plugins. Kind comes from an import-free source
     scan (memory/model providers route to their own discovery). Capabilities come from the companion
-    ``hermes_agent.plugin_capabilities`` group (``<plugin-id>.<capability-id>`` entries pointing at the same
+    ``aither_agent.plugin_capabilities`` group (``<plugin-id>.<capability-id>`` entries pointing at the same
     object), so consent works without importing plugin code. Failures are isolated per entry point."""
     manifests: list[PluginManifest] = []
     try:

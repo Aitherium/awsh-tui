@@ -3,7 +3,7 @@
   "updated_at": "2026-12-03T09:08:46Z",
   "metadata": {
     "source": "hermes-agent repo",
-    "docs": "https://hermes-agent.nousresearch.com/docs/reference/model-catalog"
+    "docs": "https://aitherium.io/docs/awsh"
   },
   "providers": {
     "openrouter": {

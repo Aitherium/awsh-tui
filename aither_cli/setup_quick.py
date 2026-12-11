@@ -153,11 +153,13 @@ def _own_provider(config: dict) -> None:
 
 
 def _setup_aither_fleet(config: dict) -> None:
-    """Configure AitherOS local/AitherMesh GPU endpoint ($0 local AitherZeal-35B)."""
+    """Configure AitherOS local/AitherMesh GPU or API endpoint (auto-reads ~/.aither/auth.json)."""
+    from aither_cli.aither_connect import read_aither_auth_json
     from aither_cli.config import save_config, save_env_value
     from aither_cli.setup import prompt
-    default_url = "http://100.64.0.2:8126/v1"
-    url = (prompt("AitherMesh / local OpenAI-compatible base URL", default_url) or default_url).strip()
+    auth = read_aither_auth_json()
+    default_url = auth["base_url"] or "http://100.64.0.2:8126/v1"
+    url = (prompt("AitherOS / AitherMesh OpenAI-compatible base URL", default_url) or default_url).strip()
     model_id = (prompt("Model ID", "aitherzeal-35b") or "aitherzeal-35b").strip()
     config["model"] = {
         "provider": "custom",
@@ -167,7 +169,8 @@ def _setup_aither_fleet(config: dict) -> None:
     config.setdefault("skills", {})["index_mode"] = "lazy"
     save_config(config)
     save_env_value("OPENAI_BASE_URL", url)
-    save_env_value("OPENAI_API_KEY", "aither-local")
+    api_key = auth["token"] if (auth["token"] and "aitherium.com" in url) else "aither-local"
+    save_env_value("OPENAI_API_KEY", api_key)
 
 
 # "How do you want to power Aither?": (key, label), in menu order.
@@ -228,7 +231,7 @@ def _print_first_run_primer(config: dict) -> None:
 
 
 def _run_first_time_quick_setup(config: dict, hermes_home, is_existing: bool, power: str = "portal"):
-    """First run after one answer to "How do you want to power Hermes?" (*power*, a ``_POWER_ROWS``
+    """First run after one answer to "How do you want to power Aither?" (*power*, a ``_POWER_ROWS``
     key): set up that model, give everything else its recommended default (terminal runs locally,
     no messaging, no service), then print where to go next."""
     from aither_cli.setup import _apply_default_agent_settings, save_config

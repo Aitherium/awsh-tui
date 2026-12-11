@@ -116,7 +116,7 @@ def test_platform_plugin_seams_are_public_and_exist(tmp_path):
     """The documented platform-plugin helpers import cleanly AND raise no private-import finding."""
     import importlib
 
-    from hermes_agent.compat.paths import current_module
+    from aither_agent.compat.paths import current_module
 
     for module, name in _PLATFORM_PLUGIN_SEAMS:
         assert hasattr(importlib.import_module(current_module(module)), name), f"{module}.{name}"
@@ -342,17 +342,17 @@ def test_public_api_docs_page_is_generated_from_the_data_file():
 
 
 def test_a_published_module_moved_under_hermes_agent_is_public_in_every_spelling(tmp_path, monkeypatch):
-    """Once ``hermes_constants`` moves, ``from hermes_agent import hermes_constants`` names the same
+    """Once ``hermes_constants`` moves, ``from aither_agent import hermes_constants`` names the same
     published module as ``import hermes_constants`` and must not warn."""
-    from hermes_agent.compat.paths import PathMoves
+    from aither_agent.compat.paths import PathMoves
     from aither_cli import plugin_validate_private_imports as private_imports
 
     monkeypatch.setattr(private_imports, "original_module",
-                        PathMoves({"hermes_constants": "hermes_agent.hermes_constants"}).original_module)
+                        PathMoves({"hermes_constants": "aither_agent.hermes_constants"}).original_module)
     plugin = _plugin(tmp_path / "moved", {"uses_moved.py": (
-        "from hermes_agent import hermes_constants\n"
-        "from hermes_agent.hermes_constants import get_hermes_home\n"
-        "import hermes_agent.hermes_constants\n"
+        "from aither_agent import hermes_constants\n"
+        "from aither_agent.hermes_constants import get_hermes_home\n"
+        "import aither_agent.hermes_constants\n"
     )})
 
     assert _private_warnings(validate_plugin_dir(plugin)) == []

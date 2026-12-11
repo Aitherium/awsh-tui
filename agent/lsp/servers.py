@@ -17,7 +17,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from agent.lsp import compat
 from agent.lsp.workspace import nearest_root
-from hermes_platform.host.facts import os_family, process_arch
+from aither_platform.host.facts import os_family, process_arch
 
 logger = logging.getLogger("agent.lsp.servers")
 

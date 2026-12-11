@@ -72,12 +72,12 @@ def _expand_hermes_home(path: str) -> Path:
 
 def _platform_default_hermes_home(environ: Mapping[str, str], user_home: Callable[[], Path]) -> Path:
     """The platform default that *environ* names, with the literal data-directory suffix."""
-    suffix = environ.get("HERMES_DATA_DIR_SUFFIX", "")
+    suffix = environ.get("AITHER_TUI_DATA_DIR_SUFFIX", environ.get("HERMES_DATA_DIR_SUFFIX", ""))
     if sys.platform == "win32":
         local_appdata = environ.get("LOCALAPPDATA", "").strip()
         base = Path(local_appdata) if local_appdata else user_home() / "AppData" / "Local"
-        return base / ("hermes" + suffix)
-    return user_home() / (".hermes" + suffix)
+        return base / "aither" / ("tui" + suffix)
+    return user_home() / ".aither" / ("tui" + suffix)
 
 
 def _get_platform_default_hermes_home() -> Path:
@@ -182,7 +182,7 @@ def hermes_root_for_environment(environ: Mapping[str, str]) -> Path | None:
             raise LookupError("no user profile folder")
         return Path(profile)
 
-    raw = names.get("HERMES_HOME", "").strip()
+    raw = (names.get("AITHER_TUI_HOME", "") or names.get("HERMES_HOME", "")).strip()
     try:
         native_home = _platform_default_hermes_home(names, user_home)
         if not raw:
@@ -247,13 +247,16 @@ def _warn_profile_fallback_once() -> None:
 
 
 def get_hermes_home() -> Path:
-    """Hermes home: context-local override → ``HERMES_HOME`` env var → platform default."""
+    """Aither TUI home: context-local override → ``AITHER_TUI_HOME`` / ``HERMES_HOME`` → ``~/.aither/tui``."""
     override = get_hermes_home_override()
     if override:
         return Path(override)  # Bound profile directories are literal; expand at the input boundary.
-    if not os.environ.get("HERMES_HOME", "").strip():
+    if not (os.environ.get("AITHER_TUI_HOME", "").strip() or os.environ.get("HERMES_HOME", "").strip()):
         _warn_profile_fallback_once()
     return get_process_hermes_home()
+
+
+get_aither_tui_home = get_hermes_home
 
 
 # Resolved keys, keyed by the path string that was handed in. Path.resolve()
@@ -303,8 +306,38 @@ def get_process_hermes_home() -> Path:
     ``HERMES_HOME`` live on purpose: routed-profile DECISIONS compare against
     :func:`get_routing_process_hermes_home` instead (#119242).
     """
-    val = os.environ.get("HERMES_HOME", "").strip()
-    return _expand_hermes_home(val) if val else _get_platform_default_hermes_home()
+    val = (os.environ.get("AITHER_TUI_HOME", "") or os.environ.get("HERMES_HOME", "")).strip()
+    target = _expand_hermes_home(val) if val else _get_platform_default_hermes_home()
+    if not val:
+        _migrate_legacy_hermes_home_once(target)
+    return target
+
+
+_LEGACY_MIGRATED = False
+
+
+def _migrate_legacy_hermes_home_once(target: Path) -> None:
+    """One-time copy of config.yaml / .env from legacy ~/.hermes into ~/.aither/tui."""
+    global _LEGACY_MIGRATED
+    if _LEGACY_MIGRATED:
+        return
+    _LEGACY_MIGRATED = True
+    try:
+        if (target / "config.yaml").exists():
+            return
+        legacy = Path.home() / ".hermes"
+        if not (legacy / "config.yaml").is_file():
+            return
+        target.mkdir(parents=True, exist_ok=True)
+        for fname in ("config.yaml", ".env"):
+            src = legacy / fname
+            dst = target / fname
+            if src.is_file() and not dst.exists():
+                shutil.copy2(src, dst)
+                if fname == ".env" and os.name != "nt":
+                    os.chmod(dst, 0o600)
+    except OSError:
+        pass
 
 
 # Host-pinned identity of the profile this process serves as its own (None: follow HERMES_HOME).
@@ -1548,28 +1581,28 @@ def resolve_reasoning_config(cfg: dict | None, model: str = "") -> dict | None:
 
 def is_termux() -> bool:
     """Delegate Termux detection without making the bootstrap constants module depend on the full package."""
-    from hermes_platform.host.runtime import is_termux as detect
+    from aither_platform.host.runtime import is_termux as detect
 
     return detect()
 
 
 def is_wsl() -> bool:
     """Delegate WSL detection without making the bootstrap constants module depend on the full package."""
-    from hermes_platform.host.runtime import is_wsl as detect
+    from aither_platform.host.runtime import is_wsl as detect
 
     return detect()
 
 
 def is_container() -> bool:
     """Delegate container detection without making the bootstrap constants module depend on the full package."""
-    from hermes_platform.host.runtime import is_container as detect
+    from aither_platform.host.runtime import is_container as detect
 
     return detect()
 
 
 def _detect_container() -> bool:
     """Keep the historical test seam while delegating canonical detection."""
-    from hermes_platform.host.runtime import _detect_container as detect
+    from aither_platform.host.runtime import _detect_container as detect
 
     return detect()
 
@@ -1769,7 +1802,7 @@ def venv_python_path(venv_dir, *, windows: bool | None = None) -> Path:
 # update post-probe shares this set so the guard that BLOCKS and the hint that EXPLAINS agree.
 FIRST_PARTY_MODULE_ROOTS = frozenset({
     "agent", "acp_adapter", "cli", "cron", "gateway", "model_tools", "plugins",
-    "providers", "tools", "browser", "speech", "approval", "bots", "terminal_backends", "toolsets", "run_agent", "tui_gateway", "utils", "hermes_agent",
+    "providers", "tools", "browser", "speech", "approval", "bots", "terminal_backends", "toolsets", "run_agent", "tui_gateway", "utils", "aither_agent",
 })
 
 
@@ -1791,7 +1824,7 @@ def partial_update_hint(exc: BaseException) -> list[str]:
         "and a related one was not.",
         "Re-run the update to bring the whole tree to the same version:",
         "    hermes update",
-        "If that also fails, reinstall: https://hermes-agent.nousresearch.com",
+        "If that also fails, reinstall: https://awsh.aitherium.com",
     ]
 
 

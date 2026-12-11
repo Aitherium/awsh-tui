@@ -74,7 +74,7 @@ class Places:
 
     @classmethod
     def of_this_machine(cls) -> Places:
-        from hermes_platform.resolver import known_dirs
+        from aither_platform.resolver import known_dirs
 
         return cls(
             markers=tuple(_expand_all(known_dirs.machine_marker_files())),
@@ -199,7 +199,7 @@ def _inside(path: Path, dirs: Iterable[Path]) -> bool:
 
 
 def _protected_dirs() -> tuple[Path, ...]:
-    from hermes_platform.resolver import known_dirs
+    from aither_platform.resolver import known_dirs
 
     return tuple(_expand_all(known_dirs.mac_privacy_protected_dirs()))
 
@@ -224,7 +224,7 @@ def _active_root() -> Iterable[Path]:
 
 
 def _home_globs() -> Iterable[Path]:
-    from hermes_platform.resolver import known_dirs
+    from aither_platform.resolver import known_dirs
 
     return _expand_all(known_dirs.hermes_home_globs())
 
@@ -253,7 +253,7 @@ def _service_homes() -> Iterable[Path]:
     machine-wide units that run as it, and the launchers its Scheduled Tasks start. Another account's
     gateway is that account's install."""
     from aither_cli import gateway_windows
-    from hermes_platform.resolver import known_dirs
+    from aither_platform.resolver import known_dirs
 
     for machine_wide, globs in ((False, known_dirs.gateway_service_definition_globs()),
                                 (True, known_dirs.system_gateway_service_definition_globs())):
@@ -301,7 +301,7 @@ def _is_this_account(account: str) -> bool:
 def _launcher_root() -> Iterable[Path]:
     """The root that owns the ``hermes`` on PATH: its launcher execs that root's ``tools/`` Python."""
     from aither_cli._launchers import _launcher_python
-    from hermes_platform.resolver import locate_command
+    from aither_platform.resolver import locate_command
 
     found = locate_command("hermes").command
     if not found:

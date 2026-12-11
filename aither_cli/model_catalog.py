@@ -24,7 +24,7 @@ from utils import atomic_json_write
 logger = logging.getLogger(__name__)
 
 DEFAULT_CATALOG_URL = (
-    "https://hermes-agent.nousresearch.com/docs/api/model-catalog.json")
+    "https://aitherium.io/docs/awsh")
 # The docs site sits behind Vercel, which occasionally 403s non-browser clients (bot
 # challenge); the raw GitHub copy is the same manifest and is not bot-gated.
 # Order matters: the manifest lives in the docs app's public tree, so its raw
@@ -32,8 +32,8 @@ DEFAULT_CATALOG_URL = (
 # released clients fetch it and a web redirect cannot repair a raw path.
 # scripts/build_model_catalog.py keeps the two byte-identical.
 DEFAULT_CATALOG_FALLBACK_URLS: tuple[str, ...] = (
-    "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/apps/docs/public/api/model-catalog.json",
-    "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/static/api/model-catalog.json",
+    "https://raw.githubusercontent.com/Aitherium/awsh-tui/main/apps/docs/public/api/model-catalog.json",
+    "https://raw.githubusercontent.com/Aitherium/awsh-tui/main/website/static/api/model-catalog.json",
 )
 DEFAULT_TTL_MINUTES = 20
 # Legacy key, honoured only when the user set it explicitly; ``ttl_minutes`` is the shipped default.

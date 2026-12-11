@@ -44,7 +44,7 @@ def completion(tmp_path, monkeypatch):
     # in the working checkout is modified, even by import-time self-heals.
     for path in ROOT.glob("*.py"):
         shutil.copy2(path, source / path.name)
-    for name in ("aither_cli", "hermes_platform", "hermes_agent", "pm", "agent", "gateway", "tools", "cron", "utils",
+    for name in ("aither_cli", "aither_platform", "aither_agent", "pm", "agent", "gateway", "tools", "cron", "utils",
                  "persistence", "session_rules", "browser", "speech", "approval", "bots",
                  "terminal_backends"):
         shutil.copytree(ROOT / name, source / name,

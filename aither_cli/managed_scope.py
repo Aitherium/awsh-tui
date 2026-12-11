@@ -25,7 +25,7 @@ drop_stale_root_modules()
 
 from utils import fast_safe_load, file_cache_version, file_signature  # file_signature: bound for the bridge above
 from aither_cli.profile_env import load_env_file
-from hermes_platform.host.facts import os_family
+from aither_platform.host.facts import os_family
 
 logger = logging.getLogger(__name__)
 

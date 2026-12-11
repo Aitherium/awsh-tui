@@ -1484,7 +1484,7 @@
     "hermes_constants::venv_bin_dir",
     "hermes_constants::venv_python_path",
     "hermes_constants::with_hermes_node_path",
-    "hermes_platform.resolver::locate_command",
+    "aither_platform.resolver::locate_command",
     "plugins.memory::find_provider_dir",
     "pm._uv::_toolchain",
     "pm.artifact_mirror::pinned_source",

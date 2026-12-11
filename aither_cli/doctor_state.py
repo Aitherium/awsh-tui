@@ -11,7 +11,7 @@ from aither_cli.doctor_report import (
     warn_on_error,
 )
 from aither_cli.sizefmt import format_bytes as _human_bytes
-from hermes_platform.resolver.git import resolve_usable_git
+from aither_platform.resolver.git import resolve_usable_git
 from persistence_assembly import open_store_admin
 
 

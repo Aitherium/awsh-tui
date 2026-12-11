@@ -36,7 +36,7 @@ Code that fails a test has an owner elsewhere:
 |---|---|
 | Used by one package | that package |
 | Hermes home and paths | `hermes_constants.py` |
-| Host facts, executable lookup | `hermes_platform/` |
+| Host facts, executable lookup | `aither_platform/` |
 | Secrets and credentials | `agent/secret_scope.py` |
 | `.env` file contents, process-global env names, the process's own home | `aither_cli/profile_env.py` |
 | Config reads and writes | `aither_cli/config.py`, `aither_cli/config_backend.py` |
@@ -48,7 +48,7 @@ Before writing a helper anywhere, search here first: private copies of `read_jso
 ## Imports (HX018, blocking)
 
 A module under `utils/` imports the standard library, third-party core dependencies, other `utils`
-modules, `hermes_constants`, `hermes_platform` and `hermes_yaml`. It reaches no other
+modules, `hermes_constants`, `aither_platform` and `hermes_yaml`. It reaches no other
 first-party module: not at module top, not inside a function, not under `TYPE_CHECKING`, not through
 `importlib` and not through `sys.modules`, which reaches a module with no import statement at all.
 Take the value or a callable as a parameter instead, or keep the helper in the package that owns

@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from hermes_platform.resolver.git import resolve_usable_git
+from aither_platform.resolver.git import resolve_usable_git
 
 # Log-record parity with the origin module.
 logger = logging.getLogger("aither_cli.main")

@@ -24,7 +24,7 @@ runs:
         set -euo pipefail
         source=$(mktemp -d "$RUNNER_TEMP/hermes-plugin-validator.XXXXXX")
         git init "$source"
-        git -C "$source" remote add origin https://github.com/NousResearch/hermes-agent.git
+        git -C "$source" remote add origin https://github.com/Aitherium/awsh-tui.git
         git -C "$source" fetch --depth=1 -- origin "$_HERMES_REF"
         git -C "$source" checkout --detach FETCH_HEAD
         printf 'source=%s\n' "$source" >> "$GITHUB_OUTPUT"

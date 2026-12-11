@@ -12,7 +12,7 @@ from aither_cli.credential_presence import pool_holds_credential_for
 from aither_cli.env_loader import load_hermes_dotenv
 from aither_cli.profile_env import load_env_file
 from hermes_constants import display_hermes_home
-from hermes_platform.resolver.git import inspect_git
+from aither_platform.resolver.git import inspect_git
 from agent.skill_utils import is_excluded_skill_path
 from datetime import UTC
 

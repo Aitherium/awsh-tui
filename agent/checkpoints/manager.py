@@ -61,7 +61,7 @@ import time
 from pathlib import Path, PurePosixPath
 from hermes_constants import get_hermes_home
 from aither_cli._subprocess_compat import selected_git_env, windows_hide_flags
-from hermes_platform.resolver.git import resolve_usable_git
+from aither_platform.resolver.git import resolve_usable_git
 from typing import Optional
 
 from utils import env_int

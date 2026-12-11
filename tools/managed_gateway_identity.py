@@ -71,7 +71,7 @@ def request_surface() -> str:
 
 def user_agent() -> str:
     from aither_cli.version_info import get_version_info
-    from hermes_platform.host.facts import os_family
+    from aither_platform.host.facts import os_family
 
     os_name = _OS_FAMILY.get(os_family(), "unknown")
     return f"hermes-agent/{get_version_info().base_version} ({request_surface()}; {os_name})"

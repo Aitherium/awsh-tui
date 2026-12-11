@@ -82,7 +82,7 @@ virtual environments. The prepared result binds the source, target and paths;
 missing or changed inputs fail consumption rather than trigger a download.
 Reprepare after a move or input change. Signing and notarization can still use
 the network. See the
-[desktop build guide](https://github.com/NousResearch/hermes-agent/blob/main/apps/desktop/BUILDING.md)
+[desktop build guide](https://github.com/Aitherium/awsh-tui/blob/main/apps/desktop/BUILDING.md)
 for native compiler requirements and release verification limits.
 
 A packaged application's base payload is immutable. Hermes runs its backend
@@ -316,7 +316,7 @@ build fails with a hint to install one (`sudo apt install build-essential`).
 Clone the repository and select your branch before preparing dependencies:
 
 ```bash
-git clone https://github.com/NousResearch/hermes-agent.git
+git clone https://github.com/Aitherium/awsh-tui.git
 cd hermes-agent
 ```
 
@@ -507,7 +507,7 @@ or npm does not satisfy, where it would only warn outside the checkout.
 The website is a separate npm project: `npm ci --prefix website`, then
 `npm run build:fast --prefix website` (`just docs-install`, `just docs-build`). PM activation supplies tools, not these
 `node_modules` directories or built assets. Native desktop builds have additional
-requirements in the [desktop build guide](https://github.com/NousResearch/hermes-agent/blob/main/apps/desktop/BUILDING.md).
+requirements in the [desktop build guide](https://github.com/Aitherium/awsh-tui/blob/main/apps/desktop/BUILDING.md).
 
 ### Refresh dependencies without changing branches
 
@@ -540,7 +540,7 @@ before starting another Python process.
 ### Syncing after you edit pyproject.toml
 
 1. Edit `pyproject.toml`. Pin every dependency as the
-   [Dependency Pinning Policy](https://github.com/NousResearch/hermes-agent/blob/main/pm/AGENTS.md#dependency-pinning-policy)
+   [Dependency Pinning Policy](https://github.com/Aitherium/awsh-tui/blob/main/pm/AGENTS.md#dependency-pinning-policy)
    requires. Express platform limits with PEP 508 markers, or gate a whole
    extra in `[tool.hermes.extras-platforms]`.
 2. Relock:
@@ -684,7 +684,7 @@ copy the hash the `nix` workflow's `pnpm-deps-hash` job reports.
 
 The complete desktop builder also builds the JavaScript surfaces, generates
 launchers, and invokes native packaging. Maintainers can read
-[Building the Desktop Installers](https://github.com/NousResearch/hermes-agent/blob/main/apps/desktop/BUILDING.md).
+[Building the Desktop Installers](https://github.com/Aitherium/awsh-tui/blob/main/apps/desktop/BUILDING.md).
 
 ## Network retries
 

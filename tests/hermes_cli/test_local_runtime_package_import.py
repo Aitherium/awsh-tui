@@ -2,7 +2,7 @@
 
 v2026.9.24's ``_subprocess_compat.bounded_probe_run`` lazily imports
 ``spawn_server`` after the pull, inside a process that still holds the old
-``hermes_platform`` and other first-party modules. Importing that one
+``aither_platform`` and other first-party modules. Importing that one
 submodule must not run the rest of the package, or any name added to an
 already-loaded module since the release crashes ``hermes update``.
 """
@@ -13,7 +13,7 @@ import sys
 _PROBE = (
     "import sys\n"
     "import aither_cli.local_runtime.processes\n"
-    "loaded = sorted(m for m in sys.modules if m.startswith(('hermes_platform', 'aither_cli.local_runtime.')))\n"
+    "loaded = sorted(m for m in sys.modules if m.startswith(('aither_platform', 'aither_cli.local_runtime.')))\n"
     "print('\\n'.join(loaded))\n"
 )
 

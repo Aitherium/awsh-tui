@@ -119,7 +119,7 @@ def provided_platforms() -> frozenset[str]:
 
 def _runs_here(entry: Any) -> bool:
     from aither_cli.plugins_cmd_catalog import catalog_hermes_error, normalized_platforms
-    from hermes_platform.host.facts import os_family
+    from aither_platform.host.facts import os_family
     if entry.platforms and os_family() not in normalized_platforms(entry.platforms):
         return False
     return catalog_hermes_error(entry) is None

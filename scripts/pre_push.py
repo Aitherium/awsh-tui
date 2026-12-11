@@ -32,7 +32,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from hermes_agent.compat.paths import current_path
+from aither_agent.compat.paths import current_path
 from pm.filesystem import is_junction
 from scripts.check_detached_spawns import (
     SCAN_ROOT_FILES as _DETACHED_ROOT_FILES,

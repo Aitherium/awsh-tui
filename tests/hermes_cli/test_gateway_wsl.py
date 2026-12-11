@@ -7,7 +7,7 @@ import pytest
 
 from aither_cli import gateway
 import hermes_constants
-from hermes_platform.host import runtime as host_runtime
+from aither_platform.host import runtime as host_runtime
 
 # =============================================================================
 # is_wsl() in hermes_constants

@@ -4,8 +4,8 @@
 
 [project]
 name = "awsh-tui"
-version = "3.1.1"
-description = "awsh v3 — AitherOS & Wesyn interactive agent TUI (MIT fork of Hermes Agent v1.0) with AitherOS Fusion, live-fleet Router, and Wesyn Security/LoRA tool packs"
+version = "4.0.0"
+description = "awsh v4 — AitherOS & Aither TUI interactive agent shell with AitherOS Fusion, live-fleet Router, and awdk pack integration"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 authors = [{ name = "Aitherium" }, { name = "Nous Research" }]
@@ -426,11 +426,9 @@ build-backend = "setuptools.build_meta"
 aither = "aither_cli.main:main"
 awsh = "aither_cli.main:main"
 aither-tui = "aither_cli.main:main"
-hermes = "aither_cli.main:main"
-hermes-agent = "agent.legacy_cli:main"
-hermes-acp = "acp_adapter.entry:main"
+aither-acp = "acp_adapter.entry:main"
 
-[tool.hermes]
+[tool.aither_tui]
 # Extras that only an explicit selection installs (setup, sync_venv). Bundles
 # build with --all-extras and pass --no-extra for each of these, so their
 # closures never ship. KittenTTS pulls torch, transformers and spaCy through
@@ -447,8 +445,8 @@ update-startup-files = [
   "aither_cli/update_handoff.py", "aither_cli/venv_sync.py", "pm/__init__.py", "pm/environments.py",
   "aither_cli/main.py", "aither_cli/config.py", "aither_cli/__init__.py",
   "aither_cli/web_server.py", "cli.py", "run_agent.py", "model_tools.py", "toolsets.py", "tools/toolsets.py",
-  "hermes_constants.py", "hermes_agent/__init__.py", "hermes_agent/compat/__init__.py",
-  "hermes_agent/compat/finder.py", "hermes_agent/compat/moves.py",
+  "hermes_constants.py", "aither_agent/__init__.py", "aither_agent/compat/__init__.py",
+  "aither_agent/compat/finder.py", "aither_agent/compat/moves.py",
 ]
 
 # Per-extra platform gates (settled 2026-09-02): an extra listed here is
@@ -566,10 +564,10 @@ include = [
   "plugins.*",
   "providers",
   "providers.*",
-  "hermes_platform",
-  "hermes_platform.*",
-  "hermes_agent",
-  "hermes_agent.*",
+  "aither_platform",
+  "aither_platform.*",
+  "aither_agent",
+  "aither_agent.*",
   "pm",
   "pm.*",
   "persistence",

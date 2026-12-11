@@ -70,7 +70,7 @@ def test_discover_all_plugins_includes_entrypoint_plugins(monkeypatch, tmp_path)
     entry_point = SimpleNamespace(
         name="wiki",
         value="adapters.hermes.cli_plugin",
-        group="hermes_agent.plugins",
+        group="aither_agent.plugins",
         dist=dist,
     )
 
@@ -109,13 +109,13 @@ def test_declared_capabilities_for_entrypoint_uses_distribution_metadata(
     plugin_ep = SimpleNamespace(
         name="thread-namer",
         value="thread_namer.plugin:register",
-        group="hermes_agent.plugins",
+        group="aither_agent.plugins",
         dist=SimpleNamespace(version="1.0", metadata={"Summary": ""}),
     )
     capability_ep = SimpleNamespace(
         name="thread-namer.gateway.platform_actions",
         value="thread_namer.plugin:register",
-        group="hermes_agent.plugin_capabilities",
+        group="aither_agent.plugin_capabilities",
     )
     monkeypatch.setattr(plugins_cmd, "_plugins_dir", lambda: user_dir)
     monkeypatch.setattr(

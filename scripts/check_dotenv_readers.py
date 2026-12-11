@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
-from hermes_agent.compat.paths import current_path
+from aither_agent.compat.paths import current_path
 
 EXCLUDED_TOP_DIRS = frozenset({
     ".git", ".github", ".venv", ".mypy_cache", ".pytest_cache", ".ruff_cache", "__pycache__",
@@ -141,7 +141,7 @@ def scan_file(path: Path) -> list[str]:
 
 
 def _iter_repo_python_files() -> list[Path]:
-    """All core runtime ``*.py`` files under ROOT (covers ``hermes_agent/`` and future packages)."""
+    """All core runtime ``*.py`` files under ROOT (covers ``aither_agent/`` and future packages)."""
     paths: list[Path] = []
     for entry in sorted(ROOT.iterdir()):
         if entry.name.startswith(".") or entry.name in EXCLUDED_TOP_DIRS:

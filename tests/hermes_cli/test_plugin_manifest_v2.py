@@ -564,7 +564,7 @@ class TestManifestParsingRobustness:
 
 
 class TestDirectoryPluginKeepsIdentityOverEntryPoint:
-    """A pyproject-wrapper plugin depends on a pip package that ships a ``hermes_agent.plugins``
+    """A pyproject-wrapper plugin depends on a pip package that ships a ``aither_agent.plugins``
     entry point under the SAME name. The installed directory must stay the plugin's identity (it
     carries catalog provenance and is what update/remove act on); the entry point must not displace it."""
 

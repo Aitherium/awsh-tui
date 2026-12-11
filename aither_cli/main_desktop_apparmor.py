@@ -184,7 +184,7 @@ def install_profile(packaged_executable: Path) -> bool:
         print("  pattern syntax (apparmor.d(5), Globbing), so a profile could not name this binary alone.")
         print("  Move the checkout to a path without these characters, or use the setuid chrome-sandbox helper.")
         return False
-    from hermes_platform.resolver import locate_command
+    from aither_platform.resolver import locate_command
 
     sudo = next(iter(locate_command("sudo").command), None)
     parser = next(iter(locate_command("apparmor_parser", known_dirs=("/usr/sbin", "/sbin")).command),

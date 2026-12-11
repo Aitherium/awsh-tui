@@ -74,7 +74,7 @@ def _make_payload_cache(tmp_path: Path, monkeypatch, *, symlink_sdist: bool = Fa
     # Stale CI editable sdist leftovers (excluded from selective seed)
     editable = uv_cache / "sdists-v10" / "editable" / "41249dcef36e59ed" / "rev0"
     editable.mkdir(parents=True)
-    (editable / "hermes_agent-0.0.0-0.editable-py3-none-any.whl").write_bytes(b"editable")
+    (editable / "aither_agent-0.0.0-0.editable-py3-none-any.whl").write_bytes(b"editable")
 
     # Pure wheel pointer + simple index (excluded from selective seed)
     wheel_dir = uv_cache / "wheels-v7" / "pypi" / "httpx"

@@ -36,7 +36,7 @@ from aither_cli.plugin_host_wire import (
 
 logger = logging.getLogger("aither_cli.plugin_host_child")
 
-_ENTRY_POINTS_GROUP = "hermes_agent.plugins"
+_ENTRY_POINTS_GROUP = "aither_agent.plugins"
 
 # The plugin whose code this request runs (its ``plugin_key``) and the load it runs in: bound per incoming
 # request, so it follows that code onto the host loop's tasks; a thread the plugin starts itself has none.
@@ -515,8 +515,8 @@ def _import_base(ref: str) -> type:
 def _provider_base(value: Any) -> Optional[type]:
     """The provider ABC (``HOST_OBJECT_BASES``) ``value`` implements. Only an already-imported base
     can match: a plugin object subclassing it imported it."""
-    from hermes_agent.compat.finder import current_name
-    from hermes_agent.compat.moves import MOVES
+    from aither_agent.compat.finder import current_name
+    from aither_agent.compat.moves import MOVES
     from aither_cli.plugin_isolation import HOST_OBJECT_BASES
     for ref in HOST_OBJECT_BASES.values():
         module, attr = ref.split(":")

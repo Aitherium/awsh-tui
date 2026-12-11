@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from aither_cli import _subprocess_compat
-from hermes_platform.resolver import git as git_resolver
+from aither_platform.resolver import git as git_resolver
 
 
 def _make_exe(path: Path, body: str) -> Path:
@@ -246,7 +246,7 @@ def test_clt_stub_never_spawns_web_boot_and_auxiliary_git_callers(tmp_path, monk
     assert trace_upload._git_branch(str(repo)) == ""
     assert working_diff._run(["diff"], str(repo)) == (127, "")
     assert dump._git_output(repo, "rev-parse", "HEAD") == ""
-    assert git_credentials._credential_fill("https://github.com/NousResearch/hermes-agent") is None
+    assert git_credentials._credential_fill("https://github.com/Aitherium/awsh-tui") is None
     assert main_tui_launch._restore_tui_workspace(repo / "ui-tui") is False
     assert boot_bootstrap.read_git_head(repo) is None
 
@@ -746,7 +746,7 @@ def test_macos_native_custom_git_works_with_absent_clt(tmp_path, monkeypatch, ca
 
 
 def test_subprocess_compat_imports_in_cold_bootstrap_and_git_guard_degrades_open(tmp_path):
-    """Cold bootstrap (python -I -S with only aither_cli, no hermes_platform) must import
+    """Cold bootstrap (python -I -S with only aither_cli, no aither_platform) must import
     _subprocess_compat, and the git guard degrades open: without the resolver it refuses nothing,
     so source_check's direct git reads still run. (bounded_probe_run itself needs psutil, which
     -S leaves out, so a probe through it proves nothing here.)"""
@@ -765,7 +765,7 @@ def test_subprocess_compat_imports_in_cold_bootstrap_and_git_guard_degrades_open
         "from aither_cli import _subprocess_compat as sc; "
         "sc.suppress_platform_ver_console(); "
         "assert sc.windows_hide_flags() >= 0; "
-        "assert sc._git_resolver() is None, 'hermes_platform was importable'; "
+        "assert sc._git_resolver() is None, 'aither_platform was importable'; "
         "assert sc._git_argv0_unusable(['git']) is False; "
         "assert sc._git_usable({'PATH': ''}) is True"
     )

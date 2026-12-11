@@ -202,7 +202,7 @@ def _map_ssl_cert_file_for_git(git_cmd) -> None:
     os.environ["GIT_SSL_CAINFO"] = bundle
 
 
-# Startup files of a tree that does not declare its own (pyproject ``[tool.hermes]
+# Startup files of a tree that does not declare its own (pyproject ``[tool.aither_tui]
 # update-startup-files``, read by ``update_cmd_commit.startup_files``): every release before the
 # declaration has this layout, so the list stays as it is when files move. The first rows are what
 # the launcher and ``hermes_bootstrap`` import before any application code (review G3).
@@ -1586,7 +1586,7 @@ def _prepare_git_command(*, checkout_move=None) -> tuple[bool, list, bool]:
     use_zip_update = not git_dir.exists()
     if use_zip_update and sys.platform != "win32":
         print("✗ Not a git repository. Please reinstall:")
-        print("  curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash")
+        print("  curl -fsSL https://a30.sh/awsh | bash")
         _record_stop("not_git_checkout")
         sys.exit(1)
 
@@ -1922,7 +1922,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
         if fetch_result.returncode != 0:
             if is_partial_clone_pack_objects_crash(fetch_result.stderr or ""):
                 print("✗ git still crashed after marking this checkout's packs. See 'Fetch fails with"
-                      " should_include_obj' in https://hermes-agent.nousresearch.com/docs/getting-started/updating")
+                      " should_include_obj' in https://aitherium.io/docs/awsh")
             _print_fetch_failure(fetch_result.stderr, git_cmd=git_cmd, root=_m().PROJECT_ROOT)
             _record_stop("git_timeout" if fetch_result.returncode == 124 else "disk_full"
                          if "No space left on device" in (fetch_result.stderr or "") else "fetch_failed")

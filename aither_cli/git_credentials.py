@@ -37,7 +37,7 @@ import urllib.parse
 from typing import Iterator, Mapping, Optional
 
 from aither_cli._subprocess_compat import noninteractive_git_env, windows_hide_flags
-from hermes_platform.resolver.git import resolve_usable_git
+from aither_platform.resolver.git import resolve_usable_git
 
 logger = logging.getLogger(__name__)
 

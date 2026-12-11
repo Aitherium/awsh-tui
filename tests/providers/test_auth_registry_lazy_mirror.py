@@ -18,7 +18,7 @@ home = Path(os.environ["HERMES_HOME"])
 (home / "config.yaml").write_text("plugins:\n  enabled: [probe-ep]\n  isolation: in-process\n")
 
 class EP:
-    name, group = "probe-ep", "hermes_agent.plugins"
+    name, group = "probe-ep", "aither_agent.plugins"
     def load(self):
         def register():
             import providers

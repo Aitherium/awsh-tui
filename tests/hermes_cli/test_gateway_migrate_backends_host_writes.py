@@ -157,7 +157,7 @@ def test_a_detached_run_is_never_started_inside_the_callers_unit(tmp_path, monke
 
 
 def _located_systemd_run(monkeypatch, path="/opt/managed/bin/systemd-run"):
-    from hermes_platform import resolver
+    from aither_platform import resolver
     monkeypatch.setattr(resolver, "locate_command",
                         lambda name, *a, **kw: SimpleNamespace(command=(path,) if name == "systemd-run" else ()))
 

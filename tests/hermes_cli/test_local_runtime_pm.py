@@ -27,7 +27,7 @@ def test_auto_backend_uses_only_compatible_pins(target, vendor, expected):
 @pytest.fixture
 def nvidia_driver(monkeypatch):
     """Set what the NVIDIA driver reports, relative to the toolkit of the pinned CUDA build."""
-    from hermes_platform.host import cuda_driver
+    from aither_platform.host import cuda_driver
 
     package = pm.get_package("llamacpp-cuda")
     major, minor = package.toolkit(Lockfile(paths.lockfile_path()).version("llamacpp-cuda"))

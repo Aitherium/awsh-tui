@@ -22,7 +22,7 @@ import time as _time_mod
 from pathlib import Path
 from typing import Callable, Optional
 from aither_cli.desktop_console import desktop_console_output, desktop_launch_notice
-from hermes_platform.host import facts
+from aither_platform.host import facts
 
 # Log-record parity with the origin module.
 logger = logging.getLogger("aither_cli.main")
@@ -1719,7 +1719,7 @@ def cmd_gui(args: argparse.Namespace):
             print(
                 "  This Hermes came from Homebrew, which does not ship the desktop app's\n"
                 "  source tree, so it cannot be built from this install.\n"
-                "  Install the desktop app from https://hermes-agent.nousresearch.com,\n"
+                "  Install the desktop app from https://awsh.aitherium.com,\n"
                 "  or run `hermes desktop` from a source checkout."
             )
         sys.exit(1)

@@ -223,7 +223,7 @@ class TestPluginDiscovery:
         assert manager._plugins["native"].enabled is True
         assert manager._plugins["native"].module is not None
         from aither_cli.agent_plugins import liveness_for
-        from hermes_platform import declaration
+        from aither_platform import declaration
 
         assert declaration.lookup(internal_name) is not None
         assert liveness_for(internal_name) == {"kind": "static"}
@@ -626,7 +626,7 @@ class TestPluginLoading:
         the general PluginManager.
 
         Regression test for the mnemosyne case: a pip plugin declaring a
-        ``hermes_agent.plugins`` entry point but exposing
+        ``aither_agent.plugins`` entry point but exposing
         ``register_memory_provider`` (not ``register()``) used to be
         eagerly imported in every process, pulling heavy deps (fastembed
         → onnxruntime, ~60 MB RSS) even though the import registered

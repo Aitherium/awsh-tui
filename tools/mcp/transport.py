@@ -172,9 +172,9 @@ class LiveEndpointUnavailable(ConnectionError):
 
 def _live_endpoint(server_name: str) -> Optional[tuple[str, dict]]:
     from agent.redact import register_vault_redaction_value
-    from hermes_platform import declaration
-    from hermes_platform.host import facts
-    from hermes_platform.resolver.app import AppResolver
+    from aither_platform import declaration
+    from aither_platform.host import facts
+    from aither_platform.resolver.app import AppResolver
     from tools.mcp.errors import liveness_for
 
     live = liveness_for(server_name)

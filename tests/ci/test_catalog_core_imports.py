@@ -91,7 +91,7 @@ def core(tmp_path: Path):
         "tools/registry.py": "def registry_helper(): ...\n",
         "hermes_state_wal.py": WAL,
         "sqlite_support.py": WAL,
-        "hermes_agent/compat/moves.py": "MOVES: dict[str, str] = {}\n",
+        "aither_agent/compat/moves.py": "MOVES: dict[str, str] = {}\n",
         "plugins/plugin_storage.py": "def plugin_data_dir(name): ...\n",
         "hermes_constants.py": "def get_hermes_home(): ...\n",
     })
@@ -117,7 +117,7 @@ def test_removing_a_name_a_pinned_plugin_imports_is_named_and_a_kept_spelling_is
     # A compat move keeps a moved module importable under its old name.
     assert _check(repo, index, {
         "tools/registry.py": None, "tools/registry_core.py": "def registry_helper(): ...\n",
-        "hermes_agent/compat/moves.py": 'MOVES: dict[str, str] = {"tools.registry": "tools.registry_core"}\n'}) == []
+        "aither_agent/compat/moves.py": 'MOVES: dict[str, str] = {"tools.registry": "tools.registry_core"}\n'}) == []
     # A try is judged branch by branch: with one name gone from BOTH spellings, neither import line works,
     # even though the other name still resolves in each.
     assert _check(repo, index, {"sqlite_support.py": "def apply_wal_with_fallback(conn): ...\n",
@@ -125,7 +125,7 @@ def test_removing_a_name_a_pinned_plugin_imports_is_named_and_a_kept_spelling_is
         ("__init__.py:4", "sqlite_support.wal_mode")]
     # Reading globals() binds no names: removing one from such a module is still a break.
     _commit(repo, {"tools/registry.py": "def registry_helper(): ...\n", "tools/registry_core.py": None,
-                   "hermes_agent/compat/moves.py": "MOVES: dict[str, str] = {}\n"})
+                   "aither_agent/compat/moves.py": "MOVES: dict[str, str] = {}\n"})
     assert _check(repo, index, {"tools/registry.py": "def read():\n    return globals().get('x')\n"}) == [
         ("__init__.py:2", "tools.registry.registry_helper")]
 
@@ -141,8 +141,8 @@ ELSE_AND_TYPING = ("from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    fro
 
 @pytest.mark.parametrize("plugin, base, change, expected", [
     # Dropping a compat key, with no other file touched, unmaps the old module name.
-    ("from tools.old import helper\n", {"tools/new.py": "helper = 1\n", "hermes_agent/compat/moves.py": MOVED},
-     {"hermes_agent/compat/moves.py": "MOVES: dict[str, str] = {}\n"}, [("__init__.py:1", "tools.old.helper")]),
+    ("from tools.old import helper\n", {"tools/new.py": "helper = 1\n", "aither_agent/compat/moves.py": MOVED},
+     {"aither_agent/compat/moves.py": "MOVES: dict[str, str] = {}\n"}, [("__init__.py:1", "tools.old.helper")]),
     # ``from package import submodule`` is the submodule's file.
     ("from tools import registry\n", {"tools/__init__.py": "", "tools/registry.py": ""}, {"tools/registry.py": None},
      [("__init__.py:1", "tools.registry")]),
@@ -166,7 +166,7 @@ def test_what_counts_as_a_lost_import(tmp_path, plugin, base, change, expected):
     _git(source, "init", "-q")
     _git(core, "init", "-q")
     index = {"demo": cci.index_entry(_Entry(source, _commit(source, {"__init__.py": plugin})), tmp_path / "work")}
-    _commit(core, {"hermes_agent/compat/moves.py": "MOVES: dict[str, str] = {}\n", **base})
+    _commit(core, {"aither_agent/compat/moves.py": "MOVES: dict[str, str] = {}\n", **base})
     assert _check(core, index, change) == expected
 
 

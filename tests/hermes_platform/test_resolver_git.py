@@ -1,4 +1,4 @@
-"""Behavior contracts for macOS ``/usr/bin/git`` CLT-stub detection in ``hermes_platform.resolver.git``."""
+"""Behavior contracts for macOS ``/usr/bin/git`` CLT-stub detection in ``aither_platform.resolver.git``."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from shlex import quote
 
 import pytest
 
-from hermes_platform.resolver.git import (
+from aither_platform.resolver.git import (
     GitResolution,
     _CltGitCache,
     _probe_xcode_select_developer_dir,
@@ -422,7 +422,7 @@ def test_spawn_guard_refuses_only_the_clt_stub_not_a_git_it_cannot_find(tmp_path
     """A bare launch searches PATH its own way (CreateProcess reads the parent's PATH, execvp
     follows a relative entry from the child's cwd), so "not found from here" is left to the launch
     to report rather than refused as if it were the stub."""
-    from hermes_platform.resolver.git import is_usable_git_command
+    from aither_platform.resolver.git import is_usable_git_command
 
     empty = tmp_path / "empty"
     empty.mkdir()

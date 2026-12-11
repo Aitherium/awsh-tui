@@ -387,7 +387,7 @@ class SystemHost:
                 item.this_home = True
 
     def os_family(self) -> str:
-        from hermes_platform.host.facts import os_family
+        from aither_platform.host.facts import os_family
         return os_family()
 
     def username(self) -> str:
@@ -1247,7 +1247,7 @@ class SystemHost:
         from aither_cli.config import get_project_root
         argv = runtime_command(get_project_root(), flags, home=self.home)
         log.parent.mkdir(parents=True, exist_ok=True)
-        from hermes_platform.resolver import locate_command
+        from aither_platform.resolver import locate_command
         from terminal_backends.local import build_subprocess_env
         # The caller's env unscrubbed (the run reads the same credentials), pinned to this home.
         env = build_subprocess_env(scrub_secrets=False, inherit_profile_home=False,

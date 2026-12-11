@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fnmatch import fnmatch
 
-from hermes_agent.compat.paths import original_path
+from aither_agent.compat.paths import original_path
 
 # Master switch, honoured everywhere the ratchet runs (CI, `scripts/check`, the git hooks). It is
 # read from main, never from the branch under test, so a PR cannot relax its own check: CI reads
@@ -185,7 +185,7 @@ RULES: tuple[Rule, ...] = (
          "ast", include=("gateway/*", "plugins/platforms/*")),
     # utils is importable from every package only while it pulls none of the product in.
     Rule("HX018", "utils reaches product code", "`utils/` imports only the standard library,"
-         " third-party packages, other `utils` modules, `hermes_constants`, `hermes_platform` and"
+         " third-party packages, other `utils` modules, `hermes_constants`, `aither_platform` and"
          " `hermes_yaml`, and never looks a module up in `sys.modules`: pass the value in"
          " as an argument, or keep the helper in the package that owns the knowledge. A real"
          " exception takes `# health: allow HX018 -- <why>`; see utils/AGENTS.md", "ast",

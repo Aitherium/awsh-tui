@@ -1,10 +1,10 @@
-"""``hermes_platform.host.summary``: the machine and account facts desktop first-run onboarding reads."""
+"""``aither_platform.host.summary``: the machine and account facts desktop first-run onboarding reads."""
 
 from __future__ import annotations
 
 import pytest
 
-from hermes_platform.host import facts, summary
+from aither_platform.host import facts, summary
 
 # The display name NVIDIA ships for the RTX Spark SoC (tests/aither_cli/test_local_n1x_pci_identity.py).
 _N1X = "NVIDIA RTX Spark N1X"
@@ -89,7 +89,7 @@ def test_cached_per_process(machine, monkeypatch):
 def test_os_label_names_this_linux_host_and_its_release():
     import platform
 
-    from hermes_platform.host.summary import os_label
+    from aither_platform.host.summary import os_label
     assert os_label() == f"Linux {platform.release()}"
 
 
@@ -97,5 +97,5 @@ def test_os_label_names_this_linux_host_and_its_release():
 def test_os_label_names_the_macos_version_not_the_darwin_kernel():
     import platform
 
-    from hermes_platform.host.summary import os_label
+    from aither_platform.host.summary import os_label
     assert os_label() == f"macOS {platform.mac_ver()[0]}"

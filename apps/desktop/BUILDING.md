@@ -48,7 +48,7 @@ The bundled payload contains:
 
 `pm/lock.json` owns managed-tool pins. `pyproject.toml` and `uv.lock` own Python
 requirements. Native staging uses `--all-extras`, subject to platform markers,
-minus the extras `[tool.hermes] opt-in-extras` names (installed only when the
+minus the extras `[tool.aither_tui] opt-in-extras` names (installed only when the
 user selects them). This is broader than the source installer's extra named `all`.
 
 The backend runs from app resources. Launchers execute the store interpreter

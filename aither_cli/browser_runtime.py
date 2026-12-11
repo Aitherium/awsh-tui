@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pm
 from aither_cli.image_provenance import reads_image_markers
-from hermes_platform.host.facts import os_family
+from aither_platform.host.facts import os_family
 
 # Written by the Docker image build with the pm Chromium binary it staged. The binary's path differs
 # per architecture, so the build resolves it
@@ -58,7 +58,7 @@ def _pm_has_no_chromium() -> bool:
 
 
 def _system_executable() -> str | None:
-    from hermes_platform.resolver import locate_command
+    from aither_platform.resolver import locate_command
 
     for name in _SYSTEM_CHROMIUM_COMMANDS:
         found = locate_command(name).command
@@ -83,7 +83,7 @@ def chromium_executable(*, allow_override: bool = True) -> str | None:
 
 def chromium_missing_hint() -> str:
     """One actionable line for "no Chromium" on this machine. Never suggests npm."""
-    from hermes_platform.host.runtime import is_termux
+    from aither_platform.host.runtime import is_termux
 
     if pinned := _configured_executable():  # the pin wins over every other source, so name it
         return (f"browser.executable_path is set to {pinned}, which is not a browser on this machine: fix the "

@@ -30,7 +30,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(REPO_ROOT))
-from hermes_agent.compat.paths import current_path
+from aither_agent.compat.paths import current_path
 
 CATALOG_PATH = REPO_ROOT / current_path("aither_cli/local_runtime/catalog.json")
 AA_URL = "https://artificialanalysis.ai/api/v2/data/llms/models"

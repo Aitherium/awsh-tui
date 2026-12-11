@@ -42,7 +42,7 @@ LEGACY_INDEX_CACHE_DIR = os.path.join(REPO_ROOT, "skills", "index-cache")
 OUTPUT = os.path.join(REPO_ROOT, "apps", "docs", "public", "api", "skills.json")
 # Curated artwork ships in apps/docs/public/img/catalog/, which the docs site serves
 # from its own host under the /docs base path; one place to change if it moves.
-CATALOG_ART_URL = "https://hermes-agent.nousresearch.com/docs/img/catalog/"
+CATALOG_ART_URL = "https://aitherium.io/docs/awsh"
 META_OUTPUT = os.path.join(REPO_ROOT, "apps", "docs", "public", "api", "skills-meta.json")
 
 CATEGORY_LABELS = {
@@ -333,7 +333,7 @@ def extract_local_skills():
             rel_id = rel.replace(os.sep, "/")
             install_identifier = (
                 f"official/{rel_id}" if source_label == "optional"
-                else f"NousResearch/hermes-agent/skills/{rel_id}"
+                else f"Aitherium/awsh-tui/skills/{rel_id}"
             )
             skills.append({
                 "name": fm.get("name", os.path.basename(root)),

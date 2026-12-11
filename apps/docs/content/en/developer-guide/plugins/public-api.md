@@ -58,7 +58,7 @@ with a name allows that one name only.
 | `aither_cli.plugin_events` | whole module | developer-guide / plugins docs |
 | `aither_cli.plugin_provider_requests` | whole module | developer-guide / plugins docs |
 | `hermes_constants` | whole module | developer-guide / plugins docs |
-| `hermes_platform` | whole module | developer-guide / plugins docs |
+| `aither_platform` | whole module | developer-guide / plugins docs |
 | `hermes_state` | `AsyncSessionDB` | developer-guide / plugins docs |
 | `hermes_state` | `DEFAULT_DB_PATH` | developer-guide / plugins docs |
 | `hermes_state` | `DeletedWalGenerationError` | developer-guide / plugins docs |

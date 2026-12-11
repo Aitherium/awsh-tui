@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_agent.compat.paths import current_path
+from aither_agent.compat.paths import current_path
 from tests.e2e.core.providers._catalog_helpers import (
     SHARDS, Row, TurnResult, check_row, discover_catalog, drive_shard, shard_of, shard_params,
 )

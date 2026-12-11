@@ -21,7 +21,7 @@ from aither_cli.local_runtime.context_policy import (
 from aither_cli.local_runtime.estimator import (
     HardwareBudget, LayerKind, ModelProfile, PhysicsRefusal, as_loaded)
 from aither_cli.local_runtime.gguf import model_id_from_stem
-from hermes_platform.host.products import is_nvidia_n1x_pci_id
+from aither_platform.host.products import is_nvidia_n1x_pci_id
 
 logger = logging.getLogger(__name__)
 
@@ -333,7 +333,7 @@ def recommended_entry(budget: HardwareBudget,
 # packaged copy remains the offline truth. A reverted commit on main heals every install on its
 # next fetch, and day-0 entries reach users without an app release.
 
-_CATALOG_URL = ("https://raw.githubusercontent.com/NousResearch/hermes-agent"
+_CATALOG_URL = ("https://raw.githubusercontent.com/Aitherium/awsh-tui"
                 "/main/aither_cli/local_runtime/catalog.json")
 _SCHEMA_VERSION = 3  # bump when an older app would read a newer catalog but launch its entries wrongly
 _REFRESH_TTL_S = 6 * 3600

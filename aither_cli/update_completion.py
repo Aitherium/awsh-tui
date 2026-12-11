@@ -603,7 +603,7 @@ def main() -> int:
         raise ValueError("completion checkout does not match request")
     # -I deliberately ignores inherited PYTHONPATH during PM preparation.
     sys.path.insert(0, str(root))
-    from hermes_agent.compat import install
+    from aither_agent.compat import install
 
     install()
     sys.stdout = _ForwardedOutput(sys.stdout, request.get("stdout_isatty", False))

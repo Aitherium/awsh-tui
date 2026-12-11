@@ -24,7 +24,7 @@ def main() -> None:
     root = Path(os.environ["HERMES_HOME"]) / "hermes-agent"
     root.mkdir(parents=True)
     for name in (
-        "hermes_agent", "aither_cli", "hermes_platform", "pm", "agent", "tools", "gateway", "tui_gateway", "cron",
+        "aither_agent", "aither_cli", "aither_platform", "pm", "agent", "tools", "gateway", "tui_gateway", "cron",
         "plugins", "utils", "persistence", "session_rules", "browser", "speech", "approval", "bots",
         "terminal_backends",
     ):

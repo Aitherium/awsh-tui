@@ -27,7 +27,7 @@ from aither_cli.gateway_runtime_service_identity import (
     launcher_text,
     read_definition,
 )
-from hermes_platform.resolver.windows_package import (
+from aither_platform.resolver.windows_package import (
     alias_present,
     app_execution_alias,
     package_full_name,

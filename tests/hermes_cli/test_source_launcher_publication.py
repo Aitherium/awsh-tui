@@ -17,8 +17,8 @@ from pm.environments import install_state_dir, site_packages
 ROOT = Path(__file__).resolve().parents[2]
 BOOT_FILES = (
     "hermes_bootstrap.py", "hermes_constants.py", "aither_cli/__init__.py", "aither_cli/_launchers.py",
-    "hermes_agent/__init__.py", "hermes_agent/compat/__init__.py", "hermes_agent/compat/finder.py",
-    "hermes_agent/compat/moves.py",
+    "aither_agent/__init__.py", "aither_agent/compat/__init__.py", "aither_agent/compat/finder.py",
+    "aither_agent/compat/moves.py",
     "pm/environments.py", "pm/filesystem.py", "pm/paths.py", "aither_cli/runtime_state.py",
     "aither_cli/_early_recovery.py", "aither_cli/_parser.py",
     "aither_cli/venv_sync.py", "aither_cli/steward.py",

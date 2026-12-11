@@ -502,7 +502,7 @@ def rerun_lines(args: Any, archive: Path) -> list[str]:
     absolute path after ``--``. On Windows, for a home a profile name alone does not reach (under a
     root ``HERMES_HOME`` set), or when an operand would not show as typed, the instruction and the
     archive path instead."""
-    from hermes_platform.host.facts import os_family
+    from aither_platform.host.facts import os_family
     home = get_hermes_home()
     profile = profile_name_for_home(home) if _profile_reproduces(home) else None
     flags = [flag for attr, flag in (("keep_host", "--keep-host"), ("messaging_off", "--messaging-off"),

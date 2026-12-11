@@ -15,7 +15,7 @@ from typing import Dict
 
 from agent.checkpoints import manager as cm
 from agent.checkpoints import maintenance
-from hermes_platform.resolver.git import resolve_usable_git
+from aither_platform.resolver.git import resolve_usable_git
 
 logger = logging.getLogger(__name__)
 

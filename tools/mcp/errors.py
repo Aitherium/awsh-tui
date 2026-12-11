@@ -16,13 +16,13 @@ from pathlib import Path
 from dataclasses import dataclass
 from dataclasses import replace as _dc_replace
 from typing import Literal as _Literal
-from hermes_platform import declaration
-from hermes_platform.declaration import KEY_NAME_RE, location_is_rooted
-from hermes_platform.host import facts
-from hermes_platform.resolver.app import AppDef, AppResolver
-from hermes_platform.resolver.availability import Availability, availability
-from hermes_platform.resolver.base import Effort
-from hermes_platform.resolver.core import CheckState
+from aither_platform import declaration
+from aither_platform.declaration import KEY_NAME_RE, location_is_rooted
+from aither_platform.host import facts
+from aither_platform.resolver.app import AppDef, AppResolver
+from aither_platform.resolver.availability import Availability, availability
+from aither_platform.resolver.base import Effort
+from aither_platform.resolver.core import CheckState
 from typing import Any, List, Optional
 from urllib.parse import urlparse
 from tools.mcp.models import _exc_str, _sanitize_error

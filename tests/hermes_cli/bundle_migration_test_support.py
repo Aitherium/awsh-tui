@@ -27,7 +27,7 @@ def _git(cwd: Path, *args: str) -> str:
 def _init_source_repo(
     repo: Path,
     *,
-    origin_url: str = "https://github.com/NousResearch/hermes-agent.git",
+    origin_url: str = "https://github.com/Aitherium/awsh-tui.git",
     version: str = "0.24.0",
     with_remote_ref: bool = True,
 ) -> str:

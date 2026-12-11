@@ -23,7 +23,7 @@ built on canary and opt-in `--with linux` stable releases, but no download page
 lists them yet. Until one does, install Hermes on Linux with
 [`install.sh`](#linux--macos--wsl2), or build an AppImage yourself with
 `scripts/build-bundle.sh` (see the
-[desktop build guide](https://github.com/NousResearch/hermes-agent/blob/main/apps/desktop/BUILDING.md)).
+[desktop build guide](https://github.com/Aitherium/awsh-tui/blob/main/apps/desktop/BUILDING.md)).
 A local build is a one-off commit build: its CLI command is
 `hermes-<short-sha>`, and it does not update itself.
 

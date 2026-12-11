@@ -25,7 +25,7 @@ from aither_cli.local_runtime.catalog import (
     select_variant,
 )
 from aither_cli.local_runtime.estimator import HardwareBudget
-from hermes_platform.host import gpu_adapters
+from aither_platform.host import gpu_adapters
 
 GIB = 1 << 30
 # Short-turn decode on the slower of the two machines measured, tok/s (slowest, fastest reading).

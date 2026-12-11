@@ -58,10 +58,10 @@ def test_utils_product_reach_blocks_and_honours_waiver(tmp_path, capsys):
     ("import sys\nok = 'agent' in sys.modules\n", True),
     ("import sys\nok = 'agent' not in sys.modules\n", True),
     ("from .gateway import x\n", False),
-    ("import importlib\nimportlib.import_module('hermes_platform')\n", False),
+    ("import importlib\nimportlib.import_module('aither_platform')\n", False),
     ("import sys\nm = sys.modules.get('json')\n", False),
     ("import importlib\ndef f(name):\n    return importlib.import_module(name)\n", False),
 ])
 def test_utils_product_reach_shapes(src, flagged):
-    ctx = Ctx(first_party=frozenset({"agent", "gateway", "hermes_platform", "utils"}))
+    ctx = Ctx(first_party=frozenset({"agent", "gateway", "aither_platform", "utils"}))
     assert bool(list(CHECKERS["HX018"](canonical_tree(ast.parse(src)), ctx))) is flagged, src

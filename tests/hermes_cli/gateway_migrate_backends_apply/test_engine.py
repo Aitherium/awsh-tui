@@ -821,7 +821,7 @@ def test_the_background_run_keeps_this_profile_over_a_sticky_one(tmp_path, monke
 
     from types import SimpleNamespace
 
-    from hermes_platform import resolver
+    from aither_platform import resolver
     monkeypatch.setattr(resolver, "locate_command", lambda name, *a, **kw: SimpleNamespace(command=("/usr/bin/" + name,)))
     monkeypatch.setattr(host_module.subprocess, "run", run)
     monkeypatch.setattr(host_module.subprocess, "Popen", Child)

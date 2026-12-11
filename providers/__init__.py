@@ -4,7 +4,7 @@ Provider profiles can live in three places:
 
 1. Bundled plugins: ``plugins/model-providers/<name>/`` (shipped with hermes-agent)
 2. User plugins: ``$HERMES_HOME/plugins/model-providers/<name>/``
-3. Pip-installed plugins: distributions exposing a ``hermes_agent.plugins``
+3. Pip-installed plugins: distributions exposing a ``aither_agent.plugins``
    entry point (``module:func`` callable or a self-registering ``module``)
 
 Each plugin directory contains:
@@ -807,12 +807,12 @@ def plugin_load_errors() -> dict[str, str]:
 
 
 def _discover_entry_point_providers() -> None:
-    """Import pip-installed provider plugins via the ``hermes_agent.plugins``
+    """Import pip-installed provider plugins via the ``aither_agent.plugins``
     entry-point group so they self-register.
 
     A distribution ships::
 
-        [project.entry-points."hermes_agent.plugins"]
+        [project.entry-points."aither_agent.plugins"]
         acme-inference = "acme_hermes_plugin:register"
 
     The target may be either a **callable** (``module:func`` — invoked with no
@@ -827,7 +827,7 @@ def _discover_entry_point_providers() -> None:
       general PluginManager enforces — a pip package is never imported just
       because it is installed. An entry point whose name is not enabled is
       skipped without loading.
-    * **Provider targets only.** The ``hermes_agent.plugins`` group is shared
+    * **Provider targets only.** The ``aither_agent.plugins`` group is shared
       with general plugins whose target is ``register(ctx)``. Callables that
       require arguments are skipped here (the PluginManager owns them);
       provider registration hooks take no arguments by contract.
@@ -856,7 +856,7 @@ def _discover_entry_point_providers() -> None:
     if not enabled:
         return
 
-    group = "hermes_agent.plugins"
+    group = "aither_agent.plugins"
     try:
         eps = _md.entry_points()
         # Python 3.10+ exposes .select(); older returns a dict-like mapping.
@@ -964,7 +964,7 @@ def _discover_providers() -> None:
     """Populate the process-wide registry.
 
     Order:
-      0. Pip-installed plugins (``hermes_agent.plugins`` entry points)
+      0. Pip-installed plugins (``aither_agent.plugins`` entry points)
       1. Bundled plugins at ``<repo>/plugins/model-providers/<name>/``
       2. Legacy per-file modules at ``providers/<name>.py`` (back-compat)
 
@@ -1010,7 +1010,7 @@ def _discover_bundled_providers() -> None:
 
 def _run_discovery_steps() -> None:
     """The discovery passes, in precedence order (see :func:`_discover_providers`)."""
-    # 0. Pip-installed plugins — entry points in the ``hermes_agent.plugins``
+    # 0. Pip-installed plugins — entry points in the ``aither_agent.plugins``
     #    group (the same group the general PluginManager uses). The manager
     #    records model-provider manifests for introspection but deliberately
     #    does NOT import them — provider lifecycle is owned here — so without

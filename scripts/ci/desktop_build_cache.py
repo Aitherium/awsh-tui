@@ -19,7 +19,7 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from hermes_agent.compat.paths import current_path
+from aither_agent.compat.paths import current_path
 from scripts.ci.pnpm_lock import section_keys
 from scripts.ci.setup_toolchain import current_target, file_commands
 
@@ -53,14 +53,14 @@ _INPUT_FILES = (
     "scripts/releases/versioning.py", "scripts/releases/semver.py",
     "scripts/releases/bundle_env.py", "scripts/releases/commit_build.py", "scripts/termux/deb_version.py",
     "aither_cli/__init__.py", "aither_cli/release_channels.py", "aither_cli/update_channel.py",
-    "aither_cli/runtime_state.py", "hermes_constants.py", "hermes_platform/__init__.py",
-    "hermes_platform/resolver/__init__.py", "hermes_platform/resolver/base.py",
-    "hermes_platform/resolver/core.py", "hermes_platform/resolver/known_dirs.py", "hermes_agent/__init__.py",
+    "aither_cli/runtime_state.py", "hermes_constants.py", "aither_platform/__init__.py",
+    "aither_platform/resolver/__init__.py", "aither_platform/resolver/base.py",
+    "aither_platform/resolver/core.py", "aither_platform/resolver/known_dirs.py", "aither_agent/__init__.py",
 )
 # Python packages preparation owns (or, for pm/, depends on throughout): keyed whole, so a new
 # module or a new late import inside them needs no list edit.
 _INPUT_GLOBS = ("pm/*.py", "scripts/bundles/*.py", "scripts/build/*.py", "apps/desktop/scripts/*.py",
-                "hermes_agent/compat/*.py")
+                "aither_agent/compat/*.py")
 
 
 def input_files(source: Path, importers: list[str]) -> list[str]:

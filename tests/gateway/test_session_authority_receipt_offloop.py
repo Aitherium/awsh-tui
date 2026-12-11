@@ -1,4 +1,4 @@
-"""Regression (NousResearch/hermes-agent#145022 field data): SessionAuthority.receipt must
+"""Regression (Aitherium/awsh-tui#145022 field data): SessionAuthority.receipt must
 not run the admission read on the gateway event loop.
 
 Kanban workers poll this route while a card runs; on a multiplex host (21 profiles, one

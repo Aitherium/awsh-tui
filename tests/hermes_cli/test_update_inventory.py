@@ -70,7 +70,7 @@ class TestCollectInventory:
         monkeypatch.setattr("aither_cli.config.detect_install_method", lambda *a, **k: "docker")
         monkeypatch.setattr(
             "aither_cli.config.recommended_update_command_for_method",
-            lambda m: "docker pull nousresearch/hermes-agent:latest",
+            lambda m: "docker pull Aitherium/awsh-tui:latest",
         )
         plan = ui.collect_runtime_inventory()
         assert plan.install_method == "docker"

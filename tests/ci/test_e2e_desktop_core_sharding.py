@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
-from hermes_platform.resolver import locate_command
+from aither_platform.resolver import locate_command
 from tests.ci import _gha_expr as gha
 
 ROOT = Path(__file__).resolve().parents[2]

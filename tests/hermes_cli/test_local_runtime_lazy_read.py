@@ -26,7 +26,7 @@ from aither_cli.local_runtime.binaries import Engine
 from aither_cli.local_runtime.catalog import AssetFile, QuantVariant
 from aither_cli.local_runtime.estimator import HardwareBudget, as_loaded, profile_from_gguf
 from aither_cli.local_runtime.gguf import read_gguf_header
-from hermes_platform.host import gpu_adapters
+from aither_platform.host import gpu_adapters
 
 GIB = 1 << 30
 OVER_4_GIB = (4 * GIB) // 4 + 256   # f32 elements: 4 GiB + 1 KiB

@@ -782,7 +782,7 @@ def _status_host_is_local(host: str) -> bool:
         return False
     if address.is_loopback or address.is_unspecified:
         return True
-    from hermes_platform.host.facts import has_interface_address
+    from aither_platform.host.facts import has_interface_address
     try:
         return has_interface_address(name)
     except (OSError, ValueError):
@@ -870,7 +870,7 @@ def _maybe_setup_dashboard_auth_interactively(args) -> None:
             "    hermes dashboard register\n"
             "  It provisions a Nous Portal OAuth client and writes "
             "HERMES_DASHBOARD_OAUTH_CLIENT_ID into ~/.hermes/.env for you.\n"
-            "  Docs: https://hermes-agent.nousresearch.com/docs/"
+            "  Docs: https://aitherium.io/docs/awsh"
             "user-guide/features/web-dashboard#authentication-gated-mode"
         )
         sys.exit(0)

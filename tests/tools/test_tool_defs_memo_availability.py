@@ -69,7 +69,7 @@ def test_reporter_reproducer_explicit_invalidation_reaches_quiet_memo(mail_state
     assert get_tool_definitions(**kwargs) == []
 
     mail_state["up"] = True
-    invalidate_check_fn_cache()  # e.g. hermes_platform.declaration.on_change
+    invalidate_check_fn_cache()  # e.g. aither_platform.declaration.on_change
 
     assert _names(get_tool_definitions(**kwargs)) == {MAIL}
 

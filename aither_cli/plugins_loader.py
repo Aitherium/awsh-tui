@@ -871,7 +871,7 @@ class PluginLoaderMixin:
                 except Exception as exc:
                     logger.warning("Agent Plugin '%s' skill '%s' skipped: %s", lookup_key, skill.name, exc)
             from aither_cli.agent_plugins import _clear_liveness, _set_liveness
-            from hermes_platform import declaration
+            from aither_platform import declaration
             registered: list[str] = []
             try:
                 for server_name, config in package.mcp_servers.items():

@@ -19,7 +19,7 @@ from aither_cli.doctor_report import (
 from hermes_constants import is_termux as _is_termux
 from aither_cli._startup_fast import project_root_str
 from aither_cli.steward import is_bundled_payload, read_install_stamp
-from hermes_platform.resolver import LookupContext, locate_command
+from aither_platform.resolver import LookupContext, locate_command
 from pm.environments import cli_command_name, inherited_path, payload_command_dir
 
 

@@ -35,7 +35,7 @@ from agent.file_safety import (
 )
 from aither_cli import web_server_file_tickets as file_tickets
 from aither_cli._subprocess_compat import windows_hide_flags
-from hermes_platform.resolver.git import resolve_usable_git
+from aither_platform.resolver.git import resolve_usable_git
 from aither_cli.home_data_layout import CREDENTIAL_STORE_DIRS, HOME_ENV_FILES, PROXY_TOKEN_FILE, SECRET_CACHE_STORES
 from aither_cli.sqlite_safe_read import LiveConnectionError, offline_file_access
 from aither_cli.staged_uploads import (

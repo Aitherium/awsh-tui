@@ -140,7 +140,7 @@ def test_system_chromium_only_where_pm_builds_none(homes, monkeypatch):
 
 
 def test_termux_hint_never_mentions_npm(homes, monkeypatch):
-    from hermes_platform.host import runtime
+    from aither_platform.host import runtime
 
     monkeypatch.setattr(runtime, "is_termux", lambda: True)
     hint = browser_runtime.chromium_missing_hint()

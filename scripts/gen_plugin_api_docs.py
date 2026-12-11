@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
-from hermes_agent.compat.paths import current_path
+from aither_agent.compat.paths import current_path
 
 DATA = ROOT / current_path("aither_cli/data/plugin_api.json")
 OUT = ROOT / "apps" / "docs" / "content" / "en" / "developer-guide" / "plugins" / "public-api.md"

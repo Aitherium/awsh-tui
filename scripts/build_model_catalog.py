@@ -20,7 +20,7 @@ Output: ``apps/docs/public/api/model-catalog.json`` (served at
 Hermes clients fetch, which a web redirect cannot repair.
 
 Live URL (after ``deploy-site.yml`` runs on merge to main):
-``https://hermes-agent.nousresearch.com/docs/api/model-catalog.json``
+``https://aitherium.io/docs/awsh``
 """
 
 from __future__ import annotations
@@ -75,7 +75,7 @@ def build_catalog() -> dict:
         "updated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "metadata": {
             "source": "hermes-agent repo",
-            "docs": "https://hermes-agent.nousresearch.com/docs/reference/model-catalog",
+            "docs": "https://aitherium.io/docs/awsh",
         },
         "providers": {
             "openrouter": {

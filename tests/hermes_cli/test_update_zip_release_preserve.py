@@ -93,7 +93,7 @@ def test_guard_admits_a_real_installs_ignored_set_and_blocks_only_what_the_swap_
     subprocess.run(["git", "-C", str(root), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "init"],
                    check=True)
     for ignored in (".bytecode-fingerprint", ".hermes-bootstrap-complete", ".install_method",
-                    "hermes_agent.egg-info/PKG-INFO", "aither_cli/__pycache__/main.pyc", "__pycache__/x.pyc",
+                    "aither_agent.egg-info/PKG-INFO", "aither_cli/__pycache__/main.pyc", "__pycache__/x.pyc",
                     "apps/desktop/release/win-unpacked/Hermes.exe", "apps/desktop/dist/index.html",
                     "apps/desktop/build/icon.ico", "apps/desktop/node_modules/electron/index.js",
                     "aither_cli/web_dist/index.html", "ui-tui/dist/entry.js", "ui-tui/node_modules/x/index.js",
@@ -110,7 +110,7 @@ def test_guard_admits_a_real_installs_ignored_set_and_blocks_only_what_the_swap_
     # The pre-swap re-check knows the ZIP's real entry set: a root entry it ships would be replaced.
     shipped = {"apps", "aither_cli", "scripts", "ui-tui", "web", "tests-js", "run_agent.py"}
     assert _zip_overlay_block_reason(root, shipped=shipped) is None
-    assert _zip_overlay_block_reason(root, shipped=shipped | {"hermes_agent.egg-info"}) is not None
+    assert _zip_overlay_block_reason(root, shipped=shipped | {"aither_agent.egg-info"}) is not None
     # Gitignored user data under a shipped dir is destroyed by the swap: still refused.
     (root / "apps" / "desktop" / ".env").write_text("mine", encoding="utf-8")
     assert _zip_overlay_block_reason(root) is not None

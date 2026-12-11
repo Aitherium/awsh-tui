@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Set
 
-from hermes_agent.compat.paths import current_module
+from aither_agent.compat.paths import current_module
 
 VERDICT_HOST = "host"
 VERDICT_IN_PROCESS = "in_process"
@@ -35,7 +35,7 @@ VERDICT_PORTABLE = "portable"
 HERMES_PACKAGES: frozenset = frozenset({
     "agent", "tools", "browser", "speech", "approval", "bots", "terminal_backends", "aither_cli", "gateway", "cron", "providers", "plugins", "tui_gateway",
     "acp_adapter", "run_agent", "cli", "model_tools", "toolsets", "hermes_state", "hermes_constants",
-    "hermes_logging", "hermes_time", "utils", "registration_lifecycle", "hermes_platform", "hermes_agent",
+    "hermes_logging", "hermes_time", "utils", "registration_lifecycle", "aither_platform", "aither_agent",
 })
 # ``<module>.<callable>`` that mutate a Hermes-process registry when called from plugin code.
 _DIRECT_REGISTRY_CALLS: frozenset = frozenset({

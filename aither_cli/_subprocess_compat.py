@@ -409,13 +409,13 @@ _safe_directory_cache: dict[tuple, list[str]] = {}
 
 
 def _git_resolver():
-    """Import ``hermes_platform.resolver.git`` lazily; returns None during cold bootstrap
-    when ``hermes_platform`` is not yet on ``sys.path``."""
+    """Import ``aither_platform.resolver.git`` lazily; returns None during cold bootstrap
+    when ``aither_platform`` is not yet on ``sys.path``."""
     try:
-        from hermes_platform.resolver import git as git_resolver
+        from aither_platform.resolver import git as git_resolver
         return git_resolver
     except ModuleNotFoundError as exc:
-        if exc.name and exc.name.split(".", 1)[0] == "hermes_platform":
+        if exc.name and exc.name.split(".", 1)[0] == "aither_platform":
             return None
         raise
 
@@ -525,7 +525,7 @@ def expose_pm_git(project_root: Path) -> None:
     """
     if sys.platform != "win32" or not (Path(project_root) / ".git").exists():
         return
-    from hermes_platform.resolver import locate_command
+    from aither_platform.resolver import locate_command
     from pm.paths import store_root
 
     found = locate_command("git").command
@@ -792,7 +792,7 @@ def _workspace_git(env: Mapping[str, str]) -> tuple[str, tuple[int, int, int]] |
     """Absolute path and version of the ``git`` that *env* resolves. Guarded calls spawn that path
     (Windows' CreateProcess search would not follow *env*'s PATH for a bare ``git``)."""
     resolver = _git_resolver()
-    # Without hermes_platform (cold bootstrap) automatic workspace git is skipped rather than guessed.
+    # Without aither_platform (cold bootstrap) automatic workspace git is skipped rather than guessed.
     git = resolver.inspect_git(env).executable if resolver else None
     if git is None:
         return None

@@ -24,6 +24,6 @@
 - ``sudo_stdin``: the sudo stdin guard (``sudo -S`` with no profile ``SUDO_PASSWORD``).
 - ``variation_selectors``: the hidden variation-selector matcher.
 """
-from hermes_agent.compat.loaded_modules import rebind_loaded_modules
+from aither_agent.compat.loaded_modules import rebind_loaded_modules
 
 rebind_loaded_modules(__name__)

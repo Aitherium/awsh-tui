@@ -119,7 +119,7 @@ class TestDeclarationParsing:
         plugin_ep = SimpleNamespace(
             name="thread-namer",
             value="thread_namer.plugin:register",
-            group="hermes_agent.plugins",
+            group="aither_agent.plugins",
             dist=SimpleNamespace(
                 version="1.2.3",
                 metadata={"Summary": "Names gateway threads"},
@@ -129,7 +129,7 @@ class TestDeclarationParsing:
         capability_ep = SimpleNamespace(
             name="thread-namer.gateway.platform_actions",
             value="thread_namer.plugin:register",
-            group="hermes_agent.plugin_capabilities",
+            group="aither_agent.plugin_capabilities",
             load=load,
         )
         monkeypatch.setattr(

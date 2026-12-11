@@ -124,7 +124,7 @@ def _run_runner(tmp_path: Path, account: Path, home: Path, naming: dict, *, boot
         (root / "scripts").mkdir(parents=True)
         for name in ("run_tests.sh", "run-in-hermes-env", "_activation.sh", "tool_store_pins.py"):
             shutil.copy2(ROOT / "scripts" / name, root / "scripts" / name)
-        for name in ("pm", "hermes_constants.py", "hermes_platform"):
+        for name in ("pm", "hermes_constants.py", "aither_platform"):
             (root / name).symlink_to(ROOT / name)
         if bootstrap:
             _executable(root / ".venv" / "bin" / "python").write_text(

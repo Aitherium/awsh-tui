@@ -1,8 +1,8 @@
-"""A module's log records keep their component when the module runs inside the ``hermes_agent`` package.
+"""A module's log records keep their component when the module runs inside the ``aither_agent`` package.
 
 ``gateway.log``, ``hermes logs --component`` and the gateway diagnostics export decide by logger
 name. ``getLogger(__name__)`` in ``gateway/run.py`` names ``gateway.run`` today and
-``hermes_agent.gateway.run`` once the module lives in the package; both must route the same way.
+``aither_agent.gateway.run`` once the module lives in the package; both must route the same way.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ SAMPLES = {
 
 
 @pytest.mark.parametrize("component", sorted(COMPONENT_PREFIXES))
-@pytest.mark.parametrize("package", ["", "hermes_agent."])
+@pytest.mark.parametrize("package", ["", "aither_agent."])
 def test_component_routing_matches_top_level_and_package_logger_names(component, package):
     prefixes = COMPONENT_PREFIXES[component]
     for name in SAMPLES[component]:
@@ -36,7 +36,7 @@ def test_component_routing_matches_top_level_and_package_logger_names(component,
     assert not _ComponentFilter(prefixes).filter(record)
 
 
-@pytest.mark.parametrize("package", ["", "hermes_agent."])
+@pytest.mark.parametrize("package", ["", "aither_agent."])
 def test_gateway_diagnostics_keep_their_subsystem_under_the_package_name(package, monkeypatch):
     from agent.monitoring import emitter
     from agent.monitoring.gateway_health import GatewayDiagnosticLogHandler
@@ -53,7 +53,7 @@ def test_gateway_diagnostics_keep_their_subsystem_under_the_package_name(package
     ]
 
 
-@pytest.mark.parametrize("package", ["", "hermes_agent."])
+@pytest.mark.parametrize("package", ["", "aither_agent."])
 def test_formatted_lines_print_the_canonical_logger_name(package):
     from agent.redact import RedactingFormatter
     from hermes_logging import _LOG_FORMAT, DisplayNameFormatter
@@ -62,5 +62,5 @@ def test_formatted_lines_print_the_canonical_logger_name(package):
     assert RedactingFormatter(_LOG_FORMAT).format(record).endswith(" INFO gateway.run: started")
     assert DisplayNameFormatter("%(name)s: %(message)s").format(record) == "gateway.run: started"
     assert record.name == f"{package}gateway.run"
-    root = logging.makeLogRecord({"name": "hermes_agent", "msg": "x"})
-    assert DisplayNameFormatter("%(name)s").format(root) == "hermes_agent"
+    root = logging.makeLogRecord({"name": "aither_agent", "msg": "x"})
+    assert DisplayNameFormatter("%(name)s").format(root) == "aither_agent"

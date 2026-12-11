@@ -99,7 +99,7 @@ import subprocess
 import sys
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from hermes_agent.compat.paths import current_path, original_path
+from aither_agent.compat.paths import current_path, original_path
 
 _FRONTEND = ("ui-tui/", "web/", "apps/")  # TS typecheck-matrix packages
 # The docs app lives under apps/ but is NOT a frontend-matrix package: it has
@@ -271,7 +271,7 @@ _REMOTE_BACKEND_PATHS = (
 # release fail open.
 _WINDOWS_ARM64_PATHS = (
     "pm/",
-    "hermes_platform/",
+    "aither_platform/",
     "pyproject.toml",
     "uv.lock",
     "setup-hermes.ps1",
@@ -458,12 +458,12 @@ _UPDATE_DEPENDENCIES = (
     "aither_cli/observability/shared_metrics_update.py",
     "aither_cli/main_install_repair.py",
     "hermes_logging.py",
-    "hermes_platform/host/__init__.py",
-    "hermes_platform/host/facts.py",
-    "hermes_platform/resolver/__init__.py",  # update_cmd_commit's interpreter lookup
-    "hermes_platform/resolver/base.py",
-    "hermes_platform/resolver/core.py",
-    "hermes_platform/resolver/git.py",  # macOS CLT git guard used by _subprocess_compat and source_check
+    "aither_platform/host/__init__.py",
+    "aither_platform/host/facts.py",
+    "aither_platform/resolver/__init__.py",  # update_cmd_commit's interpreter lookup
+    "aither_platform/resolver/base.py",
+    "aither_platform/resolver/core.py",
+    "aither_platform/resolver/git.py",  # macOS CLT git guard used by _subprocess_compat and source_check
     "agent/curator.py",
     "plugins/memory/__init__.py",
     "agent/checkpoints/maintenance.py",
@@ -548,8 +548,8 @@ _E2E_LANES: dict[str, tuple[str, ...]] = {
         "aither_cli/_install_",
         # The module-rename finder and its table: every update entry point installs it, and a move
         # changes the table.
-        "hermes_agent/__init__.py",
-        "hermes_agent/compat/",
+        "aither_agent/__init__.py",
+        "aither_agent/compat/",
         "aither_cli/main_install",
         # The old-backend notice (aither_cli/update_backend_notice.py) reads the backend-migration marker.
         "aither_cli/backend_migration_marker.py",

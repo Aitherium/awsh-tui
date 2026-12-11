@@ -31,7 +31,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_agent.compat.paths import current_path
+from aither_agent.compat.paths import current_path
 from tests.fixtures.child_env import hermes_child_env
 
 

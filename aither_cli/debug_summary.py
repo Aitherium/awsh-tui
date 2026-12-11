@@ -40,7 +40,7 @@ _MAX_SHAPE_DEPTH = 2
 # only segments that exist as modules on disk are kept (see _module_path).
 _KNOWN_LOGGER_ROOTS = frozenset({
     "acp_adapter", "agent", "approval", "bots", "browser", "cli", "cron", "gateway", "hermes", "aither_cli",
-    "hermes_constants", "hermes_logging", "hermes_platform", "hermes_state", "model_tools", "pm",
+    "hermes_constants", "hermes_logging", "aither_platform", "hermes_state", "model_tools", "pm",
     "plugins", "providers", "run_agent", "speech", "terminal_backends", "toolsets", "tools", "tui_gateway", "utils",
     "asyncio", "httpx", "httpcore", "openai", "anthropic", "urllib3", "websockets", "aiohttp",
     "uvicorn", "fastapi", "mcp"})

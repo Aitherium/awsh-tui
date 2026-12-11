@@ -12402,7 +12402,7 @@
         "type": "object"
       },
       "CatalogAppState": {
-        "description": "The desktop app a catalog plugin drives, from its ``hermes_platform`` declaration.",
+        "description": "The desktop app a catalog plugin drives, from its ``aither_platform`` declaration.",
         "enum": [
           "present",
           "missing_app",

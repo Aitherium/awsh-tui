@@ -8,10 +8,10 @@ from unittest import mock
 
 import pytest
 
-from hermes_agent.compat.finder import Finder
-from hermes_agent.compat.moves import MOVES
+from aither_agent.compat.finder import Finder
+from aither_agent.compat.moves import MOVES
 
-PACKAGE_INIT = "from hermes_agent.compat.loaded_modules import rebind_loaded_modules\n\nrebind_loaded_modules(__name__)\n"
+PACKAGE_INIT = "from aither_agent.compat.loaded_modules import rebind_loaded_modules\n\nrebind_loaded_modules(__name__)\n"
 GATE = "CALLBACKS = {}\n"
 FORWARDING_FILE = "import importlib\nimport sys\n\nsys.modules[__name__] = importlib.import_module('rebind_probe_current.gate')\n"
 

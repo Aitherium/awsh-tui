@@ -3894,7 +3894,7 @@ def _worktree_maintenance_repos() -> list[str]:
 
     with contextlib.suppress(Exception):
         from cron.jobs import load_jobs
-        from hermes_platform.resolver.git import resolve_usable_git
+        from aither_platform.resolver.git import resolve_usable_git
 
         for job in load_jobs() if (git := resolve_usable_git()) else ():
             workdir = str(job.get("workdir") or "").strip()
@@ -4263,7 +4263,7 @@ if __name__ == "__main__":
         raise SystemExit(
             0 if _run_external_worker_payload(args.external_worker_file, args.ack_file) else 1
         )
-    from hermes_agent.compat import install as _install_compat
+    from aither_agent.compat import install as _install_compat
 
     _install_compat()
     tick(verbose=True, headless=True)

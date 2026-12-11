@@ -18,18 +18,18 @@ ROOT = Path(__file__).resolve().parents[2]
 _SWITCH = "NoDefaultCurrentDirectoryInExePath"
 
 # Record the process state at the first git request; launch nothing. ``os_family`` is the
-# hermes_platform seam the entry reads to decide it runs on Windows.
+# aither_platform seam the entry reads to decide it runs on Windows.
 _DRIVER = """
 import os, runpy, subprocess, sys
 if {family!r} == "absent":
     import importlib.abc
     class Absent(importlib.abc.MetaPathFinder):
         def find_spec(self, name, path=None, target=None):
-            if name.split(".")[0] == "hermes_platform":
+            if name.split(".")[0] == "aither_platform":
                 raise ModuleNotFoundError(name, name=name)
     sys.meta_path.insert(0, Absent())
 else:
-    from hermes_platform.host import facts
+    from aither_platform.host import facts
     facts.os_family = lambda: {family!r}
 class Stop(BaseException):
     pass
@@ -75,7 +75,7 @@ def test_other_hosts_leave_the_environment_alone(style, tmp_path):
 
 
 def test_without_hermes_platform_the_entry_stops_before_git(tmp_path):
-    """Without ``hermes_platform`` the entry cannot tell whether the switch is needed, so it stops
+    """Without ``aither_platform`` the entry cannot tell whether the switch is needed, so it stops
     before any ``git`` request instead of guessing."""
     outcome = _git_request("by-path", "absent", tmp_path)
     assert outcome.startswith("no git request\n") and "ModuleNotFoundError" in outcome, outcome

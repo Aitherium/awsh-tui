@@ -145,7 +145,7 @@ def cmd_fallback_list(args) -> None:
     if dropped := describe_dropped_fallback_entries(config):
         print_dropped_entries(dropped, len(chain))
     print("  Tried in order when the primary fails (rate-limit, 5xx, connection errors).")
-    print("  Docs: https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers\n")
+    print("  Docs: https://aitherium.io/docs/awsh")
 
 
 def cmd_fallback_add(args) -> None:

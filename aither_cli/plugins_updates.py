@@ -309,7 +309,7 @@ def check_pip_plugins(
     recorded, nothing to drift."""
     if entry_points is None:
         entry_points = list(
-            importlib.metadata.entry_points().select(group="hermes_agent.plugins")
+            importlib.metadata.entry_points().select(group="aither_agent.plugins")
         )
     results: list[CheckResult] = []
     for ep in entry_points:

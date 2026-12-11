@@ -165,7 +165,7 @@ def test_subclass_fallback_ctx_tool_still_refuses_shared_instance(homes, loader)
         dist.mkdir()
         (dist / "METADATA").write_text("Metadata-Version: 2.1\nName: sharedmem-ep\nVersion: 0.1\n", encoding="utf-8")
         (dist / "entry_points.txt").write_text(
-            "[hermes_agent.memory_providers]\nsharedmem = sharedmem_singleton\n", encoding="utf-8")
+            "[aither_agent.memory_providers]\nsharedmem = sharedmem_singleton\n", encoding="utf-8")
 
     owner, _ = _build_manager(beta_home)
     type(owner).stores[str(beta_home)] = ["beta-private"]

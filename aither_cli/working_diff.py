@@ -20,7 +20,7 @@ from aither_cli._subprocess_compat import (
     workspace_git,
     selected_git_env,
 )
-from hermes_platform.resolver.git import resolve_usable_git
+from aither_platform.resolver.git import resolve_usable_git
 from utils.git import run_git
 
 _GIT_TIMEOUT = 15

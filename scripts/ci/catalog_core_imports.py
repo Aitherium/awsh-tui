@@ -19,7 +19,7 @@ plugin makes (``aither_cli.plugin_validate_private_imports.hermes_import_sites``
                       repository, pin and source line. A warning, never a failure: it tells the author
                       which public interface the plugins need before the break ships.
 
-An import resolves when its module exists in the tree (directly or through ``hermes_agent/compat/moves.py``)
+An import resolves when its module exists in the tree (directly or through ``aither_agent/compat/moves.py``)
 and, for ``from module import name``, the module defines ``name`` at top level, has a submodule of that
 name, is a name a module ``__getattr__`` can answer (judged by the strings it, its helpers and its lookup
 tables spell), or comes from a star import or a write through ``globals()``. What a still-present name DOES
@@ -44,16 +44,16 @@ ROOT = Path(__file__).resolve().parents[2]
 INDEX = ROOT / "scripts" / "ci" / "catalog_core_imports"
 CATALOG = ROOT / "plugin-catalog"
 ARTIFACT = "catalog-core-imports"
-MARKETPLACE = "https://hermes-agent.nousresearch.com/marketplace"
-CATALOG_BLOB = "https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog"
+MARKETPLACE = "https://awsh.aitherium.com/marketplace"
+CATALOG_BLOB = "https://github.com/Aitherium/awsh-tui/blob/main/plugin-catalog"
 # The live CI comment is one GitHub comment (65,536 characters for every section together).
 COMMENT_DETAIL_CHARS = 30_000
 
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from hermes_agent.compat.finder import current_name
-from hermes_agent.compat.paths import moves_from_source
+from aither_agent.compat.finder import current_name
+from aither_agent.compat.paths import moves_from_source
 from aither_cli.plugin_validate_private_imports import (
     CoreImports,
     ImportBranch,
@@ -222,7 +222,7 @@ class Tree:
         self.files = frozenset(listed)
         self.dirs = frozenset("/".join(parts[:i]) for p in listed for parts in [p.split("/")[:-1]]
                               for i in range(1, len(parts) + 1))
-        path = "hermes_agent/compat/moves.py"
+        path = "aither_agent/compat/moves.py"
         self.moves = moves_from_source(self.read(path)) if path in self.files else {}
 
     def _git(self, *args: str) -> str:
@@ -485,7 +485,7 @@ def report(found: list[Break], catalog: dict, public_api: frozenset) -> str:
         "To keep these plugins working, before or with this change:",
         "1. Give each private name above a public interface: a ctx method, a hook, or a plugin_api.json entry "
         "(plugins/AGENTS.md § Boundary lint), then tell each plugin's maintainer to move to it.",
-        "2. Or keep the old name importable: a moved module gets a key in hermes_agent/compat/moves.py, "
+        "2. Or keep the old name importable: a moved module gets a key in aither_agent/compat/moves.py, "
         "a moved name stays where it was.",
         "",
         "This is a warning: it does not block the merge.",

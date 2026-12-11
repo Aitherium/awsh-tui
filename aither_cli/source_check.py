@@ -393,7 +393,7 @@ def _read_runtime_verdict(repository: str, sha: str) -> Optional[bool]:
 
     try:
         # Only the directories SCHEMA_SOURCES names, one small listing each (a recursive listing of a
-        # release is several MiB): the root today, hermes_agent/ and its hermes_state/ after the move,
+        # release is several MiB): the root today, aither_agent/ and its hermes_state/ after the move,
         # and the SQLite backend's folder.
         listed: dict[str, list] = {}
         for directory in dict.fromkeys(pattern.rpartition("/")[0] for pattern in SCHEMA_SOURCES):
@@ -726,7 +726,7 @@ def main() -> None:
     # Desktop runs this by path when the install has no launcher, so no entry point applied
     # hermes_bootstrap's switch: without it, Windows looks for the bare ``git`` in the checkout
     # before PATH. Set only the switch; the bootstrap's launch work does not belong in a passive check.
-    from hermes_platform.host.facts import os_family
+    from aither_platform.host.facts import os_family
 
     if os_family() == "win32":
         os.environ.setdefault("NoDefaultCurrentDirectoryInExePath", "1")

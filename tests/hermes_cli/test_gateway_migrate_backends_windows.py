@@ -285,7 +285,7 @@ def test_where_wmic_works_the_windows_report_reads_and_prints_what_main_does(mon
 
 
 def test_wmic_missing_follows_the_path_through_the_shared_resolver(tmp_path, monkeypatch):
-    """The lookup goes through hermes_platform's resolver (no bare shutil.which): an empty PATH has no
+    """The lookup goes through aither_platform's resolver (no bare shutil.which): an empty PATH has no
     wmic, a PATH holding one does."""
     tool = tmp_path / ("wmic.exe" if os.name == "nt" else "wmic")
     tool.write_text("@echo off\n" if os.name == "nt" else "#!/bin/sh\n", encoding="utf-8")

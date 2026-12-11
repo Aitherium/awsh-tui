@@ -1,7 +1,7 @@
-"""Tests for pip entry-point provider discovery (hermes_agent.plugins group).
+"""Tests for pip entry-point provider discovery (aither_agent.plugins group).
 
 Verifies that ``providers/__init__.py`` imports provider plugins exposed via a
-distribution's ``hermes_agent.plugins`` entry point, supporting both a
+distribution's ``aither_agent.plugins`` entry point, supporting both a
 ``module:func`` callable target and a bare self-registering ``module`` target.
 """
 
@@ -53,7 +53,7 @@ def _restore_real_discovery():
 class _FakeEP:
     def __init__(self, name, loader):
         self.name = name
-        self.group = "hermes_agent.plugins"
+        self.group = "aither_agent.plugins"
         self._loader = loader
 
     def load(self):

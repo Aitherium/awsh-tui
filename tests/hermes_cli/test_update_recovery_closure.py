@@ -27,8 +27,8 @@ from aither_cli import _launchers
 SOURCE = Path(__file__).resolve().parents[2]
 # What a minted launcher imports before the application entry.
 BOOT = ("hermes_bootstrap.py", "hermes_constants.py", "aither_cli/__init__.py", "aither_cli/_launchers.py",
-        "hermes_agent/__init__.py", "hermes_agent/compat/__init__.py", "hermes_agent/compat/finder.py",
-        "hermes_agent/compat/moves.py",
+        "aither_agent/__init__.py", "aither_agent/compat/__init__.py", "aither_agent/compat/finder.py",
+        "aither_agent/compat/moves.py",
         "aither_cli/_early_recovery.py", "aither_cli/_parser.py", "aither_cli/runtime_state.py",
         "aither_cli/venv_sync.py", "aither_cli/steward.py", "aither_cli/stderr_timestamp.py",
         "aither_cli/update_lock.py", "aither_cli/update_custody.py", "pm/environments.py",

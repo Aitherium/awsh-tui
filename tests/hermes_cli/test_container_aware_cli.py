@@ -43,7 +43,7 @@ def container_env(tmp_path, monkeypatch):
 
 def test_get_container_exec_info_returns_metadata(container_env):
     """Reads .container-mode and returns all fields including exec_user."""
-    with patch("hermes_platform.host.runtime._container_files_present", return_value=False, create=True):
+    with patch("aither_platform.host.runtime._container_files_present", return_value=False, create=True):
         info = get_container_exec_info()
 
     assert info is not None
@@ -142,7 +142,7 @@ def entry(tmp_path, monkeypatch):
                  "KUBERNETES_SERVICE_HOST", "TERMUX_VERSION", "PREFIX", "HERMES_TERMUX_DISABLE_FAST_CLI"):
         monkeypatch.delenv(name, raising=False)
     # This host is not a container by its files (machine-specific evidence); variables decide the rest.
-    from hermes_platform.host import runtime
+    from aither_platform.host import runtime
     monkeypatch.setattr(runtime, "_container_files_present", lambda: False, raising=False)
     monkeypatch.setattr(runtime, "_container_detected", None)
     monkeypatch.setattr(env_loader, "_DOTENV_PUBLISHED", {})

@@ -1,0 +1,25 @@
+name: Aither Sovereignty Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  sovereignty-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install Python 3.12 and pytest
+        run: uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python pytest pyyaml ruamel.yaml
+      - name: Run sovereignty gate tests
+        run: PYTHONPATH=. .venv/bin/pytest -q tests/test_aither_sovereignty_gate.py
+      - name: Build and smoke-test wheel outside git repo
+        run: |
+          uv build
+          TMPDIR=$(mktemp -d)
+          uv venv "$TMPDIR/venv"
+          uv pip install --python "$TMPDIR/venv/bin/python" dist/awsh_tui-*.whl
+          (cd "$TMPDIR" && HOME="$TMPDIR/home" "$TMPDIR/venv/bin/aither" --help | head -n 5)
+          (cd "$TMPDIR" && HOME="$TMPDIR/home" "$TMPDIR/venv/bin/python" -c 'from agent.i18n import t; from aither_cli.version_info import get_version_info; assert t("cli.modern.working") != "cli.modern.working"; assert get_version_info().derived_version != "unknown"')

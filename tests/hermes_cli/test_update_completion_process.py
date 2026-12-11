@@ -122,7 +122,7 @@ def transition(tmp_path):
     shutil.copy2(Path(update_completion.__file__).with_name("_startup_fast.py"), package / "_startup_fast.py")
     shutil.copy2(Path(update_completion.__file__).with_name("_subprocess_compat.py"),
                  package / "_subprocess_compat.py")
-    shutil.copytree(Path(update_completion.__file__).parents[1] / "hermes_agent", root / "hermes_agent",
+    shutil.copytree(Path(update_completion.__file__).parents[1] / "aither_agent", root / "aither_agent",
                     ignore=shutil.ignore_patterns("__pycache__"))
     # The Windows join path (update_lock._pid_alive -> _early_recovery._pid_is_running) runs in
     # the -I -S prepared child, where psutil is unavailable; without this the joiner counts the

@@ -161,7 +161,7 @@ _CATALOG: list[Row] | None = None
 _DISCOVER = """
 import inspect, json, providers
 from pathlib import Path
-from hermes_agent.compat.paths import current_path
+from aither_agent.compat.paths import current_path
 from aither_cli.providers import host_mandated_api_mode
 
 root = (Path.cwd() / current_path("plugins") / "model-providers").resolve()

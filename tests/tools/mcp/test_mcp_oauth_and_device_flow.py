@@ -322,7 +322,7 @@ def test_oauth_vendor_helpers_cimd_and_provider_defaults(hermes_home) -> None:
         "gcal", RuntimeError("Dynamic client registration failed: 404"), server_url="https://gcal.googleapis.com/mcp"
     )
     assert msg is None or isinstance(msg, str)
-    assert _is_valid_cimd_url("https://hermes-agent.nousresearch.com/oauth/client.json") is True
+    assert _is_valid_cimd_url("https://awsh.aitherium.com/oauth/client.json") is True
     assert _is_valid_cimd_url("http://insecure.example/client.json") is False
     assert _pick_cimd_port() is not None
     assert isinstance(cimd_provider_kwargs({}), dict)

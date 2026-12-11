@@ -100,7 +100,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.append(str(REPO_ROOT))
-from hermes_agent.compat.paths import tree_moves
+from aither_agent.compat.paths import tree_moves
 
 # Known entrypoint seeds, not a history path filter. Discovery also scans
 # every reachable Python blob for entrypoint definitions at other addresses.

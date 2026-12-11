@@ -13,7 +13,7 @@ from aither_cli.doctor_platform import _system_package_install_cmd
 from aither_cli.doctor_report import Finding, _fail_and_issue, check_bool, check_info, check_ok, check_warn, doctor_check
 from aither_cli.vercel_auth import describe_vercel_auth
 from hermes_constants import is_termux as _is_termux
-from hermes_platform.resolver.git import inspect_git
+from aither_platform.resolver.git import inspect_git
 from terminal_backends.docker import docker_runtime_name, docker_runtime_start_hint, find_docker
 
 

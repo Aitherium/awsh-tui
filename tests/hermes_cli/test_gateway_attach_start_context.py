@@ -23,7 +23,7 @@ def _attach(monkeypatch, capsys, *flags, session=None, elevated=None, verdict=RE
     the gateway faked at ensure/discover. Returns (exit code, payload, stderr lines, what ran)."""
     ran = []
     if session is not None:
-        monkeypatch.setattr("hermes_platform.host.windows_session_id", lambda: session)
+        monkeypatch.setattr("aither_platform.host.windows_session_id", lambda: session)
     if elevated is not None:
         monkeypatch.setattr("hermes_dir_acl.process_is_elevated", lambda: elevated)
     monkeypatch.setattr("aither_cli.gateway_runtime.ensure_gateway_runtime",
@@ -82,7 +82,7 @@ def test_a_plain_attach_from_that_login_reports_the_flag_without_a_warning(monke
 ])
 def test_only_elevated_and_session_0_together_count(monkeypatch, capsys, session, elevated):
     if session is None:
-        monkeypatch.setattr("hermes_platform.host.windows_session_id", lambda: None)
+        monkeypatch.setattr("aither_platform.host.windows_session_id", lambda: None)
     code, payload, stderr, ran = _attach(monkeypatch, capsys, "--start", session=session, elevated=elevated)
     assert payload["start_context"] == {"windows_service_session": False}
     assert not _warnings(stderr) and ran == ["start"] and code == 0
@@ -90,7 +90,7 @@ def test_only_elevated_and_session_0_together_count(monkeypatch, capsys, session
 
 @pytest.mark.platforms("linux", "macos")
 def test_off_windows_the_flag_is_present_and_false(monkeypatch, capsys):
-    from hermes_platform.host import windows_session_id
+    from aither_platform.host import windows_session_id
 
     assert windows_session_id() is None
     for flags in ((), ("--start",)):

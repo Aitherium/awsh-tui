@@ -2,7 +2,7 @@
 
 Everything here is read offline: the installed version's own commit date, the install stamp and
 per-install channel record, the update check's cached result (never a network call), and cached
-``hermes_platform.host`` facts. Only closed enums and buckets leave; the git remote, branch names,
+``aither_platform.host`` facts. Only closed enums and buckets leave; the git remote, branch names,
 paths and endpoint URLs stay local.
 """
 
@@ -67,7 +67,7 @@ def _project_root() -> Path:
 def client_os_name() -> str:
     """``platform.system()``, except Android: Termux's Python reports ``Linux``, so the fleet could
     not tell phones from Linux servers. CPython's own Android build reports ``Android`` already."""
-    from hermes_platform.host.runtime import is_termux
+    from aither_platform.host.runtime import is_termux
 
     return "Android" if is_termux() else platform.system()
 
@@ -136,7 +136,7 @@ def behind_bucket(home: Path | None = None, now: float | None = None) -> str:
 
 
 def ram_bucket() -> str:
-    from hermes_platform.host.facts import ram_total_bytes
+    from aither_platform.host.facts import ram_total_bytes
 
     total = ram_total_bytes()
     if not total:
@@ -145,7 +145,7 @@ def ram_bucket() -> str:
 
 
 def gpu_class() -> str:
-    from hermes_platform.host.facts import gpu_class as host_gpu_class
+    from aither_platform.host.facts import gpu_class as host_gpu_class
 
     value = host_gpu_class()
     return value if value in contract.GPU_CLASSES else "unknown"

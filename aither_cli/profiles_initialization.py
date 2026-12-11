@@ -35,7 +35,7 @@ def publish_staging(staging: Path, profile_dir: Path, exists_error: Callable[[],
     try:
         staging.rename(profile_dir)
     except OSError as exc:
-        from hermes_platform.host.facts import os_family
+        from aither_platform.host.facts import os_family
         lost = isinstance(exc, FileExistsError) or exc.errno in (errno.ENOTEMPTY, errno.EEXIST) or (
             isinstance(exc, PermissionError) and os_family() == "win32" and os.path.exists(profile_dir))
         if not lost:

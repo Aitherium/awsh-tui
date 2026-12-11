@@ -2,8 +2,8 @@
 
 import pytest
 
-from hermes_platform.resolver import windows_package
-from hermes_platform.resolver.windows_package import (
+from aither_platform.resolver import windows_package
+from aither_platform.resolver.windows_package import (
     APPEXECLINK_TAG,
     alias_present,
     app_execution_alias,

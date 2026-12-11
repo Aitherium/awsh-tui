@@ -67,7 +67,7 @@ def select_backend(gpu_vendor: str | None, os_name: str | None = None) -> str:
 def _pinned_cuda_driver_reason() -> str | None:
     """Why the pinned CUDA build cannot load on this machine's NVIDIA driver, or None when it can
     or the driver does not say."""
-    from hermes_platform.host import cuda_driver
+    from aither_platform.host import cuda_driver
 
     name = BACKEND_PACKAGES["cuda"]
     package = pm.get_package(name)

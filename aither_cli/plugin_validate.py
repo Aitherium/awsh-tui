@@ -219,7 +219,7 @@ import importlib.util
 import json
 import sys
 
-from hermes_agent.compat import install
+from aither_agent.compat import install
 
 install()
 
@@ -804,7 +804,7 @@ def _validate_portable_plugin(report: ValidationReport, plugin_dir: Path,
     """
     try:
         from aither_cli.agent_plugins import load_agent_plugin
-        from hermes_platform.resolver.availability import availability
+        from aither_platform.resolver.availability import availability
 
         with tempfile.TemporaryDirectory() as data_root:
             package = load_agent_plugin(plugin_dir, Path(data_root))

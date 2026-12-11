@@ -292,9 +292,9 @@ _install_session_record_factory()
 
 
 def canonical_logger_name(name: str) -> str:
-    """*name* without the ``hermes_agent.`` package prefix, so a module's logger keeps its component
+    """*name* without the ``aither_agent.`` package prefix, so a module's logger keeps its component
     and diagnostics scope whether it runs under its top-level name or inside the package."""
-    return name.removeprefix("hermes_agent.")
+    return name.removeprefix("aither_agent.")
 
 
 def display_record(record: logging.LogRecord) -> logging.LogRecord:

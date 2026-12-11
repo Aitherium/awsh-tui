@@ -49,7 +49,7 @@ class TestDiscordToolPreviewFormatting:
         from agent.display import ToolPreview
 
         adapter = _make_discord_adapter()
-        url = "https://hermes-agent.nousresearch.com/docs/gateway/discord/tool-progress"
+        url = "https://aitherium.io/docs/awsh"
         visible = "https://hermes-agent.nousresearch..."
 
         out = adapter.format_tool_preview(ToolPreview(visible, truncated=True, url=url))
@@ -89,7 +89,7 @@ class TestDiscordToolPreviewFormatting:
         from agent.display import prepare_tool_preview
 
         adapter = _make_discord_adapter()
-        url = "https://hermes-agent.nousresearch.com/docs/gateway/discord/tool-progress"
+        url = "https://aitherium.io/docs/awsh"
         visible = url[:37] + "..."
 
         prepared = prepare_tool_preview("web_extract", {"urls": [url]}, fallback=url, max_len=40)

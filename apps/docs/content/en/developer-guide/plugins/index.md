@@ -41,7 +41,7 @@ See the full [Pluggable interfaces table](../../user-guide/features/plugins.md#p
 :::
 
 :::caution[Third-party-product plugins ship standalone — not into the core tree]
-Plugins that integrate **someone else's product or project** — observability/metrics backends, vendor SaaS connectors, analytics dashboards, paid-service tie-ins — are built and distributed as **standalone plugin repos**, not merged into `NousResearch/hermes-agent`. Users install them into `~/.hermes/plugins/` or via a pip entry point; everything in this guide works the same way from a standalone repo. This is a coupling-and-maintenance decision (the core moves fast and we don't own your backend), not a quality bar — a plugin can be excellent and still belong in its own repo. Promote it in the Nous Research Discord `#plugins-skills-and-skins` channel. See [CONTRIBUTING.md](https://github.com/NousResearch/hermes-agent/blob/main/CONTRIBUTING.md) for the policy.
+Plugins that integrate **someone else's product or project** — observability/metrics backends, vendor SaaS connectors, analytics dashboards, paid-service tie-ins — are built and distributed as **standalone plugin repos**, not merged into `Aitherium/awsh-tui`. Users install them into `~/.hermes/plugins/` or via a pip entry point; everything in this guide works the same way from a standalone repo. This is a coupling-and-maintenance decision (the core moves fast and we don't own your backend), not a quality bar — a plugin can be excellent and still belong in its own repo. Promote it in the Nous Research Discord `#plugins-skills-and-skins` channel. See [CONTRIBUTING.md](https://github.com/Aitherium/awsh-tui/blob/main/CONTRIBUTING.md) for the policy.
 :::
 
 :::tip[Already built in: check here before you hand-roll it]
@@ -310,7 +310,7 @@ load with an `ImportError` (the reason shows in `hermes plugins list`).
 
 To fix such a plugin, import the name from the module that defines it now, or better, use `ctx` and the
 documented ABCs instead of internals. The full old-to-new map is the
-[`COMPAT_MANIFEST.md`](https://github.com/NousResearch/hermes-agent/blob/5912ed81ed9/COMPAT_MANIFEST.md)
+[`COMPAT_MANIFEST.md`](https://github.com/Aitherium/awsh-tui/blob/5912ed81ed9/COMPAT_MANIFEST.md)
 from the last commit that shipped the layer.
 
 ### `hermes_state` deprecated: use the storage interface
@@ -478,7 +478,7 @@ The warning appears as a check annotation per plugin, in the job summary, and in
 An import inside a `try` whose fallback still resolves is not a break. To keep the plugins working:
 
 1. **Give the name a public interface** (a `ctx` method, a hook, or a `aither_cli/data/plugin_api.json` entry listed in [the public plugin API](public-api.md)), then ask each plugin's maintainer to move to it.
-2. **Or keep the old name importable**: a moved module gets a key in `hermes_agent/compat/moves.py`, and a moved name stays where it was.
+2. **Or keep the old name importable**: a moved module gets a key in `aither_agent/compat/moves.py`, and a moved name stays where it was.
 
 Run it locally with `python3 scripts/ci/catalog_core_imports.py check --base "$(git merge-base origin/main HEAD)"` (the merge base, so a branch is not blamed for what `main` added since it was cut), and re-index one entry with `python3 scripts/ci/catalog_core_imports.py build <name>`. The check only asks whether an imported name still exists. A name that stays but changes behaviour or signature passes, and so does a name read as an attribute after `import module` (`hermes_constants.get_hermes_home()`), where only the module is imported.
 
@@ -603,15 +603,15 @@ sandbox**: they gate host API surfaces, nothing more.
 
 **Pip-distributed plugins** have no `plugin.yaml` directory once installed,
 so declare capabilities in distribution metadata instead, via the companion
-`hermes_agent.plugin_capabilities` entry-point group. Each declaration is
+`aither_agent.plugin_capabilities` entry-point group. Each declaration is
 named `<plugin-id>.<capability-id>` and points at the same object as your
-`hermes_agent.plugins` entry point:
+`aither_agent.plugins` entry point:
 
 ```toml
-[project.entry-points."hermes_agent.plugins"]
+[project.entry-points."aither_agent.plugins"]
 calculator = "my_pkg:register"
 
-[project.entry-points."hermes_agent.plugin_capabilities"]
+[project.entry-points."aither_agent.plugin_capabilities"]
 "calculator.tools.override" = "my_pkg:register"
 ```
 
@@ -3170,7 +3170,7 @@ For sharing plugins publicly, add an entry point to your Python package:
 
 ```toml
 # pyproject.toml
-[project.entry-points."hermes_agent.plugins"]
+[project.entry-points."aither_agent.plugins"]
 my-plugin = "my_plugin_package"
 ```
 

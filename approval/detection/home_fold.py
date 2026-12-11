@@ -10,7 +10,7 @@ import functools
 import os
 import re
 
-from hermes_platform.host import facts
+from aither_platform.host import facts
 
 
 # Shell metacharacters, quotes, and whitespace that terminate a path token.

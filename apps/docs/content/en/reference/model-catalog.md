@@ -13,7 +13,7 @@ When the manifest is unreachable (offline, network blocked, hosting failure), He
 ## Live manifest URL
 
 ```
-https://hermes-agent.nousresearch.com/docs/api/model-catalog.json
+https://aitherium.io/docs/awsh
 ```
 
 Published on every merge to `main` via the existing `deploy-site.yml` GitHub Pages pipeline. The canonical source lives at `apps/docs/public/api/model-catalog.json`. Keep `website/static/api/model-catalog.json` byte-identical for released clients that still fetch its raw GitHub URL.
@@ -76,7 +76,7 @@ The Desktop, TUI and dashboard pickers (`model.options`) build each provider's r
 ```yaml
 model_catalog:
   enabled: true
-  url: https://hermes-agent.nousresearch.com/docs/api/model-catalog.json
+  url: https://aitherium.io/docs/awsh
   ttl_minutes: 20
   providers: {}
 ```

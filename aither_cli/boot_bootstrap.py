@@ -84,9 +84,9 @@ def _git_binary() -> str | None:
     except Exception as exc:
         logger.debug("pm git lookup failed: %s", exc)
     try:
-        from hermes_platform.resolver.git import resolve_usable_git
+        from aither_platform.resolver.git import resolve_usable_git
     except ModuleNotFoundError as exc:
-        if exc.name and exc.name.split(".", 1)[0] == "hermes_platform":
+        if exc.name and exc.name.split(".", 1)[0] == "aither_platform":
             return None
         raise
 

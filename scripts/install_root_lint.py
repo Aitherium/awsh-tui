@@ -32,12 +32,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
-from hermes_agent.compat.paths import current_path, original_path
+from aither_agent.compat.paths import current_path, original_path
 BASELINE = ROOT / "scripts" / "install_root_lint_baseline.json"
 KINDS = ("root_from_file", "module_sys_path")
 # A climb in a moved file that reached the root at the file's old depth now stops inside the package.
 MOVED = "moved_climb"
-# The owner looks for the folder that holds hermes_agent/, so its climb is right at either depth.
+# The owner looks for the folder that holds aither_agent/, so its climb is right at either depth.
 OWNER = "aither_cli/_startup_fast.py"
 FIX_HINT = ("Call aither_cli._startup_fast.project_root_str() for the install root, and leave sys.path to"
             " the entry point. If the site is intended, run `python scripts/install_root_lint.py --update`"
@@ -229,7 +229,7 @@ def run_check(
     current = tally(found)
     baseline = read_baseline(root / "scripts" / "install_root_lint_baseline.json")
     if stale := moved_climbs(found, baseline):
-        return 1, "moved files whose install-root climb now stops inside hermes_agent/:\n  " + "\n  ".join(stale) + f"\n{FIX_HINT}"
+        return 1, "moved files whose install-root climb now stops inside aither_agent/:\n  " + "\n  ".join(stale) + f"\n{FIX_HINT}"
     if update:
         reasons = {rel: why for rel, why in baseline.get("reasons", {}).items()
                    if any(rel in current[kind] for kind in KINDS)}

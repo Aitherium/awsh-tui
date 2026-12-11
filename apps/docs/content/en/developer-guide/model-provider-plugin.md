@@ -779,10 +779,10 @@ The general `PluginManager` (the thing `hermes plugins` operates on) **sees** mo
 ## Distribute via pip
 
 Model providers can ship as a pip package. Expose an entry point in the
-`hermes_agent.plugins` group in your `pyproject.toml`:
+`aither_agent.plugins` group in your `pyproject.toml`:
 
 ```toml
-[project.entry-points."hermes_agent.plugins"]
+[project.entry-points."aither_agent.plugins"]
 acme-inference = "acme_hermes_plugin:register"
 ```
 

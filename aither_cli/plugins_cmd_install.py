@@ -389,7 +389,7 @@ def _refuse_unavailable_portable_plugin(plugin_name: str, tree: Path, app_title:
     if not (tree / "plugin.json").is_file():
         return
     from aither_cli.agent_plugins import load_agent_plugin
-    from hermes_platform.resolver.availability import availability
+    from aither_platform.resolver.availability import availability
     from tools.mcp.errors import availability_problem, describe
 
     try:

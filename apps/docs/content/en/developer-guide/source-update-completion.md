@@ -174,7 +174,7 @@ Intended differences from the pre-transactional updater, for release notes:
   `requires-python` admits (`uv python find`, then `python3.N`). With none
   installed the refusal names the Python to install. The preflight is one
   `git cat-file --batch`. The target names its startup files in
-  `pyproject.toml` (`[tool.hermes] update-startup-files`), so a commit that
+  `pyproject.toml` (`[tool.aither_tui] update-startup-files`), so a commit that
   moves one is judged by its new path, and a listed file the target lacks
   refuses the update. A target without that list is judged by the running
   updater's `_UPDATE_CRITICAL_FILES`, absent files skipped (older releases).

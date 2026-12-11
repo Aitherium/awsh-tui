@@ -45,7 +45,7 @@ def _detect_gpu_vendor() -> str | None:
     platform host facts so Intel and AMD do not silently demote ``auto`` to CPU.
     """
     from aither_cli.local_runtime.hardware import _cached_nvidia_gpu_query
-    from hermes_platform.host.facts import gpu_class
+    from aither_platform.host.facts import gpu_class
 
     query = _cached_nvidia_gpu_query()
     if query is not None and query.get("gpu_name"):

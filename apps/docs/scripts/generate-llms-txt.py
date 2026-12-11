@@ -332,7 +332,7 @@ def emit_llms_index() -> str:
         "(Linux, macOS, WSL2)"
     )
     lines.append("")
-    lines.append("Repo: https://github.com/NousResearch/hermes-agent")
+    lines.append("Repo: https://github.com/Aitherium/awsh-tui")
     lines.append("")
 
     for section, items in SECTIONS:

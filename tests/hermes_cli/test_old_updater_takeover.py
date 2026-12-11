@@ -99,7 +99,7 @@ def test_shipped_post_swap_argv_enters_takeover_before_current_cli(tmp_path):
     )
     for relative in ("hermes_bootstrap.py", "aither_cli/update_handoff.py", "aither_cli/_old_updater.py"):
         shutil.copy2(source / relative, root / relative)
-    shutil.copytree(source / "hermes_agent", root / "hermes_agent", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(source / "aither_agent", root / "aither_agent", ignore=shutil.ignore_patterns("__pycache__"))
     (package / "_update_takeover.py").write_text(
         "import json, sys\nfrom pathlib import Path\n"
         "request = json.loads(Path(sys.argv[1]).read_text())\n"
@@ -395,7 +395,7 @@ def test_completed_serve_token_is_acknowledged_without_preparation(tmp_path, enc
     package.mkdir(parents=True)
     for name in ("_update_takeover.py", "update_serve_resume.py"):
         shutil.copy2(source / "aither_cli" / name, package / name)
-    shutil.copytree(source / "hermes_agent", root / "hermes_agent", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(source / "aither_agent", root / "aither_agent", ignore=shutil.ignore_patterns("__pycache__"))
     # Only selection is supplied. The two real entrypoints must carry the
     # request without importing PM or launching any completed backend twice.
     (package / "_launchers.py").write_text(

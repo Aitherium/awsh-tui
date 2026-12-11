@@ -11,7 +11,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from hermes_agent.compat.paths import current_path
+from aither_agent.compat.paths import current_path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

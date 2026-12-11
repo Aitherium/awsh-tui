@@ -15,7 +15,7 @@ import uuid
 from datetime import datetime, timezone, UTC
 from typing import Any, Dict, List, Optional, Tuple
 
-from hermes_platform.resolver.git import inspect_git
+from aither_platform.resolver.git import inspect_git
 
 logger = logging.getLogger(__name__)
 

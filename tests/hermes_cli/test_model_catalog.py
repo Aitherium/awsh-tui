@@ -251,13 +251,13 @@ class TestFallbackChain:
     repair a GitHub raw path.
     """
 
-    PRIMARY = "https://hermes-agent.nousresearch.com/docs/api/model-catalog.json"
+    PRIMARY = "https://aitherium.io/docs/awsh"
     NEW_RAW = (
-        "https://raw.githubusercontent.com/NousResearch/hermes-agent"
+        "https://raw.githubusercontent.com/Aitherium/awsh-tui"
         "/main/apps/docs/public/api/model-catalog.json"
     )
     LEGACY_RAW = (
-        "https://raw.githubusercontent.com/NousResearch/hermes-agent"
+        "https://raw.githubusercontent.com/Aitherium/awsh-tui"
         "/main/website/static/api/model-catalog.json"
     )
 

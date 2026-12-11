@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SKIP_TOP = {"tests", "tests-js", "website", "apps", "ui-tui", "web", "native", "nix"}
 SKIP_ANY = {"tests", "node_modules", "__pycache__", "venv"}
 sys.path.append(str(ROOT))
-from hermes_agent.compat.paths import current_path
+from aither_agent.compat.paths import current_path
 
 ALLOWED_FILES = {ROOT / current_path("aither_cli/profile_provision.py"), Path(__file__).resolve()}
 SUPPRESS = "# profile-create: ok"

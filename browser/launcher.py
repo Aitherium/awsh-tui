@@ -189,7 +189,7 @@ def _resolve_executable() -> Optional[str]:
         return None
     if os.path.isfile(exe):
         return exe
-    from hermes_platform.resolver import locate_command
+    from aither_platform.resolver import locate_command
     found = locate_command(exe).command  # a bare command name pinned in browser.executable_path
     return found[0] if found else None
 

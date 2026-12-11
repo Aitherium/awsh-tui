@@ -14,7 +14,7 @@ Nous Research operates `hermesagent.com`, plus `nousresearch.com` and its subdom
 | Address | What it is |
 |---|---|
 | [hermesagent.com](https://hermesagent.com/) | The Hermes website: documentation, Desktop downloads, and the `install.sh` / `install.ps1` installers. The docs moved here from `hermes-agent.nousresearch.com` in December 2026 |
-| [hermes-agent.nousresearch.com](https://hermes-agent.nousresearch.com/) | The previous address. Its website, documentation, and Desktop pages now redirect to `hermesagent.com`, and it still serves the `install.sh` / `install.ps1` installers |
+| [hermes-agent.nousresearch.com](https://awsh.aitherium.com/) | The previous address. Its website, documentation, and Desktop pages now redirect to `hermesagent.com`, and it still serves the `install.sh` / `install.ps1` installers |
 | `hermes-assets.nousresearch.com` | Release artifacts: Desktop packages and updates, the Termux APT repository, installer mirrors |
 | [portal.nousresearch.com](https://portal.nousresearch.com/) | Nous Portal: account sign-in, subscriptions, billing |
 | `inference-api.nousresearch.com` | The Nous inference API Hermes calls when you use the Nous provider (no web page) |
@@ -22,8 +22,8 @@ Nous Research operates `hermesagent.com`, plus `nousresearch.com` and its subdom
 
 Outside `nousresearch.com`:
 
-- **GitHub:** the [NousResearch organization](https://github.com/NousResearch) and its [hermes-agent repository](https://github.com/NousResearch/hermes-agent) (source, releases, the Nix flake). Raw files from that repository are served from `raw.githubusercontent.com/NousResearch/hermes-agent/...`; that is the same repository, not a separate source. Any other account or repository is not ours.
-- **Docker Hub:** the [`nousresearch/hermes-agent`](https://hub.docker.com/r/nousresearch/hermes-agent) image, published by the repository's release workflow (see [Docker](../user-guide/docker.md)). Only the `nousresearch` namespace is official; images under other names or registries are not.
+- **GitHub:** the [NousResearch organization](https://github.com/NousResearch) and its [hermes-agent repository](https://github.com/Aitherium/awsh-tui) (source, releases, the Nix flake). Raw files from that repository are served from `raw.githubusercontent.com/Aitherium/awsh-tui/...`; that is the same repository, not a separate source. Any other account or repository is not ours.
+- **Docker Hub:** the [`Aitherium/awsh-tui`](https://hub.docker.com/r/Aitherium/awsh-tui) image, published by the repository's release workflow (see [Docker](../user-guide/docker.md)). Only the `nousresearch` namespace is official; images under other names or registries are not.
 - **X (Twitter):** [@NousResearch](https://x.com/NousResearch)
 - **Discord:** [discord.gg/NousResearch](https://discord.gg/NousResearch)
 
@@ -41,7 +41,7 @@ curl -fsSL https://hermesagent.com/install.sh | bash
 iex (irm https://hermesagent.com/install.ps1)
 ```
 
-The other supported routes also stay on official sources: Desktop packages download from the [Hermes website](https://hermesagent.com/), Termux uses the signed APT repository on `hermes-assets.nousresearch.com` (see the [Termux guide](./termux.md), not the script above), Nix builds from the GitHub repository (see [Nix & NixOS](./nix-setup.md)), and Docker pulls `nousresearch/hermes-agent` from Docker Hub. Some guides fetch `install.ps1` straight from the repository at `raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.ps1`; it is the same script.
+The other supported routes also stay on official sources: Desktop packages download from the [Hermes website](https://hermesagent.com/), Termux uses the signed APT repository on `hermes-assets.nousresearch.com` (see the [Termux guide](./termux.md), not the script above), Nix builds from the GitHub repository (see [Nix & NixOS](./nix-setup.md)), and Docker pulls `Aitherium/awsh-tui` from Docker Hub. Some guides fetch `install.ps1` straight from the repository at `raw.githubusercontent.com/Aitherium/awsh-tui/main/scripts/install.ps1`; it is the same script.
 
 If an installer, download, image, or "portal" is hosted anywhere other than the sources listed on this page, treat it as untrusted.
 

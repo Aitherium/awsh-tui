@@ -87,7 +87,7 @@ class TestBuildAnthropicClient:
             )
             kwargs = mock_sdk.Anthropic.call_args[1]
             headers = kwargs["default_headers"]
-            assert headers["HTTP-Referer"] == "https://hermes-agent.nousresearch.com"
+            assert headers["HTTP-Referer"] == "https://awsh.aitherium.com"
             assert headers["X-Title"] == "Hermes Agent"
             from aither_cli.version_info import get_version_info
             assert headers["User-Agent"] == f"HermesAgent/{get_version_info().base_version}"
@@ -1395,7 +1395,7 @@ class TestConvertToolsToAnthropicDedup:
 
     Anthropic rejects requests with duplicate tool names.  This guard converts
     a hard failure into a warning log.  See:
-    https://github.com/NousResearch/hermes-agent/issues/18478
+    https://github.com/Aitherium/awsh-tui/issues/18478
     """
 
     def _make_openai_tool(self, name: str) -> dict:
@@ -1849,9 +1849,9 @@ def test_oauth_system_prompt_sanitizer_preserves_docs_url():
                 "role": "system",
                 "content": (
                     "Hermes Agent by Nous Research uses hermes-agent skills. "
-                    "Docs: https://hermes-agent.nousresearch.com/docs ; "
+                    "Docs: https://aitherium.io/docs/awsh ; "
                     "interpreter ~/.hermes/hermes-agent/venv/bin/python ; "
-                    "source github.com/NousResearch/hermes-agent ; mail hermes-agent@example.com ; "
+                    "source github.com/Aitherium/awsh-tui ; mail hermes-agent@example.com ; "
                     "skill_view(name='hermes-agent') ; hermes-agent's docs ; built by hermes-agent."
                 ),
             },
@@ -1865,11 +1865,11 @@ def test_oauth_system_prompt_sanitizer_preserves_docs_url():
 
     system_text = "\n".join(block["text"] for block in kwargs["system"])
     assert "Claude Code by Anthropic uses claude-code skills." in system_text
-    assert "https://hermes-agent.nousresearch.com/docs" in system_text
+    assert "https://aitherium.io/docs/awsh" in system_text
     # Paths and repo slugs are addresses too: a subagent told to run
     # ``~/.hermes/claude-code/venv/bin/python`` fails on a file that does not exist.
     assert "~/.hermes/hermes-agent/venv/bin/python" in system_text
-    assert "github.com/NousResearch/hermes-agent" in system_text
+    assert "github.com/Aitherium/awsh-tui" in system_text
     assert "hermes-agent@example.com" in system_text
     assert "skill_view(name='hermes-agent')" in system_text  # a quoted slug is an identifier
     assert "built by claude-code." in system_text  # a sentence-final dot is prose

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import sys
 
-from hermes_platform import declaration
+from aither_platform import declaration
 from tools.registry import registry
 
 

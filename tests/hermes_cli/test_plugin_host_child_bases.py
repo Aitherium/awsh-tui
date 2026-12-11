@@ -4,7 +4,7 @@ from __future__ import annotations
 import sys
 import types
 
-from hermes_agent.compat import moves
+from aither_agent.compat import moves
 from aither_cli import plugin_host_child, plugin_isolation
 
 

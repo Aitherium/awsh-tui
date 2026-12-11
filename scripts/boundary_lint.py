@@ -41,7 +41,7 @@ _SKIP_PARTS = {"tests", "__pycache__", "node_modules", "dist", ".venv", "venv"}
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from hermes_agent.compat.paths import original_module, original_path, tree_moves
+from aither_agent.compat.paths import original_module, original_path, tree_moves
 from aither_cli.plugin_validate_private_imports import (
     _hermes_packages,
     _imported,

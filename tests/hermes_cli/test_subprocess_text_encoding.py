@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_agent.compat.paths import current_path
+from aither_agent.compat.paths import current_path
 
 HERMES_CLI = Path(__file__).resolve().parents[2] / current_path("aither_cli")
 

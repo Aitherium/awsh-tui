@@ -51,7 +51,7 @@ from concurrent.futures import CancelledError, Future, TimeoutError as FuturesTi
 from typing import Any, Callable, Optional
 
 from aither_cli._subprocess_compat import bounded_probe_run
-from hermes_platform.resolver import locate_command
+from aither_platform.resolver import locate_command
 
 logger = logging.getLogger(__name__)
 

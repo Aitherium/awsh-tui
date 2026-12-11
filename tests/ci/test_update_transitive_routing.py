@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_agent.compat.paths import current_path
+from aither_agent.compat.paths import current_path
 from tests.ci.test_update_ci_routing import _REPO, _ci_run, _consumers_reached, _real_classifier
 
 

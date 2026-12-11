@@ -120,8 +120,8 @@ def canary(tmp_path, r2_server, monkeypatch):
     env = {**os.environ, "PATH": str(tools) + os.pathsep + os.environ["PATH"],
            "FIXTURE_RELEASE": str(release_state), "FIXTURE_WINDOWS_VERSION": windows_version, "GITHUB_ACTIONS": "true",
            "GITHUB_WORKSPACE": str(clone),
-           "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REPOSITORY": "NousResearch/hermes-agent",
-           "GITHUB_WORKFLOW_REF": "NousResearch/hermes-agent/.github/workflows/desktop-bundled-release.yml@refs/heads/main",
+           "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REPOSITORY": "Aitherium/awsh-tui",
+           "GITHUB_WORKFLOW_REF": "Aitherium/awsh-tui/.github/workflows/desktop-bundled-release.yml@refs/heads/main",
            "RELEASE_TAG": tag, "TAG": tag, "HERMES_PAYLOAD_TAG": tag,
            "RELEASE_TAG_OBJECT": tag_object,
            "RELEASE_COMMIT": commit, "RELEASE_PHASE": "", "HERMES_DESKTOP_VARIANT": "bundled",
@@ -250,7 +250,7 @@ def test_darwin_channel_record_and_all_macos_record_steps_provision_ruamel(canar
     channel_id = preview_identity("preview", "c" * 16)
     request = {
         "schema": 1, "buildId": "a" * 32, "channel": "preview", "sequence": 7,
-        "repository": "NousResearch/hermes-agent", "commit": original_env["RELEASE_COMMIT"],
+        "repository": "Aitherium/awsh-tui", "commit": original_env["RELEASE_COMMIT"],
         "sourceVersion": "0.1.2", "version": "0.0.7", "windowsVersion": "0.0.7.0",
         "identity": channel_id, "bundleEnv": {}, "publicBase": original_env["CLOUDFLARE_R2_PUBLIC_URL"],
     }

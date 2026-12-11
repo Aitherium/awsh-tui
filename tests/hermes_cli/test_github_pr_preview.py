@@ -14,7 +14,7 @@ from agent.secret_scope import reset_secret_scope, set_secret_scope
 from aither_cli import github_pr_preview as g
 from aither_cli import web_server
 from aither_cli.web_routers import git as git_router
-from hermes_platform.resolver import Candidate, Resolution
+from aither_platform.resolver import Candidate, Resolution
 
 _REAL_GH_PATH = g._gh_path
 
@@ -31,10 +31,10 @@ def _raw(**over):
         "merged": False,
         "merged_at": None,
         "head": {"ref": "fix/branch"},
-        "base": {"ref": "main", "repo": {"full_name": "NousResearch/hermes-agent", "private": False}},
+        "base": {"ref": "main", "repo": {"full_name": "Aitherium/awsh-tui", "private": False}},
         "user": {"login": "octocat"},
         "body": "## ELI5\n\n<!-- hidden -->When **Run now** is clicked, see [the docs](https://x.y).",
-        "html_url": "https://github.com/NousResearch/hermes-agent/pull/7",
+        "html_url": "https://github.com/Aitherium/awsh-tui/pull/7",
         "additions": 10,
         "deletions": 2,
         "changed_files": 3,

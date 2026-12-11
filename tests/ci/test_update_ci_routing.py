@@ -32,8 +32,8 @@ from typing import Any
 
 import pytest
 
-from hermes_agent.compat.paths import current_module, current_path, original_path
-from hermes_platform.host.facts import native_arch
+from aither_agent.compat.paths import current_module, current_path, original_path
+from aither_platform.host.facts import native_arch
 from tests.ci import _gha_expr as gha
 from tests.ci import workflow_steps
 

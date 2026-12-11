@@ -194,7 +194,7 @@ def has_nonblank_dotenv_value(name: str) -> bool:
     On Windows the name matches case-insensitively: a ``telegram_reactions`` line in ``.env`` and
     ``TELEGRAM_REACTIONS`` are one environment variable there, and two distinct ones elsewhere.
     """
-    from hermes_platform.host.facts import os_family
+    from aither_platform.host.facts import os_family
 
     fold = str.upper if os_family() == "win32" else str
     with _DOTENV_LOCK:

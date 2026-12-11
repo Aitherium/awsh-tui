@@ -34,7 +34,7 @@ from aither_cli._startup_fast import project_root_str
 
 PROJECT_ROOT = Path(project_root_str())
 
-_DOCS_BASE = "https://hermes-agent.nousresearch.com/docs"
+_DOCS_BASE = "https://aitherium.io/docs/awsh"
 _BRACKETED_PASTE_PATTERN = re.compile(r"\x1b\[\s*200~|\x1b\[\s*201~")
 
 
@@ -592,6 +592,7 @@ def _record_send_consent_change(*, enabled: bool) -> None:
 
 from aither_cli.setup_tts import setup_tts
 from aither_cli.setup_terminal import setup_terminal_backend
+from aither_cli.aither_connect import setup_aither_connect
 from aither_cli.setup_platforms import setup_gateway
 from aither_cli.setup_summary import _print_setup_summary
 from aither_cli.setup_migration import _skip_configured_section
@@ -603,11 +604,11 @@ from aither_cli.setup_quick import _run_portal_one_shot, _run_quick_setup
 
 SETUP_SECTIONS = [
     ("model", "Model & Provider", setup_model_provider),
+    ("connect", "AitherOS Fleet & Services", setup_aither_connect),
     ("tts", "Text-to-Speech", setup_tts),
     ("terminal", "Terminal Backend", setup_terminal_backend),
-    ("gateway", "Messaging Platforms (Gateway)", setup_gateway),
+    ("gateway", "AitherOS Fleet & Services", setup_aither_connect),
     ("tools", "Tools", setup_tools),
-    ("telemetry", "Shared Metrics", setup_telemetry),
     ("agent", "Agent Settings", setup_agent_settings),
 ]
 
@@ -630,7 +631,7 @@ def _run_setup_section(config: dict, section: str) -> None:
         print_info(f"Available sections: {', '.join(k for k, _, _ in SETUP_SECTIONS)}")
         return
     label, func = entry
-    _print_banner(f"│     ☤ Hermes Setup — {label:<34s} │")
+    _print_banner(f"│     ✦ Aither Setup — {label:<34s} │")
     _run_setup_steps([(label, lambda: func(config))])
     save_config(config)
     print()
@@ -643,7 +644,7 @@ def _run_full_setup(config: dict, hermes_home, *, is_existing: bool, imported_fr
     print_header("Configuration Location")
     _info(f"Config file:  {get_config_path()}", f"Secrets file: {get_env_path()}",
           f"Data folder:  {hermes_home}", f"Install dir:  {PROJECT_ROOT}", None,
-          "You can edit these files directly or use 'hermes config edit'")
+          "You can edit these files directly or use 'aither config edit'")
     if imported_from:
         _info(None, f"Settings were imported from {imported_from}.",
               "Each section below shows what is already set up — keep it,",
@@ -669,12 +670,12 @@ def _run_full_setup(config: dict, hermes_home, *, is_existing: bool, imported_fr
 
     _run_setup_steps([
         _step("model", "Model & Provider", lambda: setup_model_provider(config)),
+        _step("connect", "AitherOS Fleet & Services", lambda: setup_aither_connect(config)),
         _step("terminal", "Terminal Backend", lambda: setup_terminal_backend(config)),
-        ("Messaging Platforms", _gateway_step),
         _step("tools", "Tools", lambda: setup_tools(config, first_install=not is_existing))])
 
 
-# First-time "How do you want to power Hermes?" rows after the model choices (setup_quick
+# First-time "How do you want to power Aither?" rows after the model choices (setup_quick
 # ``first_run_power_rows``): (menu label, setup_quick runner name); None = Full Setup.
 _FIRST_TIME_MODES = (
     ("Full setup — walk through every provider, tool & option yourself", None),
@@ -721,9 +722,9 @@ def _run_setup_wizard_impl(args):
     from aither_cli.auth import get_active_provider
     is_existing = bool(get_env_value("OPENROUTER_API_KEY") or get_env_value("OPENAI_BASE_URL")
                        or get_active_provider() is not None or anon_auth.free_inference_active())
-    _print_banner("│             ☤ Hermes Agent Setup Wizard                │",
+    _print_banner("│             ✦ Aither TUI Setup Wizard                   │",
                   "├─────────────────────────────────────────────────────────┤",
-                  "│  Let's configure your Hermes Agent installation.       │",
+                  "│  Configure your AitherOS / Aither TUI installation.    │",
                   "│  Press Ctrl+C at any time to exit.                     │")
     imported_from = ""
     if is_existing:
@@ -738,8 +739,8 @@ def _run_setup_wizard_impl(args):
         print_success("You already have Aither configured.")
         _info("Running the full wizard — each prompt shows your current value.",
               "Press Enter to keep it, or type a new value to change it.", "",
-              "Tip: jump straight to a section with 'aither setup model|terminal|",
-              "     gateway|tools|agent', or fill only missing items with --quick.")
+              "Tip: jump straight to a section with 'aither setup model|connect|",
+              "     terminal|tools|agent', or fill only missing items with --quick.")
     else:
         # First-time setup (--reconfigure / --quick are meaningless here; fall through)
         print()

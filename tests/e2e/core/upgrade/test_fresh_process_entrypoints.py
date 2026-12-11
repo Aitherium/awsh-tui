@@ -46,7 +46,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_agent.compat.paths import current_module
+from aither_agent.compat.paths import current_module
 from tests.e2e.core.upgrade._helpers import (
     WORKTREE,
     describe,

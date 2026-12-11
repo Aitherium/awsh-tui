@@ -6,8 +6,8 @@ import sys
 
 import pytest
 
-from hermes_agent.compat.finder import Finder
-from hermes_agent.compat.moves import MOVES
+from aither_agent.compat.finder import Finder
+from aither_agent.compat.moves import MOVES
 
 # (module, names) a catalog plugin imports at module top level, so without them it never registers:
 # OpenViking 2.1.2 (plugin-catalog/openviking.yaml), hermes-council, Honcho 1.2.0 (plugin-catalog/honcho.yaml)
@@ -25,7 +25,7 @@ _PLUGIN_IMPORTS = {
 def test_old_import_paths_resolve_through_the_compat_finder(old, monkeypatch):
     for name in [n for n in sys.modules if n == old or n.startswith(f"{old}.")]:
         monkeypatch.delitem(sys.modules, name)
-    # The finder hermes_agent.compat.install() puts in a running Hermes, not the strict one tests use.
+    # The finder aither_agent.compat.install() puts in a running Hermes, not the strict one tests use.
     monkeypatch.setattr(sys, "meta_path", [Finder(MOVES), *(f for f in sys.meta_path if not isinstance(f, Finder))])
 
     module = importlib.import_module(old)

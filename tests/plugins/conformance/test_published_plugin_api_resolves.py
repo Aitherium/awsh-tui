@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_agent.compat.paths import current_module, current_path
+from aither_agent.compat.paths import current_module, current_path
 
 # The list keeps the names it was published with while packages move; each resolves through MOVES.
 _PLUGIN_API = Path(__file__).resolve().parents[3] / current_path("aither_cli/data/plugin_api.json")

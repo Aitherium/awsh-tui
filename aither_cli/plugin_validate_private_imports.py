@@ -17,8 +17,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from hermes_agent.compat.moves import MOVES
-from hermes_agent.compat.paths import current_globs, current_module, original_module
+from aither_agent.compat.moves import MOVES
+from aither_agent.compat.paths import current_globs, current_module, original_module
 from aither_cli.plugin_validate_core_override import _hermes_top_level, _python_files
 from aither_cli._startup_fast import project_root_str
 

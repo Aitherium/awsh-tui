@@ -765,7 +765,7 @@ class TestEntryPointMemoryProviderDiscovery:
         def __init__(self, name, module, exposure="register"):
             self.name = name
             self.value = f"{module}:{exposure}"
-            self.group = "hermes_agent.memory_providers"
+            self.group = "aither_agent.memory_providers"
             self._module = module
             self._exposure = exposure
 

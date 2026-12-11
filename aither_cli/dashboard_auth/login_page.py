@@ -362,7 +362,7 @@ _EMPTY_HTML = _render_notice_html(
         "<p>This dashboard is bound to a non-loopback host but no authentication\n"
         "providers are available.</p>\n"
         "<p>Configure the bundled username/password provider or an OAuth provider.\n"
-        'See the <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/web-dashboard#authentication-gated-mode">dashboard\n'
+        'See the <a href="https://aitherium.io/docs/awsh">dashboard\n'
         "authentication documentation</a> for setup instructions.</p>\n"
         "<p>For auth-free local use, bind to <code>127.0.0.1</code> and connect through\n"
         "an SSH tunnel or Tailscale.</p>"

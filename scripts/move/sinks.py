@@ -747,7 +747,7 @@ class SinkFinder(cst.CSTVisitor):
             or isinstance(self._parent(node), cst.Expr)
 
     def _import_chain(self, node: cst.Call, first: cst.SimpleString) -> None:
-        """``__import__("a.b")`` returns ``a``: after the move it returns ``hermes_agent``, so the chain changes."""
+        """``__import__("a.b")`` returns ``a``: after the move it returns ``aither_agent``, so the chain changes."""
         if len(node.args) != 1 or not isinstance(first.evaluated_value, str):
             return
         parts = first.evaluated_value.split(".")

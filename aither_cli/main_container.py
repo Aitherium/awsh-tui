@@ -13,7 +13,7 @@ from typing import NoReturn
 
 from aither_cli import _startup_fast
 from aither_cli.env_loader import environ_before_dotenv_all
-from hermes_platform.host.runtime import is_container_in
+from aither_platform.host.runtime import is_container_in
 from hermes_constants import PROFILE_ID_RE, _account_home, hermes_root_for_environment
 
 # ``.container-mode`` lives in HERMES_HOME, which the container itself can write. Its values therefore only

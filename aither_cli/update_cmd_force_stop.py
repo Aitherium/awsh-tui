@@ -62,7 +62,7 @@ def _kill_scope(unit: str) -> None:
     """SIGKILL every process in a worker scope: what a timed-out ``systemctl stop`` left (a detached
     child ignoring SIGTERM). Same user bus and client as ``systemd_scope._stop_systemd_unit``."""
     import subprocess
-    from hermes_platform.resolver import locate_command
+    from aither_platform.resolver import locate_command
     from gateway.systemd_scope import systemd_user_bus_env
     if not (found := locate_command("systemctl").command):
         return

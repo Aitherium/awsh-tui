@@ -26,7 +26,7 @@ from pathlib import Path
 def _declared_tree(root, startup_files):
     listed = ", ".join(f'"{rel}"' for rel in startup_files)
     (root / "pyproject.toml").write_text(
-        f'[project]\nname = "x"\n\n[tool.hermes]\nupdate-startup-files = [{listed}]\n', encoding="utf-8")
+        f'[project]\nname = "x"\n\n[tool.aither_tui]\nupdate-startup-files = [{listed}]\n', encoding="utf-8")
     for rel in startup_files:
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_text("ok = 1\n", encoding="utf-8")
@@ -43,24 +43,24 @@ def test_a_tree_without_a_declared_file_it_lists_is_refused_before_and_after_the
     git("init", "-b", "main")
     git("config", "user.email", "test@example.invalid")
     git("config", "user.name", "Test")
-    _declared_tree(tmp_path, ["hermes_constants.py", "src/hermes_agent/cli.py"])
+    _declared_tree(tmp_path, ["hermes_constants.py", "src/aither_agent/cli.py"])
     git("add", ".")
     git("commit", "-m", "complete")
     pre = git("rev-parse", "HEAD")
-    git("rm", "-q", "src/hermes_agent/cli.py")
+    git("rm", "-q", "src/aither_agent/cli.py")
     git("commit", "-m", "a declared startup file is gone")
     broken = git("rev-parse", "HEAD")
     running_list = ["hermes_constants.py", "cli.py"]
 
     assert commit.target_syntax_error(["git"], tmp_path, pre, running_list) is None
     assert commit.target_syntax_error(["git"], tmp_path, broken, running_list) == (
-        "src/hermes_agent/cli.py", commit.MISSING_STARTUP_FILE)
+        "src/aither_agent/cli.py", commit.MISSING_STARTUP_FILE)
     monkeypatch.setattr(main, "PROJECT_ROOT", tmp_path)
     with pytest.raises(SystemExit):
         update_cmd._rollback_if_pulled_syntax_error(["git"], pre)
     assert git("rev-parse", "HEAD") == pre
     # A declared list that is not a list of paths refuses too; it never falls back to the running list.
-    for pyproject in ('[project]\nname = "x"\n\n[tool.hermes]\nupdate-startup-files = ["hermes_constants.py", 42]\n',
+    for pyproject in ('[project]\nname = "x"\n\n[tool.aither_tui]\nupdate-startup-files = ["hermes_constants.py", 42]\n',
                       '[project\n'):
         (tmp_path / "pyproject.toml").write_text(pyproject, encoding="utf-8")
         assert commit.tree_syntax_error(tmp_path, running_list) == ("pyproject.toml", commit.INVALID_STARTUP_FILES)

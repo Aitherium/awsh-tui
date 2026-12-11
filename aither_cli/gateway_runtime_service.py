@@ -19,7 +19,7 @@ from xml.parsers.expat import ExpatError
 
 from gateway.runtime_contract import RuntimeState
 from aither_cli._subprocess_compat import windows_hide_flags
-from hermes_platform.resolver import system_tool
+from aither_platform.resolver import system_tool
 
 
 class RuntimeStartError(RuntimeError):

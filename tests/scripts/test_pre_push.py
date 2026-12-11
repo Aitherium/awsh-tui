@@ -421,7 +421,7 @@ def test_desktop_design_tokens_skips_gitignored_files(tmp_path):
 
 def test_fast_path_catches_windows_footgun_and_detached_spawn(tmp_path, capsys):
     repo = _init_repo(tmp_path)
-    shutil.copytree(REPO / "hermes_agent", repo / "hermes_agent", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(REPO / "aither_agent", repo / "aither_agent", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy2(REPO / "scripts/check-windows-footguns.py", repo / "scripts/check-windows-footguns.py")
     shutil.copy2(REPO / "scripts/check_detached_spawns.py", repo / "scripts/check_detached_spawns.py")
     _git(repo, "add", "--all")
@@ -458,7 +458,7 @@ def test_fast_path_catches_windows_footgun_and_detached_spawn(tmp_path, capsys):
 
 def test_fast_path_runs_scoped_py_guards_line_endings_and_trigger_guards(tmp_path, capsys):
     repo = _init_repo(tmp_path)
-    shutil.copytree(REPO / "hermes_agent", repo / "hermes_agent", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(REPO / "aither_agent", repo / "aither_agent", ignore=shutil.ignore_patterns("__pycache__"))
     (repo / "scripts/ci").mkdir(parents=True, exist_ok=True)
     (repo / "scripts/code_health").mkdir(parents=True, exist_ok=True)
     for rel in (
