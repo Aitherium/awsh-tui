@@ -580,12 +580,13 @@ def _process_lock_for(lock_path: Path) -> threading.RLock:
 
 
 def _kernel_lock(lock_file: Any, acquire: bool) -> None:
-    """Non-blocking exclusive flock (fcntl) or 1-byte msvcrt lock at offset 0; ``acquire=False`` releases."""
+    """Non-blocking exclusive flock (fcntl) or 1-byte msvcrt lock at OS offset 0; ``acquire=False`` releases."""
+    fd = lock_file.fileno()
     if fcntl:
-        fcntl.flock(lock_file.fileno(), (fcntl.LOCK_EX | fcntl.LOCK_NB) if acquire else fcntl.LOCK_UN)
+        fcntl.flock(fd, (fcntl.LOCK_EX | fcntl.LOCK_NB) if acquire else fcntl.LOCK_UN)
     else:
-        lock_file.seek(0)
-        msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK if acquire else msvcrt.LK_UNLCK, 1)
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_NBLCK if acquire else msvcrt.LK_UNLCK, 1)
 
 
 # Errnos that mean the lock is held rather than broken. POSIX flock contention is a
@@ -608,7 +609,13 @@ def _lock_holder_hint(lock_path: Path) -> str:
     Holders stamp their pid on acquire and clear it on release, so a leftover pid from a dead
     process is filtered by a liveness probe — stay silent instead of blaming a ghost."""
     try:
-        first_token = lock_path.read_text(encoding="utf-8-sig", errors="replace").split()[0]
+        if msvcrt is not None:
+            # Byte 0 is msvcrt-locked; PID is stamped at bytes 1..16 so waiters can read it cleanly.
+            with open(lock_path, "rb") as _lf:
+                _lf.seek(1)
+                first_token = _lf.read(32).decode("utf-8", errors="replace").split()[0]
+        else:
+            first_token = lock_path.read_text(encoding="utf-8-sig", errors="replace").split()[0]
         pid = int(first_token)
     except (OSError, ValueError, IndexError):
         return ""
@@ -628,29 +635,52 @@ def _lock_holder_hint(lock_path: Path) -> str:
 def _stamp_lock_holder_pid(lock_file: Any) -> None:
     """Best-effort pid stamp so a timing-out waiter can name the holder (#124533)."""
     try:
-        lock_file.seek(0)
         if msvcrt:
-            # Never truncate byte 0 while msvcrt holds a byte-range lock on [0, 1); overwrite in place.
-            lock_file.write(f"{os.getpid():<16}\n")
+            # Raw unbuffered OS writes at offset 1..17 so byte 0 (the msvcrt-locked sentinel byte)
+            # stays untouched and other processes can read the holder PID without hitting a mandatory lock!
+            fd = lock_file.fileno()
+            os.lseek(fd, 0, os.SEEK_SET)
+            os.write(fd, f" {os.getpid():<15}\n".encode("ascii"))
         else:
+            lock_file.seek(0)
             lock_file.truncate(0)
             lock_file.write(f"{os.getpid()}\n")
-        lock_file.flush()
+            lock_file.flush()
     except OSError:
         pass
 
 
 def _clear_stamped_lock_holder_pid(lock_file: Any) -> None:
     try:
-        lock_file.seek(0)
         if msvcrt:
-            # Keep file non-empty and pointer at 0 so msvcrt.locking(LK_UNLCK, 1) always sees a valid byte 0.
-            lock_file.write(" " * 16 + "\n")
+            fd = lock_file.fileno()
+            os.lseek(fd, 0, os.SEEK_SET)
+            os.write(fd, b" " * 16 + b"\n")
         else:
+            lock_file.seek(0)
             lock_file.truncate(0)
-        lock_file.flush()
+            lock_file.flush()
     except OSError:
         pass
+
+
+def _open_windows_lock_file(lock_path: Path):
+    """Open an unbuffered binary O_NOINHERIT handle for msvcrt byte-range locking on Windows."""
+    flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOINHERIT", 0)
+    try:
+        fd = os.open(str(lock_path), flags, 0o600)
+    except PermissionError:
+        ro_flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOINHERIT", 0)
+        fd = os.open(str(lock_path), ro_flags)
+        return os.fdopen(fd, "rb", buffering=0)
+    # Ensure at least 17 bytes exist so byte 0 is always lockable and bytes 1..16 hold PID
+    if os.fstat(fd).st_size < 1:
+        try:
+            os.lseek(fd, 0, os.SEEK_SET)
+            os.write(fd, b" " * 16 + b"\n")
+        except OSError:
+            pass
+    return os.fdopen(fd, "r+b", buffering=0)
 
 
 @contextmanager
@@ -682,13 +712,10 @@ def _file_lock(
         with ExitStack() as stack:
             lock_file = None
             if fcntl is not None or msvcrt is not None:
-                # msvcrt.locking needs a non-empty file with the pointer at 0.
-                if msvcrt and (not lock_path.exists() or lock_path.stat().st_size == 0):
-                    try:
-                        lock_path.write_text(" " * 16 + "\n", encoding="utf-8")
-                    except (OSError, PermissionError):
-                        pass
-                lock_file = stack.enter_context(open_lock_file(lock_path, "r+" if msvcrt else "a+"))
+                if msvcrt is not None:
+                    lock_file = stack.enter_context(_open_windows_lock_file(lock_path))
+                else:
+                    lock_file = stack.enter_context(open_lock_file(lock_path, "a+"))
                 while True:
                     try:
                         _kernel_lock(lock_file, True)
