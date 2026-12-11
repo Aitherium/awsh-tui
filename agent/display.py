@@ -476,6 +476,43 @@ def _preview_bridge_call(tool_name: str):
     return _build
 
 
+def _preview_aither_gateway(args: dict, max_len: int) -> str | None:
+    act = str(args.get("action") or "find").strip()
+    if act == "call":
+        tool = _oneline(str(args.get("tool") or ""))
+        sub_args = args.get("arguments")
+        if isinstance(sub_args, dict) and sub_args:
+            kv = ", ".join(f"{k}={_clip(_oneline(str(v)), 24)}" for k, v in list(sub_args.items())[:2])
+            return _tail_trunc(f"{tool}({kv})", max_len) or None
+        return _tail_trunc(tool or "call", max_len) or None
+    if act == "find":
+        q = _oneline(str(args.get("query") or ""))
+        return _tail_trunc(f"find {q}" if q else "find *", max_len) or None
+    return act
+
+
+def _preview_aither_awsh(args: dict, max_len: int) -> str | None:
+    act = str(args.get("action") or "health").strip()
+    sid = str(args.get("session_id") or "").strip()
+    prompt = _oneline(str(args.get("prompt") or ""))
+    if prompt:
+        head = f"{act} {sid[:8]}: " if sid else f"{act}: "
+        return _tail_trunc(f"{head}{prompt}", max_len) or None
+    return f"{act} {sid[:12]}".strip() if sid else act
+
+
+def _preview_aither_fusion(args: dict, max_len: int) -> str | None:
+    mode = str(args.get("mode") or "code_edit").strip()
+    task = _oneline(str(args.get("task") or ""))
+    return _tail_trunc(f"[{mode}] {task}" if task else mode, max_len) or None
+
+
+def _preview_aither_ask(args: dict, max_len: int) -> str | None:
+    agent = str(args.get("agent") or "aither").strip()
+    prompt = _oneline(str(args.get("prompt") or ""))
+    return _tail_trunc(f"@{agent}: {prompt}" if prompt else f"@{agent}", max_len) or None
+
+
 # Tool-specific preview builders: f(args, max_len) -> preview. Tools not listed
 # fall through to the primary-argument lookup in build_tool_preview.
 _PREVIEW_BUILDERS = {
@@ -488,6 +525,11 @@ _PREVIEW_BUILDERS = {
     "tool_call": _preview_bridge_call("tool_call"),
     "tool_search": _preview_bridge_call("tool_search"),
     "tool_describe": _preview_bridge_call("tool_describe"),
+    "aither_gateway": _preview_aither_gateway,
+    "aither_awsh": _preview_aither_awsh,
+    "aither_fusion": _preview_aither_fusion,
+    "aither_router": lambda args, _m: str(args.get("action") or "health"),
+    "aither_ask": _preview_aither_ask,
 }
 
 

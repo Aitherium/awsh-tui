@@ -173,27 +173,82 @@ def _handle_awsh(args: dict[str, Any], **_kwargs: Any) -> str:
         return _dumps(_http_json("GET", f"{base}/decisions", headers=hdrs, timeout=10.0))
     if action == "swarms":
         return _dumps(_http_json("GET", f"{base}/swarms", headers=hdrs, timeout=10.0))
+    if action == "status":
+        sid = str(args.get("session_id") or "").strip()
+        if not sid:
+            return _dumps({"ok": False, "error": "session_id required for status"})
+        return _dumps(_http_json("GET", f"{base}/sessions/{urllib.parse.quote(sid, safe='')}", headers=hdrs, timeout=15.0))
+    if action == "events":
+        sid = str(args.get("session_id") or "").strip()
+        if not sid:
+            return _dumps({"ok": False, "error": "session_id required for events"})
+        after = int(args.get("after") or 0)
+        limit = max(1, min(200, int(args.get("limit") or 50)))
+        return _dumps(_http_json("GET", f"{base}/sessions/{urllib.parse.quote(sid, safe='')}/events?after={after}&limit={limit}", headers=hdrs, timeout=15.0))
+    if action == "wait":
+        sid = str(args.get("session_id") or "").strip()
+        if not sid:
+            return _dumps({"ok": False, "error": "session_id required for wait"})
+        until = urllib.parse.quote(str(args.get("until") or "idle"), safe="")
+        wait_s = max(5, min(300, int(args.get("timeout") or 60)))
+        return _dumps(_http_json("GET", f"{base}/sessions/{urllib.parse.quote(sid, safe='')}/wait?until={until}&timeout={wait_s}", headers=hdrs, timeout=float(wait_s + 15)))
+    if action == "interrupt":
+        sid = str(args.get("session_id") or "").strip()
+        if not sid:
+            return _dumps({"ok": False, "error": "session_id required for interrupt"})
+        return _dumps(_http_json("POST", f"{base}/sessions/{urllib.parse.quote(sid, safe='')}/interrupt", payload={}, headers=hdrs, timeout=15.0))
+    if action == "end":
+        sid = str(args.get("session_id") or "").strip()
+        if not sid:
+            return _dumps({"ok": False, "error": "session_id required for end"})
+        return _dumps(_http_json("DELETE", f"{base}/sessions/{urllib.parse.quote(sid, safe='')}", headers=hdrs, timeout=20.0))
     if action == "spawn":
-        payload = {
+        payload: dict[str, Any] = {
             "harness": str(args.get("harness") or "awdk"),
-            "prompt": str(args.get("prompt") or ""),
             "cwd": str(args.get("cwd") or os.getcwd()),
         }
+        prompt_text = str(args.get("prompt") or "").strip()
+        if prompt_text:
+            payload["prompt"] = prompt_text
         if args.get("model_profile"):
             payload["model_profile"] = str(args["model_profile"])
-        return _dumps(_http_json("POST", f"{base}/sessions", payload=payload, headers=hdrs, timeout=20.0))
+        res = _http_json("POST", f"{base}/sessions", payload=payload, headers=hdrs, timeout=30.0)
+        # If the daemon started the session idle at turn 0 without consuming prompt, deliver it via /input
+        sid = str(res.get("session_id") or res.get("id") or "").strip() if isinstance(res, dict) else ""
+        if sid and prompt_text and res.get("turns", 0) == 0 and res.get("state") in ("idle", "ready", None):
+            inp = _http_json("POST", f"{base}/sessions/{urllib.parse.quote(sid, safe='')}/input", payload={"text": prompt_text}, headers=hdrs, timeout=20.0)
+            res["input_delivered"] = inp
+        return _dumps(res)
     if action == "send":
         sid = str(args.get("session_id") or "").strip()
         if not sid:
             return _dumps({"ok": False, "error": "session_id required for send"})
-        return _dumps(_http_json("POST", f"{base}/sessions/{urllib.parse.quote(sid)}/send", payload={"text": str(args.get("prompt") or "")}, headers=hdrs, timeout=20.0))
+        text = str(args.get("prompt") or args.get("text") or "").strip()
+        if not text:
+            return _dumps({"ok": False, "error": "prompt (or text) required for send"})
+        return _dumps(_http_json("POST", f"{base}/sessions/{urllib.parse.quote(sid, safe='')}/input", payload={"text": text}, headers=hdrs, timeout=30.0))
     if action == "solve":
-        payload = {
-            "prompt": str(args.get("prompt") or ""),
+        # Real awsh (:8362) has no /solve HTTP endpoint — spawn a bounded awdk session, wait for idle, and return its events.
+        prompt_text = str(args.get("prompt") or "").strip()
+        if not prompt_text:
+            return _dumps({"ok": False, "error": "prompt required for solve"})
+        wait_s = max(10, min(300, int(args.get("timeout") or 90)))
+        spawn_payload: dict[str, Any] = {
+            "harness": str(args.get("harness") or "awdk"),
             "cwd": str(args.get("cwd") or os.getcwd()),
-            "env": str(args.get("env") or "debug"),
+            "prompt": prompt_text,
         }
-        return _dumps(_http_json("POST", f"{base}/solve", payload=payload, headers=hdrs, timeout=120.0))
+        if args.get("model_profile"):
+            spawn_payload["model_profile"] = str(args["model_profile"])
+        sp = _http_json("POST", f"{base}/sessions", payload=spawn_payload, headers=hdrs, timeout=30.0)
+        sid = str(sp.get("session_id") or sp.get("id") or "").strip() if isinstance(sp, dict) else ""
+        if not sid:
+            return _dumps(sp)
+        if sp.get("turns", 0) == 0 and sp.get("state") in ("idle", "ready", None):
+            _http_json("POST", f"{base}/sessions/{urllib.parse.quote(sid, safe='')}/input", payload={"text": prompt_text}, headers=hdrs, timeout=20.0)
+        wait_res = _http_json("GET", f"{base}/sessions/{urllib.parse.quote(sid, safe='')}/wait?until=idle&timeout={wait_s}", headers=hdrs, timeout=float(wait_s + 15))
+        ev_res = _http_json("GET", f"{base}/sessions/{urllib.parse.quote(sid, safe='')}/events?after=0&limit=50", headers=hdrs, timeout=15.0)
+        return _dumps({"ok": True, "session_id": sid, "wait": wait_res, "events": ev_res})
     return _dumps({"ok": False, "error": f"Unknown awsh action: {action}"})
 
 
@@ -280,14 +335,37 @@ def _handle_gateway(args: dict[str, Any], **_kwargs: Any) -> str:
         tools = ((rpc.get("result") or {}).get("tools") or []) if isinstance(rpc, dict) else []
         if not tools and rpc.get("ok") is False:
             return _dumps(rpc)
-        matched = []
+        tokens = [tok for tok in query.replace("_", " ").replace("-", " ").split() if tok]
+        scored: list[tuple[int, dict[str, Any]]] = []
         for t in tools:
             name = str(t.get("name") or "")
             desc = str(t.get("description") or "")
-            if not query or query in name.lower() or query in desc.lower():
-                matched.append({"name": name, "description": desc[:140]})
-            if len(matched) >= limit:
-                break
+            nl, dl = name.lower(), desc.lower()
+            if not tokens:
+                score = 1
+            else:
+                score = 0
+                if query in nl:
+                    score += 10
+                elif query in dl:
+                    score += 5
+                for tok in tokens:
+                    if tok in nl:
+                        score += 3
+                    elif tok in dl:
+                        score += 1
+            if score > 0:
+                schema = t.get("inputSchema") if isinstance(t.get("inputSchema"), dict) else {}
+                props = schema.get("properties") if isinstance(schema.get("properties"), dict) else {}
+                req_fields = schema.get("required") if isinstance(schema.get("required"), list) else []
+                entry: dict[str, Any] = {"name": name, "description": desc[:140]}
+                if props:
+                    entry["params"] = list(props.keys())[:10]
+                if req_fields:
+                    entry["required"] = req_fields[:8]
+                scored.append((score, entry))
+        scored.sort(key=lambda item: (-item[0], item[1]["name"]))
+        matched = [item[1] for item in scored[:limit]]
         return _dumps({"ok": True, "query": query, "total_tools": len(tools), "matches": matched})
     if action == "call":
         tool_name = str(args.get("tool") or "").strip()
@@ -374,18 +452,25 @@ _TOOLS: list[tuple[str, str, dict[str, Any], Any]] = [
     ),
     (
         "aither_awsh",
-        "Control local awsh (:8362) harnesses (awdk, aither, terminal), swarms, solve runs, and decision cards.",
+        "Control local awsh (:8362) harnesses (awdk, aither, terminal), sessions (spawn/send/status/wait/events/interrupt/end), swarms, solve runs, and decision cards.",
         {
             "name": "aither_awsh",
-            "description": "Control local awsh (:8362): check health/sessions/decisions/swarms, spawn awdk/aither harnesses, send input, or run solve.",
+            "description": "Control local awsh (:8362): health/sessions/decisions/swarms, spawn awdk/aither harnesses, send input (/input), wait for idle, read events, interrupt/end, or run bounded solve.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "action": {"type": "string", "enum": ["health", "sessions", "decisions", "swarms", "spawn", "send", "solve"], "default": "health"},
+                    "action": {
+                        "type": "string",
+                        "enum": ["health", "sessions", "decisions", "swarms", "spawn", "send", "status", "wait", "events", "interrupt", "end", "solve"],
+                        "default": "health",
+                    },
                     "harness": {"type": "string", "default": "awdk"},
                     "session_id": {"type": "string"},
                     "prompt": {"type": "string"},
                     "cwd": {"type": "string"},
+                    "timeout": {"type": "integer", "default": 60},
+                    "after": {"type": "integer", "default": 0},
+                    "limit": {"type": "integer", "default": 50},
                 },
                 "required": ["action"],
             },
@@ -394,16 +479,16 @@ _TOOLS: list[tuple[str, str, dict[str, Any], Any]] = [
     ),
     (
         "aither_gateway",
-        "Discover and call ANY AitherOS, Genesis, Aitherium, awrise, awdesk, or tool-pack capability via AitherMCPGateway (:8182).",
+        "Discover and call ANY AitherOS, Genesis, Aitherium, fleet (fleet_runtime_status, fleet_unit_logs, fleet_runtime_action), awrise, awdesk, or tool-pack capability via AitherMCPGateway (:8182).",
         {
             "name": "aither_gateway",
-            "description": "Discover (`action='find'`, `query='genesis'`) or invoke (`action='call'`, `tool=...`, `arguments={...}`) tools on AitherMCPGateway (:8182).",
+            "description": "Discover (`action='find'`, `query='fleet logs'`, returns exact parameter names) or invoke (`action='call'`, `tool='fleet_unit_logs'`, `arguments={...}`) tools on AitherMCPGateway (:8182).",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "action": {"type": "string", "enum": ["health", "find", "call"], "default": "find"},
-                    "query": {"type": "string", "description": "Keyword filter for action='find' (e.g. 'genesis', 'mail', 'deploy')."},
-                    "tool": {"type": "string", "description": "Exact tool name for action='call'."},
+                    "query": {"type": "string", "description": "Space-separated keyword filter for action='find' (e.g. 'fleet logs', 'genesis', 'mail', 'deploy')."},
+                    "tool": {"type": "string", "description": "Exact tool name for action='call' (e.g. 'fleet_runtime_status', 'fleet_unit_logs')."},
                     "arguments": {"type": "object", "description": "JSON arguments for action='call'."},
                     "limit": {"type": "integer", "default": 12},
                 },
