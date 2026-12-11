@@ -630,8 +630,8 @@ def _cmd_update_check(branch: str = "main", *, branch_explicit: bool = False, ch
 
     root = _m().PROJECT_ROOT
     if not (root / ".git").exists():
-        print("✗ Not a git repository — cannot check for updates.")
-        sys.exit(1)
+        _check_wheel_update()
+        return
 
     git_cmd = _base_git_cmd()
     # The check fetches over HTTPS too; give git the same CA bundle Python
@@ -1796,6 +1796,38 @@ def _update_run_channel(args) -> str:
     except ValueError:  # ChannelError: this install's configured channel is not a valid name
         _record_stop("channel_unresolved")
         raise
+
+
+def _check_wheel_update() -> None:
+    """Check PyPI for a newer awsh-tui wheel release without installing."""
+    import json as _json
+    import urllib.request as _urllib_req
+
+    try:
+        from aither_cli import VERSION as _cur
+    except Exception:
+        _cur = "unknown"
+    print(f"◈ Checking for Aither TUI updates (installed: v{_cur})...")
+    try:
+        req = _urllib_req.Request(
+            "https://pypi.org/pypi/awsh-tui/json",
+            headers={"User-Agent": f"awsh-tui/{_cur}"},
+        )
+        with _urllib_req.urlopen(req, timeout=8) as resp:
+            latest = (_json.loads(resp.read().decode("utf-8")).get("info") or {}).get("version") or ""
+    except Exception as exc:
+        print(f"✗ Could not reach PyPI to check for awsh-tui updates: {exc}")
+        sys.exit(1)
+    if not latest:
+        print("✗ PyPI returned no version metadata for awsh-tui.")
+        sys.exit(1)
+    def _vtuple(v: str):
+        return tuple(int(p) for p in v.split(".") if p.isdigit())
+    if _cur != "unknown" and _vtuple(_cur) >= _vtuple(latest):
+        print(f"✓ Aither TUI is up to date (v{_cur}, latest PyPI: v{latest}).")
+    else:
+        print(f"◈ Update available: Aither TUI v{_cur} → v{latest}")
+        print("  Run: aither update  (or: uv tool install --upgrade awsh-tui)")
 
 
 def _update_wheel_install() -> bool:
