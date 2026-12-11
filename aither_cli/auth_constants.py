@@ -48,7 +48,7 @@ else:
 # ── Constants ───────────────────────────────────────────────────────────────────────────────────────
 
 AUTH_STORE_VERSION = 1
-AUTH_LOCK_TIMEOUT_SECONDS = 15.0
+AUTH_LOCK_TIMEOUT_SECONDS = 35.0
 
 # Nous Portal defaults
 DEFAULT_NOUS_PORTAL_URL = "https://portal.nousresearch.com"

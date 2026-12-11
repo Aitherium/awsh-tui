@@ -1655,7 +1655,7 @@ slash:
   loop:
     description: "Re-run a prompt on a recurring interval in this session"
   plan:
-    description: "Write a markdown implementation plan to .hermes/plans/ without executing anything"
+    description: "Write a markdown implementation plan to .aither/plans/ without executing anything"
   moa:
     description: "Run one prompt through the default Mixture of Agents preset, then restore your model"
   status:
@@ -1740,12 +1740,14 @@ slash:
     description: "Gracefully restart the gateway after draining active runs"
   usage:
     description: "Show token usage and rate limits; `reset` redeems a banked Codex limit reset"
+  posture:
+    description: "Show live GPU-wide model posture (LLMs, embeddings, Plane-1 voice/SANA/Kimodo, leases & collision guard)"
   login:
-    description: "Sign in with a Nous account (keeps your connectors)"
+    description: "Sign in with your Aitherium account (RFC 8628 device flow)"
   backup:
     description: "State snapshots and shareable profile archives (snapshot, export, import)"
   billing:
-    description: "Your Nous balance and plan; `topup` adds credits, `upgrade` changes your plan"
+    description: "Your Aitherium plan, $0 sovereign local usage & cloud credits (aitherium.com/billing)"
   platforms:
     description: "Show messaging platform status; pause or resume a failing platform's reconnects"
   copy:
@@ -3821,7 +3823,7 @@ tips:
   t143: "Skills can restrict to specific OS platforms — some only load on macOS or Linux."
   t144: "skills.external_dirs in config.yaml lets you load skills from custom directories."
   t145: "The agent can create its own skills as procedural memory using skill_manage."
-  t146: "/plan writes a markdown implementation plan to .hermes/plans/ without executing anything."
+  t146: "/plan writes a markdown implementation plan to .aither/plans/ without executing anything."
   t147: "Cron jobs can attach skills: aither cron add --skill blogwatcher \"Check for new posts\"."
   t148: "Cron delivery targets include telegram, discord, slack, email, sms, and 12+ more platforms."
   t149: "If a cron response starts with [SILENT], delivery is suppressed — useful for monitoring-only jobs."

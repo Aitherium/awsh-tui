@@ -136,21 +136,157 @@ def _handle_router(args: dict[str, Any], **_kwargs: Any) -> str:
         res = _http_json("GET", f"{base}/v1/models", timeout=10.0)
         if isinstance(res.get("data"), list):
             models = []
+            embeddings = []
             for m in res["data"]:
                 mid = str(m.get("id") or "")
                 am = m.get("aither") if isinstance(m, dict) else None
                 if isinstance(am, dict):
                     if am.get("available") is False or am.get("parked") or am.get("alias_of"):
                         continue
-                    if mid.startswith("or-") or "embed" in mid.lower():
+                    if mid.startswith("or-"):
                         continue
-                models.append({
+                entry = {
                     "id": mid,
                     "owned_by": m.get("owned_by"),
                     "max_model_len": m.get("max_model_len"),
-                })
-            return _dumps({"ok": True, "count": len(models), "models": models})
+                }
+                if "embed" in mid.lower() or (isinstance(am, dict) and str(am.get("role") or "").lower() == "embedding"):
+                    embeddings.append(entry)
+                else:
+                    models.append(entry)
+            return _dumps({
+                "ok": True,
+                "count": len(models),
+                "models": models,
+                "embedding_count": len(embeddings),
+                "embeddings": embeddings,
+            })
         return _dumps(res)
+    if action == "posture":
+        # Unified GPU-wide posture view: LLMs + Embeddings + Voice (Plane-1 Chatterbox) + Image/Video + TRT/3D + Leases + Render Collision Guard
+        plane1_base = os.environ.get("AITHER_AWZEAL_PLANE1_URL", "http://127.0.0.1:8098").rstrip("/")
+        compute_base = os.environ.get("AITHER_COMPUTE_URL", "https://127.0.0.1:8168").rstrip("/")
+        iris_base = os.environ.get("AITHER_IRIS_URL", "https://127.0.0.1:8786").rstrip("/")
+        spark_host = os.environ.get("AITHER_SPARK_HOST", "100.64.0.1").strip() or "100.64.0.1"
+
+        models_raw = _http_json("GET", f"{base}/v1/models", timeout=5.0)
+        llms: list[str] = []
+        embeds: list[str] = []
+        if isinstance(models_raw, dict) and isinstance(models_raw.get("data"), list):
+            for m in models_raw["data"]:
+                mid = str(m.get("id") or "")
+                am = m.get("aither") if isinstance(m, dict) else None
+                if isinstance(am, dict) and (am.get("available") is False or am.get("parked") or am.get("alias_of")):
+                    continue
+                if mid.startswith("or-"):
+                    continue
+                if "embed" in mid.lower() or (isinstance(am, dict) and str(am.get("role") or "").lower() == "embedding"):
+                    embeds.append(mid)
+                else:
+                    llms.append(mid)
+
+        plane1 = _http_json("GET", f"{plane1_base}/v1/plane1/status", timeout=3.5)
+        chatterbox = _http_json("GET", f"{plane1_base}/v1/chatterbox/status", timeout=3.5)
+        compute = _http_json("GET", f"{compute_base}/gpu/lease/status", timeout=3.5)
+        plane = _http_json("GET", f"{compute_base}/gpu/plane", timeout=3.5)
+        iris = _http_json("GET", f"{iris_base}/status", timeout=4.0)
+        spark_embed = _http_json("GET", f"http://{spark_host}:8229/health", timeout=2.0)
+        spark_35b = _http_json("GET", f"http://{spark_host}:8124/health", timeout=2.0)
+
+        posture_name = None
+        units_map: dict[str, Any] = {}
+        if isinstance(plane, dict) and isinstance(plane.get("state"), dict):
+            posture_name = plane["state"].get("posture")
+            units_map = plane["state"].get("units") if isinstance(plane["state"].get("units"), dict) else {}
+
+        hosts = compute.get("hosts") if isinstance(compute, dict) and isinstance(compute.get("hosts"), dict) else {}
+        h5090 = hosts.get("local-5090") if isinstance(hosts.get("local-5090"), dict) else {}
+        hspark = hosts.get("dgx-spark") if isinstance(hosts.get("dgx-spark"), dict) else {}
+        pressure = h5090.get("pressure") if isinstance(h5090.get("pressure"), dict) else {}
+
+        guard = iris.get("gpu_guard") if isinstance(iris, dict) and isinstance(iris.get("gpu_guard"), dict) else None
+        carts = plane1.get("cartridges") if isinstance(plane1, dict) and isinstance(plane1.get("cartridges"), dict) else {}
+        cart_summary = {
+            k: {
+                "loaded": bool(v.get("loaded")),
+                "plan_tier": v.get("plan_tier"),
+                "vram_mib": v.get("vram_mib", 0.0),
+            }
+            for k, v in carts.items()
+            if isinstance(v, dict) and k in ("sana", "acestep", "kimodo", "a2f", "spatial", "rerank", "guard", "stems")
+        }
+
+        by_modality: dict[str, list[dict[str, Any]]] = {
+            "LLM": [
+                {"name": mid, "host": "fleet-router", "live": "active"} for mid in llms
+            ],
+            "Embeddings": [
+                {
+                    "name": "aither-code-embed (awzeal-embed-cuda)",
+                    "host": f"spark ({spark_host}:8229)",
+                    "live": "active" if (isinstance(spark_embed, dict) and (spark_embed.get("ok") or spark_embed.get("status") == "ok")) else "unknown",
+                    "vram_mib": spark_embed.get("vram_mb") if isinstance(spark_embed, dict) else None,
+                },
+                *[{"name": mid, "host": "fleet-router", "live": "active"} for mid in embeds],
+            ],
+            "Voice": [
+                {
+                    "name": "plane1:chatterbox-turbo",
+                    "host": "rtx5090 (aither-awzeal-plane1:8098)",
+                    "live": "active" if (isinstance(chatterbox, dict) and chatterbox.get("ready")) else "inactive",
+                    "loaded": bool(chatterbox.get("loaded")) if isinstance(chatterbox, dict) else False,
+                    "vram_mib": chatterbox.get("vram_mb", 0.0) if isinstance(chatterbox, dict) else 0.0,
+                    "voices_count": chatterbox.get("voices_count") if isinstance(chatterbox, dict) else 0,
+                    "synth_count": chatterbox.get("synth_count") if isinstance(chatterbox, dict) else 0,
+                }
+            ],
+            "Image/Video": [
+                {"name": "plane1:sana-sprint", "host": "rtx5090", "live": "active" if carts.get("sana", {}).get("so_present") else "inactive", "loaded": bool(carts.get("sana", {}).get("loaded")), "vram_mib": carts.get("sana", {}).get("vram_mib", 0.0)},
+                {"name": "aither-comfyui", "host": "rtx5090", "live": (units_map.get("aither-comfyui") or {}).get("live", "on_demand")},
+                {"name": "aither-sana", "host": "rtx5090", "live": (units_map.get("aither-sana") or {}).get("live", "on_demand")},
+                {"name": "aither-ltx-video", "host": "spark", "live": (units_map.get("aither-ltx-video") or {}).get("live", "on_demand")},
+            ],
+            "TRT/3D": [
+                {
+                    "name": "aither-awzeal-plane1",
+                    "host": "rtx5090 (:8098)",
+                    "live": "active" if (isinstance(plane1, dict) and plane1.get("ok")) else "inactive",
+                    "cartridges": plane1.get("cartridge_count") if isinstance(plane1, dict) else 0,
+                    "vram_mib": plane1.get("total_vram_mib", 0.0) if isinstance(plane1, dict) else 0.0,
+                    "key_cartridges": cart_summary,
+                }
+            ],
+        }
+
+        out: dict[str, Any] = {
+            "ok": True,
+            "posture": posture_name or "awzeal-fusion",
+            "by_modality": by_modality,
+            "rtx5090": {
+                "total_mib": h5090.get("total_mb"),
+                "free_mib": h5090.get("free_mb"),
+                "leased_mib": h5090.get("leased_mb"),
+                "active_leases": h5090.get("leases") or [],
+                "host_commit_pct": pressure.get("commit_pct"),
+                "host_commit_used_gb": round(float(pressure["commit_used_mb"]) / 1024.0, 1) if pressure.get("commit_used_mb") is not None else None,
+                "host_commit_limit_gb": round(float(pressure["commit_limit_mb"]) / 1024.0, 1) if pressure.get("commit_limit_mb") is not None else None,
+                "admitting": pressure.get("admitting"),
+            },
+            "dgx_spark": {
+                "host": spark_host,
+                "total_mib": hspark.get("total_mb"),
+                "free_mib": hspark.get("free_mb"),
+                "awzeal_35b_live": bool(isinstance(spark_35b, dict) and (spark_35b.get("ok") or spark_35b.get("status") == "ok")),
+                "code_embed_live": bool(isinstance(spark_embed, dict) and (spark_embed.get("ok") or spark_embed.get("status") == "ok")),
+                "code_embed_vram_mib": spark_embed.get("vram_mb") if isinstance(spark_embed, dict) else None,
+            },
+            "plane1_chatterbox": {
+                k: chatterbox.get(k) for k in ("ready", "loaded", "vram_mb", "synth_count", "voices_count", "idle_unload_s")
+            } if isinstance(chatterbox, dict) and chatterbox.get("ok") else None,
+            "gpu_busy_unleased": bool(guard.get("gpu_busy_unleased")) if isinstance(guard, dict) else False,
+            "render_guard": guard,
+        }
+        return _dumps(out)
     if action == "local_models":
         return _dumps(_http_json("GET", f"{_AWZEAL_URL()}/v1/models", timeout=8.0))
     if action == "policy":
@@ -437,14 +573,14 @@ _TOOLS: list[tuple[str, str, dict[str, Any], Any]] = [
     ),
     (
         "aither_router",
-        "Inspect Aither Router (:8150) & local awzeal-d (:8126) health, models, policy, or usage.",
+        "Inspect Aither Router (:8150), local awzeal-d (:8126), and GPU-wide posture (LLMs, embeddings, Plane-1 Chatterbox/SANA/Kimodo, leases, and render collision guard).",
         {
             "name": "aither_router",
-            "description": "Inspect Aither Router (:8150) & local awzeal-d (:8126) health, available models, Fusion policy, or usage.",
+            "description": "Inspect Aither Router (:8150), local awzeal-d (:8126), or full GPU-wide model posture (action='posture': LLMs, embeddings, Plane-1 voice/SANA/Kimodo, active leases, and unleased CUDA collision guard).",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "action": {"type": "string", "enum": ["health", "models", "local_models", "policy", "usage"], "default": "health"},
+                    "action": {"type": "string", "enum": ["health", "models", "posture", "local_models", "policy", "usage"], "default": "health"},
                 },
             },
         },

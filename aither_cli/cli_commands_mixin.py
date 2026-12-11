@@ -1294,48 +1294,58 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
 
         return threading.Thread(target=run, daemon=True, name=name)
 
-    def _handle_login_command(self, cmd_original: str) -> None:
-        """Start an in-chat sign-in without blocking the input loop while approval is pending."""
-        from aither_cli import anon_auth
-        # Pin the output target now. Under the live TUI ``self.console`` writes straight to
-        # patch_stdout's StdoutProxy, which mangles Rich's escapes — there ``None`` keeps the
-        # panel on the ``_cprint`` path. Only the slash worker (``_app`` is None) swaps the console.
-        console = None if getattr(self, "_app", None) else getattr(self, "console", None)
-        _cp(f"  {anon_auth.LOGIN_STARTING}")
-        gen = anon_auth.run_sign_in(timeout_seconds=8.0)
+    def _handle_posture_command(self, cmd_original: str = "") -> None:
+        """Show live GPU-wide model posture across RTX 5090 + DGX Spark + Plane-1 + collision guard."""
+        import json as _json
+        from plugins.aitheros import _handle_router
+
         try:
-            first = next(gen, None)
-        except KeyboardInterrupt:
-            with suppress(Exception):
-                gen.close()
-            return _cp(anon_auth.UPGRADE_CANCELLED)
-        if first is None:
-            return
-        if first.terminal:
-            return _cp(f"  {first.copy}")
-        anon_auth.render_sign_in_cli_code(first, chat=True, printer=_cp)
+            data = _json.loads(_handle_router({"action": "posture"}))
+        except Exception as exc:
+            return _cp(f"  ✗ Could not read GPU posture: {exc}")
 
-        def _settle_session_model(state) -> None:
-            """A completed sign-in moved this profile onto the account: the welcome host is gone and
-            the portal serves ``nous/welcome`` as a paid model, so a session still carrying it must
-            move too — the CLI counterpart of the gateway's on-``Completed`` sweep. Only the free
-            tier's own model is replaced; a model the user picked while the sign-in was pending
-            stands. Writing ``self.model`` is enough: ``chat()`` compares the turn-route signature
-            and rebuilds the agent on the next turn, so a turn already in flight keeps the agent it
-            started with. ``getattr``: tests drive this handler with minimal shells.
-            """
-            if state.kind != "completed" or not getattr(state, "model_changed", False):
+        r5090 = data.get("rtx5090") or {}
+        spark = data.get("dgx_spark") or {}
+        cb = data.get("plane1_chatterbox") or {}
+        guard = data.get("render_guard") or {}
+        mods = data.get("by_modality") or {}
+
+        lines = [
+            "",
+            f"  ◈ AitherOS GPU Model Posture · active: {data.get('posture') or 'awzeal-fusion'}",
+            f"    RTX 5090:      free {r5090.get('free_mib', '?')} / {r5090.get('total_mib', '?')} MiB · leased {r5090.get('leased_mib', 0)} MiB · Windows commit {r5090.get('host_commit_pct', '?')}% ({r5090.get('host_commit_used_gb', '?')}/{r5090.get('host_commit_limit_gb', '?')} GB)",
+            f"    DGX Spark:     {spark.get('host', '100.64.0.1')} · awzeal-35b={'live' if spark.get('awzeal_35b_live') else 'unknown'} · code-embed={'live' if spark.get('code_embed_live') else 'unknown'} ({spark.get('code_embed_vram_mib', '?')} MiB)",
+            f"    Plane-1 Voice: Chatterbox-Turbo ready={cb.get('ready')} loaded={cb.get('loaded')} vram={cb.get('vram_mb', 0.0)} MiB idle ({cb.get('voices_count', 0)} voices, {cb.get('synth_count', 0)} synths)",
+        ]
+        for mod in ("LLM", "Embeddings", "Voice", "Image/Video", "TRT/3D"):
+            items = mods.get(mod) or []
+            names = ", ".join(f"{x.get('name')} ({x.get('live', '?')})" for x in items[:6])
+            extra = f" (+{len(items) - 6} more)" if len(items) > 6 else ""
+            lines.append(f"    {mod:<13}  {names}{extra}")
+
+        if guard.get("blocked"):
+            reasons = "; ".join(guard.get("reasons") or [])
+            lines.append(f"    ⚠ Render Guard: BLOCKED local 5090 image/video renders — {reasons}")
+        else:
+            lines.append("    ✓ Render Guard: CLEAR (safe for local 5090 image/video renders)")
+        lines.append("")
+        _cp(*lines)
+
+    def _handle_login_command(self, cmd_original: str) -> None:
+        """Sign in with Aitherium (RFC 8628 device flow via `adk login` / Aither connect wizard)."""
+        import shutil as _shutil
+        import subprocess as _sp
+
+        adk_bin = _shutil.which("adk")
+        if adk_bin:
+            _cp("  ◈ Launching Aitherium RFC 8628 device-flow login (`adk login`)…")
+            try:
+                _sp.run([adk_bin, "login"], check=False)
                 return
-            if str(getattr(self, "model", "") or "") == anon_auth.GUEST_MODEL:
-                # "" when the settle cleared the default: _ensure_runtime_credentials then applies
-                # the provider's silent default, which is what settle_after_upgrade documents.
-                self.model = state.model or ""
-
-        thread = self._side_worker(
-            lambda: anon_auth.drain_sign_in_copy(gen, chat=True, on_terminal=_settle_session_model),
-            name="login", fail_label=_t("login.label"), header_lines=[f"  {_t('login.label')}"],
-            title_suffix=_t("login.title_suffix"), empty_note=f"  {_t('login.no_result')}", console=console)
-        thread.start()
+            except Exception as exc:
+                _cp(f"  ⚠ `adk login` failed ({exc}); falling back to Aither setup wizard.")
+        from aither_cli.aither_connect import run_aither_connect_wizard
+        run_aither_connect_wizard()
 
     def _handle_btw_command(self, cmd: str):
         """Handle /btw <question> — answer a side question about this conversation from a

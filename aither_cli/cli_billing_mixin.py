@@ -674,15 +674,36 @@ class CLIBillingMixin:
     # ── /billing topup — Remote Spending (CLI surface, all 5 screens) ──
 
     def _handle_billing_command(self, cmd_original: str = "") -> None:
-        """`/billing` and `/billing topup` show the balance view; `/billing upgrade` the plan view."""
-        words = cmd_original.split()
-        sub = words[1].lower() if len(words) > 1 else ""
-        routes = {"": self._show_billing, "topup": self._show_billing, "upgrade": self._show_subscription}
-        route = routes.get(sub)
-        if route is None:
-            print(f"  {t('cli.billing.subcommand_usage')}")
-            return
-        route()
+        """Show Aitherium account tier, $0 sovereign local Fusion usage & billing portal link."""
+        import json as _json
+        from cli import _cprint
+        from plugins.aitheros import _handle_router
+
+        policy = {}
+        usage = {}
+        try:
+            policy = _json.loads(_handle_router({"action": "policy"}))
+        except Exception:
+            policy = {}
+        try:
+            usage = _json.loads(_handle_router({"action": "usage"}))
+        except Exception:
+            usage = {}
+
+        preset = policy.get("preset") or ("sovereign" if policy.get("allow_cloud_egress") is False else "sovereign")
+        egress = policy.get("allow_cloud_egress")
+        max_usd = policy.get("max_task_usd", 0.0)
+        spent = usage.get("total_usd", usage.get("spend_usd", 0.0))
+        tasks = usage.get("total_tasks", usage.get("tasks", 0))
+
+        _cprint("")
+        _cprint("  ◈ Aitherium Plan & Sovereign Billing")
+        _cprint(f"    Mode:          {preset} (cloud egress: {'off · $0 local' if egress is False else 'enabled'})")
+        _cprint(f"    Max task cap:  ${float(max_usd or 0.0):.2f}")
+        _cprint(f"    Router spend:  ${float(spent or 0.0):.2f} across {tasks} task(s)")
+        _cprint("    Account/Plan:  https://aitherium.com/billing  (manage Aitherium credits & workspace tier)")
+        _cprint("    Sign in:       /login  (or `adk login` in terminal)")
+        _cprint("")
 
     def _show_billing(self, command: str = "/billing topup"):
         """`/billing topup` — ZERO sub-commands (argument ignored; Overview is the only route). Non-interactive never

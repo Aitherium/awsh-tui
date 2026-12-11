@@ -564,10 +564,19 @@ def _is_same_auth_store(left: Path, right: Path) -> bool:
         return False
 
 
+_auth_process_locks: dict[str, threading.RLock] = {}
+
+
 def _auth_lock_holder_for(target_path: Path) -> threading.local:
     """Return a reentrancy tracker keyed to one canonical auth-store path."""
     with _auth_target_lock_holders_guard:
         return _auth_target_lock_holders.setdefault(_resolved_key(target_path), threading.local())
+
+
+def _process_lock_for(lock_path: Path) -> threading.RLock:
+    """In-process reentrant lock per lockfile so sibling threads serialize cleanly before msvcrt/flock."""
+    with _auth_target_lock_holders_guard:
+        return _auth_process_locks.setdefault(_resolved_key(lock_path), threading.RLock())
 
 
 def _kernel_lock(lock_file: Any, acquire: bool) -> None:
@@ -613,14 +622,19 @@ def _lock_holder_hint(lock_path: Path) -> str:
         except OSError:
             pass  # exists but is not signalable (e.g. EPERM): still a live holder
     # No example holder: many stores use this lock; the caller's timeout_message names which one.
-    return f"another hermes process (pid {pid}) probably still holds it"
+    return f"another aither process (pid {pid}) probably still holds it"
 
 
 def _stamp_lock_holder_pid(lock_file: Any) -> None:
     """Best-effort pid stamp so a timing-out waiter can name the holder (#124533)."""
     try:
-        lock_file.truncate(0)
-        lock_file.write(f"{os.getpid()}\n")  # "a+" writes land at the (now empty) end
+        lock_file.seek(0)
+        if msvcrt:
+            # Never truncate byte 0 while msvcrt holds a byte-range lock on [0, 1); overwrite in place.
+            lock_file.write(f"{os.getpid():<16}\n")
+        else:
+            lock_file.truncate(0)
+            lock_file.write(f"{os.getpid()}\n")
         lock_file.flush()
     except OSError:
         pass
@@ -628,9 +642,12 @@ def _stamp_lock_holder_pid(lock_file: Any) -> None:
 
 def _clear_stamped_lock_holder_pid(lock_file: Any) -> None:
     try:
-        lock_file.truncate(0)
+        lock_file.seek(0)
         if msvcrt:
-            lock_file.write(" ")  # msvcrt.locking needs a non-empty file
+            # Keep file non-empty and pointer at 0 so msvcrt.locking(LK_UNLCK, 1) always sees a valid byte 0.
+            lock_file.write(" " * 16 + "\n")
+        else:
+            lock_file.truncate(0)
         lock_file.flush()
     except OSError:
         pass
@@ -643,7 +660,7 @@ def _file_lock(
 
     Falls back to a depth-only guard when neither ``fcntl`` nor ``msvcrt`` is available. Callers
     supply their own ``threading.local`` so independent locks (profile store vs global root vs the
-    shared Nous store) track reentrancy separately."""
+    shared store) track reentrancy separately."""
     if getattr(holder, "depth", 0) > 0:
         holder.depth += 1
         try:
@@ -652,49 +669,53 @@ def _file_lock(
             holder.depth -= 1
         return
 
-    mkdir_under_hermes_home(lock_path.parent)  # a deleted/renamed profile home is never recreated
-    with ExitStack() as stack:
-        lock_file = None
-        if fcntl is not None or msvcrt is not None:
-            # msvcrt.locking needs a non-empty file with the pointer at 0. This convenience write can
-            # race another holder's byte-range lock and raise PermissionError (reproduced with 20
-            # concurrent processes on Windows); losing the race just means the file already has
-            # content, so swallow it.
-            if msvcrt and (not lock_path.exists() or lock_path.stat().st_size == 0):
-                try:
-                    lock_path.write_text(" ", encoding="utf-8")
-                except (OSError, PermissionError):
-                    pass
-            lock_file = stack.enter_context(open_lock_file(lock_path, "r+" if msvcrt else "a+"))
-            deadline = time.monotonic() + (0.0 if timeout_seconds <= 0 else max(1.0, timeout_seconds))
-            while True:
-                try:
-                    _kernel_lock(lock_file, True)
-                    break
-                except (BlockingIOError, OSError, PermissionError) as exc:
-                    if not _is_lock_contention(exc):
-                        # Permanent failure (flock-unsupported filesystem, bad fd, ...): retrying
-                        # to the deadline would burn the timeout blaming a holder that does not
-                        # exist. Let the original error through instead.
-                        raise
-                    if time.monotonic() >= deadline:
-                        hint = _lock_holder_hint(lock_path)
-                        raise TimeoutError(f"{timeout_message}; {hint}" if hint else timeout_message)
-                    time.sleep(0.05)
+    wait_budget = 0.0 if timeout_seconds <= 0 else max(1.0, float(timeout_seconds))
+    deadline = time.monotonic() + wait_budget
+    proc_lock = _process_lock_for(lock_path)
+    acquired_proc = proc_lock.acquire(timeout=wait_budget) if wait_budget > 0 else proc_lock.acquire(blocking=False)
+    if not acquired_proc:
+        hint = _lock_holder_hint(lock_path)
+        raise TimeoutError(f"{timeout_message}; {hint}" if hint else timeout_message)
 
-        holder.depth = 1
-        try:
-            if lock_file is not None:
-                _stamp_lock_holder_pid(lock_file)
-            yield
-        finally:
-            holder.depth = 0
-            if lock_file is not None:
-                _clear_stamped_lock_holder_pid(lock_file)
-                try:
-                    _kernel_lock(lock_file, False)
-                except OSError:
-                    pass
+    try:
+        mkdir_under_hermes_home(lock_path.parent)  # a deleted/renamed profile home is never recreated
+        with ExitStack() as stack:
+            lock_file = None
+            if fcntl is not None or msvcrt is not None:
+                # msvcrt.locking needs a non-empty file with the pointer at 0.
+                if msvcrt and (not lock_path.exists() or lock_path.stat().st_size == 0):
+                    try:
+                        lock_path.write_text(" " * 16 + "\n", encoding="utf-8")
+                    except (OSError, PermissionError):
+                        pass
+                lock_file = stack.enter_context(open_lock_file(lock_path, "r+" if msvcrt else "a+"))
+                while True:
+                    try:
+                        _kernel_lock(lock_file, True)
+                        break
+                    except (BlockingIOError, OSError, PermissionError) as exc:
+                        if not _is_lock_contention(exc):
+                            raise
+                        if time.monotonic() >= deadline:
+                            hint = _lock_holder_hint(lock_path)
+                            raise TimeoutError(f"{timeout_message}; {hint}" if hint else timeout_message)
+                        time.sleep(0.05)
+
+            holder.depth = 1
+            try:
+                if lock_file is not None:
+                    _stamp_lock_holder_pid(lock_file)
+                yield
+            finally:
+                holder.depth = 0
+                if lock_file is not None:
+                    _clear_stamped_lock_holder_pid(lock_file)
+                    try:
+                        _kernel_lock(lock_file, False)
+                    except OSError:
+                        pass
+    finally:
+        proc_lock.release()
 
 
 @contextmanager
