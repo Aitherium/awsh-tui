@@ -592,7 +592,7 @@ def _record_send_consent_change(*, enabled: bool) -> None:
 
 from aither_cli.setup_tts import setup_tts
 from aither_cli.setup_terminal import setup_terminal_backend
-from aither_cli.aither_connect import setup_aither_connect
+from aither_cli.aither_connect import setup_aither_connect, setup_aither_mcp
 from aither_cli.setup_platforms import setup_gateway
 from aither_cli.setup_summary import _print_setup_summary
 from aither_cli.setup_migration import _skip_configured_section
@@ -604,10 +604,11 @@ from aither_cli.setup_quick import _run_portal_one_shot, _run_quick_setup
 
 SETUP_SECTIONS = [
     ("model", "Model & Provider", setup_model_provider),
-    ("connect", "AitherOS Fleet & Services", setup_aither_connect),
+    ("connect", "Aitherium Platform Gateway & Models", setup_aither_connect),
+    ("mcp", "Aitherium MCP Gateway & Tools", setup_aither_mcp),
     ("tts", "Text-to-Speech", setup_tts),
     ("terminal", "Terminal Backend", setup_terminal_backend),
-    ("gateway", "AitherOS Fleet & Services", setup_aither_connect),
+    ("gateway", "Aitherium Platform Gateway & Models", setup_aither_connect),
     ("tools", "Tools", setup_tools),
     ("agent", "Agent Settings", setup_agent_settings),
 ]
@@ -740,7 +741,7 @@ def _run_setup_wizard_impl(args):
         _info("Running the full wizard — each prompt shows your current value.",
               "Press Enter to keep it, or type a new value to change it.", "",
               "Tip: jump straight to a section with 'aither setup model|connect|",
-              "     terminal|tools|agent', or fill only missing items with --quick.")
+              "     mcp|terminal|tools|agent', or fill only missing items with --quick.")
     else:
         # First-time setup (--reconfigure / --quick are meaningless here; fall through)
         print()

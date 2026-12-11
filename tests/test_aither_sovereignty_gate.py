@@ -88,6 +88,25 @@ def test_aither_auth_json_loader(tmp_path: Path) -> None:
     assert res2["profile"] == "idp.aitherium.com"
 
 
+def test_aither_mcp_and_aitherbits_defaults() -> None:
+    from aither_cli.aither_connect import (
+        AITHERBITS_MODEL_ID,
+        AITHERIUM_GATEWAY_URL,
+        AITHERIUM_MCP_URL,
+        configure_aither_mcp_servers,
+    )
+
+    assert AITHERIUM_GATEWAY_URL == "https://gateway.aitherium.com/v1"
+    assert AITHERIUM_MCP_URL == "https://mcp.aitherium.com/mcp"
+    assert AITHERBITS_MODEL_ID == "aitherbits-4b-v2"
+
+    cfg: dict = {}
+    wired = configure_aither_mcp_servers(cfg, token="tok_test")
+    assert any("aitherium_mcp" in w for w in wired)
+    assert cfg["mcp_servers"]["aitherium_mcp"]["url"] == "https://mcp.aitherium.com/mcp"
+    assert cfg["mcp_servers"]["aitherium_mcp"]["headers"]["Authorization"] == "Bearer tok_test"
+
+
 def test_locales_bundled_and_branded() -> None:
     from agent.i18n import t
 

@@ -22,6 +22,10 @@ from typing import Any
 
 
 AITHERIUM_GATEWAY_URL = "https://gateway.aitherium.com/v1"
+AITHERIUM_MCP_URL = "https://mcp.aitherium.com/mcp"
+AITHERIUM_MCP_HEALTH_URL = "https://mcp.aitherium.com/health"
+AITHERBITS_MODEL_ID = "aitherbits-4b-v2"
+AITHERBITS_LABEL = "AitherBits-4B-v2 (2.40 GiB PTQ1_0 on-device CPU/Edge)"
 
 AITHER_MESH_ENDPOINTS: tuple[tuple[str, str], ...] = (
     ("http://127.0.0.1:8150/v1", "Local Aither Router (:8150)"),
@@ -30,7 +34,7 @@ AITHER_MESH_ENDPOINTS: tuple[tuple[str, str], ...] = (
 )
 
 ON_DEVICE_ENDPOINTS: tuple[tuple[str, str], ...] = (
-    ("http://127.0.0.1:8126/v1", "On-device awzeal (:8126)"),
+    ("http://127.0.0.1:8126/v1", "On-device awzeal / AitherBits (:8126)"),
     ("http://127.0.0.1:8080/v1", "On-device llama-server (:8080)"),
     ("http://127.0.0.1:11434/v1", "On-device Ollama (:11434)"),
 )
@@ -84,6 +88,99 @@ def read_aither_auth_json(path: Path | None = None) -> dict[str, str]:
                     "profile": name,
                 }
     return empty
+
+
+def check_aither_mcp_gateway(token: str = "", timeout: float = 4.0) -> dict[str, Any]:
+    """Check ``https://mcp.aitherium.com/health`` and optional JSON-RPC ``initialize``."""
+    info: dict[str, Any] = {"healthy": False, "url": AITHERIUM_MCP_URL, "backends": 0, "initialized": False}
+    try:
+        req = urllib.request.Request(AITHERIUM_MCP_HEALTH_URL, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if 200 <= resp.status < 300:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+                info["healthy"] = data.get("status") == "healthy"
+                info["backends"] = int((data.get("backends") or {}).get("checked", 0))
+    except Exception:
+        return info
+
+    if token:
+        try:
+            body = json.dumps({
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": "2025-03-26",
+                    "capabilities": {},
+                    "clientInfo": {"name": "aither-tui", "version": "4.0.2"},
+                },
+            }).encode("utf-8")
+            req2 = urllib.request.Request(
+                AITHERIUM_MCP_URL,
+                data=body,
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Content-Type": "application/json",
+                    "Accept": "application/json, text/event-stream",
+                    "User-Agent": "Mozilla/5.0",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req2, timeout=timeout) as resp2:
+                info["initialized"] = 200 <= resp2.status < 300
+        except Exception:
+            pass
+    return info
+
+
+def configure_aither_mcp_servers(config: dict, token: str = "") -> list[str]:
+    """Wire canonical AitherOS MCP servers into ``config['mcp_servers']``."""
+    mcp_cfg = config.setdefault("mcp_servers", {})
+    if not isinstance(mcp_cfg, dict):
+        mcp_cfg = {}
+        config["mcp_servers"] = mcp_cfg
+
+    wired: list[str] = []
+    if shutil.which("adk"):
+        mcp_cfg["aitheros"] = {
+            "command": "adk",
+            "args": ["mcp", "serve", "--routed"],
+        }
+        wired.append("aitheros (routed stdio via `adk mcp serve --routed`)")
+
+    gw_entry: dict[str, Any] = {"url": AITHERIUM_MCP_URL}
+    if token:
+        gw_entry["headers"] = {"Authorization": f"Bearer {token}"}
+    mcp_cfg["aitherium_mcp"] = gw_entry
+    wired.append(f"aitherium_mcp ({AITHERIUM_MCP_URL})")
+    return wired
+
+
+def setup_aither_mcp(config: dict) -> None:
+    """Interactive Aitherium MCP Gateway & routed stdio setup (`aither setup mcp`)."""
+    from aither_cli.config import save_config
+    from aither_cli.setup import print_header, print_info, print_success, print_warning, prompt_yes_no
+
+    print_header("Aitherium MCP Gateway & Tools")
+    auth = read_aither_auth_json()
+    if not auth["token"]:
+        print_warning("No ~/.aither/auth.json session found — MCP gateway tools work best after `adk login`.")
+        if prompt_yes_no("Run `adk login` now?", default=True):
+            _run_adk_login_interactive()
+            auth = read_aither_auth_json()
+
+    probe = check_aither_mcp_gateway(token=auth["token"])
+    if probe["healthy"]:
+        extra = " · JSON-RPC initialize OK" if probe["initialized"] else ""
+        print_success(f"AitherMCPGateway LIVE ({AITHERIUM_MCP_URL} · {probe['backends']} backends{extra}).")
+    else:
+        print_warning(f"Could not reach {AITHERIUM_MCP_HEALTH_URL} right now — wiring config anyway.")
+
+    wired = configure_aither_mcp_servers(config, token=auth["token"])
+    save_config(config)
+    for item in wired:
+        print_info(f"  + {item}")
+    print_success("Aitherium MCP servers configured in ~/.aither/tui/config.yaml.")
 
 
 def check_adk_harness_health(url: str = "http://127.0.0.1:8362/health", timeout: float = 1.2) -> bool:
@@ -204,9 +301,9 @@ def setup_aither_connect(config: dict) -> None:
     mode_pick = prompt_choice(
         "Where should Aither run inference?",
         [
-            "Aitherium Platform Gateway (https://gateway.aitherium.com/v1 — live fleet models, works anywhere)",
+            "Aitherium Platform Gateway (https://gateway.aitherium.com/v1 — live fleet models + MCP)",
             "AitherMesh Direct GPU (local LAN / Tailscale 5090 or DGX Spark)",
-            "On-Device Local Runtime (only models actually running on this device)",
+            f"On-Device Local Model ({AITHERBITS_LABEL})",
             "Custom OpenAI-compatible URL",
         ],
         0,
@@ -259,26 +356,26 @@ def setup_aither_connect(config: dict) -> None:
         api_key = auth["token"] or "aither-local"
 
     elif mode_pick == 2:
-        # 3. True On-Device Local Runtime (never offers remote 35B server models!)
+        # 3. True On-Device Local Model — AitherBits-4B-v2 (never offers 35B server models!)
         probes = probe_endpoints(ON_DEVICE_ENDPOINTS, timeout=1.5)
         live = [p for p in probes if p["status"] == "live"]
         if not live:
             print_warning(
-                "No local on-device LLM server is running on 127.0.0.1 (:8126, :8080, :11434).\n"
-                "On a phone/CPU box, either start a small local model (e.g. `adk bonsai-local`)\n"
-                "or choose 'Aitherium Platform Gateway' to use your live fleet GPUs."
+                f"No local on-device LLM server is running on 127.0.0.1 (:8126, :8080, :11434).\n"
+                f"Canonical on-device model: {AITHERBITS_LABEL}.\n"
+                f"Start it on-device anytime via:  adk awzeal serve {AITHERBITS_MODEL_ID}"
             )
-            if prompt_yes_no("Switch to Aitherium Platform Gateway (https://gateway.aitherium.com/v1) instead?", default=True):
+            if prompt_yes_no("Switch to Aitherium Platform Gateway (https://gateway.aitherium.com/v1) for now?", default=True):
                 setup_aither_connect(config)
                 return
-            base_url = (prompt("Local OpenAI base URL", "http://127.0.0.1:8080/v1") or "http://127.0.0.1:8080/v1").strip()
-            model_id = (prompt("On-device model ID (e.g. bonsai-4b / qwen3-4b)", "bonsai-4b") or "bonsai-4b").strip()
+            base_url = (prompt("On-device OpenAI base URL", "http://127.0.0.1:8126/v1") or "http://127.0.0.1:8126/v1").strip()
+            model_id = (prompt(f"On-device model ID", AITHERBITS_MODEL_ID) or AITHERBITS_MODEL_ID).strip()
         else:
             ep_labels = [f"{p['label']} — LIVE ({len(p['models'])} models)" for p in live]
             ep_pick = prompt_choice("Select an active on-device runtime:", ep_labels, 0)
             chosen = live[ep_pick]
             base_url = chosen["url"]
-            model_id = _choose_model_from_live_list(chosen["models"], "bonsai-4b")
+            model_id = _choose_model_from_live_list(chosen["models"], AITHERBITS_MODEL_ID)
         api_key = "aither-local"
 
     else:
@@ -294,7 +391,10 @@ def setup_aither_connect(config: dict) -> None:
         "default": model_id,
     }
     config.setdefault("skills", {})["index_mode"] = "lazy"
+    auth_now = read_aither_auth_json()
+    wired_mcp = configure_aither_mcp_servers(config, token=auth_now["token"])
     save_config(config)
     save_env_value("OPENAI_BASE_URL", base_url)
     save_env_value("OPENAI_API_KEY", api_key)
     print_success(f"Connected Aither TUI -> {base_url} (model: {model_id}).")
+    print_success(f"Wired Aitherium MCP servers: {', '.join(wired_mcp)}")
