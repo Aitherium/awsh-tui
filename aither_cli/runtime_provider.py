@@ -579,7 +579,15 @@ def _host_gated_env_key_candidates(base_url: str, *, ollama: bool) -> list:
     callers that want it opt in via ``ollama``."""
     is_openai = openai_env_key_authoritative_for(base_url, get_secret_str("OPENAI_BASE_URL", ""))
     candidates = [get_secret_str("OLLAMA_API_KEY", "").strip() if base_url_host_matches(base_url, "ollama.com") else ""] if ollama else []
+    aither_tok = ""
+    if base_url_host_matches(base_url, "aitherium.com"):
+        try:
+            from aither_cli.aither_connect import read_aither_auth_json
+            aither_tok = read_aither_auth_json().get("token", "").strip()
+        except Exception:
+            aither_tok = ""
     return candidates + [get_secret_str("OPENAI_API_KEY", "").strip() if is_openai else "",
+                         aither_tok,
                          get_secret_str("OPENROUTER_API_KEY", "").strip() if base_url_host_matches(base_url, "openrouter.ai") else "",
                          _host_derived_api_key(base_url)]
 

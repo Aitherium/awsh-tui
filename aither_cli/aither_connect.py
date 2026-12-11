@@ -404,6 +404,13 @@ def setup_aither_connect(config: dict) -> None:
         "context_length": 65536 if "35b" in model_id or "coding" in model_id else 32768,
     }
     config.setdefault("skills", {})["index_mode"] = "lazy"
+    # Keep Turn-1 prompt lean (~2k tokens instead of 8.8k+ from unused Hermes toolsets)
+    # while keeping terminal, file, web, memory, and lean 5-tool plugins.aitheros active.
+    disabled = list(config.get("disabled_toolsets") or [])
+    for ts in ("skills", "rl", "browser", "vision", "tts", "image_generation", "cronjob", "honcho"):
+        if ts not in disabled:
+            disabled.append(ts)
+    config["disabled_toolsets"] = disabled
     auth_now = read_aither_auth_json()
     wired_mcp = configure_aither_mcp_servers(config, token=auth_now["token"])
     save_config(config)
@@ -413,5 +420,34 @@ def setup_aither_connect(config: dict) -> None:
     save_env_value("AITHER_MCP_URL", AITHERIUM_MCP_URL)
     if auth_now["token"]:
         save_env_value("AITHER_AUTH_TOKEN", auth_now["token"])
+    # Stop any stale auto-started local session daemon so the next `aither` launch
+    # immediately boots with the newly saved model, gateway URL, and lean toolsets.
+    _stop_stale_local_daemon()
     print_success(f"Connected Aither TUI -> {base_url} (model: {model_id}).")
     print_success(f"Wired AitherOS tools: {', '.join(wired_mcp)}")
+
+
+def _stop_stale_local_daemon() -> None:
+    """Terminate any idle auto-started local session daemon after config changes."""
+    import os
+    import signal
+    try:
+        from aither_cli.config import get_hermes_home
+        home = get_hermes_home()
+    except Exception:
+        home = Path.home() / ".aither" / "tui"
+    pid_file = home / "gateway.pid"
+    if pid_file.is_file():
+        try:
+            raw = pid_file.read_text(encoding="utf-8").strip()
+            pid = int(json.loads(raw).get("pid", 0)) if raw.startswith("{") else int(raw)
+            if pid > 1 and pid != os.getpid():
+                os.kill(pid, signal.SIGTERM)
+        except Exception:
+            pass
+    for stale in (home / "gateway.sock", pid_file):
+        try:
+            if stale.exists():
+                stale.unlink()
+        except OSError:
+            pass

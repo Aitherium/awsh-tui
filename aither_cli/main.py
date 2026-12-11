@@ -1541,6 +1541,9 @@ def cmd_chat(args):
     kwargs = {k: v for k, v in kwargs.items() if v is not None}
 
     try:
+        if sys.stdout.isatty() and not kwargs.get("query"):
+            sys.stderr.write("\r\033[36m◈ Aither\033[0m \033[2m— loading session…\033[0m")
+            sys.stderr.flush()
         from cli import main as cli_main
         from aither_cli.observability.shared_metrics_process import begin_process
 
