@@ -1804,9 +1804,13 @@ def _check_wheel_update() -> None:
     import urllib.request as _urllib_req
 
     try:
-        from aither_cli import VERSION as _cur
+        from importlib.metadata import version as _pkg_version
+        _cur = _pkg_version("awsh-tui")
     except Exception:
-        _cur = "unknown"
+        try:
+            from hermes_cli.version import VERSION as _cur
+        except Exception:
+            _cur = "unknown"
     print(f"◈ Checking for Aither TUI updates (installed: v{_cur})...")
     try:
         req = _urllib_req.Request(
