@@ -1,29 +1,38 @@
-"""Native AitherOS fleet & authentication connector for Aither TUI (awsh v4).
+"""Native Aitherium Platform Gateway, AitherMesh, and On-Device connector (awsh v4).
 
-Replaces upstream Hermes's standalone ``hermes-gateway.service`` Discord/Telegram
-bot daemon setup with sovereign AitherOS wiring:
+Replaces raw IP/model guessing and upstream Hermes's standalone ``hermes-gateway.service``
+with live Aitherium platform integration:
 
-- Reads ``~/.aither/auth.json`` written by ``adk login`` (flat or multi-profile).
-- Probes live AitherOS inference endpoints (local MicroScheduler :8150, AitherMesh
-  RTX 5090 :8150/:8126, and hosted ``https://api.aitherium.com/v1``).
-- Checks the local ``adk-harness.service`` (:8362) instead of installing a competing
-  ``hermes-gateway.service`` daemon.
+- Authenticates via ``adk login`` (RFC 8628 device flow -> ``~/.aither/auth.json``).
+- Connects to the live Aitherium Platform Gateway (``https://gateway.aitherium.com/v1``)
+  and fetches the REAL live accessible model catalog from ``/v1/models``.
+- Separates Aitherium Cloud Gateway, AitherMesh Direct GPU, and true On-Device local
+  runtimes so phone/CPU setups never get bogus 35B server defaults.
 """
 
 from __future__ import annotations
 
 import json
+import shutil
+import subprocess
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
 
 
-AITHER_CANDIDATE_ENDPOINTS: tuple[tuple[str, str], ...] = (
+AITHERIUM_GATEWAY_URL = "https://gateway.aitherium.com/v1"
+
+AITHER_MESH_ENDPOINTS: tuple[tuple[str, str], ...] = (
     ("http://127.0.0.1:8150/v1", "Local Aither Router (:8150)"),
     ("http://100.64.0.2:8150/v1", "AitherMesh Router (5090 :8150)"),
     ("http://100.64.0.2:8126/v1", "AitherMesh AitherZeal-35B (5090 :8126)"),
-    ("https://api.aitherium.com/v1", "Aitherium Cloud API (api.aitherium.com)"),
+)
+
+ON_DEVICE_ENDPOINTS: tuple[tuple[str, str], ...] = (
+    ("http://127.0.0.1:8126/v1", "On-device awzeal (:8126)"),
+    ("http://127.0.0.1:8080/v1", "On-device llama-server (:8080)"),
+    ("http://127.0.0.1:11434/v1", "On-device Ollama (:11434)"),
 )
 
 
@@ -44,7 +53,6 @@ def read_aither_auth_json(path: Path | None = None) -> dict[str, str]:
     if not isinstance(data, dict):
         return empty
 
-    # Flat shape
     flat_tok = str(data.get("access_token") or data.get("token") or "").strip()
     if flat_tok:
         return {
@@ -53,12 +61,12 @@ def read_aither_auth_json(path: Path | None = None) -> dict[str, str]:
             "profile": str(data.get("active_profile") or "default").strip(),
         }
 
-    # Multi-profile shape
     profiles = data.get("profiles")
     if isinstance(profiles, dict):
         active = str(data.get("active_profile") or "").strip()
         order = ([active] if active in profiles else []) + [
-            k for k in ("idp.aitherium.com", "api.aitherium.com", "cloud", "local") if k in profiles
+            k for k in ("idp.aitherium.com", "gateway.aitherium.com", "api.aitherium.com", "cloud", "local")
+            if k in profiles
         ] + list(profiles.keys())
         seen: set[str] = set()
         for name in order:
@@ -81,43 +89,97 @@ def read_aither_auth_json(path: Path | None = None) -> dict[str, str]:
 def check_adk_harness_health(url: str = "http://127.0.0.1:8362/health", timeout: float = 1.2) -> bool:
     """Return True if the local ``adk-harness.service`` daemon responds 200."""
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "aither-tui/4.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return 200 <= resp.status < 300
     except Exception:
         return False
 
 
-def probe_aither_endpoints(timeout: float = 1.5, auth_path: Path | None = None) -> list[dict[str, Any]]:
-    """Probe local/AitherMesh/cloud AitherOS OpenAI-compatible ``/models`` endpoints."""
-    auth = read_aither_auth_json(auth_path)
-    headers = {"User-Agent": "aither-tui/4.0"}
-    if auth["token"]:
-        headers["Authorization"] = f"Bearer {auth['token']}"
+def fetch_live_models(
+    base_url: str,
+    token: str = "",
+    timeout: float = 5.0,
+) -> tuple[str, list[tuple[str, str]]]:
+    """Fetch live accessible ``(model_id, display_name)`` pairs from ``<base_url>/models``.
 
+    Returns ``(status, models)`` where status is ``"live"``, ``"auth_required"``,
+    ``"http_<code>"``, or ``"unreachable"``.
+    """
+    headers = {"User-Agent": "Mozilla/5.0"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    try:
+        req = urllib.request.Request(f"{base_url.rstrip('/')}/models", headers=headers)
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if not (200 <= resp.status < 300):
+                return f"http_{resp.status}", []
+            payload = json.loads(resp.read().decode("utf-8", errors="replace"))
+            raw_items = payload.get("data") if isinstance(payload, dict) else []
+            out: list[tuple[str, str]] = []
+            if isinstance(raw_items, list):
+                for item in raw_items:
+                    if not isinstance(item, dict):
+                        continue
+                    mid = str(item.get("id") or "").strip()
+                    if not mid:
+                        continue
+                    if item.get("accessible") is False:
+                        continue
+                    label = str(item.get("display_name") or mid).strip()
+                    out.append((mid, label))
+            return "live", out
+    except urllib.error.HTTPError as exc:
+        return ("auth_required" if exc.code in (401, 403) else f"http_{exc.code}"), []
+    except Exception:
+        return "unreachable", []
+
+
+def probe_endpoints(
+    candidates: tuple[tuple[str, str], ...],
+    token: str = "",
+    timeout: float = 1.8,
+) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
-    for base_url, label in AITHER_CANDIDATE_ENDPOINTS:
-        models: list[str] = []
-        status = "unreachable"
-        try:
-            req = urllib.request.Request(f"{base_url.rstrip('/')}/models", headers=headers)
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                if 200 <= resp.status < 300:
-                    payload = json.loads(resp.read().decode("utf-8", errors="replace"))
-                    items = payload.get("data") if isinstance(payload, dict) else []
-                    if isinstance(items, list):
-                        models = [str(m.get("id", "")) for m in items if isinstance(m, dict) and m.get("id")][:6]
-                    status = "live"
-        except urllib.error.HTTPError as exc:
-            status = "auth_required" if exc.code in (401, 403) else f"http_{exc.code}"
-        except Exception:
-            status = "unreachable"
+    for base_url, label in candidates:
+        status, models = fetch_live_models(base_url, token=token, timeout=timeout)
         results.append({"url": base_url, "label": label, "status": status, "models": models})
     return results
 
 
+def _run_adk_login_interactive() -> bool:
+    """Launch ``adk login`` (RFC 8628 device flow) so the user authenticates cleanly."""
+    adk_bin = shutil.which("adk")
+    if not adk_bin:
+        return False
+    try:
+        proc = subprocess.run([adk_bin, "login"], check=False)
+        return proc.returncode == 0
+    except OSError:
+        return False
+
+
+def _choose_model_from_live_list(
+    models: list[tuple[str, str]],
+    fallback_default: str,
+) -> str:
+    from aither_cli.setup import prompt, prompt_choice
+
+    if not models:
+        return (prompt("Model ID", fallback_default) or fallback_default).strip()
+    labels = [
+        f"{mid}  —  {disp}" if disp and disp != mid else mid
+        for mid, disp in models
+    ]
+    labels.append("Enter custom model ID")
+    pick = prompt_choice("Select a live model:", labels, 0)
+    if pick < len(models):
+        return models[pick][0]
+    return (prompt("Model ID", fallback_default) or fallback_default).strip()
+
+
 def setup_aither_connect(config: dict) -> None:
-    """Interactive AitherOS Fleet & Services connector (replaces hermes-gateway setup)."""
+    """Interactive Aitherium Platform Gateway, AitherMesh, and On-Device setup."""
     from aither_cli.config import save_config, save_env_value
     from aither_cli.setup import (
         print_header,
@@ -126,56 +188,105 @@ def setup_aither_connect(config: dict) -> None:
         print_warning,
         prompt,
         prompt_choice,
+        prompt_yes_no,
     )
 
-    print_header("AitherOS Fleet & Services")
+    print_header("Aitherium Platform & Model Connection")
     print_info(
-        "Discord (awdiscord), Relay (AitherRelay), A2A (:8182), and schedules (awrise) run on\n"
-        "your sovereign AitherOS fleet — Aither TUI does NOT install a duplicate hermes-gateway\n"
-        "Discord daemon on this device."
+        "Connect directly to the live Aitherium Gateway (works anywhere via adk login),\n"
+        "an AitherMesh GPU node, or a true on-device local runtime.\n"
+        "Discord (awdiscord), Relay, A2A, and cron stay on your AitherOS fleet."
     )
-
-    auth = read_aither_auth_json()
-    if auth["token"]:
-        print_success(f"Detected ~/.aither/auth.json session (profile: {auth['profile']}).")
-    else:
-        print_warning("No ~/.aither/auth.json session found. Run `adk login` anytime for SSO.")
 
     if check_adk_harness_health():
         print_success("Local adk-harness.service is LIVE on http://127.0.0.1:8362.")
+
+    mode_pick = prompt_choice(
+        "Where should Aither run inference?",
+        [
+            "Aitherium Platform Gateway (https://gateway.aitherium.com/v1 — live fleet models, works anywhere)",
+            "AitherMesh Direct GPU (local LAN / Tailscale 5090 or DGX Spark)",
+            "On-Device Local Runtime (only models actually running on this device)",
+            "Custom OpenAI-compatible URL",
+        ],
+        0,
+    )
+
+    if mode_pick == 0:
+        # 1. Aitherium Platform Gateway (works over Wi-Fi/5G from Pixel, laptop, anywhere)
+        auth = read_aither_auth_json()
+        status, models = fetch_live_models(AITHERIUM_GATEWAY_URL, token=auth["token"], timeout=6.0)
+        if not auth["token"] or status == "auth_required":
+            print_warning("Sign in to Aitherium via `adk login` to access your live gateway models.")
+            if prompt_yes_no("Run `adk login` now?", default=True):
+                _run_adk_login_interactive()
+                auth = read_aither_auth_json()
+                status, models = fetch_live_models(AITHERIUM_GATEWAY_URL, token=auth["token"], timeout=6.0)
+
+        if status == "live" and models:
+            print_success(f"Connected to {AITHERIUM_GATEWAY_URL} ({len(models)} live models available).")
+            model_id = _choose_model_from_live_list(models, models[0][0])
+        else:
+            print_warning(
+                f"Gateway probe returned '{status}'. Using free/public default 'aither-small' "
+                "(run `adk login` then `aither setup connect` anytime for all models)."
+            )
+            model_id = _choose_model_from_live_list(
+                [("aither-small", "Aither Free (Bonsai 2 4B, no sign-in)"), ("aither-bonsai", "Bonsai 2.5 27B")],
+                "aither-small",
+            )
+        base_url = AITHERIUM_GATEWAY_URL
+        api_key = auth["token"] or "aither-free"
+
+    elif mode_pick == 1:
+        # 2. AitherMesh Direct GPU
+        auth = read_aither_auth_json()
+        probes = probe_endpoints(AITHER_MESH_ENDPOINTS, token=auth["token"], timeout=2.0)
+        live = [p for p in probes if p["status"] == "live"]
+        if not live:
+            print_warning(
+                "No AitherMesh GPU endpoint responded (is Tailscale / AitherMesh connected on this device?)."
+            )
+            base_url = (prompt("AitherMesh OpenAI base URL", "http://100.64.0.2:8150/v1") or "http://100.64.0.2:8150/v1").strip()
+            _, models = fetch_live_models(base_url, token=auth["token"], timeout=3.0)
+            model_id = _choose_model_from_live_list(models, "aither-bonsai")
+        else:
+            ep_labels = [f"{p['label']} — LIVE ({len(p['models'])} models)" for p in live]
+            ep_pick = prompt_choice("Select a live AitherMesh node:", ep_labels, 0)
+            chosen = live[ep_pick]
+            base_url = chosen["url"]
+            model_id = _choose_model_from_live_list(chosen["models"], "aither-bonsai")
+        api_key = auth["token"] or "aither-local"
+
+    elif mode_pick == 2:
+        # 3. True On-Device Local Runtime (never offers remote 35B server models!)
+        probes = probe_endpoints(ON_DEVICE_ENDPOINTS, timeout=1.5)
+        live = [p for p in probes if p["status"] == "live"]
+        if not live:
+            print_warning(
+                "No local on-device LLM server is running on 127.0.0.1 (:8126, :8080, :11434).\n"
+                "On a phone/CPU box, either start a small local model (e.g. `adk bonsai-local`)\n"
+                "or choose 'Aitherium Platform Gateway' to use your live fleet GPUs."
+            )
+            if prompt_yes_no("Switch to Aitherium Platform Gateway (https://gateway.aitherium.com/v1) instead?", default=True):
+                setup_aither_connect(config)
+                return
+            base_url = (prompt("Local OpenAI base URL", "http://127.0.0.1:8080/v1") or "http://127.0.0.1:8080/v1").strip()
+            model_id = (prompt("On-device model ID (e.g. bonsai-4b / qwen3-4b)", "bonsai-4b") or "bonsai-4b").strip()
+        else:
+            ep_labels = [f"{p['label']} — LIVE ({len(p['models'])} models)" for p in live]
+            ep_pick = prompt_choice("Select an active on-device runtime:", ep_labels, 0)
+            chosen = live[ep_pick]
+            base_url = chosen["url"]
+            model_id = _choose_model_from_live_list(chosen["models"], "bonsai-4b")
+        api_key = "aither-local"
+
     else:
-        print_info("Local harness daemon (:8362) is optional — enable via `adk harness serve`.")
-
-    probes = probe_aither_endpoints()
-    live = [p for p in probes if p["status"] == "live"]
-    choices: list[str] = []
-    targets: list[tuple[str, str]] = []
-    for p in live:
-        default_model = p["models"][0] if p["models"] else "aitherzeal-35b"
-        choices.append(f"{p['label']} — LIVE ({default_model})")
-        targets.append((p["url"], default_model))
-
-    choices.extend([
-        "AitherMesh local GPU ($0 AitherZeal-35B at http://100.64.0.2:8126/v1)",
-        "Aitherium Cloud API (https://api.aitherium.com/v1 via adk login)",
-        "Enter custom OpenAI-compatible base URL",
-        "Keep current settings",
-    ])
-    pick = prompt_choice("Select your AitherOS inference endpoint:", choices, 0)
-
-    if pick == len(choices) - 1:
-        print_info("Keeping existing endpoint settings.")
-        return
-
-    if pick < len(targets):
-        base_url, model_id = targets[pick]
-    elif pick == len(targets):
-        base_url, model_id = "http://100.64.0.2:8126/v1", "aitherzeal-35b"
-    elif pick == len(targets) + 1:
-        base_url, model_id = "https://api.aitherium.com/v1", "aitherzeal-35b"
-    else:
-        base_url = (prompt("Base URL", "http://100.64.0.2:8126/v1") or "http://100.64.0.2:8126/v1").strip()
-        model_id = (prompt("Model ID", "aitherzeal-35b") or "aitherzeal-35b").strip()
+        # 4. Custom endpoint
+        base_url = (prompt("Custom OpenAI-compatible base URL", AITHERIUM_GATEWAY_URL) or AITHERIUM_GATEWAY_URL).strip()
+        api_key = (prompt("API key / Bearer token (blank for local)", "", password=True) or "aither-local").strip()
+        _, models = fetch_live_models(base_url, token="" if api_key == "aither-local" else api_key, timeout=4.0)
+        model_id = _choose_model_from_live_list(models, "aither-bonsai")
 
     config["model"] = {
         "provider": "custom",
@@ -185,5 +296,5 @@ def setup_aither_connect(config: dict) -> None:
     config.setdefault("skills", {})["index_mode"] = "lazy"
     save_config(config)
     save_env_value("OPENAI_BASE_URL", base_url)
-    save_env_value("OPENAI_API_KEY", auth["token"] if (auth["token"] and "aitherium.com" in base_url) else "aither-local")
+    save_env_value("OPENAI_API_KEY", api_key)
     print_success(f"Connected Aither TUI -> {base_url} (model: {model_id}).")

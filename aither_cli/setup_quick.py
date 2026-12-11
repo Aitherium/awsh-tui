@@ -153,31 +153,16 @@ def _own_provider(config: dict) -> None:
 
 
 def _setup_aither_fleet(config: dict) -> None:
-    """Configure AitherOS local/AitherMesh GPU or API endpoint (auto-reads ~/.aither/auth.json)."""
-    from aither_cli.aither_connect import read_aither_auth_json
-    from aither_cli.config import save_config, save_env_value
-    from aither_cli.setup import prompt
-    auth = read_aither_auth_json()
-    default_url = auth["base_url"] or "http://100.64.0.2:8126/v1"
-    url = (prompt("AitherOS / AitherMesh OpenAI-compatible base URL", default_url) or default_url).strip()
-    model_id = (prompt("Model ID", "aitherzeal-35b") or "aitherzeal-35b").strip()
-    config["model"] = {
-        "provider": "custom",
-        "base_url": url,
-        "default": model_id,
-    }
-    config.setdefault("skills", {})["index_mode"] = "lazy"
-    save_config(config)
-    save_env_value("OPENAI_BASE_URL", url)
-    api_key = auth["token"] if (auth["token"] and "aitherium.com" in url) else "aither-local"
-    save_env_value("OPENAI_API_KEY", api_key)
+    """Connect to Aitherium Platform Gateway (live models via adk login), AitherMesh, or on-device runtime."""
+    from aither_cli.aither_connect import setup_aither_connect
+    setup_aither_connect(config)
 
 
 # "How do you want to power Aither?": (key, label), in menu order.
 _POWER_ROWS: tuple[tuple[str, str], ...] = (
     ("imported", "Keep my imported model ({label})"),
-    ("aither", "Connect to AitherOS / AitherMesh local GPU ($0 AitherZeal-35B)"),
-    ("own", "Sign in with Google AI Ultra / API key / custom provider"),
+    ("aither", "Connect to Aitherium Platform Gateway / AitherMesh / On-Device (live models)"),
+    ("own", "Use external API key / subscription (Google AI Ultra, OpenAI, Anthropic, …)"),
 )
 _POWER_FLOWS = {
     "imported": lambda config: None,
