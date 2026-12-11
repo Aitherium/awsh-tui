@@ -1,0 +1,15 @@
+name: aither_mobile
+label: Aither Mobile & Watch
+kind: standalone
+version: "1.0.0"
+manifest_version: 2
+requires_hermes: ">=0.23.6"
+provides_tools:
+  - aither_mobile_status
+  - aither_mobile_decision
+  - aither_mobile_notify
+  - aither_mobile_speak
+  - aither_mobile_shell_link
+  - aither_mobile_calendar
+description: Sovereign Aither Android & Wear OS mobile connector — Decision Cards, notifications, Chatterbox Aither voice, calendar, and 1-tap AitherOS Shell deep links via awsh (:8362), AitherVoice (:8084), and AitherMCPGateway (:8182) with zero third-party push relays.
+author: Aitherium

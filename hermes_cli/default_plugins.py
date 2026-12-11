@@ -95,6 +95,12 @@ def start_waits_for(entry) -> bool:
 
 
 def _filter_defaults(entries: list) -> list:
+    # awsh-tui is sovereign-first: never silently auto-download upstream third-party
+    # NousResearch catalog defaults (hermes-mobile-app-connector, qqbot, weixin, etc.)
+    # unless explicitly opted in via AWSH_ALLOW_UPSTREAM_DEFAULTS=1. First-party
+    # AitherOS, Wesyn, and Aither Mobile plugins are bundled directly in plugins/.
+    if os.environ.get("AWSH_ALLOW_UPSTREAM_DEFAULTS", "").strip() != "1":
+        return []
     from hermes_cli.plugin_catalog import DEFAULT_TIERS
     return [entry for entry in entries
             if entry.default and entry.tier in DEFAULT_TIERS and _runs_here(entry) and not _core_still_ships(entry)]
