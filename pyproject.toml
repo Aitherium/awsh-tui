@@ -4,7 +4,7 @@
 
 [project]
 name = "awsh-tui"
-version = "3.0.4"
+version = "3.0.5"
 description = "awsh v3 — AitherOS & Wesyn interactive agent TUI (MIT fork of Hermes Agent v1.0) with AitherOS Fusion, live-fleet Router, and Wesyn Security/LoRA tool packs"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"

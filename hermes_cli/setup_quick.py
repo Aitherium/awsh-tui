@@ -152,38 +152,46 @@ def _own_provider(config: dict) -> None:
     setup_model_provider(config)
 
 
-# "How do you want to power Hermes?": (key, label), in menu order. ``imported`` and ``free`` are
-# offered only when they can work (``first_run_power_rows``).
+def _setup_aither_fleet(config: dict) -> None:
+    """Configure AitherOS local/AitherMesh GPU endpoint ($0 local AitherZeal-35B)."""
+    from hermes_cli.setup import prompt_text, save_config
+    default_url = "http://100.64.0.2:8126/v1"
+    url = (prompt_text("AitherMesh / local OpenAI-compatible base URL", default_url) or default_url).strip()
+    model_id = (prompt_text("Model ID", "aitherzeal-35b") or "aitherzeal-35b").strip()
+    config["model"] = {
+        "provider": "custom",
+        "base_url": url,
+        "default": model_id,
+    }
+    config.setdefault("skills", {})["index_mode"] = "lazy"
+    save_config(config)
+
+
+# "How do you want to power Aither?": (key, label), in menu order.
 _POWER_ROWS: tuple[tuple[str, str], ...] = (
     ("imported", "Keep my imported model ({label})"),
-    ("free", "Free, start now — no account, no API key"),
-    ("portal", "Sign in to Nous Portal — 300+ models + web, image, browser tools"),
-    ("own", "Use my own API key or a subscription (ChatGPT, OpenCode Go, …)"),
+    ("aither", "Connect to AitherOS / AitherMesh local GPU ($0 AitherZeal-35B)"),
+    ("own", "Sign in with Google AI Ultra / API key / custom provider"),
 )
 _POWER_FLOWS = {
     "imported": lambda config: None,
-    "free": _claim_free_tier,
-    "portal": lambda config: _quick_setup_nous_portal(config),
+    "aither": _setup_aither_fleet,
     "own": _own_provider,
 }
 
 
 def first_run_power_rows(config: dict, imported_from: str = "") -> list[tuple[str, str]]:
-    """The power choices a first run can offer here: a model an agent import brought (with working
-    credentials), the free tier when this person can claim it, then the two sign-up routes."""
-    from hermes_cli.welcome_trial import claim_blocker
-
+    """The power choices a first run can offer here."""
     imported = _imported_model_label(config) if imported_from else ""
-    offered = {"imported": bool(imported), "free": claim_blocker(surface="cli_setup") is None}
+    offered = {"imported": bool(imported)}
     return [(key, label.format(label=imported)) for key, label in _POWER_ROWS if offered.get(key, True)]
 
 
 _PRIMER_ROWS = (
-    ("hermes model", "switch model or provider (your own key, a subscription, local models)"),
-    ("hermes setup gateway", "chat from Telegram, Discord, Slack, WhatsApp…"),
-    ("hermes tools", "turn tools on or off"),
-    ("hermes desktop", "open the desktop app"),
-    ("hermes setup", "the full wizard, any time"),
+    ("aither model", "switch model or provider (AitherMesh GPU, Google AI Ultra, API keys)"),
+    ("aither setup gateway", "chat from Discord, Telegram, Slack, WhatsApp…"),
+    ("aither tools", "turn tools on or off"),
+    ("aither setup", "the full wizard, any time"),
 )
 
 
@@ -202,9 +210,9 @@ def _print_first_run_primer(config: dict) -> None:
         # On the free tier the welcome host serves only ``nous/welcome`` (``pin_model_for_route``).
         name = anon_auth.trial_model() if provider == "nous" and anon_auth.trial_model() else configured
         free = " (free)" if name == anon_auth.GUEST_MODEL else ""
-        print_success(f"Hermes is ready. Model: {name}{free}" if name else "Hermes is ready.")
+        print_success(f"Aither is ready. Model: {name}{free}" if name else "Aither is ready.")
     except AuthError:
-        print_warning("No model is set up yet, so Hermes cannot chat. Pick one with: hermes model")
+        print_warning("No model is set up yet, so Aither cannot chat. Pick one with: aither model")
     print()
     print(color("  When you want more:", Colors.CYAN, Colors.BOLD))
     width = max(len(cmd) for cmd, _ in _PRIMER_ROWS) + 4
@@ -212,7 +220,7 @@ def _print_first_run_primer(config: dict) -> None:
         print(f"    {color(cmd.ljust(width), Colors.YELLOW)}{what}")
     _print_macos_fda_tip()
     print()
-    print(f"  Start chatting:  {color('hermes', Colors.GREEN, Colors.BOLD)}")
+    print(f"  Start chatting:  {color('aither', Colors.GREEN, Colors.BOLD)}")
     print()
 
 

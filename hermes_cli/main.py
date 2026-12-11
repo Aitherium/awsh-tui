@@ -1426,10 +1426,10 @@ def _first_run_setup_guard(args) -> None:
     from hermes_cli.setup import is_interactive_stdin, print_noninteractive_setup_guidance
     profile_message = no_provider_message_for_profile()
     print()
-    print(profile_message or "It looks like Hermes isn't configured yet -- no API keys or providers found.")
+    print(profile_message or "It looks like Aither (awsh) isn't configured yet -- no API keys or providers found.")
     print()
     if profile_message is None:
-        print("  Run:  hermes setup\n")
+        print("  Run:  aither setup\n")
     if not is_interactive_stdin():
         if profile_message is None:
             print_noninteractive_setup_guidance("No interactive TTY detected for the first-run setup prompt.")
@@ -1443,7 +1443,7 @@ def _first_run_setup_guard(args) -> None:
         cmd_setup(args)
         return
     print()
-    print("You can run 'hermes setup' at any time to configure.")
+    print("You can run 'aither setup' at any time to configure.")
     sys.exit(1)
 
 

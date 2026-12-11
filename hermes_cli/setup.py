@@ -735,10 +735,10 @@ def _run_setup_wizard_impl(args):
             _record_setup_completed(config)
             return
         print_header("Reconfigure", gap=True)
-        print_success("You already have Hermes configured.")
+        print_success("You already have Aither configured.")
         _info("Running the full wizard — each prompt shows your current value.",
               "Press Enter to keep it, or type a new value to change it.", "",
-              "Tip: jump straight to a section with 'hermes setup model|terminal|",
+              "Tip: jump straight to a section with 'aither setup model|terminal|",
               "     gateway|tools|agent', or fill only missing items with --quick.")
     else:
         # First-time setup (--reconfigure / --quick are meaningless here; fall through)
@@ -752,7 +752,7 @@ def _run_setup_wizard_impl(args):
         from hermes_cli import setup_quick
         power = setup_quick.first_run_power_rows(config, imported_from)
         labels = [label for _key, label in power] + [label for label, _ in _FIRST_TIME_MODES]
-        pick = prompt_choice("How do you want to power Hermes?", labels, 0)
+        pick = prompt_choice("How do you want to power Aither?", labels, 0)
         if pick < len(power):
             key = power[pick][0]
             _run_setup_steps([(labels[pick], lambda: setup_quick._run_first_time_quick_setup(
