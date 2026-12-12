@@ -52,3 +52,12 @@ def test_small_category_shows_all_skills():
     assert "vault" in text
     # No "+N more" indicator for small categories
     assert "+2 more" not in text
+
+
+def test_wide_terminal_banner_panel_stays_bounded_for_resize():
+    """Panel width stays <= 96 columns even on ultra-wide terminals so narrowing does not reflow/shatter it."""
+    skills = {"general": [f"skill-name-{i:02d}" for i in range(40)]}
+    text = _build_banner_with_skills(skills, term_width=220)
+    panel_lines = [line.rstrip() for line in text.splitlines() if line.startswith(("╭", "┌", "│", "╰", "└"))]
+    assert panel_lines, f"Expected bordered panel lines in output:\n{text}"
+    assert max(len(line) for line in panel_lines) <= 96

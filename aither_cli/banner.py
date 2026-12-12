@@ -632,7 +632,7 @@ def _banner_left_lines(model: str, cwd: str, session_id, context_length, provide
         lines.append(f"[bold red]⚠ YOLO mode[/] [dim {dim}]— all approval prompts bypassed[/]")
     lines.append(f"[dim {dim}]{cwd}[/]")
     if session_id:
-        lines.append(f"[dim {_skin_color('session_border', '#8B8682')}]Session: {session_id}[/]")
+        lines.append(f"[dim {dim}]Session: {session_id}[/]")
     return lines
 
 
@@ -672,7 +672,8 @@ def _banner_skill_lines(skills_by_category: dict[str, list[str]], skills_enabled
         return [f"[dim {dim}]Skills toolset disabled[/]"]
     if not skills_by_category:
         return [f"[dim {dim}]No skills installed[/]"]
-    right_col_width = max(int(shutil.get_terminal_size().columns * 0.6) - 10, 30)
+    term_cols = shutil.get_terminal_size().columns
+    right_col_width = min(108, max(int(term_cols * 0.6) - 10, 30))
     lines = []
     for category in sorted(skills_by_category.keys()):
         # Account for the "category: " prefix.
@@ -757,19 +758,24 @@ def build_welcome_banner(
         elif behind is not None and behind != 0:
             right_lines.append(_format_update_notice(behind))
     _quiet(_update_line)  # Never break the banner over an update check
-    layout_table = Table.grid(padding=(0, 2))
-    layout_table.add_column("left", justify="left")
+    layout_table = Table.grid(padding=(0, 2), expand=False)
+    layout_table.add_column("left", justify="left", no_wrap=True)
     layout_table.add_column("right", justify="left")
     layout_table.add_row("\n".join(left_lines), "\n".join(right_lines))
     version_label = format_banner_version_label()
     release_info = get_latest_release_tag()
     if release_info:
         version_label = f"[link={release_info[1]}]{version_label}[/link]"
+    term_cols = shutil.get_terminal_size().columns
+    panel_width = min(console.width or term_cols, 96)
     outer_panel = Panel(
         layout_table, title=f"[bold {_skin_color('banner_title', '#FFD700')}]{version_label}[/]",
-        border_style=_skin_color("banner_border", "#CD7F32"), padding=(0, 2))
+        border_style=_skin_color("banner_border", "#CD7F32"), padding=(0, 2),
+        expand=False, width=panel_width)
     console.print()
-    if shutil.get_terminal_size().columns >= 95:
-        console.print(getattr(_bskin, "banner_logo", None) or HERMES_AGENT_LOGO)
+    logo_text = getattr(_bskin, "banner_logo", None) or HERMES_AGENT_LOGO
+    logo_width = max((len(re.sub(r"\[/?[^\]]*\]", "", line)) for line in logo_text.splitlines()), default=95)
+    if term_cols >= logo_width:
+        console.print(logo_text)
         console.print()
     console.print(outer_panel)

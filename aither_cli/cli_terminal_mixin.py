@@ -551,8 +551,16 @@ class CLITerminalMixin:
         original_redraw = app._redraw
 
         def _redraw_unless_resizing(render_as_done: bool = False) -> None:
-            if render_as_done or not self._output_waits_for_resize(app):
-                renderer = app.renderer
+            renderer = app.renderer
+            first_paint = renderer._last_screen is None
+            if first_paint:
+                try:
+                    live_w = app.output.get_size().columns
+                    if live_w and live_w > 0:
+                        self._last_resize_width = live_w
+                except Exception:
+                    pass
+            if render_as_done or first_paint or not self._output_waits_for_resize(app):
                 floor = _chrome_floor()
                 if floor:  # what CPR would tell prompt_toolkit: the rows down to the bottom
                     renderer._min_available_height = max(renderer._min_available_height, floor)

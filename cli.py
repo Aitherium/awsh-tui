@@ -1452,6 +1452,18 @@ class HermesCLI(CLIBacktrackMixin, CLIInitMixin, CLITuiRuntimeMixin, CLIProcessN
         app.after_render += self._pet_flush_kitty_frame
         from aither_cli.observability.shared_metrics_startup import cli_prompt_ready_handler
         app.after_render += cli_prompt_ready_handler()
+        # Defer heavy background prewarms/maintenance until after the first prompt paint so
+        # background imports (run_agent, openai, idle tasks) never hold the Python import lock
+        # and stall the initial prompt behind a bare cursor on Windows.
+        self._startup_post_render_tasks_started = False
+
+        def _kick_deferred_startup(_app=None) -> None:
+            if self._startup_post_render_tasks_started:
+                return
+            self._startup_post_render_tasks_started = True
+            self._tui_start_deferred_prewarms()
+
+        app.after_render += _kick_deferred_startup
         self._app = app
 
         # Ghost status-bar lines on resize: pt's renderer scrolls the terminal after each

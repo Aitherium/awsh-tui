@@ -373,7 +373,6 @@ class CLITuiRuntimeMixin:
         else:
             self._print_random_tip()
 
-        self._tui_startup_background_maintenance()
         # Before the background preload is folded in (at agent init), show the REQUESTED names.
         _skills_for_line = self.preloaded_skills or list(self._preload_skills_requested or [])
         if _skills_for_line and not self._startup_skills_line_shown:
@@ -382,16 +381,15 @@ class CLITuiRuntimeMixin:
             self._startup_skills_line_shown = True
         self._console_print()
 
-    def _tui_startup_prewarm_and_warnings(self, _welcome_skin):
-        """Idle-window prewarms (picker cache, agent runtime imports) plus the redaction-off and OpenClaw-residue banners."""
+    def _tui_start_deferred_prewarms(self):
+        """Start heavy background imports and housekeeping AFTER the first prompt render."""
         # Warm the /model picker cache off-thread (else its first open blocks ~1-2s).
         with suppress(Exception):
             from aither_cli.model_switch_providers import prewarm_picker_cache_async
             prewarm_picker_cache_async()
 
-        # Pre-import the agent runtime (~1.5s: run_agent + OpenAI SDK) off-thread; the import
-        # lock makes an early submit block on the remaining work rather than redo it.
-        # Skipped when Termux defers agent startup on purpose.
+        # Pre-import the agent runtime (~1.5s: run_agent + OpenAI SDK) off-thread; running this
+        # after the first prompt paint prevents import-lock contention with prompt_toolkit setup.
         if os.environ.get("HERMES_DEFER_AGENT_STARTUP") != "1":
             def _prewarm_agent_runtime() -> None:
                 try:
@@ -402,6 +400,10 @@ class CLITuiRuntimeMixin:
 
             threading.Thread(target=_prewarm_agent_runtime, name="agent-runtime-prewarm", daemon=True).start()
 
+        self._tui_startup_background_maintenance()
+
+    def _tui_startup_prewarm_and_warnings(self, _welcome_skin):
+        """Startup warnings (redaction-off and OpenClaw-residue banners)."""
         # Redaction is ON by default; be loud when the operator turned it off.
         with suppress(Exception):
             # The redactor snapshots its state at import time so any toggle now won't affect the running
