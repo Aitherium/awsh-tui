@@ -961,7 +961,24 @@ def _build_provider_picker_rows(config: dict, active: str, provider_labels: dict
             default_idx = len(ordered)
         ordered.append((key, label, members))
 
-    for row in group_providers(_visible_slugs):
+    def _is_aither_custom(info: dict[str, str]) -> bool:
+        hay = f"{info.get('name', '')} {info.get('base_url', '')}".lower()
+        return any(tok in hay for tok in ("aither", "127.0.0.1:8150", "127.0.0.1:8126", "100.64.0."))
+
+    # Put Aitherium / Aither Router / AitherZeal local & fleet providers FIRST (#1-#3),
+    # never buried at #39 behind third-party providers.
+    aither_customs = [(k, v) for k, v in custom_provider_map.items() if _is_aither_custom(v)]
+    other_customs = [(k, v) for k, v in custom_provider_map.items() if not _is_aither_custom(v)]
+    for key, provider_info in aither_customs:
+        saved_model = provider_info.get("model", "")
+        model_hint = f" — {saved_model}" if saved_model else ""
+        _add(key, f"{provider_info['name']} ({_short_url(provider_info['base_url'])}){model_hint}", [],
+             bool(active) and key == active)
+
+    # Order canonical providers with Nous moved to the end (never #1 ahead of Aitherium/major clouds).
+    grouped_rows = list(group_providers(_visible_slugs))
+    grouped_rows.sort(key=lambda r: 1 if (r.get("kind") != "group" and r.get("slug") == "nous") else 0)
+    for row in grouped_rows:
         if row["kind"] == "group":
             gid = row["group_id"]
             group_desc = row.get("description", "")
@@ -980,7 +997,7 @@ def _build_provider_picker_rows(config: dict, active: str, provider_labels: dict
                 label = tier_row["name"]
             _add(slug, label, [], bool(active) and slug == active)
 
-    for key, provider_info in custom_provider_map.items():
+    for key, provider_info in other_customs:
         saved_model = provider_info.get("model", "")
         model_hint = f" — {saved_model}" if saved_model else ""
         _add(key, f"{provider_info['name']} ({_short_url(provider_info['base_url'])}){model_hint}", [],

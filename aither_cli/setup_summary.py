@@ -208,10 +208,10 @@ def _print_setup_summary(config: dict, hermes_home):
         resolve_provider()
     except Exception:
         print()
-        _setup.print_warning("No inference provider is configured — Hermes cannot chat yet.")
+        _setup.print_warning("No inference provider is configured — Aither cannot chat yet.")
         _setup._info("  Finish this one step with either of:",
-              "    aither model            (pick any provider/model)",
-              "    aither setup --portal   (Nous Portal OAuth, no API key)")
+              "    aither setup            (Aitherium Gateway, AitherMesh GPU, or local model)",
+              "    aither model            (pick any cloud or local provider)")
 
     print()
     _setup.print_header("Tool Availability Summary")

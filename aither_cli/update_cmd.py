@@ -1880,6 +1880,28 @@ def _fetch_latest_wheel_info(cur_ver: str) -> tuple[str, str, str]:
     return best_ver, best_src, best_whl
 
 
+def _prepare_windows_shims_for_upgrade() -> None:
+    """Windows blocks overwriting a running .exe (os error 32) but allows renaming it out of the way."""
+    if os.name != "nt":
+        return
+    local_bin = Path.home() / ".local" / "bin"
+    if not local_bin.is_dir():
+        return
+    for name in ("aither.exe", "awsh.exe", "aither-tui.exe", "aither-acp.exe"):
+        old_path = local_bin / f"{name}.old"
+        try:
+            if old_path.exists():
+                old_path.unlink()
+        except OSError:
+            pass
+        cur_path = local_bin / name
+        if cur_path.exists():
+            try:
+                cur_path.rename(old_path)
+            except OSError:
+                pass
+
+
 def _update_wheel_install() -> bool:
     """Upgrade a wheel / uv-tool install of awsh-tui from PyPI or latest GitHub Release wheel."""
     import importlib.metadata as _im
@@ -1898,6 +1920,7 @@ def _update_wheel_install() -> bool:
         print(f"  Latest available: v{latest_ver} ({source})")
     print()
 
+    _prepare_windows_shims_for_upgrade()
     uv_bin = _shutil.which("uv")
     rc = 1
     if uv_bin:
@@ -1905,6 +1928,7 @@ def _update_wheel_install() -> bool:
         print(f"→ Running: {' '.join(cmd)}")
         rc = _sp.run(cmd, check=False).returncode
         if rc != 0 and gh_whl and target != gh_whl:
+            _prepare_windows_shims_for_upgrade()
             cmd = [uv_bin, "tool", "install", "--force", gh_whl]
             print(f"→ Retrying with GitHub Release wheel: {gh_whl}")
             rc = _sp.run(cmd, check=False).returncode
@@ -1912,6 +1936,14 @@ def _update_wheel_install() -> bool:
         print(f"→ Falling back to pip upgrade ({target})...")
         rc = _sp.run([sys.executable, "-m", "pip", "install", "--upgrade", target], check=False).returncode
     if rc == 0:
+        # Clean up any renamed Windows .old shims that are no longer locked
+        if os.name == "nt":
+            local_bin = Path.home() / ".local" / "bin"
+            for old_shim in local_bin.glob("*.exe.old"):
+                try:
+                    old_shim.unlink()
+                except OSError:
+                    pass
         # Refresh global symlinks on Linux/Pixel Debian VM when passwordless sudo is available.
         if os.name != "nt" and _shutil.which("sudo"):
             if _sp.run(["sudo", "-n", "true"], stdout=_sp.DEVNULL, stderr=_sp.DEVNULL, check=False).returncode == 0:

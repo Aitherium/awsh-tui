@@ -24,6 +24,7 @@ from typing import Any
 
 _AWDESK_COOLDOWN_S = 20.0
 _awdesk_dead_until = 0.0
+_awdesk_url_cache: tuple[float, str] = (0.0, "")
 _harness_url_cache: tuple[float, str] = (0.0, "")
 _lock = threading.Lock()
 
@@ -95,11 +96,50 @@ def _awdesk_enabled() -> bool:
     return str(raw).strip().lower() not in {"0", "false", "no", "off"}
 
 
-def awdesk_base_url() -> str:
+def _wsl_host_ip() -> str:
+    """Return Windows host IP from inside WSL2 (where awdesk binds a secondary listener on :47931)."""
+    if os.name == "nt":
+        return ""
+    try:
+        proc_ver = Path("/proc/version").read_text(encoding="utf-8", errors="ignore").lower()
+        if "microsoft" not in proc_ver and "wsl" not in proc_ver:
+            return ""
+        # Default gateway from /proc/net/route is the exact vEthernet (WSL) Windows host IP.
+        for line in Path("/proc/net/route").read_text(encoding="utf-8", errors="ignore").splitlines()[1:]:
+            cols = line.split()
+            if len(cols) >= 3 and cols[1] == "00000000":
+                gw_hex = cols[2]
+                if len(gw_hex) == 8:
+                    octets = [str(int(gw_hex[i:i + 2], 16)) for i in (6, 4, 2, 0)]
+                    return ".".join(octets)
+    except OSError:
+        pass
+    return ""
+
+
+def awdesk_base_url(*, force: bool = False) -> str:
+    global _awdesk_url_cache
     env = (os.environ.get("AITHERSHELL_AWDESK_URL") or os.environ.get("AITHERSHELL_PERSONA_URL") or "").strip()
     if env:
         return env.removesuffix("/events").rstrip("/")
-    return "http://127.0.0.1:47931"
+    now = time.monotonic()
+    with _lock:
+        ts, cached = _awdesk_url_cache
+        if not force and cached and (now - ts) < 25.0:
+            return cached
+    candidates = ["http://127.0.0.1:47931"]
+    wsl_ip = _wsl_host_ip()
+    if wsl_ip:
+        candidates.append(f"http://{wsl_ip}:47931")
+    chosen = candidates[0]
+    for cand in candidates:
+        status, data = _http_json(f"{cand}/health", timeout=0.45)
+        if status == 200 and isinstance(data, dict) and data.get("ok"):
+            chosen = cand
+            break
+    with _lock:
+        _awdesk_url_cache = (now, chosen)
+    return chosen
 
 
 def harness_token() -> str:
@@ -191,6 +231,22 @@ def awdesk_health() -> dict[str, Any]:
     return {"online": False, "url": base, "reason": f"http_{status}" if status else "offline"}
 
 
+def _map_awdesk_voice_state(activity: str) -> dict[str, Any]:
+    """Map CLI lifecycle activities onto awdesk bridge-server.cjs's exact isVoiceState schema.
+
+    bridge-server.cjs accepts ONLY:
+      phase:    'inactive' | 'starting' | 'active' | 'stopping'
+      activity: 'idle' | 'listening' | 'speaking'
+      microphoneMuted: boolean, outputMuted: boolean
+    """
+    act = (activity or "idle").strip().lower()
+    if act in {"thinking", "working", "speaking"}:
+        return {"phase": "active", "activity": "speaking", "microphoneMuted": True, "outputMuted": False}
+    if act in {"listening", "active", "starting"}:
+        return {"phase": "active", "activity": "listening", "microphoneMuted": True, "outputMuted": False}
+    return {"phase": "inactive", "activity": "idle", "microphoneMuted": True, "outputMuted": False}
+
+
 def sync_awdesk_activity(
     activity: str,
     *,
@@ -206,12 +262,7 @@ def sync_awdesk_activity(
 
     payload: dict[str, Any] = {
         "type": "state",
-        "state": {
-            "phase": "active" if activity != "idle" else "idle",
-            "activity": activity,
-            "microphoneMuted": True,
-            "outputMuted": False,
-        },
+        "state": _map_awdesk_voice_state(activity),
         "source": "awsh-tui",
     }
     if session_id:
@@ -229,22 +280,24 @@ def sync_awdesk_activity(
 
 
 def ping_awdesk_desktop(note: str = "Aither Cockpit active") -> tuple[bool, str]:
-    """Send a visible greeting/focus event to awdesk (:47931) or report offline cleanly."""
-    base = awdesk_base_url()
+    """Send a valid state + greet reaction event to awdesk (:47931) or report offline cleanly."""
+    base = awdesk_base_url(force=True)
     if not _awdesk_enabled():
         return False, "awdesk sync disabled (AITHERSHELL_AWDESK=0)"
-    status, data = _http_json(
+    status, _ = _http_json(
         f"{base}/events",
         method="POST",
         body={
             "type": "state",
-            "state": {"phase": "active", "activity": "listening", "microphoneMuted": True, "outputMuted": False},
+            "state": _map_awdesk_voice_state("listening"),
             "source": "awsh-tui",
             "detail": note,
         },
         timeout=1.0,
     )
     if 200 <= status < 300:
+        # Also trigger a visible greeting reaction on the desktop avatar stage.
+        _http_json(f"{base}/events", method="POST", body={"type": "react", "emotion": "greet"}, timeout=0.6)
         _TRACE_RING.record("awdesk", "awdesk:ping", f"synced with {base}")
         return True, f"Synced with awdesk ({base})"
     return False, f"awdesk not reachable at {base} (HTTP {status or 'offline'})"
@@ -340,6 +393,37 @@ def send_to_harness_session(session_id: str, text: str) -> tuple[bool, str]:
             _TRACE_RING.record("session", f"steer:{session_id[:8]}", text[:100], session_id=session_id)
             return True, f"Sent to {session_id[:12]}"
     return False, f"Harness refused send (HTTP {status or 'offline'})"
+
+
+def fetch_harness_events_structured(session_id: str, limit: int = 30) -> list[TraceEvent]:
+    """Fetch structured trace events for a highlighted :8363/:8362 fleet session."""
+    url = resolve_harness_url()
+    tok = harness_token()
+    status, data = _http_json(f"{url}/sessions/{session_id}/events?limit={limit}", token=tok, timeout=1.5)
+    if status != 200 or not isinstance(data, dict):
+        return []
+    events = data.get("events") or data.get("items") or []
+    if not isinstance(events, list):
+        return []
+    out: list[TraceEvent] = []
+    for ev in events[-limit:]:
+        if not isinstance(ev, dict):
+            continue
+        raw_kind = str(ev.get("kind") or ev.get("type") or "event")
+        ts_raw = ev.get("ts") or ev.get("timestamp") or ev.get("at") or ""
+        ts = datetime.now().strftime("%H:%M:%S")
+        if isinstance(ts_raw, (int, float)) and ts_raw > 1_000_000_000:
+            ts = datetime.fromtimestamp(ts_raw / 1000.0 if ts_raw > 1e12 else ts_raw).strftime("%H:%M:%S")
+        elif isinstance(ts_raw, str) and len(ts_raw) >= 19 and "T" in ts_raw:
+            ts = ts_raw[11:19]
+        name = str(ev.get("tool") or ev.get("name") or raw_kind)
+        detail = str(ev.get("summary") or ev.get("text") or ev.get("content") or ev.get("line") or "").replace("\n", " ").strip()[:120]
+        is_err = "err" in raw_kind.lower() or "fail" in raw_kind.lower() or bool(ev.get("is_error"))
+        norm_kind = "tool.completed" if ("done" in raw_kind.lower() or "result" in raw_kind.lower()) else (
+            "tool.started" if "tool" in raw_kind.lower() else raw_kind
+        )
+        out.append(TraceEvent(ts=ts, session_id=session_id, kind=norm_kind, name=name, detail=detail, is_error=is_err))
+    return out
 
 
 def fetch_decisions(limit: int = 10) -> list[dict[str, Any]]:

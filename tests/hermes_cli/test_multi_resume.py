@@ -134,3 +134,62 @@ def test_top_level_upgrade_and_update_flags_parse():
     ns_sub = parser.parse_args(["upgrade", "--check"])
     assert ns_sub.command == "upgrade"
     assert ns_sub.check is True
+    for cmd in ("cockpit", "attach", "mux"):
+        ns_c = parser.parse_args([cmd])
+        assert ns_c.command == cmd
+
+
+def test_awdesk_voice_state_schema_and_install_method_and_provider_order(tmp_path):
+    from aither_cli.awdesk_bridge import _map_awdesk_voice_state, TraceEvent
+    from aither_cli.cli_cockpit import CockpitState
+    from aither_cli.config import detect_install_method
+    from aither_cli.main_provider_setup import _build_provider_picker_rows
+
+    # 1. awdesk bridge-server.cjs strict isVoiceState schema
+    for raw, exp_phase, exp_act in (
+        ("thinking", "active", "speaking"),
+        ("working", "active", "speaking"),
+        ("listening", "active", "listening"),
+        ("idle", "inactive", "idle"),
+    ):
+        st = _map_awdesk_voice_state(raw)
+        assert st["phase"] == exp_phase
+        assert st["activity"] == exp_act
+        assert isinstance(st["microphoneMuted"], bool) and isinstance(st["outputMuted"], bool)
+
+    # 2. detect_install_method detects uv and pip instead of unknown
+    uv_root = tmp_path / "uv" / "tools" / "awsh-tui" / "Lib" / "site-packages"
+    uv_root.mkdir(parents=True)
+    assert detect_install_method(uv_root) == "uv"
+    pip_root = tmp_path / "venv" / "lib" / "site-packages"
+    pip_root.mkdir(parents=True)
+    assert detect_install_method(pip_root) == "pip"
+
+    # 3. Aither Router / AitherZeal appear FIRST in provider picker (#1-#2), ahead of third parties & Nous
+    ordered, _ = _build_provider_picker_rows(
+        {}, "", {},
+        {
+            "custom:aither-router": {"name": "Aither Router", "base_url": "http://127.0.0.1:8150/v1", "model": "aitherzeal-35b"},
+            "custom:aitherzeal": {"name": "AitherZeal-35B Local", "base_url": "http://127.0.0.1:8126/v1", "model": "aitherzeal-35b"},
+        },
+    )
+    assert ordered[0][0] == "custom:aither-router"
+    assert ordered[1][0] == "custom:aitherzeal"
+
+    # 4. Cockpit scrollback + fleet traces
+    class _MiniCLI:
+        session_id = "s1"
+        model = "aitherzeal-35b"
+        conversation_history = [{"role": "user", "content": f"msg {i}"} for i in range(20)]
+        _session_db = None
+        _agent_running = False
+        def _list_recent_sessions(self, limit=15):
+            return [{"id": "s1", "title": "Main"}]
+
+    cs = CockpitState(_MiniCLI())
+    cs.scroll_transcript(10)
+    assert cs.transcript_scroll == 10
+    cs.scroll_transcript(-20)
+    assert cs.transcript_scroll == 0
+    cs.harness_traces["f1"] = [TraceEvent(ts="12:00:00", session_id="f1", kind="tool.completed", name="bash", detail="ok")]
+    assert len(cs.harness_traces["f1"]) == 1

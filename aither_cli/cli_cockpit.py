@@ -22,6 +22,7 @@ from aither_cli.awdesk_bridge import (
     answer_decision,
     awdesk_health,
     fetch_decisions,
+    fetch_harness_events_structured,
     fetch_harness_status,
     fetch_harness_tail,
     fetch_unified_sessions,
@@ -74,7 +75,9 @@ class CockpitState:
         self.harness_info: dict[str, Any] = {"online": False, "url": "", "sessions": 0, "connected": False}
         self.fleet_sessions: list[dict[str, Any]] = []
         self.decisions: list[dict[str, Any]] = []
+        self.selected_card_idx: int = 0
         self.harness_tails: dict[str, list[str]] = {}
+        self.harness_traces: dict[str, list[Any]] = {}
         self._lock = threading.Lock()
         self.refresh_local_items()
 
@@ -164,16 +167,29 @@ class CockpitState:
         cards = fetch_decisions(limit=8) if hstat.get("online") else []
         sel = self.selected
         tail: list[str] = []
+        ftraces: list[Any] = []
         if sel and sel.kind == "harness" and hstat.get("online"):
-            tail = fetch_harness_tail(sel.id, limit=50)
+            tail = fetch_harness_tail(sel.id, limit=60)
+            ftraces = fetch_harness_events_structured(sel.id, limit=30)
         with self._lock:
             self.awdesk_info = desk
             self.harness_info = hstat
             self.fleet_sessions = fleet
             self.decisions = cards
-            if sel and sel.kind == "harness" and tail:
-                self.harness_tails[sel.id] = tail
+            if cards:
+                self.selected_card_idx = self.selected_card_idx % len(cards)
+            else:
+                self.selected_card_idx = 0
+            if sel and sel.kind == "harness":
+                if tail:
+                    self.harness_tails[sel.id] = tail
+                if ftraces:
+                    self.harness_traces[sel.id] = ftraces
         self.refresh_local_items()
+
+    def scroll_transcript(self, delta_lines: int) -> None:
+        """Adjust scrollback offset from bottom (0 = auto-tailed to newest lines)."""
+        self.transcript_scroll = max(0, self.transcript_scroll + delta_lines)
 
     def get_active_transcript_lines(self, width: int) -> list[tuple[str, str]]:
         """Render formatted transcript lines for whichever session is highlighted in the rail."""
@@ -318,24 +334,66 @@ def build_cockpit_application(state: CockpitState, **kwargs):
             frags.append((style, row_text))
         return frags
 
+    def _term_rows() -> int:
+        try:
+            return max(12, app.output.get_size().rows)
+        except Exception:
+            return 34
+
     def _transcript_fragments():
         cols = _term_cols()
         used_side = (30 if state.show_rail else 0) + (38 if state.show_traces else 0)
         center_w = max(32, cols - used_side)
-        return state.get_active_transcript_lines(center_w)
+        all_frags = state.get_active_transcript_lines(center_w)
+        # Split into visual lines so we auto-tail to the newest bottom lines (scroll=0)
+        # and support smooth PgUp/PgDn/[/] scrollback without losing the header.
+        lines_list: list[list[tuple[str, str]]] = [[]]
+        for st, txt in all_frags:
+            parts = txt.split("\n")
+            for idx, part in enumerate(parts):
+                if part:
+                    lines_list[-1].append((st, part))
+                if idx < len(parts) - 1:
+                    lines_list.append([])
+        if lines_list and not lines_list[-1]:
+            lines_list.pop()
+        if len(lines_list) <= 4:
+            return all_frags
+        hdr_lines = lines_list[:3]
+        body_lines = lines_list[3:]
+        viewport = max(6, _term_rows() - 7)
+        max_off = max(0, len(body_lines) - viewport)
+        off = min(state.transcript_scroll, max_off)
+        state.transcript_scroll = off
+        end = len(body_lines) - off
+        start = max(0, end - viewport)
+        visible = hdr_lines + body_lines[start:end]
+        out: list[tuple[str, str]] = []
+        for row_frags in visible:
+            out.extend(row_frags)
+            out.append(("", "\n"))
+        if off > 0:
+            out.append(("class:cockpit-warn", f"  ↑ scrolled back {off} lines (PgDn / G for live tail)\n"))
+        return out
 
     def _traces_fragments():
         tw = 36
         sel = state.selected
-        events = get_trace_ring().recent(limit=45, session_id=sel.id if (sel and sel.kind == "local") else None)
-        if not events:
-            events = get_trace_ring().recent(limit=45)
-        frags: list[tuple[str, str]] = [("class:cockpit-pane-hdr", " LIVE TRACES\n")]
+        hdr_suffix = ""
+        if sel and sel.kind == "harness":
+            with state._lock:
+                events = list(state.harness_traces.get(sel.id) or [])
+            hdr_suffix = f" · {_clip(sel.harness, 12)}"
+        else:
+            events = get_trace_ring().recent(limit=45, session_id=sel.id if (sel and sel.kind == "local") else None)
+            if not events:
+                events = get_trace_ring().recent(limit=45)
+        frags: list[tuple[str, str]] = [("class:cockpit-pane-hdr", f" LIVE TRACES{hdr_suffix}\n")]
         frags.append(("class:cockpit-rule", " " + "─" * (tw - 2) + "\n"))
         if not events:
             frags.append(("class:cockpit-dim", "  No live traces yet.\n  Tool calls, reasoning &\n  AitherOS events stream here.\n"))
         else:
-            for ev in events[-22:]:
+            for ev in events[-18:]:
                 glyph = "✗" if ev.is_error else ("✓" if ev.kind == "tool.completed" else ("▸" if ev.kind == "tool.started" else "◇"))
                 st = "class:cockpit-err" if ev.is_error else ("class:cockpit-ok" if ev.kind == "tool.completed" else ("class:cockpit-accent" if ev.kind == "tool.started" else "class:cockpit-dim"))
                 dur = f" {ev.duration_s:.1f}s" if ev.duration_s is not None else ""
@@ -348,18 +406,29 @@ def build_cockpit_application(state: CockpitState, **kwargs):
             desk = dict(state.awdesk_info)
             hstat = dict(state.harness_info)
             cards = list(state.decisions)
+            cidx = state.selected_card_idx
         d_st = "class:cockpit-ok" if desk.get("online") else "class:cockpit-dim"
         frags.append((d_st, f" awdesk  {'● online' if desk.get('online') else '○ offline'} (:47931)\n"))
         h_st = "class:cockpit-ok" if hstat.get("online") else "class:cockpit-dim"
         link_txt = "linked" if hstat.get("connected") else ("up" if hstat.get("online") else "offline")
         frags.append((h_st, f" harness {'●' if hstat.get('online') else '○'} {link_txt} ({hstat.get('sessions', 0)})\n"))
         if cards:
-            frags.append(("class:cockpit-warn", f"\n ◈ Decision Cards ({len(cards)})\n"))
-            for c in cards[:3]:
-                cid = str(c.get("id") or "")[:8]
-                summary = _clip(str(c.get("summary") or c.get("question") or cid), tw - 4)
-                frags.append(("class:cockpit-warn", f" • {summary}\n"))
-            frags.append(("class:cockpit-dim", "   Press 'c' to approve top card\n"))
+            active_card = cards[cidx % len(cards)]
+            frags.append(("class:cockpit-warn", f"\n ◈ Card {(cidx % len(cards)) + 1}/{len(cards)} ('C' next)\n"))
+            cid = str(active_card.get("id") or "")[:8]
+            summary = _clip(str(active_card.get("summary") or active_card.get("question") or cid), tw - 4)
+            frags.append(("class:cockpit-warn", f" • {summary}\n"))
+            opts = active_card.get("options") or []
+            if isinstance(opts, list) and opts:
+                for oi, opt in enumerate(opts[:4], 1):
+                    if isinstance(opt, dict):
+                        olabel = str(opt.get("label") or opt.get("key") or oi)
+                    else:
+                        olabel = str(opt)
+                    frags.append(("class:cockpit-accent", f"   [{oi}] {_clip(olabel, tw - 8)}\n"))
+                frags.append(("class:cockpit-dim", "   Keys 1-4 pick · c recommend\n"))
+            else:
+                frags.append(("class:cockpit-dim", "   Press 'c' to approve card\n"))
         else:
             frags.append(("class:cockpit-dim", " cards   0 pending\n"))
         return frags
@@ -368,7 +437,7 @@ def build_cockpit_application(state: CockpitState, **kwargs):
         cols = _term_cols()
         mode = state.focus_pane.upper()
         notice = f" · {state.notice}" if state.notice else ""
-        bar = f" [{mode}] ↑↓ session · Enter attach · i/Tab compose · n new · t traces · w rail · d awdesk · c card · r refresh · Esc/q exit{notice}"
+        bar = f" [{mode}] ↑↓ session · PgUp/Dn scroll · Enter attach · i compose · t traces · w rail · d awdesk · 1-4/c card · r refresh · q exit{notice}"
         return [("class:cockpit-footer", _clip(bar, cols).ljust(cols))]
 
     rail_win = Window(FormattedTextControl(_rail_fragments), width=30, style="class:cockpit-rail")
@@ -468,21 +537,63 @@ def build_cockpit_application(state: CockpitState, **kwargs):
         state.notice = msg
         event.app.invalidate()
 
-    @kb.add("c", filter=not_composer)
-    def _answer_top_card(event):
+    @kb.add("pageup", filter=not_composer)
+    @kb.add("[", filter=not_composer)
+    def _scroll_up(event):
+        state.scroll_transcript(10)
+        event.app.invalidate()
+
+    @kb.add("pagedown", filter=not_composer)
+    @kb.add("]", filter=not_composer)
+    def _scroll_down(event):
+        state.scroll_transcript(-10)
+        event.app.invalidate()
+
+    @kb.add("G", filter=not_composer)
+    def _scroll_bottom(event):
+        state.transcript_scroll = 0
+        event.app.invalidate()
+
+    @kb.add("C", filter=not_composer)
+    def _cycle_card(event):
+        with state._lock:
+            n = len(state.decisions)
+        if n > 1:
+            state.selected_card_idx = (state.selected_card_idx + 1) % n
+            state.notice = f"card {state.selected_card_idx + 1}/{n}"
+            event.app.invalidate()
+
+    def _submit_card_option(opt_index: int | None, event) -> None:
         with state._lock:
             cards = list(state.decisions)
+            cidx = state.selected_card_idx
         if not cards:
             state.notice = "no pending decision cards"
             event.app.invalidate()
             return
-        top = cards[0]
-        cid = str(top.get("id") or "")
-        choice = str(top.get("recommended") or top.get("default") or "approve")
+        card = cards[cidx % len(cards)]
+        cid = str(card.get("id") or "")
+        choice = str(card.get("recommended") or card.get("default") or "approve")
+        if opt_index is not None:
+            opts = card.get("options") or []
+            if isinstance(opts, list) and 0 <= opt_index < len(opts):
+                opt = opts[opt_index]
+                choice = str(opt.get("key") or opt.get("label") or choice) if isinstance(opt, dict) else str(opt)
         ok, msg = answer_decision(cid, choice)
         state.notice = msg
         threading.Thread(target=state.poll_remote_once, daemon=True).start()
         event.app.invalidate()
+
+    @kb.add("c", filter=not_composer)
+    def _answer_top_card(event):
+        _submit_card_option(None, event)
+
+    for _digit in ("1", "2", "3", "4"):
+        def _bind_digit(d: str):
+            @kb.add(d, filter=not_composer)
+            def _pick_card_opt(event, idx=int(d) - 1):
+                _submit_card_option(idx, event)
+        _bind_digit(_digit)
 
     @kb.add("r", filter=not_composer)
     def _refresh(event):
@@ -645,6 +756,65 @@ def open_cockpit(cli: Any, *, pinned_ids: list[str] | None = None, focus_traces:
             cli._cockpit_opening = False
         _apply_exit_action()
 
+
+def run_standalone_cockpit(*, attach_id: str | None = None, focus_traces: bool = False) -> str | None:
+    """Launch the 3-pane Cockpit directly from ``awsh cockpit`` / ``awsh attach``.
+
+    Returns the local session ID (or ``"__NEW__"``) if the user pressed Enter to attach
+    to a local session, or ``None`` if they simply exited after viewing/steering fleet sessions.
+    """
+    from aither_cli.session_db import SessionDB
+
+    db = None
+    try:
+        db = SessionDB()
+    except Exception:
+        db = None
+
+    class _StandaloneCLI:
+        session_id = attach_id or ""
+        model = "aither"
+        conversation_history: list[dict[str, Any]] = []
+        _session_db = db
+        _agent_running = False
+        _cockpit_pinned_ids = [attach_id] if attach_id else []
+
+        def _list_recent_sessions(self, limit: int = 15):
+            if db is None:
+                return []
+            try:
+                return list(db.search_sessions("", limit=limit) or [])
+            except Exception:
+                try:
+                    return list(db.list_sessions(limit=limit) or [])
+                except Exception:
+                    return []
+
+    cli = _StandaloneCLI()
+    state = CockpitState(cli, pinned_ids=[attach_id] if attach_id else None, focus_traces=focus_traces)
+    stop_poll = threading.Event()
+    app_ref: list[Any] = []
+
+    def _poller() -> None:
+        while not stop_poll.is_set():
+            try:
+                state.poll_remote_once()
+                if app_ref and not app_ref[0].is_done:
+                    app_ref[0].invalidate()
+            except Exception:
+                pass
+            stop_poll.wait(3.0)
+
+    poller = threading.Thread(target=_poller, name="cockpit-standalone-poller", daemon=True)
+    poller.start()
+    try:
+        app = build_cockpit_application(state)
+        app_ref.append(app)
+        app.run()
+    finally:
+        stop_poll.set()
+    return state.pending_switch_local_id
+
     try:
         loop = asyncio.get_running_loop()
         loop.create_task(_run_in_terminal())
@@ -660,3 +830,62 @@ def open_cockpit(cli: Any, *, pinned_ids: list[str] | None = None, focus_traces:
             stop_poll.set()
             cli._cockpit_opening = False
         _apply_exit_action()
+
+
+def run_standalone_cockpit(*, attach_id: str | None = None, focus_traces: bool = False) -> str | None:
+    """Launch the 3-pane Cockpit directly from ``awsh cockpit`` / ``awsh attach``.
+
+    Returns the local session ID (or ``"__NEW__"``) if the user pressed Enter to attach
+    to a local session, or ``None`` if they simply exited after viewing/steering fleet sessions.
+    """
+    from aither_cli.session_db import SessionDB
+
+    db = None
+    try:
+        db = SessionDB()
+    except Exception:
+        db = None
+
+    class _StandaloneCLI:
+        session_id = attach_id or ""
+        model = "aither"
+        conversation_history: list[dict[str, Any]] = []
+        _session_db = db
+        _agent_running = False
+        _cockpit_pinned_ids = [attach_id] if attach_id else []
+
+        def _list_recent_sessions(self, limit: int = 15):
+            if db is None:
+                return []
+            try:
+                return list(db.search_sessions("", limit=limit) or [])
+            except Exception:
+                try:
+                    return list(db.list_sessions(limit=limit) or [])
+                except Exception:
+                    return []
+
+    cli = _StandaloneCLI()
+    state = CockpitState(cli, pinned_ids=[attach_id] if attach_id else None, focus_traces=focus_traces)
+    stop_poll = threading.Event()
+    app_ref: list[Any] = []
+
+    def _poller() -> None:
+        while not stop_poll.is_set():
+            try:
+                state.poll_remote_once()
+                if app_ref and not app_ref[0].is_done:
+                    app_ref[0].invalidate()
+            except Exception:
+                pass
+            stop_poll.wait(3.0)
+
+    poller = threading.Thread(target=_poller, name="cockpit-standalone-poller", daemon=True)
+    poller.start()
+    try:
+        app = build_cockpit_application(state)
+        app_ref.append(app)
+        app.run()
+    finally:
+        stop_poll.set()
+    return state.pending_switch_local_id

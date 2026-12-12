@@ -1740,7 +1740,7 @@ def _resolve_active_provider(config, model_cfg, effective_provider, custom_provi
             if exc.code == "no_provider_configured":
                 # The picker that is about to open IS the fix; a warning that says
                 # "run `aither model`" from inside `aither model` is circular.
-                print("No provider is set up yet — pick one below. (Nous Portal works without an API key.)")
+                print("No provider is set up yet — pick Aitherium, local Aither Router/AitherZeal, or any cloud provider below.")
             elif effective_provider == "auto":
                 print(f"Warning: {format_auth_error(exc)} Falling back to auto provider detection.")
             active = None  # no provider yet; default to first in list
@@ -2473,6 +2473,22 @@ def cmd_logs(args):
     )
 
 
+def cmd_cockpit(args):
+    """Open the single-tab 3-pane AitherOS Multi-Session + Live Traces + awdesk Cockpit."""
+    from aither_cli.cli_cockpit import run_standalone_cockpit
+
+    target = run_standalone_cockpit(
+        attach_id=getattr(args, "session_id", None),
+        focus_traces=bool(getattr(args, "traces", False)),
+    )
+    if target == "__NEW__":
+        args.resume = None
+        _default_to_chat(args)
+    elif target:
+        args.resume = target
+        _default_to_chat(args)
+
+
 def cmd_console(args):
     """Open the safe Hermes command console."""
     from aither_cli.console_engine import run_console_repl
@@ -2488,7 +2504,7 @@ _BUILTIN_SUBCOMMANDS = frozenset(
     {
         "acp", "approvals", "auth", "backup", "bundles", "checkpoints", "cloud", "codex-runtime", "completion",
         "clipboard", "computer-use", "connectors",
-        "config", "console", "cron", "curator", "dashboard", "serve", "debug", "doctor",
+        "config", "console", "cockpit", "attach", "mux", "cron", "curator", "dashboard", "serve", "debug", "doctor",
         "dump", "egress", "fallback", "gateway", "hooks", "import", "insights",
         "gui", "desktop", "kanban", "login", "logout", "logs", "lsp", "mcp", "memory", "migrate", "moa",
         "journey", "memory-graph", "learning",
@@ -3122,6 +3138,13 @@ def _build_cli_parser():
     # must be the name --help shows); "gui" is a deprecated alias.
     build_gui_parser(subparsers, cmd_gui=cmd_gui)
     build_logs_parser(subparsers, cmd_logs=cmd_logs)
+    cockpit_p = subparsers.add_parser(
+        "cockpit", aliases=["attach", "mux"],
+        help="Open single-tab 3-pane multi-session + live traces + AitherOS/awdesk cockpit",
+    )
+    cockpit_p.add_argument("session_id", nargs="?", default=None, help="Optional session ID to highlight/pin")
+    cockpit_p.add_argument("--traces", action="store_true", default=False, help="Focus the Live Traces pane")
+    cockpit_p.set_defaults(func=cmd_cockpit)
     build_prompt_size_parser(subparsers, cmd_prompt_size=cmd_prompt_size)
     return parser, subparsers
 

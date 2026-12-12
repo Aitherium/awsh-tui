@@ -304,6 +304,16 @@ def detect_install_method(project_root: Optional[Path] = None) -> str:
             return "git"
     except OSError:
         pass
+
+    # Detect standard uv tool or pip/wheel installs instead of reporting "unknown".
+    try:
+        parts = [p.lower() for p in root.resolve().parts]
+        if "uv" in parts and "tools" in parts:
+            return "uv"
+        if root.name in {"site-packages", "dist-packages"}:
+            return "pip"
+    except OSError:
+        pass
     return "unknown"
 
 
