@@ -55,13 +55,17 @@ def check_runtime(project_root: Path) -> str | None:
     import pm
     from aither_cli.steward import read_install_stamp, sealed_steward
 
-    if (Path(project_root) / ".git").exists() and read_install_stamp(project_root).get("updateMechanism") != "self":
+    root = Path(project_root)
+    stamp = read_install_stamp(root)
+    if (root / ".git").exists() and stamp.get("updateMechanism") != "self":
         return None  # A developer's checkout does not owe managed products.
+    if root.name in {"site-packages", "dist-packages"} and not stamp:
+        return None  # Standard pip/uv wheel installs use host PATH tools, not a sealed PM bundle.
 
     problems = pm.activate()
     if not problems:
         return None
-    steward = sealed_steward(Path(project_root))
+    steward = sealed_steward(root)
     remedy = (f"this {steward}-managed install must rebuild the artifact to fix"
               if steward else "run `aither pm install`")
     return f"install out of sync ({'; '.join(problems)}) — {remedy}"

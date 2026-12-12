@@ -178,3 +178,12 @@ def test_forwarded_metadata_flags_still_activate(checked_store, monkeypatch, fla
     main.main()
     assert forwarded[-2:] == ["git", flag]
     assert checks == [[]]
+
+
+def test_wheel_site_packages_skips_bogus_pm_warning(tmp_path):
+    """Standard pip/uv wheel installs (site-packages without install-stamp.json) must not warn."""
+    from aither_cli.venv_sync import check_runtime
+
+    sp = tmp_path / "Lib" / "site-packages"
+    sp.mkdir(parents=True)
+    assert check_runtime(sp) is None
