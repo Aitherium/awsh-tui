@@ -81,6 +81,93 @@ def _ellipsize(text: str, limit: int) -> str:
     return f"{text[:limit]}{'...' if len(text) > limit else ''}"
 
 
+def _parse_multi_resume_indices(raw: str) -> list[int] | None:
+    """Parse multi-session index specs like ``2,3,4``, ``2-10``, ``2, 4-6, 9``, or ``2 3 4``.
+
+    Returns a deduplicated ordered list of 1-based indices when at least 2 sessions are requested,
+    or ``None`` for single indices, titles, or session IDs.
+    """
+    import re as _re
+    s = (raw or "").strip()
+    if not s or not _re.fullmatch(r"[0-9,\s\-]+", s):
+        return None
+    if "," not in s and "-" not in s and not _re.search(r"\s", s):
+        return None
+    tokens = [tok for tok in _re.split(r"[\s,]+", s) if tok]
+    if not tokens:
+        return None
+    out: list[int] = []
+    seen: set[int] = set()
+    for tok in tokens:
+        if "-" in tok:
+            parts = tok.split("-")
+            if len(parts) != 2 or not (parts[0].isdigit() and parts[1].isdigit()):
+                return None
+            lo, hi = int(parts[0]), int(parts[1])
+            if lo < 1 or hi < lo or (hi - lo) > 40:
+                return None
+            for n in range(lo, hi + 1):
+                if n not in seen:
+                    seen.add(n)
+                    out.append(n)
+        elif tok.isdigit():
+            n = int(tok)
+            if n < 1:
+                return None
+            if n not in seen:
+                seen.add(n)
+                out.append(n)
+        else:
+            return None
+    return out if len(out) >= 2 else None
+
+
+def _spawn_resume_tab(session_id: str, title: str = "", cwd: str = "") -> tuple[bool, str]:
+    """Open ``aither --resume <session_id>`` in a new terminal tab/window."""
+    import shutil as _shutil
+    import subprocess as _sp
+
+    safe_title = (title or f"aither:{session_id[:12]}").replace('"', "'").strip()[:48]
+    aither_exe = _shutil.which("aither") or _shutil.which("awsh") or ""
+    if not aither_exe:
+        cand = Path.home() / ".local" / "bin" / ("aither.exe" if os.name == "nt" else "aither")
+        aither_exe = str(cand) if cand.is_file() else "aither"
+    valid_cwd = cwd if (cwd and os.path.isdir(cwd)) else os.getcwd()
+
+    if os.name == "nt":
+        wt = _shutil.which("wt") or str(Path.home() / "AppData" / "Local" / "Microsoft" / "WindowsApps" / "wt.exe")
+        pwsh = _shutil.which("pwsh") or _shutil.which("powershell") or "powershell.exe"
+        ps_exe = aither_exe.replace("'", "''")
+        ps_sid = session_id.replace("'", "''")
+        ps_cmd = f"& '{ps_exe}' --resume '{ps_sid}'"
+        flags = getattr(_sp, "DETACHED_PROCESS", 0) | getattr(_sp, "CREATE_NEW_PROCESS_GROUP", 0)
+        if wt and (os.path.isfile(wt) or _shutil.which(wt)):
+            argv = [wt, "-w", "0", "new-tab", "--title", safe_title, "-d", valid_cwd, pwsh, "-NoExit", "-Command", ps_cmd]
+            try:
+                _sp.Popen(argv, stdin=_sp.DEVNULL, stdout=_sp.DEVNULL, stderr=_sp.DEVNULL, creationflags=flags)
+                return True, "Windows Terminal"
+            except OSError as exc:
+                return False, str(exc)
+        try:
+            _sp.Popen(
+                ["cmd.exe", "/c", "start", safe_title, pwsh, "-NoExit", "-Command", ps_cmd],
+                cwd=valid_cwd, stdin=_sp.DEVNULL, stdout=_sp.DEVNULL, stderr=_sp.DEVNULL, creationflags=flags,
+            )
+            return True, "PowerShell window"
+        except OSError as exc:
+            return False, str(exc)
+
+    if os.environ.get("TMUX") and _shutil.which("tmux"):
+        try:
+            _sp.run(["tmux", "new-window", "-n", safe_title, "-c", valid_cwd, aither_exe, "--resume", session_id],
+                    check=True, stdout=_sp.DEVNULL, stderr=_sp.DEVNULL)
+            return True, "tmux"
+        except (OSError, _sp.SubprocessError) as exc:
+            return False, str(exc)
+
+    return False, f"{aither_exe} --resume {session_id}"
+
+
 # Small data tables.
 
 _ON_WORDS = {"on", "enable", "true", "1"}
@@ -665,6 +752,47 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
         self._pending_resume_sessions = None
         if not self._session_db:
             return _cp(_db_unavailable_line())
+        multi_indices = _parse_multi_resume_indices(target)
+        if multi_indices is not None:
+            sessions = self._list_recent_sessions(limit=max(10, max(multi_indices)))
+            chosen: list[tuple[int, str, dict]] = []
+            seen_ids: set[str] = set()
+            for idx in multi_indices:
+                if idx < 1 or idx > len(sessions):
+                    _cp(f"  {_gt('resume.out_of_range', index=idx)}")
+                    continue
+                row = sessions[idx - 1]
+                sid = row["id"]
+                try:
+                    resolved_id = self._session_db.resolve_resume_session_id(sid)
+                except Exception:
+                    resolved_id = sid
+                sid = resolved_id or sid
+                if sid in seen_ids:
+                    continue
+                seen_ids.add(sid)
+                meta = self._session_db.get_session(sid) or row
+                chosen.append((idx, sid, meta))
+            if not chosen:
+                return
+            _, first_sid, _ = chosen[0]
+            opened: list[str] = []
+            fallback_cmds: list[str] = []
+            backend_label = ""
+            for idx, sid, meta in chosen[1:]:
+                ok, info = _spawn_resume_tab(sid, title=str(meta.get("title") or ""), cwd=str(meta.get("cwd") or ""))
+                if ok:
+                    backend_label = info
+                    opened.append(f"#{idx}")
+                else:
+                    fallback_cmds.append(f"  #{idx}: {info}")
+            if opened:
+                _cp(f"  ◈ Opened {len(opened)} session tab(s) in {backend_label}: {', '.join(opened)}")
+            if fallback_cmds:
+                _cp("  Could not open new tabs automatically — run these in separate terminals:")
+                for line in fallback_cmds:
+                    _cp(line)
+            target = first_sid
         resolved = self._resolve_resume_target(target)
         if resolved is None:
             return

@@ -683,10 +683,15 @@ class CLISessionMixin:
         self._pending_resume_sessions = None
         if not isinstance(text, str):
             return False
-        # Only a pure number selects; "/resume 3", titles etc. fall through.
-        if not text.strip().isdigit():
+        # Pure single number OR multi-session numeric/range list ("2,3,4", "2-10").
+        stripped = text.strip()
+        from aither_cli.cli_commands_mixin import _parse_multi_resume_indices
+        if _parse_multi_resume_indices(stripped) is not None:
+            self._handle_resume_command(f"/resume {stripped}")
+            return True
+        if not stripped.isdigit():
             return False
-        index = int(text.strip())
+        index = int(stripped)
         if not 1 <= index <= len(pending):
             _cprint(f"  {t('cli.session.resume_index_out_of_range', index=index)}")
             _cprint(f"  {t('cli.session.resume_no_args_hint')}")
