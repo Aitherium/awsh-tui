@@ -1499,6 +1499,13 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
         lines.append("")
         _cp(*lines)
 
+    def _handle_auth_command(self, cmd_original: str) -> None:
+        """/auth: the account rolodex (see aither_cli.auth_rolodex)."""
+        from aither_cli import auth_rolodex
+
+        auth_rolodex.handle(_command_arg(cmd_original), agent=getattr(self, "agent", None),
+                            out=lambda text: _cp(*text.split("\n")))
+
     def _handle_login_command(self, cmd_original: str) -> None:
         """Sign in with Aitherium (RFC 8628 device flow via `adk login` / Aither connect wizard)."""
         import shutil as _shutil
