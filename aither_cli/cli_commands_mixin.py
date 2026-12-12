@@ -726,6 +726,26 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
                     print(f"  {_t('import.wrapper_created', path=wrapper_path)}")
         print(f"  {_t('import.use_it', name=imported)}")
 
+    def _handle_cockpit_command(self, cmd_original: str) -> None:
+        """Handle /cockpit, /mux, /traces, /desk — open the 3-pane single-tab AitherOS Cockpit."""
+        parts = (cmd_original or "").strip().split()
+        verb = parts[0].lstrip("/").lower() if parts else "cockpit"
+        arg = " ".join(parts[1:]).strip().lower()
+        if verb == "desk" and arg in {"status", "ping"}:
+            from aither_cli.awdesk_bridge import awdesk_health, fetch_decisions, fetch_harness_status, ping_awdesk_desktop
+            if arg == "ping":
+                _, msg = ping_awdesk_desktop()
+                return _cp(f"  ◈ {msg}")
+            desk = awdesk_health()
+            hstat = fetch_harness_status()
+            cards = fetch_decisions() if hstat.get("online") else []
+            _cp(f"  ◈ awdesk (:47931):  {'● online' if desk.get('online') else '○ offline'} ({desk.get('url')})")
+            _cp(f"  ◈ harness daemon:   {'● online' if hstat.get('online') else '○ offline'} ({hstat.get('url')}, sessions={hstat.get('sessions', 0)}, linked={hstat.get('connected', False)})")
+            _cp(f"  ◈ decision cards:   {len(cards)} pending")
+            return
+        from aither_cli.cli_cockpit import open_cockpit
+        open_cockpit(self, focus_traces=(verb == "traces"))
+
     # ---- /resume, /branch ------------------------------------------------------
     def _handle_resume_command(self, cmd_original: str) -> None:
         """Handle /resume <session_id_or_title> — switch to a previous session mid-conversation."""
@@ -752,7 +772,15 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
         self._pending_resume_sessions = None
         if not self._session_db:
             return _cp(_db_unavailable_line())
-        multi_indices = _parse_multi_resume_indices(target)
+        use_os_tabs = False
+        raw_target = target
+        if raw_target.startswith("--tabs "):
+            use_os_tabs = True
+            raw_target = raw_target[len("--tabs "):].strip()
+        elif raw_target.endswith(" --tabs"):
+            use_os_tabs = True
+            raw_target = raw_target[:-len(" --tabs")].strip()
+        multi_indices = _parse_multi_resume_indices(raw_target)
         if multi_indices is not None:
             sessions = self._list_recent_sessions(limit=max(10, max(multi_indices)))
             chosen: list[tuple[int, str, dict]] = []
@@ -776,23 +804,35 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
             if not chosen:
                 return
             _, first_sid, _ = chosen[0]
-            opened: list[str] = []
-            fallback_cmds: list[str] = []
-            backend_label = ""
-            for idx, sid, meta in chosen[1:]:
-                ok, info = _spawn_resume_tab(sid, title=str(meta.get("title") or ""), cwd=str(meta.get("cwd") or ""))
-                if ok:
-                    backend_label = info
-                    opened.append(f"#{idx}")
-                else:
-                    fallback_cmds.append(f"  #{idx}: {info}")
-            if opened:
-                _cp(f"  ◈ Opened {len(opened)} session tab(s) in {backend_label}: {', '.join(opened)}")
-            if fallback_cmds:
-                _cp("  Could not open new tabs automatically — run these in separate terminals:")
-                for line in fallback_cmds:
-                    _cp(line)
-            target = first_sid
+            if use_os_tabs:
+                opened: list[str] = []
+                fallback_cmds: list[str] = []
+                backend_label = ""
+                for idx, sid, meta in chosen[1:]:
+                    ok, info = _spawn_resume_tab(sid, title=str(meta.get("title") or ""), cwd=str(meta.get("cwd") or ""))
+                    if ok:
+                        backend_label = info
+                        opened.append(f"#{idx}")
+                    else:
+                        fallback_cmds.append(f"  #{idx}: {info}")
+                if opened:
+                    _cp(f"  ◈ Opened {len(opened)} session tab(s) in {backend_label}: {', '.join(opened)}")
+                if fallback_cmds:
+                    _cp("  Could not open new tabs automatically — run these in separate terminals:")
+                    for line in fallback_cmds:
+                        _cp(line)
+                target = first_sid
+            else:
+                pinned_ids = [sid for _, sid, _ in chosen]
+                existing = list(getattr(self, "_cockpit_pinned_ids", []) or [])
+                for sid in pinned_ids:
+                    if sid not in existing:
+                        existing.append(sid)
+                self._cockpit_pinned_ids = existing
+                _cp(f"  ◈ Pinned {len(pinned_ids)} sessions in single-tab Cockpit (press Ctrl+O / F8 to switch anytime; use --tabs for separate OS tabs)")
+                from aither_cli.cli_cockpit import open_cockpit
+                open_cockpit(self, pinned_ids=pinned_ids)
+                return
         resolved = self._resolve_resume_target(target)
         if resolved is None:
             return

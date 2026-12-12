@@ -515,6 +515,11 @@ class CLIChatTurnMixin:
         _author_kwargs = ({"turn_author": _author}
                           if _author is not None and _accepts_keyword(self.agent.run_conversation, "turn_author") else {})
         try:
+            from aither_cli.awdesk_bridge import sync_awdesk_activity as _sync_awdesk
+            _sync_awdesk("thinking", session_id=str(self.session_id or ""), detail=str(agent_message or "")[:80])
+        except Exception:
+            pass
+        try:
             from agent.notification_presentation import notification_turn
             muted = getattr(turn, "mute_notification_reply", False)
             with notification_turn(self.agent, muted=muted, session_id=self.session_id):
@@ -545,6 +550,11 @@ class CLIChatTurnMixin:
                 "completed": False, "failed": True, "error": _summary,
             }
         finally:
+            try:
+                from aither_cli.awdesk_bridge import sync_awdesk_activity as _sync_awdesk
+                _sync_awdesk("idle", session_id=str(self.session_id or ""))
+            except Exception:
+                pass
             _unadmitted = (turn.result or {}).get("admitted") is False
             if _unadmitted:  # refused before the submit: the resend still owes the notes
                 for _note_attr, _note in _taken_notes.items():

@@ -1920,9 +1920,13 @@ class CLITuiMixin:
         kb.add('c-v')(self._tui_handle_ctrl_v)
         kb.add('escape', 'v')(self._tui_handle_alt_v)
         from aither_cli.cli_subagent_monitor import modal_prompt_active, open_monitor, toggle_dock
+        from aither_cli.cli_cockpit import open_cockpit
         for key in ('c-t', 'f6'):
             kb.add(key, filter=Condition(lambda: not modal_prompt_active(self)))(
                 lambda event: open_monitor(self))
+        for key in ('c-o', 'f8'):
+            kb.add(key, filter=Condition(lambda: not modal_prompt_active(self)))(
+                lambda event: open_cockpit(self))
         # F7 is retained for terminals that forward the function-key sequence;
         # Ctrl+R is the portable fallback because macOS often reserves F7 for
         # a hardware control unless Fn/globe is held.

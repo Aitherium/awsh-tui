@@ -749,6 +749,24 @@ class CLIStreamMixin:
             self._invalidate()
             return
 
+        # Feed live traces pane + awdesk desktop avatar bridge (non-blocking, zero lag if offline).
+        try:
+            from aither_cli.awdesk_bridge import get_trace_ring, sync_awdesk_activity
+            _sid = str(getattr(self, "session_id", "") or "")
+            if event_type == "tool.started":
+                get_trace_ring().record("tool.started", str(function_name or "tool"), str(preview or ""), session_id=_sid)
+                sync_awdesk_activity("working", session_id=_sid, detail=str(function_name or ""))
+            elif event_type == "tool.completed":
+                get_trace_ring().record(
+                    "tool.completed", str(function_name or "tool"), str(preview or ""),
+                    session_id=_sid, duration_s=kwargs.get("duration"), is_error=bool(kwargs.get("is_error")),
+                )
+            elif event_type and event_type.startswith("reasoning"):
+                get_trace_ring().record("reasoning", "thinking", str(preview or "")[:120], session_id=_sid)
+                sync_awdesk_activity("thinking", session_id=_sid)
+        except Exception:
+            pass
+
         # Feed the pet: tools mean "running"; a failed tool latches the turn to end on a sulk.
         if event_type == "tool.started":
             self._pet_reasoning = False
