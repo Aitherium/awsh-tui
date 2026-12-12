@@ -209,7 +209,7 @@ class CLIStatusBarMixin:
         visible at every scale so it increments smoothly (``1m 59s → 2m → 2m 1s``). ⏱ while
         live, ⏲ frozen — width-1 glyphs (no variation selector) keep the bar aligned."""
         if prompt_start_time is None and prompt_duration == 0.0:
-            return "⏲ 0s"
+            return "◵ 0s"
         if prompt_start_time is not None:
             elapsed = max(0.0, time.time() - prompt_start_time)
         else:
@@ -228,7 +228,7 @@ class CLIStatusBarMixin:
                         else t("cli.shared.duration_m", minutes=minutes))
         else:
             time_str = t("cli.shared.duration_s", seconds=int(elapsed))
-        return f"{'⏱' if live else '⏲'} {time_str}"
+        return f"{'◴' if live else '◵'} {time_str}"
 
     @staticmethod
     def _format_idle_since(last_finished_at: Optional[float], turn_live: bool) -> str:
@@ -1025,7 +1025,7 @@ class CLIStatusBarMixin:
             return [("class:voice-status",
                      f" {t('cli.status_bar.voice_stt')} " if compact else f" {t('cli.status_bar.voice_transcribing')} ")]
         if compact:
-            return [("class:voice-status", f" 🎤 {label} ")]
+            return [("class:voice-status", f" ◉ {label} ")]
         tts = t("cli.status_bar.voice_tts_on") if self._voice_tts else ""
         cont = t("cli.status_bar.voice_continuous") if self._voice_continuous else ""
         return [("class:voice-status", f" {t('cli.status_bar.voice_mode_hint', tts=tts, cont=cont, shortcut=label)} ")]
@@ -1132,10 +1132,10 @@ class CLIStatusBarMixin:
                     label = snapshot.get(key) or ""
                     if label:
                         add(name, _DIM, f"{glyph} {label}")
-            add_count("compressions", "compressions", "🗜️", self._compression_count_style)
+            add_count("compressions", "compressions", "⊟", self._compression_count_style)
             add_count("bg_tasks", "active_background_tasks", "▶")
-            add_count("bg_processes", "active_background_processes", "⚙")
-            add_count("bg_subagents", "active_background_subagents", "⛓")
+            add_count("bg_processes", "active_background_processes", "◇")
+            add_count("bg_subagents", "active_background_subagents", "❖")
         if goal_segment:
             add("goal", _STRONG, goal_segment)
         git_branch = snapshot.get("git_branch") or ""
@@ -1272,7 +1272,7 @@ class CLIStatusBarMixin:
         # On narrow terminals the full hint text is wider than the box: drop to compact
         # affordances rather than letting the frame bleed past the right edge.
         if cw(hdr_prefix_str) + cw(HDR_SUFFIX) > W:
-            hdr_prefix_str = f"╭─ 📌 {n} "
+            hdr_prefix_str = f"╭─ ▪ {n} "
             HDR_SUFFIX = "─╮"
         if cw(FTR_PREFIX) + cw(FTR_SUFFIX) > W:
             FTR_SUFFIX = f" {t('cli.status_bar.stash_footer_compact')} ─╯"

@@ -66,9 +66,9 @@ class PromptStash:
         return [e.as_dict() for e in self._items]
 
     def indicator(self) -> str:
-        """Status-bar indicator: ``📌 2`` idle, ``📌 2 ▲`` while browsing, ``""`` when empty."""
+        """Status-bar indicator: ``▪ 2`` idle, ``▪ 2 ▲`` while browsing, ``""`` when empty."""
         n = len(self._items)
-        return "" if not n else f"📌 {n} ▲" if self.panel_open else f"📌 {n}"
+        return "" if not n else f"▪ {n} ▲" if self.panel_open else f"▪ {n}"
 
     def placeholder_hint(self) -> str:
         """Composer placeholder text advertising the stashed draft."""

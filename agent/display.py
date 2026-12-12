@@ -162,12 +162,13 @@ def get_skin_tool_prefix() -> str:
     return skin.tool_prefix if skin else "┊"
 
 
-def get_tool_emoji(tool_name: str, default: str = "⚡") -> str:
-    """Display emoji for a tool: skin ``tool_emojis`` override, then registry, then *default*."""
+def get_tool_emoji(tool_name: str, default: str = "◈") -> str:
+    """Display emoji for a tool: skin ``tool_emojis`` override (exact or ``"*"`` wildcard), then registry, then *default*."""
     skin = _get_skin()
-    override = skin.tool_emojis.get(tool_name) if skin and skin.tool_emojis else None
-    if override:
-        return override
+    if skin and skin.tool_emojis:
+        override = skin.tool_emojis.get(tool_name) or skin.tool_emojis.get("*")
+        if override:
+            return override
     try:
         from tools.registry import registry
         return registry.get_emoji(tool_name, default="") or default
@@ -610,15 +611,19 @@ def tool_labels_for_call(tool_name: str, args: dict | None) -> list:
         return []
     skin = _get_skin()
     overrides = (skin.tool_emojis if skin and skin.tool_emojis else None) or {}
-    return [replace(label, emoji=overrides[label.name]) if label.name in overrides else label
-            for label in labels]
+    wildcard = overrides.get("*")
+    return [
+        replace(label, emoji=overrides[label.name]) if label.name in overrides
+        else (replace(label, emoji=wildcard) if wildcard else label)
+        for label in labels
+    ]
 
 
 def bridge_tool_labels(tool_name: str, args: dict | None) -> list:
     return tool_labels_for_call(tool_name, args) if _friendly_tool_labels else []
 
 
-def tool_row_emoji(tool_name: str, args: dict | None = None, default: str = "⚡") -> str:
+def tool_row_emoji(tool_name: str, args: dict | None = None, default: str = "◈") -> str:
     labels = bridge_tool_labels(tool_name, args) if args else []
     return labels[0].emoji if labels else get_tool_emoji(tool_name, default)
 
@@ -1224,10 +1229,13 @@ def get_tool_row_parts(tool_name: str, args: dict | None, result: str | None = N
         render = _CUTE_LINES.get(tool_name)
         row = render(args, result) if render else None
         row = row if isinstance(row, _CuteRow) else _cute_fallback_row(tool_name, args)
-        return [(row.emoji, row.verb, row.detail, call_failure)]
+        skin = _get_skin()
+        overrides = (skin.tool_emojis if skin and skin.tool_emojis else None) or {}
+        glyph = overrides.get(tool_name) or overrides.get("*") or row.emoji
+        return [(glyph, row.verb, row.detail, call_failure)]
     except Exception:
         logger.debug("Tool row parts failed for %s", tool_name, exc_info=True)
-        return [("⚡", str(tool_name), "", None)]
+        return [("◈", str(tool_name), "", None)]
 
 
 def _cute_web_extract(a: dict, _r) -> str:

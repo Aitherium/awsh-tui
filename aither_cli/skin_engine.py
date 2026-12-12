@@ -94,8 +94,21 @@ _BUILTIN_SKINS: dict[str, dict[str, Any]] = {
             "help_header": "◈ Aither Commands"},
         "tool_prefix": "│",
         "tool_emojis": {
-            "aither_fusion": "⚡", "aither_router": "◈", "aither_awsh": "❖",
-            "aither_gateway": "⟐", "aither_ask": "✦"},
+            "*": "◈",
+            "aither_fusion": "⟁", "aither_router": "◈", "aither_awsh": "❖",
+            "aither_gateway": "⟐", "aither_ask": "✦",
+            "terminal": "›", "process_manage": "◇",
+            "read_file": "≡", "write_file": "+", "patch": "±",
+            "search_files": "⌕", "web_search": "⌕", "web_extract": "↓",
+            "execute_code": "λ", "delegate_task": "❖", "todo_list": "▪",
+            "session_search": "⌕", "memory": "◎",
+            "skills_list": "≡", "skill_view": "≡", "skill_manage": "±",
+            "vision_analyze": "◉", "clarify": "?", "send_message": "→",
+            "cronjob_manage": "◷",
+            "browser_navigate": "↗", "browser_snapshot": "▫", "browser_click": "▸",
+            "browser_type": "›", "browser_press": "›", "browser_exec": "λ",
+            "browser_vision": "◉", "browser_get_images": "▫", "browser_back": "←",
+            "image_generate": "✦", "text_to_speech": "◉"},
         "banner_logo": """[bold #00E5FF] █████╗ ██╗████████╗██╗  ██╗███████╗██████╗        ██████╗ ███████╗[/]
 [bold #1AD1FF]██╔══██╗██║╚══██╔══╝██║  ██║██╔════╝██╔══██╗      ██╔═══██╗██╔════╝[/]
 [#38BDF8]███████║██║   ██║   ███████║█████╗  ██████╔╝█████╗██║   ██║███████╗[/]
