@@ -2494,7 +2494,7 @@ _BUILTIN_SUBCOMMANDS = frozenset(
         "journey", "memory-graph", "learning",
         "model", "monitoring", "pairing", "pause", "peer", "pets", "plugins", "portal", "profile",
         "project", "proxy", "prompt-size", "resume", "send", "sessions", "setup",
-        "skin", "skills", "slack", "status", "tools", "uninstall", "update",
+        "skin", "skills", "slack", "status", "tools", "uninstall", "update", "upgrade",
         "usage", "vault",
         "webhook", "whatsapp", "whatsapp-cloud", "worktree", "chat", "secrets", "security",
         "browser",
@@ -3211,7 +3211,7 @@ def main():
 
     _recover_update_debts_on_startup()  # owed fleet restarts, gateways a killed update paused
 
-    if _first_positional_argv() != "update":
+    if _first_positional_argv() not in {"update", "upgrade"} and not any(f in sys.argv[1:] for f in ("--update", "--upgrade")):
         from aither_cli.boot_bootstrap import maybe_run_boot_bootstrap
         from pm.paths import install_root
         maybe_run_boot_bootstrap(install_root())
@@ -3257,6 +3257,9 @@ def main():
 
     if args.version:
         cmd_version(args)
+        return
+    if getattr(args, "upgrade", False):
+        cmd_update(args)
         return
 
     # --yolo must be set *before* plugin discovery: approval.gate freezes

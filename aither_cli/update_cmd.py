@@ -1834,28 +1834,97 @@ def _check_wheel_update() -> None:
         print("  Run: aither update  (or: uv tool install --upgrade awsh-tui)")
 
 
+def _fetch_latest_wheel_info(cur_ver: str) -> tuple[str, str, str]:
+    """Return ``(latest_version, source, wheel_url)`` picking the newest between PyPI and GitHub Releases."""
+    import json as _json
+    import re as _re
+    import urllib.request as _urllib_req
+
+    def _vtuple(v: str):
+        return tuple(int(p) for p in str(v).lstrip("v").split(".") if p.isdigit())
+
+    best_ver, best_src, best_whl = "", "", ""
+    # 1. PyPI
+    try:
+        req = _urllib_req.Request(
+            "https://pypi.org/pypi/awsh-tui/json",
+            headers={"User-Agent": f"awsh-tui/{cur_ver}"},
+        )
+        with _urllib_req.urlopen(req, timeout=6) as resp:
+            v = str((_json.loads(resp.read().decode("utf-8")).get("info") or {}).get("version") or "").strip()
+            if v:
+                best_ver, best_src = v, "PyPI"
+    except Exception:
+        pass
+    # 2. GitHub Releases (may publish minutes before PyPI mirrors catch up)
+    try:
+        req = _urllib_req.Request(
+            "https://api.github.com/repos/Aitherium/awsh-tui/releases/latest",
+            headers={"Accept": "application/vnd.github+json", "User-Agent": f"awsh-tui/{cur_ver}"},
+        )
+        with _urllib_req.urlopen(req, timeout=6) as resp:
+            rel = _json.loads(resp.read().decode("utf-8"))
+            tag = str(rel.get("tag_name") or "").lstrip("v").strip()
+            whl = ""
+            for asset in rel.get("assets") or []:
+                url = str(asset.get("browser_download_url") or "")
+                if url.endswith(".whl"):
+                    whl = url
+                    break
+            if tag and (not best_ver or _vtuple(tag) > _vtuple(best_ver)):
+                best_ver, best_src, best_whl = tag, "GitHub", whl
+            elif tag and not best_whl and whl:
+                best_whl = whl
+    except Exception:
+        pass
+    return best_ver, best_src, best_whl
+
+
 def _update_wheel_install() -> bool:
-    """Upgrade a wheel / uv-tool install of awsh-tui directly from PyPI (with GitHub Release wheel fallback)."""
+    """Upgrade a wheel / uv-tool install of awsh-tui from PyPI or latest GitHub Release wheel."""
+    import importlib.metadata as _im
     import shutil as _shutil
     import subprocess as _sp
 
-    print("◈ Updating Aither TUI (awsh-tui)...")
+    try:
+        cur_ver = _im.version("awsh-tui")
+    except Exception:
+        cur_ver = "unknown"
+
+    print(f"◈ Updating Aither TUI (awsh-tui v{cur_ver})...")
+    latest_ver, source, gh_whl = _fetch_latest_wheel_info(cur_ver)
+    target = gh_whl if (source == "GitHub" and gh_whl) else "awsh-tui"
+    if latest_ver:
+        print(f"  Latest available: v{latest_ver} ({source})")
     print()
+
     uv_bin = _shutil.which("uv")
+    rc = 1
     if uv_bin:
-        print("→ Running: uv tool install --upgrade awsh-tui")
-        rc = _sp.run([uv_bin, "tool", "install", "--upgrade", "awsh-tui"], check=False).returncode
-        if rc == 0:
-            print()
-            print("✓ Aither TUI updated cleanly. Restart your terminal session to use the latest version.")
-            return True
-    print("→ Falling back to pip upgrade (awsh-tui)...")
-    rc = _sp.run([sys.executable, "-m", "pip", "install", "--upgrade", "awsh-tui"], check=False).returncode
+        cmd = [uv_bin, "tool", "install", "--force", target] if target.startswith("http") else [uv_bin, "tool", "install", "--upgrade", target]
+        print(f"→ Running: {' '.join(cmd)}")
+        rc = _sp.run(cmd, check=False).returncode
+        if rc != 0 and gh_whl and target != gh_whl:
+            cmd = [uv_bin, "tool", "install", "--force", gh_whl]
+            print(f"→ Retrying with GitHub Release wheel: {gh_whl}")
+            rc = _sp.run(cmd, check=False).returncode
+    if rc != 0:
+        print(f"→ Falling back to pip upgrade ({target})...")
+        rc = _sp.run([sys.executable, "-m", "pip", "install", "--upgrade", target], check=False).returncode
     if rc == 0:
+        # Refresh global symlinks on Linux/Pixel Debian VM when passwordless sudo is available.
+        if os.name != "nt" and _shutil.which("sudo"):
+            if _sp.run(["sudo", "-n", "true"], stdout=_sp.DEVNULL, stderr=_sp.DEVNULL, check=False).returncode == 0:
+                local_bin = Path.home() / ".local" / "bin"
+                for name in ("aither", "aither-tui", "aither-acp", "awsh", "adk"):
+                    src_bin = local_bin / name
+                    if src_bin.exists():
+                        _sp.run(["sudo", "-n", "ln", "-sf", str(src_bin), f"/usr/local/bin/{name}"],
+                                stdout=_sp.DEVNULL, stderr=_sp.DEVNULL, check=False)
         print()
         print("✓ Aither TUI updated cleanly. Restart your terminal session to use the latest version.")
         return True
-    print("✗ Automatic upgrade failed. Run: uv tool install --upgrade awsh-tui  (or: irm a30.run/awsh | iex)")
+    print("✗ Automatic upgrade failed. Run: curl -fsSL https://a30.sh/awsh | sh  (or Windows: irm a30.run/awsh | iex)")
     sys.exit(1)
 
 

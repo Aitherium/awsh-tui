@@ -122,3 +122,15 @@ def test_cockpit_state_and_application_build_with_traces_and_fleet():
         lines = state.get_active_transcript_lines(80)
         rendered = "".join(t for _, t in lines)
         assert "Main" in rendered and "all green" in rendered
+
+
+def test_top_level_upgrade_and_update_flags_parse():
+    from aither_cli.main import _build_cli_parser
+
+    parser, _ = _build_cli_parser()
+    for argv in (["--upgrade"], ["--update"]):
+        ns = parser.parse_args(argv)
+        assert getattr(ns, "upgrade", False) is True
+    ns_sub = parser.parse_args(["upgrade", "--check"])
+    assert ns_sub.command == "upgrade"
+    assert ns_sub.check is True

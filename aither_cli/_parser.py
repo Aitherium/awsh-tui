@@ -172,6 +172,8 @@ def _add_top_level_flags(parser: argparse.ArgumentParser) -> None:
     """Top-level (pre-subcommand) flags; ``-m/--provider`` pair with ``-z`` without ``chat``."""
     add, inherited = parser.add_argument, _inherited_flag
     add("--version", "-V", action="store_true", help="Show version and exit")
+    add("--upgrade", "--update", dest="upgrade", action="store_true", default=False,
+        help="Upgrade Aither TUI (awsh) to the latest version and exit")
     add("-z", "--oneshot", metavar="PROMPT", default=None, help=(
         "One-shot mode: send a single prompt and print ONLY the final "
         "response text to stdout. No banner, no spinner, no tool "

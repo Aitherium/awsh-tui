@@ -9,8 +9,8 @@ def build_update_parser(subparsers, *, cmd_update: Callable) -> None:
     """Attach the ``update`` subcommand to ``subparsers``."""
     from aither_cli.release_channels import validate_name
     update_parser = subparsers.add_parser(
-        "update", help="Update Aither TUI to the latest version",
-        description="Pull the latest changes from git and reinstall dependencies")
+        "update", aliases=["upgrade"], help="Update Aither TUI to the latest version",
+        description="Update Aither TUI (awsh) to the latest release")
     update_parser.add_argument(
         "--gateway", action="store_true", default=False,
         help="Gateway mode: use file-based IPC for prompts instead of stdin (used internally by /update)",
