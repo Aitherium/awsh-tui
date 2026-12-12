@@ -14,9 +14,12 @@ Config (config.yaml)::
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from typing import Any, Optional
+
+logger = logging.getLogger(__name__)
 
 MARGIN_SECONDS = 20
 DEFAULT_PROMPT = "continue"
@@ -28,6 +31,7 @@ def _settings() -> dict[str, Any]:
         from aither_cli.config import load_config_readonly
         cfg = (load_config_readonly() or {}).get("auto_resume")
     except Exception:
+        logger.warning("auto_resume: config unreadable; using defaults", exc_info=True)
         cfg = None
     return cfg if isinstance(cfg, dict) else {}
 
