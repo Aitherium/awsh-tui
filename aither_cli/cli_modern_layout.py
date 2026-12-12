@@ -51,9 +51,9 @@ def _fg(hex_color: str, bold: bool = False) -> str:
 
 
 def _brand_glyph() -> tuple[str, str]:
-    """(glyph, name) from the skin's response label, e.g. ``" ☤ Hermes "`` → ("☤", "Hermes")."""
+    """(glyph, name) from the skin's response label, e.g. ``" ◈ Aither "`` → ("◈", "Aither")."""
     from aither_cli.skin_engine import get_active_skin
-    label = get_active_skin().get_branding("response_label", " ☤ Hermes ")
+    label = get_active_skin().get_branding("response_label", " ◈ Aither ")
     parts = label.split(None, 1)
     return (parts[0], parts[1].strip()) if len(parts) == 2 else ("◈", label.strip() or "Aither")
 

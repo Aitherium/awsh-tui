@@ -610,7 +610,19 @@ def get_active_help_header(fallback: str = "(^_^)? Available Commands") -> str:
     return _active_branding("help_header", fallback)
 
 
-def get_active_goodbye(fallback: str = "Goodbye! ☤") -> str:
+def get_active_brand_glyph(fallback: str = "◈") -> str:
+    """Brand glyph from the active skin (explicit ``brand_glyph``, else leading token of ``response_label``)."""
+    explicit = (_active_branding("brand_glyph", "") or "").strip()
+    if explicit:
+        return explicit
+    label = (_active_branding("response_label", "") or "").strip()
+    parts = label.split(None, 1)
+    if len(parts) == 2 and parts[0]:
+        return parts[0]
+    return fallback
+
+
+def get_active_goodbye(fallback: str = "Goodbye! ◈") -> str:
     return _active_branding("goodbye", fallback)
 
 
