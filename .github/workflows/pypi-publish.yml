@@ -85,6 +85,11 @@ jobs:
           WHL="$(ls -1 dist/awsh_tui-*.whl | head -n 1)"
           VER="$(python3 -c 'import pathlib, re, sys; m = re.search(r"awsh_tui-([^-]+)-", pathlib.Path(sys.argv[1]).name); print(m.group(1) if m else "")' "$WHL")"
           echo "version=$VER" >> "$GITHUB_OUTPUT"
+          if [ -n "${AITHEROS_DISPATCH_TOKEN:-}" ]; then
+            echo "has_dispatch_token=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_dispatch_token=false" >> "$GITHUB_OUTPUT"
+          fi
           if [ -n "${PYPI_API_TOKEN:-}" ]; then
             echo "mode=token" >> "$GITHUB_OUTPUT"
           elif [ "${USE_OIDC:-}" = "true" ]; then
@@ -111,17 +116,17 @@ jobs:
         with:
           skip-existing: true
 
-      - name: Dispatch central AitherOS PyPI publisher
-        if: ${{ steps.lane.outputs.mode == 'dispatch' }}
+      - name: Dispatch AitherOS central PyPI + awsh lockstep sync
+        if: ${{ steps.lane.outputs.has_dispatch_token == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.AITHEROS_DISPATCH_TOKEN }}
           TAG: ${{ github.event.release.tag_name || format('v{0}', steps.lane.outputs.version) }}
         run: |
           set -euo pipefail
           gh workflow run publish-awsh-tui.yml -R Aitherium/AitherOS --ref develop -f "tag=${TAG}"
-          echo "::notice::Dispatched Aitherium/AitherOS publish-awsh-tui.yml for ${TAG}"
+          echo "::notice::Dispatched Aitherium/AitherOS publish-awsh-tui.yml for ${TAG} (PyPI + Aitherium/awsh lockstep)"
 
-      - name: Verify or hand off to central AitherOS PyPI publisher
+      - name: Verify or hand off to central AitherOS publisher & lockstep sync
         if: ${{ steps.lane.outputs.mode == 'aitheros-central' }}
         env:
           VER: ${{ steps.lane.outputs.version }}
@@ -129,7 +134,7 @@ jobs:
           set -euo pipefail
           code="$(curl -sS -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/awsh-tui/${VER}/json" || echo 000)"
           if [ "$code" = "200" ]; then
-            echo "::notice::awsh-tui ${VER} is already live on PyPI (HTTP 200)"
+            echo "::notice::awsh-tui ${VER} is already live on PyPI (HTTP 200); Aitherium/awsh lockstep sync runs via Aitherium/AitherOS publish-awsh-tui.yml"
           else
-            echo "::notice::Release assets verified. PyPI upload for awsh-tui ${VER} is handled by Aitherium/AitherOS/.github/workflows/publish-awsh-tui.yml (runs hourly + on workflow_dispatch using org PYPI_API_TOKEN)."
+            echo "::notice::Release assets verified. PyPI upload + Aitherium/awsh lockstep sync for v${VER} is handled by Aitherium/AitherOS/.github/workflows/publish-awsh-tui.yml (hourly cron + workflow_dispatch)."
           fi
