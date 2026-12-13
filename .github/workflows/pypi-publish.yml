@@ -61,15 +61,16 @@ jobs:
         if: ${{ github.event_name == 'release' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          existing="$(gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null || true)"
+          existing="$(gh release view "$TAG" -R "$GH_REPO" --json assets --jq '.assets[].name' 2>/dev/null || true)"
           for f in dist/*.whl dist/*.tar.gz; do
             [ -f "$f" ] || continue
             base="$(basename "$f")"
             if ! printf '%s\n' "$existing" | grep -Fxq "$base"; then
-              gh release upload "$TAG" "$f" --clobber
+              gh release upload "$TAG" "$f" -R "$GH_REPO" --clobber
             fi
           done
 
