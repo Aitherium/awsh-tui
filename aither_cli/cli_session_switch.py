@@ -35,6 +35,20 @@ def _sync_agent_to_session(cli, session_id: str, *, parent_session_id: str, reas
             cli.agent._todo_store = TodoStore()
     if hasattr(cli.agent, "_invalidate_system_prompt"):
         cli.agent._invalidate_system_prompt()
+    # On /resume, ensure native core toolsets (terminal, file) are preserved/re-attached on the
+    # live agent unless explicitly restricted by launch flags or disabled in config.
+    if reason == "resume" and not getattr(cli, "_explicit_toolsets", False):
+        with suppress(Exception):
+            from aither_cli.config import load_config
+            from agent.tool_snapshot import refresh_agent_mcp_tools
+            from tools.toolsets import ensure_native_core_toolsets
+            cfg = load_config()
+            current_ts = getattr(cli.agent, "enabled_toolsets", None)
+            if isinstance(current_ts, list):
+                healed = ensure_native_core_toolsets(current_ts, cfg, explicit_override=False, platform="cli")
+                if set(healed) != set(current_ts):
+                    cli.enabled_toolsets = list(healed)
+                    refresh_agent_mcp_tools(cli.agent, enabled_override=list(healed), quiet_mode=True)
     with suppress(Exception):
         _mm = getattr(cli.agent, "_memory_manager", None)
         # reset=False: provider state follows the new id; parent_session_id keeps lineage (#6672).

@@ -10,5 +10,6 @@ provides_tools:
   - aither_awsh
   - aither_gateway
   - aither_ask
+  - aither_aw
 description: Thin local orchestrator plugin delegating coding, research, swarms, and Genesis/Aitherium platform ops to Aither, awdk, AitherOS Fusion, and AitherMCPGateway at $0 local cost.
 author: Aitherium

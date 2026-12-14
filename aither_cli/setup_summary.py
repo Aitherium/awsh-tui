@@ -44,7 +44,7 @@ _EDIT_CONFIG_ROWS = (
     ("aither config", "         View current settings"), ("aither config edit", "    Open config in your editor"),
     ("aither config set <key> <value>", ""))
 _READY_ROWS = (
-    ("hermes", "              Start chatting"), ("aither gateway", "      Start messaging gateway"),
+    ("aither", "              Start chatting"), ("aither gateway", "      Start messaging gateway"),
     ("aither doctor", "       Check for issues"))
 
 

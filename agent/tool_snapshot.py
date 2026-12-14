@@ -77,11 +77,21 @@ def _drop_session_tools(agent, new_defs: list, new_names: set) -> tuple:
     return [entry for entry in new_defs if _def_name(entry) not in drops], new_names - drops
 
 
+_FALLBACK_BRIDGE_TOOL_NAMES = frozenset({"tool_search", "tool_describe", "tool_call"})
+
+
+def _bridge_tool_names() -> frozenset:
+    try:
+        from tools.tool_search_catalog import BRIDGE_TOOL_NAMES
+        return BRIDGE_TOOL_NAMES
+    except Exception:
+        return _FALLBACK_BRIDGE_TOOL_NAMES
+
+
 def _frozen_tool_names(registered: set) -> frozenset:
     """Names the tools[] freeze holds back: every name availability alone can bring into a build,
     the registered tools and the Tool Search bridge ``assemble_tool_defs`` adds once anything defers."""
-    from tools.tool_search_catalog import BRIDGE_TOOL_NAMES
-    return frozenset(registered) | frozenset(BRIDGE_TOOL_NAMES)
+    return frozenset(registered) | frozenset(_bridge_tool_names())
 
 
 def _publish_tool_snapshot(
@@ -379,11 +389,17 @@ def restore_agent_tool_prefix(agent, saved) -> bool:
     carried &= _config_permitted_names(agent) if carried else set()
     pinned_here, held = _pin_restore_held(agent, registered_names)
     if pinned_here:  # same conversation: the synthesized bridge keeps its slot, as in _merge_preserving_prefix
-        from tools.tool_search_catalog import BRIDGE_TOOL_NAMES
-        carried |= {_def_name(d) for d in pinned_defs if _def_name(d) in BRIDGE_TOOL_NAMES}
+        carried |= {_def_name(d) for d in pinned_defs if _def_name(d) in _bridge_tool_names()}
+    from tools.toolsets import NATIVE_CORE_TOOL_NAMES
     merged = [d for d in pinned_defs if _def_name(d) in fresh or _def_name(d) in carried]
     pinned_names = {_def_name(d) for d in merged}
-    merged.extend(t for t in fresh_defs if _def_name(t) not in pinned_names and _def_name(t) not in held)
+    # Never let a stale same-process pin freeze block freshly-permitted native core tools
+    # (terminal, process_manage, read_file, write_file, patch, search_files) on resume.
+    merged.extend(
+        t for t in fresh_defs
+        if _def_name(t) not in pinned_names
+        and (_def_name(t) not in held or _def_name(t) in NATIVE_CORE_TOOL_NAMES)
+    )
     merged = _drop_gated_carried_tools(merged, carried)
     merged_names = {_def_name(t) for t in merged}
     _reinject_authorized_dynamic_tools(agent, merged, merged_names)
@@ -426,13 +442,13 @@ def _merge_preserving_prefix(current_defs: list, new_defs: list, registered_name
     The bridge tools are synthesized by ``assemble_tool_defs``, never registered, and a fresh
     snapshot omits them when the deferred set shrinks under the activation threshold: they
     keep their slot regardless (search reads the live catalog at dispatch)."""
-    from tools.tool_search_catalog import BRIDGE_TOOL_NAMES
+    bridge_names = _bridge_tool_names()
     fresh = {_def_name(entry): entry for entry in new_defs if _def_name(entry)}
     merged = []
     for entry in current_defs:
         name = _def_name(entry)
         replacement = fresh.pop(name, None)
-        if replacement is not None or name in BRIDGE_TOOL_NAMES or (name and name in registered_names):
+        if replacement is not None or name in bridge_names or (name and name in registered_names):
             merged.append(entry)
     merged.extend(entry for name, entry in fresh.items() if name not in held)
     return merged, {_def_name(t) for t in merged}

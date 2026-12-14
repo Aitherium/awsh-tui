@@ -1373,9 +1373,51 @@ def _resolve_nous_runtime_credentials(
     usable token — a peer won the rotation; adopt it rather than invalidate a sibling's token.
     """
     from aither_cli.auth import (
-        _assert_nous_inference_jwt_usable, _auth_file_path, _provider_state_transaction,
+        _assert_nous_inference_jwt_usable, _auth_file_path, _load_auth_store,
+        _load_provider_state_with_source, _provider_state_transaction,
         _resolve_verify, _select_nous_invoke_jwt, _sync_nous_pool_from_auth_store,
         _tls_state_from_verify)
+    # Lock-free read fast path: when not forcing a refresh and the stored invoke JWT is already
+    # usable with matching persisted metadata (no write required), skip auth.lock completely.
+    if not force_refresh and stale_access_token is None and insecure is None and ca_bundle is None:
+        try:
+            fast_store = _load_auth_store()
+            fast_state, fast_source_path = _load_provider_state_with_source(fast_store, "nous")
+            if isinstance(fast_state, dict) and fast_state:
+                from aither_cli.anon_auth import guest_without_free_tier
+                if not guest_without_free_tier(fast_state):
+                    tok = fast_state.get("access_token")
+                    if (
+                        isinstance(tok, str)
+                        and tok
+                        and fast_state.get("agent_key") == tok
+                        and _state_invoke_jwt_status(fast_state, tok) is None
+                    ):
+                        shared = _read_shared_nous_state()
+                        shared_newer = (
+                            isinstance(shared, dict)
+                            and _same_known_nous_identity(shared, fast_state)
+                            and _nous_state_order(shared, fast_state) == 1
+                        )
+                        if not shared_newer:
+                            stored_url = _healed_nous_inference_url(fast_state)
+                            eff_url = _nous_inference_env_override() or stored_url
+                            expires_at = fast_state.get("agent_key_expires_at") or _nous_jwt_expires_at(
+                                tok, fast_state.get("expires_at"), fast_state.get("obtained_at"),
+                            )
+                            return {
+                                "provider": "nous",
+                                "base_url": eff_url,
+                                "api_key": tok,
+                                "key_id": fast_state.get("agent_key_id"),
+                                "expires_at": expires_at,
+                                "expires_in": _remaining_ttl(expires_at, fast_state.get("agent_key_expires_in")),
+                                "source": NOUS_AUTH_PATH_INVOKE_JWT,
+                                "auth_path": NOUS_AUTH_PATH_INVOKE_JWT,
+                                "state_path": str(fast_source_path or _auth_file_path()),
+                            }
+        except Exception:
+            pass
     with _provider_state_transaction("nous") as (auth_store, state, state_source_path):
         if not state:
             raise _nous_err("Hermes is not logged into Nous Portal.", "nous_auth_missing", relogin=True)

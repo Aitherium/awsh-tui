@@ -55,8 +55,8 @@ _HERMES_CORE_TOOLS = [
     "computer_use",
     # Service-gated connector account status and authorization links.
     "manage_connections",
-    # First-party lean AitherOS orchestration tools (always eager, never hidden behind tool_search).
-    "aither_fusion", "aither_router", "aither_awsh", "aither_gateway", "aither_ask",
+    # First-party lean AitherOS orchestration & aw* stack tools (always eager, never hidden behind tool_search).
+    "aither_fusion", "aither_router", "aither_awsh", "aither_gateway", "aither_ask", "aither_aw",
 ]
 # An assignment and not a method call: a process that started on a release up to v0.23.5 keeps its
 # loaded registry after an update and imports this file against it.
@@ -88,6 +88,85 @@ _CODING_TOOLS = _core_without("image_generate", "text_to_speech", "cronjob_manag
 # Toolsets a CLIENT adds to its own sessions (tui_gateway/server.py::_gui_surface_toolsets), never
 # config: another surface lacking them made no configuration choice.
 CLIENT_SURFACE_TOOLSETS = frozenset({"project", "desktop_ui", "catalog"})
+
+# Native execution & file-editing toolsets that must survive session resume unless explicitly disabled.
+NATIVE_CORE_TOOLSETS: tuple[str, ...] = ("terminal", "file")
+NATIVE_CORE_TOOL_NAMES: frozenset[str] = frozenset({
+    "terminal", "process_manage", "read_file", "write_file", "patch", "search_files",
+})
+
+
+def _configured_disabled_toolsets(config: Optional[dict]) -> set[str]:
+    """Disabled toolset names from ``agent.disabled_toolsets`` (and top-level ``disabled_toolsets``)."""
+    if not isinstance(config, dict):
+        return set()
+    from agent.skill_utils import parse_config_string_list
+    raw_agent = (config.get("agent") or {}).get("disabled_toolsets") if isinstance(config.get("agent"), dict) else None
+    raw_top = config.get("disabled_toolsets")
+    names: set[str] = set()
+    for raw in (raw_agent, raw_top):
+        if raw:
+            names.update(n.strip() for n in parse_config_string_list(raw) if isinstance(n, str) and n.strip())
+    return names
+
+
+def _toolsets_cover(toolsets: set[str], target_toolset: str) -> bool:
+    """True when *target_toolset* (or a composite covering all its tools) is already in *toolsets*."""
+    if target_toolset in toolsets or "all" in toolsets or "*" in toolsets:
+        return True
+    target_tools = set(resolve_toolset(target_toolset, include_registry=False))
+    if not target_tools:
+        return False
+    covered = {t for ts in toolsets if ts in TOOLSETS or ts in RETIRED_CORE_BUNDLES for t in resolve_toolset(ts, include_registry=False)}
+    return target_tools <= covered
+
+
+def ensure_native_core_toolsets(
+    toolsets: list[str] | tuple[str, ...] | set[str],
+    config: Optional[dict] = None,
+    *,
+    explicit_override: bool = False,
+    platform: str = "cli",
+) -> list[str]:
+    """Preserve/re-attach native core toolsets (``terminal``, ``file``) on resumed sessions.
+
+    Resumed sessions from older snapshots or plugin-only toolset lists can otherwise load only
+    ``aither_*`` plugin tools and drop ``terminal``, ``process_manage``, ``read_file``,
+    ``write_file``, ``patch``, and ``search_files``.
+
+    Explicit opt-outs are ALWAYS respected:
+    - ``explicit_override=True`` (user passed ``-t`` / ``toolsets=[...]`` / ``HERMES_TUI_TOOLSETS``)
+    - Explicit empty ``platform_toolsets.<platform>: []`` (zero-tool opt-out)
+    - Explicit non-empty ``platform_toolsets.<platform>`` that already names built-in configurable toolsets
+    - Any core toolset listed in ``agent.disabled_toolsets`` or top-level ``disabled_toolsets``
+    """
+    current = list(dict.fromkeys(str(ts) for ts in toolsets if ts))
+    if explicit_override:
+        return current
+    cfg = config if isinstance(config, dict) else {}
+    platform_cfg = cfg.get("platform_toolsets") if isinstance(cfg.get("platform_toolsets"), dict) else {}
+    saved_for_platform = _coerce_platform_toolsets_value(platform_cfg.get(platform), platform)
+    if isinstance(saved_for_platform, list):
+        if not saved_for_platform:
+            return current  # explicit zero-tool opt-out (#82010)
+        configurable = _configurable_keys()
+        saved_strs = [str(ts) for ts in saved_for_platform]
+        # User explicitly picked a specific built-in subset (e.g. [terminal] or [web, terminal]);
+        # only intervene if the current selection lost ALL built-in configurable toolsets.
+        if any(ts in configurable for ts in saved_strs) and any(ts in configurable for ts in current):
+            return current
+
+    disabled = _configured_disabled_toolsets(cfg)
+    current_set = set(current)
+    for core_ts in NATIVE_CORE_TOOLSETS:
+        if core_ts in disabled:
+            continue
+        if disabled and not _prune_toolsets_stripped_by_disabled({core_ts}, sorted(disabled)):
+            continue
+        if not _toolsets_cover(current_set, core_ts):
+            current.append(core_ts)
+            current_set.add(core_ts)
+    return current
 
 # Core toolset definitions: individual tools or references to other toolsets.
 TOOLSETS = {
@@ -738,7 +817,7 @@ def _xai_credentials_present() -> bool:
     schema registration if creds expire. Also used by ``provider_readiness_status`` for ``xai_grok`` rows."""
     try:
         from aither_cli.auth import _read_xai_oauth_tokens
-        _read_xai_oauth_tokens()
+        _read_xai_oauth_tokens(_lock=False)
         return True
     except Exception:
         pass

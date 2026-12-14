@@ -26,13 +26,22 @@ logger = logging.getLogger("cli")
 _ROUTE_FLAGS = ("model", "provider", "api_key", "base_url")
 
 
-def _adopt_gateway_toolsets(cli, store):
-    """The profile default the gateway resolved for the opened session, when this process has no list to
-    show (display only), and main's "Unknown toolsets" warning as the gateway judged it against its own
-    plugins."""
+def _adopt_gateway_toolsets(cli, store, *, force: bool = False):
+    """Adopt the gateway-resolved toolsets for the opened/resumed session, preserving native
+    core toolsets (``terminal``, ``file``) unless explicitly restricted by ``-t`` or config,
+    and print main's "Unknown toolsets" warning as the gateway judged it against its plugins."""
     info = (store.current or {}).get("info") or {}
-    if getattr(cli, "enabled_toolsets", None) is None and isinstance(info.get("enabled_toolsets"), list):
-        cli.enabled_toolsets = list(info["enabled_toolsets"])
+    gw_toolsets = info.get("enabled_toolsets")
+    if isinstance(gw_toolsets, list) and (force or getattr(cli, "enabled_toolsets", None) is None):
+        explicit = bool(getattr(cli, "_explicit_toolsets", False))
+        try:
+            from aither_cli.config import load_config
+            from tools.toolsets import ensure_native_core_toolsets
+            cli.enabled_toolsets = ensure_native_core_toolsets(
+                gw_toolsets, load_config(), explicit_override=explicit, platform="cli",
+            )
+        except Exception:
+            cli.enabled_toolsets = list(gw_toolsets)
     if info.get("unknown_toolsets"):
         from agent.i18n import t as _t
         names = ", ".join(info["unknown_toolsets"])

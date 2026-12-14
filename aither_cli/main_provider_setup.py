@@ -244,8 +244,8 @@ def _aux_config_menu() -> None:
         _say("", "  Auxiliary models — side-task routing", "",
              "  Side tasks (vision, compression, title generation, etc.) default",
              '  to your main chat model.  "auto" means "use my main model" —',
-             "  Hermes only falls back to a lightweight backend (OpenRouter,",
-             "  Nous Portal) if the main model is unavailable.  Override a",
+             "  Aither only falls back to a lightweight backend (Aither Router,",
+             "  OpenRouter) if the main model is unavailable.  Override a",
              "  task below if you want it pinned to a specific provider/model.", "")
 
         menu_tasks = _all_aux_tasks() + [(_DELEGATION_TASK_KEY, _DELEGATION_TASK_NAME, _DELEGATION_TASK_DESC)]
@@ -921,6 +921,20 @@ def _named_custom_provider_map(cfg) -> dict[str, dict[str, str]]:
             "api_key_ref": _lookup_ref(raw_api_key_refs, name, provider_key, model),
             "base_url_ref": _lookup_ref(raw_base_url_refs, name, provider_key, model)}
     return custom_provider_map
+
+
+QUICK_PROVIDER_PICKER_ROWS: tuple[tuple[str, str], ...] = (
+    ("aither-router", "Aither Router / Local GPU ($0 — auto-detected :8150 / :8126 / Spark)"),
+    ("aitherium-account", "Aitherium Account (OAuth device flow)"),
+    ("frontier-subs", "Frontier Subscriptions (Claude / OpenAI Codex / Google Gemini)"),
+    ("openrouter-deepseek-custom", "OpenRouter / DeepSeek / Custom Endpoint"),
+    ("show-all", "Show all 40+ providers..."),
+)
+
+
+def _build_quick_provider_picker_rows() -> list[tuple[str, str]]:
+    """Return the crisp 5-choice Aither-first top-level provider menu."""
+    return list(QUICK_PROVIDER_PICKER_ROWS)
 
 
 def _build_provider_picker_rows(config: dict, active: str, provider_labels: dict[str, str],

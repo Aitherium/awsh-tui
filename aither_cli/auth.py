@@ -16,6 +16,7 @@ import errno
 import json
 import logging
 import os
+import random
 import shutil
 import shlex
 import threading
@@ -460,7 +461,7 @@ def format_auth_error(error: Exception) -> str:
         # Profile-aware: a bare `aither model` from a named profile re-signs the ROOT store (#114012).
         from hermes_constants import profile_cli_selector
 
-        return f"{error} Run `hermes {profile_cli_selector()}model` to re-authenticate."
+        return f"{error} Run `aither {profile_cli_selector()}model` to re-authenticate."
     if error.code in _ENTITLEMENT_ERROR_CODES:
         if error.provider == "nous":
             return _format_nous_entitlement_auth_error(error)
@@ -603,31 +604,82 @@ def _is_lock_contention(exc: OSError) -> bool:
     return exc.errno in _LOCK_CONTENTION_ERRNOS
 
 
-def _lock_holder_hint(lock_path: Path) -> str:
-    """Live-holder hint from the pid a holder stamps into the lock file; empty when there is none.
+def _pid_is_alive(pid: int) -> bool:
+    """Cross-platform process liveness check (POSIX ``os.kill(pid, 0)``, Windows ``OpenProcess``)."""
+    if pid <= 0:
+        return False
+    if pid == os.getpid():
+        return True
+    if os.name == "posix":
+        try:
+            os.kill(pid, 0)  # windows-footgun: ok — inside `if os.name == "posix"` gate
+            return True
+        except ProcessLookupError:
+            return False
+        except OSError:
+            return True  # exists but is not signalable (e.g. EPERM): still a live holder
+    if os.name == "nt":
+        try:
+            import ctypes
+            kernel32 = ctypes.windll.kernel32
+            PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+            STILL_ACTIVE = 259
+            ERROR_ACCESS_DENIED = 5
+            ERROR_INVALID_PARAMETER = 87
+            handle = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, int(pid))
+            if not handle:
+                err = kernel32.GetLastError()
+                if err == ERROR_ACCESS_DENIED:
+                    return True
+                if err == ERROR_INVALID_PARAMETER:
+                    return False
+                return False
+            try:
+                exit_code = ctypes.c_ulong(0)
+                if kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
+                    return exit_code.value == STILL_ACTIVE
+                return True
+            finally:
+                kernel32.CloseHandle(handle)
+        except Exception:
+            try:
+                import psutil
+                return bool(psutil.pid_exists(pid))
+            except Exception:
+                return True  # fail-safe: do not assume dead when probe fails
+    return True
 
-    Holders stamp their pid on acquire and clear it on release, so a leftover pid from a dead
-    process is filtered by a liveness probe — stay silent instead of blaming a ghost."""
+
+def _read_stamped_lock_holder_pid(lock_path: Path) -> Optional[int]:
+    """Read the foreign/holder PID stamped in *lock_path* without touching Windows byte 0."""
     try:
         if msvcrt is not None:
             # Byte 0 is msvcrt-locked; PID is stamped at bytes 1..16 so waiters can read it cleanly.
             with open(lock_path, "rb") as _lf:
                 _lf.seek(1)
-                first_token = _lf.read(32).decode("utf-8", errors="replace").split()[0]
+                raw = _lf.read(32).decode("utf-8", errors="replace").strip()
+                if not raw:
+                    return None
+                first_token = raw.split()[0]
         else:
-            first_token = lock_path.read_text(encoding="utf-8-sig", errors="replace").split()[0]
+            raw = lock_path.read_text(encoding="utf-8-sig", errors="replace").strip()
+            if not raw:
+                return None
+            first_token = raw.split()[0]
         pid = int(first_token)
+        return pid if pid > 0 else None
     except (OSError, ValueError, IndexError):
+        return None
+
+
+def _lock_holder_hint(lock_path: Path) -> str:
+    """Live-holder hint from the pid a holder stamps into the lock file; empty when there is none.
+
+    Holders stamp their pid on acquire and clear it on release, so a leftover pid from a dead
+    process is filtered by a liveness probe — stay silent instead of blaming a ghost."""
+    pid = _read_stamped_lock_holder_pid(lock_path)
+    if pid is None or pid == os.getpid() or not _pid_is_alive(pid):
         return ""
-    if pid <= 0 or pid == os.getpid():
-        return ""
-    if os.name == "posix":
-        try:
-            os.kill(pid, 0)  # windows-footgun: ok — inside `if os.name == "posix"` gate
-        except ProcessLookupError:
-            return ""
-        except OSError:
-            pass  # exists but is not signalable (e.g. EPERM): still a live holder
     # No example holder: many stores use this lock; the caller's timeout_message names which one.
     return f"another aither process (pid {pid}) probably still holds it"
 
@@ -637,10 +689,10 @@ def _stamp_lock_holder_pid(lock_file: Any) -> None:
     try:
         if msvcrt:
             # Raw unbuffered OS writes at offset 1..17 so byte 0 (the msvcrt-locked sentinel byte)
-            # stays untouched and other processes can read the holder PID without hitting a mandatory lock!
+            # stays untouched and other processes can read the holder PID without hitting a mandatory lock.
             fd = lock_file.fileno()
-            os.lseek(fd, 0, os.SEEK_SET)
-            os.write(fd, f" {os.getpid():<15}\n".encode("ascii"))
+            os.lseek(fd, 1, os.SEEK_SET)
+            os.write(fd, f"{os.getpid():<15}\n".encode("ascii"))
         else:
             lock_file.seek(0)
             lock_file.truncate(0)
@@ -654,8 +706,8 @@ def _clear_stamped_lock_holder_pid(lock_file: Any) -> None:
     try:
         if msvcrt:
             fd = lock_file.fileno()
-            os.lseek(fd, 0, os.SEEK_SET)
-            os.write(fd, b" " * 16 + b"\n")
+            os.lseek(fd, 1, os.SEEK_SET)
+            os.write(fd, b" " * 15 + b"\n")
         else:
             lock_file.seek(0)
             lock_file.truncate(0)
@@ -667,14 +719,20 @@ def _clear_stamped_lock_holder_pid(lock_file: Any) -> None:
 def _open_windows_lock_file(lock_path: Path):
     """Open an unbuffered binary O_NOINHERIT handle for msvcrt byte-range locking on Windows."""
     flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOINHERIT", 0)
-    try:
-        fd = os.open(str(lock_path), flags, 0o600)
-    except PermissionError:
-        ro_flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOINHERIT", 0)
-        fd = os.open(str(lock_path), ro_flags)
-        return os.fdopen(fd, "rb", buffering=0)
+    fd = None
+    for attempt in range(5):
+        try:
+            fd = os.open(str(lock_path), flags, 0o600)
+            break
+        except PermissionError:
+            if attempt < 4:
+                time.sleep(0.01 * (attempt + 1) * random.uniform(0.6, 1.4))
+                continue
+            ro_flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOINHERIT", 0)
+            fd = os.open(str(lock_path), ro_flags)
+            return os.fdopen(fd, "rb", buffering=0)
     # Ensure at least 17 bytes exist so byte 0 is always lockable and bytes 1..16 hold PID
-    if os.fstat(fd).st_size < 1:
+    if os.fstat(fd).st_size < 17:
         try:
             os.lseek(fd, 0, os.SEEK_SET)
             os.write(fd, b" " * 16 + b"\n")
@@ -683,14 +741,54 @@ def _open_windows_lock_file(lock_path: Path):
     return os.fdopen(fd, "r+b", buffering=0)
 
 
+def _try_recover_stale_lock(lock_path: Path, lock_file: Any, stale_pid: int) -> Any:
+    """Safely recover a lock file whose stamped PID belongs to a confirmed-dead process.
+
+    Never touches a lock held by a live PID. Returns the (possibly reopened) lock handle.
+    """
+    if stale_pid <= 0 or stale_pid == os.getpid() or _pid_is_alive(stale_pid):
+        return lock_file
+    if _read_stamped_lock_holder_pid(lock_path) != stale_pid:
+        return lock_file
+    try:
+        if msvcrt is not None:
+            try:
+                fd = lock_file.fileno()
+                os.lseek(fd, 1, os.SEEK_SET)
+                os.write(fd, b" " * 15 + b"\n")
+            except OSError:
+                pass
+            try:
+                lock_file.close()
+            except OSError:
+                pass
+            return _open_windows_lock_file(lock_path)
+        # POSIX: verify inode identity before unlinking so we never unlink a fresh lock created by a live peer
+        try:
+            open_stat = os.fstat(lock_file.fileno())
+            path_stat = os.stat(lock_path)
+            if (open_stat.st_dev, open_stat.st_ino) == (path_stat.st_dev, path_stat.st_ino):
+                if _read_stamped_lock_holder_pid(lock_path) == stale_pid and not _pid_is_alive(stale_pid):
+                    lock_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        try:
+            lock_file.close()
+        except OSError:
+            pass
+        return open_lock_file(lock_path, "a+")
+    except OSError:
+        return lock_file
+
+
 @contextmanager
 def _file_lock(
     lock_path: Path, holder: threading.local, timeout_seconds: float, timeout_message: str):
     """Cross-process advisory flock helper, reentrant per-thread via ``holder.depth``.
 
-    Falls back to a depth-only guard when neither ``fcntl`` nor ``msvcrt`` is available. Callers
-    supply their own ``threading.local`` so independent locks (profile store vs global root vs the
-    shared store) track reentrancy separately."""
+    Uses jittered exponential backoff and dead-PID stale lock recovery so concurrent multi-tab
+    sessions serialize cleanly instead of thundering-herding into a timeout. Falls back to a
+    depth-only guard when neither ``fcntl`` nor ``msvcrt`` is available."""
     if getattr(holder, "depth", 0) > 0:
         holder.depth += 1
         try:
@@ -709,24 +807,51 @@ def _file_lock(
 
     try:
         mkdir_under_hermes_home(lock_path.parent)  # a deleted/renamed profile home is never recreated
-        with ExitStack() as stack:
-            lock_file = None
+        lock_file = None
+        locked = False
+        try:
             if fcntl is not None or msvcrt is not None:
                 if msvcrt is not None:
-                    lock_file = stack.enter_context(_open_windows_lock_file(lock_path))
+                    lock_file = _open_windows_lock_file(lock_path)
                 else:
-                    lock_file = stack.enter_context(open_lock_file(lock_path, "a+"))
+                    lock_file = open_lock_file(lock_path, "a+")
+                backoff = 0.01
+                stale_seen_pid: Optional[int] = None
+                stale_recovery_done = False
                 while True:
                     try:
                         _kernel_lock(lock_file, True)
+                        locked = True
                         break
                     except (BlockingIOError, OSError, PermissionError) as exc:
                         if not _is_lock_contention(exc):
                             raise
-                        if time.monotonic() >= deadline:
+                        now = time.monotonic()
+                        if now >= deadline:
                             hint = _lock_holder_hint(lock_path)
                             raise TimeoutError(f"{timeout_message}; {hint}" if hint else timeout_message)
-                        time.sleep(0.05)
+                        stamped = _read_stamped_lock_holder_pid(lock_path)
+                        if (
+                            not stale_recovery_done
+                            and stamped is not None
+                            and stamped != os.getpid()
+                            and not _pid_is_alive(stamped)
+                        ):
+                            if stale_seen_pid == stamped:
+                                stale_recovery_done = True
+                                logger.debug(
+                                    "auth: recovering stale lock %s from dead pid %s",
+                                    lock_path, stamped,
+                                )
+                                lock_file = _try_recover_stale_lock(lock_path, lock_file, stamped)
+                                continue
+                            stale_seen_pid = stamped
+                        else:
+                            stale_seen_pid = None
+                        remaining = max(0.005, deadline - now)
+                        sleep_for = min(backoff * random.uniform(0.6, 1.4), remaining)
+                        time.sleep(sleep_for)
+                        backoff = min(backoff * 1.6, 0.15)
 
             holder.depth = 1
             try:
@@ -735,12 +860,18 @@ def _file_lock(
                 yield
             finally:
                 holder.depth = 0
-                if lock_file is not None:
+                if lock_file is not None and locked:
                     _clear_stamped_lock_holder_pid(lock_file)
                     try:
                         _kernel_lock(lock_file, False)
                     except OSError:
                         pass
+        finally:
+            if lock_file is not None:
+                try:
+                    lock_file.close()
+                except OSError:
+                    pass
     finally:
         proc_lock.release()
 
@@ -1733,9 +1864,9 @@ def resolve_provider(
     except ImportError:
         pass  # boto3 not installed
     raise AuthError(no_provider_message_for_profile() or (
-        "Hermes is not connected to any AI provider yet. Run `aither model` to pick one, type `/login` in chat, "
-        f"or add a key with `aither auth add <provider>`. (Advanced: put an API key such as OPENROUTER_API_KEY in "
-        f"{display_hermes_home()}/.env.)"),
+        "No inference provider is configured yet. Run `aither setup connect` for Aither Router / Local GPU ($0) "
+        "or Aitherium Account, run `aither model` to pick any provider, or type `/login` in chat. "
+        f"(Advanced: set an API key such as OPENROUTER_API_KEY in {display_hermes_home()}/.env.)"),
         code="no_provider_configured")
 
 
@@ -1856,6 +1987,35 @@ def _resolve_nous_access_token(
             with _RESOLVE_TOKEN_CACHE_LOCK:
                 _RESOLVE_TOKEN_CACHE[cache_key] = (time.monotonic(), token)
         return token
+
+    # Lock-free read fast path: auth.json is written via atomic rename, so when the stored token is
+    # still fresh and no newer shared-store rotation needs merging, return without taking auth.lock.
+    try:
+        fast_store = _load_auth_store()
+        fast_state, _ = _load_provider_state_with_source(fast_store, "nous")
+        if isinstance(fast_state, dict) and fast_state:
+            from aither_cli.anon_auth import held_connectors_token, is_guest_state
+            if is_guest_state(fast_state):
+                if fast_tok := held_connectors_token(fast_state, skew_seconds=refresh_skew_seconds):
+                    return _memo(fast_tok)
+            else:
+                fast_tok = fast_state.get("access_token")
+                if (
+                    isinstance(fast_tok, str)
+                    and fast_tok
+                    and not _is_expiring(fast_state.get("expires_at"), refresh_skew_seconds)
+                ):
+                    from aither_cli.auth_nous import _nous_state_order, _same_known_nous_identity
+                    shared = _read_shared_nous_state()
+                    shared_newer = (
+                        isinstance(shared, dict)
+                        and _same_known_nous_identity(shared, fast_state)
+                        and _nous_state_order(shared, fast_state) == 1
+                    )
+                    if not shared_newer:
+                        return _memo(fast_tok)
+    except Exception:
+        pass
 
     with _provider_state_transaction("nous") as (auth_store, state, state_source_path):
         if not state:

@@ -80,14 +80,25 @@ def _lint_json_inproc(content: str) -> tuple[bool, str]:
 
 
 def _lint_yaml_inproc(content: str) -> tuple[bool, str]:
-    """In-process YAML syntax check; ``__SKIP__`` when ruamel.yaml is missing. Syntax-only
-    (``YAML.parse``), NOT ``safe_load``: loading rejects valid multi-doc streams and
-    app tags (``!Sub``, ``!vault``), and this is a fail-closed WRITE gate."""
+    """In-process YAML syntax check; ``__SKIP__`` when neither ruamel.yaml nor PyYAML is available.
+    Syntax-only (``YAML.parse`` / ``yaml.parse``), NOT ``safe_load``: loading rejects valid
+    multi-doc streams and app tags (``!Sub``, ``!vault``), and this is a fail-closed WRITE gate."""
     try:
         from ruamel.yaml import YAML
         from ruamel.yaml.error import YAMLError
     except ImportError:
-        return True, "__SKIP__"
+        try:
+            import yaml
+        except ImportError:
+            return True, "__SKIP__"
+        try:
+            for _event in yaml.parse(content):
+                pass
+            return True, ""
+        except yaml.YAMLError as e:
+            return False, f"YAMLError: {e}"
+        except Exception as e:
+            return False, f"{type(e).__name__}: {e}"
     try:
         for _event in YAML(typ="safe").parse(content):
             pass
@@ -121,6 +132,307 @@ def _lint_python_inproc(content: str) -> tuple[bool, str]:
         return False, f"{type(e).__name__}: {e}"
 
 
+_TS_OPEN_TO_CLOSE = {"(": ")", "[": "]", "{": "}"}
+_TS_CLOSE_TO_OPEN = {")": "(", "]": "[", "}": "{"}
+_TS_REGEX_PREV_CHARS = frozenset("=([{,;:!?&|^~+-*%<>")
+_TS_REGEX_PREV_KEYWORDS = frozenset({
+    "return", "case", "throw", "in", "of", "typeof", "void", "delete", "new", "yield", "await", "else", "do",
+})
+
+
+def _prev_token_allows_regex(content: str, pos: int) -> bool:
+    """True when a ``/`` at *pos* can start a JS/TS regex literal rather than division."""
+    j = pos - 1
+    while j >= 0 and content[j] in " \t\r\n":
+        j -= 1
+    if j < 0:
+        return True
+    ch = content[j]
+    if ch in _TS_REGEX_PREV_CHARS:
+        return True
+    if ch.isalnum() or ch in ("_", "$"):
+        end = j + 1
+        while j >= 0 and (content[j].isalnum() or content[j] in ("_", "$")):
+            j -= 1
+        word = content[j + 1:end]
+        return word in _TS_REGEX_PREV_KEYWORDS
+    return False
+
+
+def _lint_ts_inproc(content: str, *, jsx: bool = False) -> tuple[bool, str]:
+    """Fast, zero-subprocess lexical & delimiter syntax check for TypeScript/JavaScript.
+
+    Catches the most common LLM edit typos inline without spawning ``tsc`` or ``node``:
+    unterminated string/template literals, unterminated ``/*`` block comments, and
+    mismatched/unclosed ``()``, ``[]``, ``{}`` delimiters (including nested ``${...}``
+    template expressions). Recognizes regex literals (e.g. ``/foo'bar/g``) and, when
+    ``jsx=True``, tolerates bare apostrophes inside JSX text nodes.
+    """
+    n = len(content)
+    i = 0
+    line = 1
+    col = 1
+    # Stack entries: (opener_char, line, col, is_template_expr)
+    stack: list[tuple[str, int, int, bool]] = []
+    template_stack: list[tuple[int, int]] = []
+    in_template_body = False
+
+    def _adv(ch: str) -> None:
+        nonlocal line, col
+        if ch == "\n":
+            line += 1
+            col = 1
+        else:
+            col += 1
+
+    while i < n:
+        ch = content[i]
+
+        if in_template_body:
+            if ch == "\\":
+                _adv(ch)
+                i += 1
+                if i < n:
+                    _adv(content[i])
+                    i += 1
+                continue
+            if ch == "`":
+                if template_stack:
+                    template_stack.pop()
+                in_template_body = False
+                _adv(ch)
+                i += 1
+                continue
+            if ch == "$" and i + 1 < n and content[i + 1] == "{":
+                stack.append(("{", line, col, True))
+                _adv(ch)
+                _adv("{")
+                i += 2
+                in_template_body = False
+                continue
+            _adv(ch)
+            i += 1
+            continue
+
+        # Single-line comment // ...
+        if ch == "/" and i + 1 < n and content[i + 1] == "/":
+            _adv(ch)
+            _adv("/")
+            i += 2
+            while i < n and content[i] != "\n":
+                _adv(content[i])
+                i += 1
+            continue
+
+        # Block comment /* ... */
+        if ch == "/" and i + 1 < n and content[i + 1] == "*":
+            start_line, start_col = line, col
+            _adv(ch)
+            _adv("*")
+            i += 2
+            closed = False
+            while i < n:
+                if content[i] == "*" and i + 1 < n and content[i + 1] == "/":
+                    _adv("*")
+                    _adv("/")
+                    i += 2
+                    closed = True
+                    break
+                _adv(content[i])
+                i += 1
+            if not closed:
+                return False, f"SyntaxError: unterminated block comment (line {start_line}, column {start_col})"
+            continue
+
+        # Regex literal /pattern/flags (single-line; avoids false positives on /'/ etc.)
+        if ch == "/" and i + 1 < n and content[i + 1] not in ("/", "*") and _prev_token_allows_regex(content, i):
+            k = i + 1
+            in_class = False
+            found_end = -1
+            while k < n and content[k] != "\n":
+                c = content[k]
+                if c == "\\":
+                    k += 2
+                    continue
+                if c == "[":
+                    in_class = True
+                elif c == "]":
+                    in_class = False
+                elif c == "/" and not in_class:
+                    found_end = k
+                    break
+                k += 1
+            if found_end != -1:
+                while i <= found_end:
+                    _adv(content[i])
+                    i += 1
+                while i < n and content[i].isalpha():
+                    _adv(content[i])
+                    i += 1
+                continue
+
+        # Single- or double-quoted string literal
+        if ch in ("'", '"'):
+            # In TSX/JSX, bare apostrophes appear in English JSX text (`<p>Don't</p>`);
+            # only treat `'` as a string when not immediately preceded by a letter (contractions).
+            if jsx and ch == "'" and i > 0 and content[i - 1].isalpha():
+                _adv(ch)
+                i += 1
+                continue
+            quote = ch
+            start_line, start_col = line, col
+            _adv(ch)
+            i += 1
+            closed = False
+            while i < n:
+                c = content[i]
+                if c == "\\":
+                    _adv(c)
+                    i += 1
+                    if i < n:
+                        _adv(content[i])
+                        i += 1
+                    continue
+                if c == "\n":
+                    if jsx:
+                        # Tolerate unclosed quote on JSX text lines (e.g. prose inside tags)
+                        break
+                    return False, f"SyntaxError: unterminated string literal (line {start_line}, column {start_col})"
+                if c == quote:
+                    _adv(c)
+                    i += 1
+                    closed = True
+                    break
+                _adv(c)
+                i += 1
+            if not closed and not jsx:
+                return False, f"SyntaxError: unterminated string literal (line {start_line}, column {start_col})"
+            continue
+
+        # Template literal start
+        if ch == "`":
+            template_stack.append((line, col))
+            in_template_body = True
+            _adv(ch)
+            i += 1
+            continue
+
+        if ch in _TS_OPEN_TO_CLOSE:
+            stack.append((ch, line, col, False))
+            _adv(ch)
+            i += 1
+            continue
+
+        if ch in _TS_CLOSE_TO_OPEN:
+            expected_open = _TS_CLOSE_TO_OPEN[ch]
+            if not stack:
+                return False, f"SyntaxError: unexpected '{ch}' (line {line}, column {col})"
+            opener, open_line, open_col, is_tmpl_expr = stack.pop()
+            if opener != expected_open:
+                return False, (
+                    f"SyntaxError: mismatched '{ch}' (line {line}, column {col}); "
+                    f"expected '{_TS_OPEN_TO_CLOSE[opener]}' to close '{opener}' "
+                    f"from line {open_line}, column {open_col}"
+                )
+            _adv(ch)
+            i += 1
+            if is_tmpl_expr:
+                in_template_body = True
+            continue
+
+        _adv(ch)
+        i += 1
+
+    if in_template_body and template_stack:
+        t_line, t_col = template_stack[-1]
+        return False, f"SyntaxError: unterminated template literal (line {t_line}, column {t_col})"
+    if stack:
+        opener, open_line, open_col, _ = stack[-1]
+        return False, (
+            f"SyntaxError: unclosed '{opener}' (line {open_line}, column {open_col})"
+        )
+    return True, ""
+
+
+def _lint_tsx_inproc(content: str) -> tuple[bool, str]:
+    """In-process structural syntax check for TSX/JSX files."""
+    return _lint_ts_inproc(content, jsx=True)
+
+
+def diagnose_file_inproc(path: str, content: Optional[str] = None) -> dict[str, Any]:
+    """Fast zero-subprocess syntax/AST/symbol diagnostic for a single file.
+
+    Returns ``{"ok": bool, "path": str, "ext": str, ...}`` with syntax errors,
+    and for valid Python files also includes top-level symbols, imports, and
+    duplicate top-level definition warnings.
+    """
+    ext = os.path.splitext(path)[1].lower()
+    if content is None:
+        try:
+            with open(path, "r", encoding="utf-8", errors="surrogateescape") as fh:
+                content = fh.read()
+        except OSError as exc:
+            return {"ok": False, "path": path, "ext": ext, "error": f"{type(exc).__name__}: {exc}"}
+
+    if ext == ".py":
+        try:
+            tree = ast.parse(content.encode("utf-8", "surrogateescape"), filename=path)
+        except SyntaxError as exc:
+            loc = f" (line {exc.lineno}, column {exc.offset})" if exc.lineno else ""
+            return {
+                "ok": False,
+                "path": path,
+                "ext": ext,
+                "error": f"{type(exc).__name__}: {exc.msg}{loc}",
+                "line": exc.lineno,
+                "column": exc.offset,
+            }
+        classes: list[str] = []
+        functions: list[str] = []
+        imports: list[str] = []
+        seen_defs: dict[str, int] = {}
+        duplicates: list[dict[str, Any]] = []
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef):
+                classes.append(node.name)
+                if node.name in seen_defs:
+                    duplicates.append({"name": node.name, "first_line": seen_defs[node.name], "line": node.lineno})
+                else:
+                    seen_defs[node.name] = node.lineno
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                functions.append(node.name)
+                if node.name in seen_defs:
+                    duplicates.append({"name": node.name, "first_line": seen_defs[node.name], "line": node.lineno})
+                else:
+                    seen_defs[node.name] = node.lineno
+            elif isinstance(node, ast.Import):
+                imports.extend(alias.name for alias in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                mod = ("." * node.level) + (node.module or "")
+                imports.append(mod)
+        return {
+            "ok": True,
+            "path": path,
+            "ext": ext,
+            "classes": classes,
+            "functions": functions,
+            "imports": imports,
+            "duplicate_defs": duplicates,
+        }
+
+    checker = LINTERS_INPROC.get(ext)
+    if checker is None and ext == ".jsx":
+        checker = _lint_tsx_inproc
+    elif checker is None and ext in (".ts", ".js", ".mjs", ".cjs"):
+        checker = _lint_ts_inproc
+    if checker is None:
+        return {"ok": True, "path": path, "ext": ext, "skipped": True, "message": f"No in-process diagnostic for {ext}"}
+    ok, err = checker(content)
+    if err == "__SKIP__":
+        return {"ok": True, "path": path, "ext": ext, "skipped": True}
+    return {"ok": ok, "path": path, "ext": ext, "error": "" if ok else err}
+
+
 # In-process linters, preferred over shell linters (no subprocess). Each returns
 # (ok, error); error ``"__SKIP__"`` = unavailable dependency, counts as "no linter".
 LINTERS_INPROC: dict[str, Callable[[str], tuple[bool, str]]] = {
@@ -129,6 +441,9 @@ LINTERS_INPROC: dict[str, Callable[[str], tuple[bool, str]]] = {
     '.yaml': _lint_yaml_inproc,
     '.yml': _lint_yaml_inproc,
     '.toml': _lint_toml_inproc,
+    '.tsx': _lint_tsx_inproc,
+    '.mts': _lint_ts_inproc,
+    '.cts': _lint_ts_inproc,
 }
 
 # Extensions where write_file REFUSES on a parse failure. ``.py`` is excluded on
@@ -169,6 +484,12 @@ class LintMixin:
             return LintResult(success=ok, output="" if ok else err)
         if ext not in LINTERS:
             return LintResult(skipped=True, message=f"No linter for {ext} files")
+        # Fast zero-subprocess syntax check for .ts edits (catches typos immediately
+        # even when tsconfig.json / untrusted workspace / missing tsc would skip).
+        if ext == '.ts' and content is not None:
+            ok, err = _lint_ts_inproc(content)
+            if not ok:
+                return LintResult(success=False, output=err)
         # Single-file tsc can't read tsconfig.json and floods phantom TS2307/TS2339
         # errors the delta filter misreports as "pre-existing"; let the LSP tier speak.
         if ext == '.ts' and self._has_ancestor_tsconfig(path):

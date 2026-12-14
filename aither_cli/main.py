@@ -1664,11 +1664,117 @@ def cmd_model(args):
         )
 
 
+def _model_flow_aither_router(config, current_model=""):
+    """Quick flow #1: Auto-probe Aither Router (:8150 TLS), RTX 5090 (:8126), and DGX Spark (:8124)."""
+    from aither_cli.aither_connect import (
+        AUTO_CONNECT_DEFAULT_MODEL,
+        apply_aither_connection,
+        fetch_live_models,
+        probe_aither_local_and_mesh,
+        read_aither_auth_json,
+    )
+    from aither_cli.setup import (
+        print_info,
+        print_success,
+        print_warning,
+        prompt,
+        prompt_choice,
+    )
+
+    auth = read_aither_auth_json()
+    print_info("Probing Aither Router (:8150 TLS), local RTX 5090 (:8126), and DGX Spark (100.64.0.1:8124)...")
+    probes = probe_aither_local_and_mesh(token=auth["token"], timeout=2.0)
+    live = [p for p in probes if p["status"] == "live"]
+    if not live:
+        print_warning(
+            "No local or AitherMesh GPU endpoint responded (:8150 TLS, :8126 5090, 100.64.0.1:8124 Spark)."
+        )
+        base_url = (prompt("Aither Router / GPU OpenAI base URL", "https://127.0.0.1:8150/v1") or "https://127.0.0.1:8150/v1").strip()
+        _, models = fetch_live_models(base_url, token=auth["token"], timeout=3.0)
+    else:
+        ep_labels = [f"{p['label']} — LIVE ({len(p['models'])} models)" for p in live]
+        ep_pick = 0 if len(live) == 1 else prompt_choice("Select a live Aither Router / GPU node:", ep_labels, 0)
+        chosen = live[ep_pick]
+        base_url = chosen["url"]
+        models = chosen["models"]
+
+    default_model = AUTO_CONNECT_DEFAULT_MODEL
+    if models:
+        ids = [m[0] for m in models]
+        default_idx = ids.index(default_model) if default_model in ids else 0
+        labels = [f"{mid}  —  {disp}" if disp and disp != mid else mid for mid, disp in models]
+        labels.append("Enter custom model ID")
+        pick = prompt_choice("Select a live model:", labels, default_idx)
+        model_id = models[pick][0] if pick < len(models) else (prompt("Model ID", default_model) or default_model).strip()
+    else:
+        model_id = (prompt("Model ID", current_model or default_model) or default_model).strip()
+
+    api_key = auth["token"] or "aither-local"
+    wired_mcp = apply_aither_connection(config, base_url=base_url, model_id=model_id, api_key=api_key)
+    print_success(f"Connected Aither TUI -> {base_url} (model: {model_id}).")
+    print_success(f"Wired AitherOS tools: {', '.join(wired_mcp)}")
+
+
+def _model_flow_aitherium_account(config, current_model=""):
+    """Quick flow #2: Connect to Aitherium Account via RFC 8628 OAuth device flow (`adk login`)."""
+    from aither_cli.aither_connect import (
+        AITHERBITS_LABEL,
+        AITHERBITS_MODEL_ID,
+        AITHERIUM_GATEWAY_URL,
+        AUTO_CONNECT_DEFAULT_MODEL,
+        _run_adk_login_interactive,
+        apply_aither_connection,
+        fetch_live_models,
+        read_aither_auth_json,
+    )
+    from aither_cli.setup import (
+        print_success,
+        print_warning,
+        prompt,
+        prompt_choice,
+        prompt_yes_no,
+    )
+
+    auth = read_aither_auth_json()
+    status, models = fetch_live_models(AITHERIUM_GATEWAY_URL, token=auth["token"], timeout=6.0)
+    if not auth["token"] or status == "auth_required":
+        print_warning("Sign in to your Aitherium Account via RFC 8628 OAuth device flow (`adk login`).")
+        if prompt_yes_no("Run `adk login` now?", default=True):
+            _run_adk_login_interactive()
+            auth = read_aither_auth_json()
+            status, models = fetch_live_models(AITHERIUM_GATEWAY_URL, token=auth["token"], timeout=6.0)
+
+    if status == "live" and models:
+        print_success(f"Connected to {AITHERIUM_GATEWAY_URL} ({len(models)} live models available).")
+        ids = [m[0] for m in models]
+        default_idx = ids.index(AUTO_CONNECT_DEFAULT_MODEL) if AUTO_CONNECT_DEFAULT_MODEL in ids else 0
+        labels = [f"{mid}  —  {disp}" if disp and disp != mid else mid for mid, disp in models]
+        labels.append("Enter custom model ID")
+        pick = prompt_choice("Select a live model:", labels, default_idx)
+        model_id = models[pick][0] if pick < len(models) else (prompt("Model ID", AUTO_CONNECT_DEFAULT_MODEL) or AUTO_CONNECT_DEFAULT_MODEL).strip()
+    else:
+        print_warning(
+            f"Gateway probe returned '{status}'. Selecting default '{AUTO_CONNECT_DEFAULT_MODEL}' "
+            "(run `adk login` anytime for full catalog)."
+        )
+        fallback = [(AUTO_CONNECT_DEFAULT_MODEL, "AitherZeal-35B (flagship)"), (AITHERBITS_MODEL_ID, AITHERBITS_LABEL)]
+        labels = [f"{mid}  —  {disp}" for mid, disp in fallback]
+        pick = prompt_choice("Select a model:", labels, 0)
+        model_id = fallback[pick][0]
+
+    api_key = auth["token"] or "aither-free"
+    wired_mcp = apply_aither_connection(config, base_url=AITHERIUM_GATEWAY_URL, model_id=model_id, api_key=api_key)
+    print_success(f"Connected Aither TUI -> {AITHERIUM_GATEWAY_URL} (model: {model_id}).")
+    print_success(f"Wired AitherOS tools: {', '.join(wired_mcp)}")
+
+
 # Provider id -> flow(config, current_model, args). Lambdas resolve the
 # _model_flow_* names at call time so test monkeypatches keep intercepting.
 # ``custom:*``, remove-custom and the generic API-key set are the fallthrough
 # branches in select_provider_and_model.
 _PROVIDER_MODEL_FLOWS = {
+    "aither-router": lambda c, m, a: _model_flow_aither_router(c, m),
+    "aitherium-account": lambda c, m, a: _model_flow_aitherium_account(c, m),
     "openrouter": lambda c, m, a: _model_flow_openrouter(c, m),
     "moa": lambda c, m, a: _model_flow_moa(c, m),
     "ai-gateway": lambda c, m, a: _model_flow_ai_gateway(c, m),
@@ -1752,29 +1858,90 @@ def _resolve_active_provider(config, model_cfg, effective_provider, custom_provi
 
 
 def _pick_provider(config, active, provider_labels, custom_provider_map):
-    """Provider picker (+ group member sub-picker) -> concrete slug, or None on cancel."""
-    # Group rows drill into a member sub-picker that resolves back to a
-    # concrete slug, so the flow dispatch is unchanged.
-    ordered, default_idx = _build_provider_picker_rows(
-        config, active, provider_labels, custom_provider_map
-    )
-    provider_idx = _prompt_provider_choice(
-        [label for _, label, _ in ordered],
-        default=default_idx,
-    )
-    if provider_idx is None or ordered[provider_idx][0] == "cancel":
-        return None
-    selected_key, group_label, selected_members = ordered[provider_idx]
-    if not selected_members:
-        return selected_key
-    # Default to the active member when it lives in this group. The group row
-    # carries the descriptive text, so member rows show only their short label.
-    member_idx = _prompt_provider_choice(
-        [provider_labels.get(m, m) for m in selected_members],
-        default=selected_members.index(active) if active in selected_members else 0,
-        title=f"Select {group_label.split(' ▸', 1)[0]} provider:",
-    )
-    return None if member_idx is None else selected_members[member_idx]
+    """Smart Aither-first 5-choice provider picker -> concrete slug, or None on cancel.
+
+    Leads with 5 crisp choices (Aither Router / Local GPU, Aitherium Account, Frontier
+    Subscriptions, OpenRouter / DeepSeek / Custom, Show all 40+ providers...) instead of
+    dumping a 45-item wall on first run. Choice 5 drills into the full provider catalog.
+    """
+    from aither_cli.main_provider_setup import _build_quick_provider_picker_rows, _short_url
+
+    quick_rows = _build_quick_provider_picker_rows()
+    while True:
+        quick_idx = _prompt_provider_choice(
+            [label for _, label in quick_rows],
+            default=0,
+            title="Select inference provider:",
+        )
+        if quick_idx is None:
+            return None
+        choice_key = quick_rows[quick_idx][0]
+
+        if choice_key in ("aither-router", "aitherium-account"):
+            return choice_key
+
+        if choice_key == "frontier-subs":
+            frontier_rows = [
+                ("anthropic", provider_labels.get("anthropic", "Anthropic (Claude)")),
+                ("openai-codex", provider_labels.get("openai-codex", "OpenAI Codex (ChatGPT OAuth)")),
+                ("gemini", provider_labels.get("gemini", "Google Gemini")),
+                ("__back__", "← Back"),
+            ]
+            f_default = next((i for i, (k, _) in enumerate(frontier_rows) if k == active), 0)
+            f_idx = _prompt_provider_choice(
+                [label for _, label in frontier_rows],
+                default=f_default,
+                title="Select Frontier Subscription provider:",
+            )
+            if f_idx is None:
+                return None
+            if frontier_rows[f_idx][0] == "__back__":
+                continue
+            return frontier_rows[f_idx][0]
+
+        if choice_key == "openrouter-deepseek-custom":
+            direct_rows: list[tuple[str, str]] = [
+                ("openrouter", provider_labels.get("openrouter", "OpenRouter")),
+                ("deepseek", provider_labels.get("deepseek", "DeepSeek")),
+                ("custom", "Custom OpenAI-compatible Endpoint (enter URL manually)"),
+            ]
+            for key, info in custom_provider_map.items():
+                saved_model = info.get("model", "")
+                model_hint = f" — {saved_model}" if saved_model else ""
+                direct_rows.append((key, f"{info['name']} ({_short_url(info['base_url'])}){model_hint}"))
+            direct_rows.append(("__back__", "← Back"))
+            d_default = next((i for i, (k, _) in enumerate(direct_rows) if k == active), 0)
+            d_idx = _prompt_provider_choice(
+                [label for _, label in direct_rows],
+                default=d_default,
+                title="Select OpenRouter / DeepSeek / Custom Endpoint:",
+            )
+            if d_idx is None:
+                return None
+            if direct_rows[d_idx][0] == "__back__":
+                continue
+            return direct_rows[d_idx][0]
+
+        # Choice 5: full 40+ provider catalog (group rows drill into member sub-picker)
+        ordered, default_idx = _build_provider_picker_rows(
+            config, active, provider_labels, custom_provider_map
+        )
+        provider_idx = _prompt_provider_choice(
+            [label for _, label, _ in ordered],
+            default=default_idx,
+            title="Select from all providers:",
+        )
+        if provider_idx is None or ordered[provider_idx][0] == "cancel":
+            return None
+        selected_key, group_label, selected_members = ordered[provider_idx]
+        if not selected_members:
+            return selected_key
+        member_idx = _prompt_provider_choice(
+            [provider_labels.get(m, m) for m in selected_members],
+            default=selected_members.index(active) if active in selected_members else 0,
+            title=f"Select {group_label.split(' ▸', 1)[0]} provider:",
+        )
+        return None if member_idx is None else selected_members[member_idx]
 
 
 def select_provider_and_model(args=None):

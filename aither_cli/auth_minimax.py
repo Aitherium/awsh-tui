@@ -302,9 +302,18 @@ def _minimax_fresh_state() -> dict[str, Any]:
     a waiter adopts the rotated pair instead of timing out (codex pattern).
     """
     from aither_cli.auth import (
-        AUTH_LOCK_TIMEOUT_SECONDS, _auth_store_lock, _refresh_minimax_oauth_state,
+        AUTH_LOCK_TIMEOUT_SECONDS, _auth_store_lock, _is_expiring, _refresh_minimax_oauth_state,
         get_provider_auth_state,
     )
+    # Lock-free read fast path when the stored MiniMax access token is still fresh.
+    fast_state = get_provider_auth_state("minimax-oauth")
+    if (
+        isinstance(fast_state, dict)
+        and fast_state.get("access_token")
+        and fast_state.get("inference_base_url")
+        and not _is_expiring(fast_state.get("expires_at"), MINIMAX_OAUTH_REFRESH_SKEW_SECONDS)
+    ):
+        return fast_state
     with _auth_store_lock(timeout_seconds=max(AUTH_LOCK_TIMEOUT_SECONDS, 15.0 + 5.0)):
         state = get_provider_auth_state("minimax-oauth")
         if not state or not state.get("access_token"):

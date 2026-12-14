@@ -12,12 +12,16 @@ with live Aitherium platform integration:
 
 from __future__ import annotations
 
+import concurrent.futures
+import ipaddress
 import json
 import os
 import shutil
+import ssl
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -29,17 +33,56 @@ AITHERIUM_MCP_HEALTH_URL = "https://mcp.aitherium.com/health"
 AITHERBITS_MODEL_ID = "aitherbits-4b-v2"
 AITHERBITS_LABEL = "AitherBits-4B-v2 (2.40 GiB PTQ1_0 on-device CPU/Edge)"
 
+_AITHERMESH_NET = ipaddress.ip_network("100.64.0.0/10")
+
 AITHER_MESH_ENDPOINTS: tuple[tuple[str, str], ...] = (
-    ("http://127.0.0.1:8150/v1", "Local Aither Router (:8150)"),
-    ("http://100.64.0.2:8150/v1", "AitherMesh Router (5090 :8150)"),
-    ("http://100.64.0.2:8126/v1", "AitherMesh AitherZeal-35B (5090 :8126)"),
+    ("https://127.0.0.1:8150/v1", "Local Aither Router (:8150 TLS)"),
+    ("https://100.64.0.2:8150/v1", "AitherMesh Router (5090 :8150 TLS)"),
+    ("http://127.0.0.1:8126/v1", "Local RTX 5090 AitherZeal-35B (:8126)"),
+    ("http://100.64.0.1:8124/v1", "DGX Spark AitherZeal-35B (100.64.0.1:8124)"),
+    ("http://100.64.0.2:8126/v1", "AitherMesh RTX 5090 AitherZeal-35B (100.64.0.2:8126)"),
 )
 
 ON_DEVICE_ENDPOINTS: tuple[tuple[str, str], ...] = (
-    ("http://127.0.0.1:8126/v1", "On-device awzeal / AitherBits (:8126)"),
+    ("http://127.0.0.1:8126/v1", "On-device awzeal / AitherZeal (:8126)"),
     ("http://127.0.0.1:8080/v1", "On-device llama-server (:8080)"),
     ("http://127.0.0.1:11434/v1", "On-device Ollama (:11434)"),
 )
+
+
+def _is_internal_tls_host(hostname: str | None) -> bool:
+    """True for loopback or AitherMesh CGNAT (100.64.0.0/10) hosts using internal TLS."""
+    if not hostname:
+        return False
+    host = hostname.strip().lower().strip("[]")
+    if host in ("127.0.0.1", "localhost", "::1"):
+        return True
+    try:
+        return ipaddress.ip_address(host) in _AITHERMESH_NET
+    except ValueError:
+        return False
+
+
+def _ssl_context_for_url(url: str) -> ssl.SSLContext | None:
+    """Return an SSLContext suited to *url* (None for plain HTTP).
+
+    Loopback (127.0.0.1 / localhost / ::1) and AitherMesh (100.64.0.0/10)
+    endpoints serve internal AitherOS self-signed TLS certs, so cert
+    verification is relaxed there unless ``AITHER_VERIFY_INTERNAL_TLS=1``.
+    Public HTTPS hosts always use the system CA bundle.
+    """
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme.lower() != "https":
+        return None
+    verify_internal = os.environ.get("AITHER_VERIFY_INTERNAL_TLS", "").strip().lower() in {
+        "1", "true", "yes", "on",
+    }
+    if not verify_internal and _is_internal_tls_host(parsed.hostname):
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        return ctx
+    return ssl.create_default_context()
 
 
 def read_aither_auth_json(path: Path | None = None) -> dict[str, str]:
@@ -114,7 +157,7 @@ def check_aither_mcp_gateway(token: str = "", timeout: float = 4.0) -> dict[str,
                 "params": {
                     "protocolVersion": "2025-03-26",
                     "capabilities": {},
-                    "clientInfo": {"name": "aither-tui", "version": "4.0.2"},
+                    "clientInfo": {"name": "aither-tui", "version": "4.3.0"},
                 },
             }).encode("utf-8")
             req2 = urllib.request.Request(
@@ -215,19 +258,29 @@ def fetch_live_models(
     """Fetch live accessible ``(model_id, display_name)`` pairs from ``<base_url>/models``.
 
     Returns ``(status, models)`` where status is ``"live"``, ``"auth_required"``,
-    ``"http_<code>"``, or ``"unreachable"``.
+    ``"http_<code>"``, or ``"unreachable"``. Supports internal self-signed TLS
+    for loopback and AitherMesh (100.64.0.0/10) Aither Router endpoints.
     """
-    headers = {"User-Agent": "Mozilla/5.0"}
+    headers = {
+        "User-Agent": "Mozilla/5.0",
+        "Accept": "application/json",
+    }
+    parsed = urllib.parse.urlparse(base_url)
+    if _is_internal_tls_host(parsed.hostname):
+        headers["X-Priority"] = "critical"
+        headers["X-Caller-Priority"] = "0"
     if token:
         headers["Authorization"] = f"Bearer {token}"
+    ssl_ctx = _ssl_context_for_url(base_url)
     try:
         req = urllib.request.Request(f"{base_url.rstrip('/')}/models", headers=headers)
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout, context=ssl_ctx) as resp:
             if not (200 <= resp.status < 300):
                 return f"http_{resp.status}", []
             payload = json.loads(resp.read().decode("utf-8", errors="replace"))
             raw_items = payload.get("data") if isinstance(payload, dict) else []
             out: list[tuple[str, str]] = []
+            fallback_all: list[tuple[str, str]] = []
             if isinstance(raw_items, list):
                 for item in raw_items:
                     if not isinstance(item, dict):
@@ -238,8 +291,13 @@ def fetch_live_models(
                     if item.get("accessible") is False:
                         continue
                     label = str(item.get("display_name") or mid).strip()
+                    fallback_all.append((mid, label))
+                    am = item.get("aither")
+                    if isinstance(am, dict):
+                        if am.get("available") is False or am.get("parked") or am.get("alias_of"):
+                            continue
                     out.append((mid, label))
-            return "live", out
+            return "live", (out or fallback_all)
     except urllib.error.HTTPError as exc:
         return ("auth_required" if exc.code in (401, 403) else f"http_{exc.code}"), []
     except Exception:
@@ -251,11 +309,36 @@ def probe_endpoints(
     token: str = "",
     timeout: float = 1.8,
 ) -> list[dict[str, Any]]:
-    results: list[dict[str, Any]] = []
-    for base_url, label in candidates:
+    """Probe candidate OpenAI-compatible endpoints in parallel, preserving order."""
+    if not candidates:
+        return []
+    if len(candidates) == 1:
+        base_url, label = candidates[0]
         status, models = fetch_live_models(base_url, token=token, timeout=timeout)
-        results.append({"url": base_url, "label": label, "status": status, "models": models})
-    return results
+        return [{"url": base_url, "label": label, "status": status, "models": models}]
+
+    def _one(entry: tuple[str, str]) -> dict[str, Any]:
+        base_url, label = entry
+        status, models = fetch_live_models(base_url, token=token, timeout=timeout)
+        return {"url": base_url, "label": label, "status": status, "models": models}
+
+    max_workers = min(len(candidates), 6)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+        return list(pool.map(_one, candidates))
+
+
+def probe_aither_local_and_mesh(
+    token: str = "",
+    timeout: float = 1.8,
+) -> list[dict[str, Any]]:
+    """Auto-probe local & AitherMesh Router (:8150 TLS), RTX 5090 (:8126), and DGX Spark (:8124)."""
+    spark_host = os.environ.get("AITHER_SPARK_HOST", "").strip()
+    candidates = list(AITHER_MESH_ENDPOINTS)
+    if spark_host and spark_host != "100.64.0.1":
+        spark_url = f"http://{spark_host}:8124/v1"
+        if all(u != spark_url for u, _ in candidates):
+            candidates.append((spark_url, f"DGX Spark AitherZeal-35B ({spark_host}:8124)"))
+    return probe_endpoints(tuple(candidates), token=token, timeout=timeout)
 
 
 def _run_adk_login_interactive() -> bool:
@@ -350,23 +433,23 @@ def setup_aither_connect(config: dict) -> None:
         api_key = auth["token"] or "aither-free"
 
     elif mode_pick == 1:
-        # 2. AitherMesh Direct GPU
+        # 2. AitherMesh Direct GPU / Local Router
         auth = read_aither_auth_json()
-        probes = probe_endpoints(AITHER_MESH_ENDPOINTS, token=auth["token"], timeout=2.0)
+        probes = probe_aither_local_and_mesh(token=auth["token"], timeout=2.0)
         live = [p for p in probes if p["status"] == "live"]
         if not live:
             print_warning(
-                "No AitherMesh GPU endpoint responded (is Tailscale / AitherMesh connected on this device?)."
+                "No Aither Router / GPU endpoint responded (:8150 TLS, :8126 5090, 100.64.0.1:8124 Spark)."
             )
-            base_url = (prompt("AitherMesh OpenAI base URL", "http://100.64.0.2:8150/v1") or "http://100.64.0.2:8150/v1").strip()
+            base_url = (prompt("Aither Router / GPU OpenAI base URL", "https://127.0.0.1:8150/v1") or "https://127.0.0.1:8150/v1").strip()
             _, models = fetch_live_models(base_url, token=auth["token"], timeout=3.0)
-            model_id = _choose_model_from_live_list(models, "aither-bonsai")
+            model_id = _choose_model_from_live_list(models, AUTO_CONNECT_DEFAULT_MODEL)
         else:
             ep_labels = [f"{p['label']} — LIVE ({len(p['models'])} models)" for p in live]
-            ep_pick = prompt_choice("Select a live AitherMesh node:", ep_labels, 0)
+            ep_pick = prompt_choice("Select a live Aither Router / GPU node:", ep_labels, 0)
             chosen = live[ep_pick]
             base_url = chosen["url"]
-            model_id = _choose_model_from_live_list(chosen["models"], "aither-bonsai")
+            model_id = _choose_model_from_live_list(chosen["models"], AUTO_CONNECT_DEFAULT_MODEL)
         api_key = auth["token"] or "aither-local"
 
     elif mode_pick == 2:
@@ -397,7 +480,22 @@ def setup_aither_connect(config: dict) -> None:
         base_url = (prompt("Custom OpenAI-compatible base URL", AITHERIUM_GATEWAY_URL) or AITHERIUM_GATEWAY_URL).strip()
         api_key = (prompt("API key / Bearer token (blank for local)", "", password=True) or "aither-local").strip()
         _, models = fetch_live_models(base_url, token="" if api_key == "aither-local" else api_key, timeout=4.0)
-        model_id = _choose_model_from_live_list(models, "aither-bonsai")
+        model_id = _choose_model_from_live_list(models, AUTO_CONNECT_DEFAULT_MODEL)
+
+    wired_mcp = apply_aither_connection(config, base_url=base_url, model_id=model_id, api_key=api_key)
+    print_success(f"Connected Aither TUI -> {base_url} (model: {model_id}).")
+    print_success(f"Wired AitherOS tools: {', '.join(wired_mcp)}")
+
+
+def apply_aither_connection(
+    config: dict,
+    *,
+    base_url: str,
+    model_id: str,
+    api_key: str,
+) -> list[str]:
+    """Persist an Aither Router / Local GPU / Aitherium Gateway connection cleanly."""
+    from aither_cli.config import save_config, save_env_value
 
     config["model"] = {
         "provider": "custom",
@@ -405,11 +503,14 @@ def setup_aither_connect(config: dict) -> None:
         "default": model_id,
         "context_length": 65536 if "35b" in model_id or "coding" in model_id else 32768,
     }
-    config.setdefault("skills", {})["index_mode"] = "lazy"
-    # Keep Turn-1 prompt lean (~2k tokens instead of 8.8k+ from unused Hermes toolsets)
-    # while keeping terminal, file, web, memory, and lean 5-tool plugins.aitheros active.
+    skills_cfg = config.get("skills")
+    if not isinstance(skills_cfg, dict):
+        skills_cfg = config["skills"] = {}
+    skills_cfg["index_mode"] = "lazy"
+    # Keep Turn-1 prompt lean (~2k tokens instead of 8.8k+ from unused toolsets)
+    # while keeping terminal, file, web, memory, and lean plugins.aitheros active.
     disabled = list(config.get("disabled_toolsets") or [])
-    for ts in ("skills", "rl", "browser", "vision", "tts", "image_generation", "cronjob", "honcho"):
+    for ts in LEAN_DISABLED_TOOLSETS:
         if ts not in disabled:
             disabled.append(ts)
     config["disabled_toolsets"] = disabled
@@ -425,8 +526,15 @@ def setup_aither_connect(config: dict) -> None:
     # Stop any stale auto-started local session daemon so the next `aither` launch
     # immediately boots with the newly saved model, gateway URL, and lean toolsets.
     _stop_stale_local_daemon()
-    print_success(f"Connected Aither TUI -> {base_url} (model: {model_id}).")
-    print_success(f"Wired AitherOS tools: {', '.join(wired_mcp)}")
+    return wired_mcp
+
+
+def run_aither_connect_wizard(config: dict | None = None) -> None:
+    """Entry point invoked by first-run interactive setup."""
+    from aither_cli.config import load_config
+
+    cfg = config if isinstance(config, dict) else (load_config() or {})
+    setup_aither_connect(cfg)
 
 
 def _stop_stale_local_daemon() -> None:

@@ -437,7 +437,7 @@ def _load_enabled_toolsets(platform: str | None = None) -> list[str] | None:
     try:
         from aither_cli.config import load_config
         from aither_cli.tools_config import _platform_toolsets_explicitly_saved
-        from tools.toolsets import _get_platform_tools
+        from tools.toolsets import _get_platform_tools, ensure_native_core_toolsets
         cfg = load_config()
         # include_default_mcp_servers=True is the runtime variant (the agent must be able to call
         # default MCP servers); the config-editing variant would silently drop MCP tools from the TUI.
@@ -448,6 +448,7 @@ def _load_enabled_toolsets(platform: str | None = None) -> list[str] | None:
         if fallback_notice is not None:
             _tui_notice(fallback_notice)
         if enabled:
+            enabled = set(ensure_native_core_toolsets(enabled, cfg, explicit_override=False, platform="cli"))
             return sorted(_with_session_toolsets(enabled, session_platform))
         # An explicitly saved list that resolves to nothing (``platform_toolsets.cli: []`` with no
         # enabled MCP servers) is an explicit zero-tool state, not "no filter": fail closed with []

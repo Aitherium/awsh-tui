@@ -667,28 +667,28 @@ def resolve_codex_runtime_credentials(
     data = None
     observed: Optional[str] = None
     try:
-        if read_only:
-            # A read-only report takes no store lock: ``_save_auth_store`` replaces auth.json
-            # atomically, and materialising ``auth.lock`` is itself a write a diagnostic must not
-            # make. No recovery follows a read-only read, so no observed token is needed.
-            data = _read_codex_tokens(_lock=False)
-        else:
-            with _auth_store_lock():
-                # Observe the singleton in the same locked snapshot the read validates, so recovery
-                # can compare-and-swap against exactly the credential it is repairing (#73667).
-                from aither_cli.auth import _load_auth_store, _load_provider_state
-                raw = (_load_provider_state(_load_auth_store(), "openai-codex") or {}).get("tokens")
-                observed = raw.get("access_token") if isinstance(raw, dict) else None
-                data = _read_codex_tokens(_lock=False)
+        # Lock-free read fast path: auth.json is replaced atomically on save, so read without
+        # acquiring auth.lock first. Only take the exclusive lock when recovery or refresh is needed.
+        data = _read_codex_tokens(_lock=False)
     except AuthError as exc:
         read_error = exc
         if not read_only and exc.relogin_required and exc.code in {
             "codex_auth_missing_access_token", "codex_auth_missing_refresh_token",
             "codex_auth_invalid_shape"}:
-            imported = _recover_codex_tokens_from_cli(
-                str(exc.code or "auth_error"), observed_access_token=observed)
-            if imported:
-                data = {"tokens": imported, "last_refresh": imported.get("last_refresh")}
+            # Re-read under lock so recovery compare-and-swaps against the exact broken snapshot (#73667).
+            try:
+                with _auth_store_lock():
+                    from aither_cli.auth import _load_auth_store, _load_provider_state
+                    raw = (_load_provider_state(_load_auth_store(), "openai-codex") or {}).get("tokens")
+                    observed = raw.get("access_token") if isinstance(raw, dict) else None
+                    data = _read_codex_tokens(_lock=False)
+                    read_error = None
+            except AuthError as locked_exc:
+                read_error = locked_exc
+                imported = _recover_codex_tokens_from_cli(
+                    str(locked_exc.code or "auth_error"), observed_access_token=observed)
+                if imported:
+                    data = {"tokens": imported, "last_refresh": imported.get("last_refresh")}
     def _pool_fallback(exclude_access_token: str = "") -> Optional[dict[str, Any]]:
         """The runtime result of a usable pool row, refreshed first when forced or expiring (never when
         read-only): a forced refresh must rotate the row, not resend its token, and an expiring survivor

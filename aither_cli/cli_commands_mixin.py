@@ -863,6 +863,9 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
         self._resume_display_history = _without_session_meta(display_history)
         with suppress(Exception):  # re-open the target session so it's not marked as ended
             self._session_db.reopen_session(target_id)
+        with suppress(Exception):
+            from aither_cli.cli_init_mixin import _adopt_gateway_toolsets
+            _adopt_gateway_toolsets(self, self._session_db, force=not getattr(self, "_explicit_toolsets", False))
         _sync_agent_to_session(self, target_id, parent_session_id=old_session_id, reason="resume")
         title_part = f" \"{session_meta['title']}\"" if session_meta.get("title") else ""
         from agent.context_compressor import is_user_originated_turn

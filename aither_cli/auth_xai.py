@@ -550,7 +550,7 @@ def resolve_xai_oauth_runtime_credentials(
             refresh_if_expiring and _xai_access_token_is_expiring(access_token, skew)
         )
 
-    data = _read_xai_oauth_tokens()
+    data = _read_xai_oauth_tokens(_lock=False)
     tokens = dict(data["tokens"])
     refresh_timeout_seconds = env_float("HERMES_XAI_REFRESH_TIMEOUT_SECONDS", 20)
     if _should_refresh(data):

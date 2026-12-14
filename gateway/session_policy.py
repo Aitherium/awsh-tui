@@ -307,12 +307,26 @@ class LocalSessionPolicy:
 
     def current_toolsets(self, config):
         """The next turn's toolsets from its resolved *config*: a following session without an explicit
-        toolset pick runs the profile's current selection (main #124211), else the frozen launch set."""
+        toolset pick runs the profile's current selection (main #124211), else the frozen launch set.
+        Preserves/re-attaches native core toolsets (``terminal``, ``file``) on resumed local sessions
+        unless explicitly disabled in config or narrowed by an explicit launch ``toolsets`` pick."""
         if not self.follows_mcp:
-            return self.toolsets
-        # The workspace decision is the creation-time one: a project file the agent writes mid-session must
-        # not switch this conversation's toolsets (prompt cache). Only a profile change (``focus`` off) does.
-        return tuple(sorted(_resolve_toolsets({}, config, self.source, self.safe_mode, self.coding_posture)))
+            resolved = self.toolsets
+        else:
+            # The workspace decision is the creation-time one: a project file the agent writes mid-session must
+            # not switch this conversation's toolsets (prompt cache). Only a profile change (``focus`` off) does.
+            resolved = tuple(sorted(_resolve_toolsets({}, config, self.source, self.safe_mode, self.coding_posture)))
+        if self.safe_mode or self.ignore_user_config or self.source not in SURFACES:
+            return resolved
+        request = json.loads(self.request_json)
+        if 'toolsets' in request:
+            return resolved
+        from tools.toolsets import ensure_native_core_toolsets
+        platform = 'acp' if self.source == 'acp' else 'cli'
+        preserved = ensure_native_core_toolsets(
+            resolved, config, explicit_override=False, platform=platform,
+        )
+        return tuple(sorted(preserved)) if set(preserved) != set(resolved) else resolved
 
     def current_reasoning_config(self, runner, session_key=None):
         """The next turn's reasoning: a typed session /reasoning (the messaging handler's override), else

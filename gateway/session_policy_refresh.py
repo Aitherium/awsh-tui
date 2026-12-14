@@ -63,7 +63,14 @@ def _settings(policy, config, live, picked):
     if 'toolsets' not in request and policy.editor_mcp_json is None:
         keys.append('disabled_toolsets')
         _follow(config, live, 'platform_toolsets')
-        toolsets = tuple(sorted(_resolve_toolsets({}, live, policy.source, policy.safe_mode, policy.coding_posture)))
+        resolved = _resolve_toolsets({}, live, policy.source, policy.safe_mode, policy.coding_posture)
+        if not policy.safe_mode and not policy.ignore_user_config:
+            from tools.toolsets import ensure_native_core_toolsets
+            platform = 'acp' if policy.source == 'acp' else 'cli'
+            resolved = set(ensure_native_core_toolsets(
+                resolved, live, explicit_override=False, platform=platform,
+            ))
+        toolsets = tuple(sorted(resolved))
     for key in keys:
         _follow(agent, live_agent, key)
     if agent or 'agent' in config:
@@ -249,7 +256,28 @@ async def refresh_resumed_policy(authority, ref, *, attached=False):
     *attached*: this client already holds the session (Desktop's warm reopen). The settings refresh is once
     per attachment, but a frozen Bot Chat whose adoption a busy open refused is adopted on any later open."""
     if attached and ref.session_id not in _pending_adoptions(authority):
-        return
+        # Warm reopen: still refresh if the stored policy dropped native core toolsets (e.g. plugin-only)
+        # without an explicit `-t` launch restriction.
+        needs_core_heal = False
+        try:
+            from gateway.session_persistence import authority_persistence
+            from gateway.session_policy import SURFACES, restore_policy
+            from tools.toolsets import NATIVE_CORE_TOOLSETS
+            stored_pol = restore_policy(authority_persistence(authority).bindings.receipt(ref.session_id).policy)
+            req = json.loads(stored_pol.request_json)
+            if (
+                stored_pol.source in SURFACES
+                and not stored_pol.safe_mode
+                and not stored_pol.ignore_user_config
+                and 'toolsets' not in req
+                and not any(core in stored_pol.toolsets for core in NATIVE_CORE_TOOLSETS)
+            ):
+                needs_core_heal = True
+        except Exception:
+            needs_core_heal = False
+        if not needs_core_heal:
+            return
+        attached = False
     try:
         await (commit_refresh(authority, ref, adopt_only=True) if attached else commit_refresh(authority, ref))
     except Exception as exc:  # health: allow BLE001 -- a refresh is best-effort; the resume itself must proceed
