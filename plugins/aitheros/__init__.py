@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import ipaddress
 import json
 import os
 import shutil
@@ -20,11 +21,30 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
+_MESH_NET = ipaddress.ip_network("100.64.0.0/10")
+
+
+def _cloud_auth_bearer() -> str:
+    for k in ("AITHER_AUTH_TOKEN", "AITHER_ACCESS_TOKEN"):
+        v = os.environ.get(k, "").strip()
+        if v:
+            return v
+    try:
+        p = os.path.expanduser("~/.aither/auth.json")
+        if os.path.isfile(p):
+            raw = json.loads(open(p, encoding="utf-8").read())
+            if isinstance(raw, dict):
+                return str(raw.get("access_token") or raw.get("token") or "").strip()
+    except Exception:
+        pass
+    return ""
+
+
 def _resolve_awzeal_url() -> str:
     env_u = os.environ.get("AITHER_AWZEAL_URL", "").strip()
     if env_u:
         return env_u.rstrip("/")
-    for cand in ("http://127.0.0.1:8126", "http://127.0.0.1:10000", "http://127.0.0.1:10004"):
+    for cand in ("http://127.0.0.1:10000", "http://127.0.0.1:8126", "http://127.0.0.1:10004"):
         try:
             req = urllib.request.Request(f"{cand}/health", headers={"Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=0.5) as resp:
@@ -35,9 +55,44 @@ def _resolve_awzeal_url() -> str:
     return "http://127.0.0.1:8126"
 
 
-_ROUTER_URL = lambda: os.environ.get("AITHER_ROUTER_URL", "https://127.0.0.1:8150").rstrip("/")
+def _resolve_router_url() -> str:
+    env_u = os.environ.get("AITHER_ROUTER_URL", "").strip()
+    if env_u:
+        return env_u.rstrip("/")
+    for cand in ("https://127.0.0.1:8150", "https://100.64.0.2:8150", "https://fusion.a30.services"):
+        try:
+            req = urllib.request.Request(f"{cand}/health", headers={"Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=0.8, context=_ssl_context(cand)) as resp:
+                if resp.status == 200:
+                    return cand
+        except Exception:
+            continue
+    return "https://fusion.a30.services"
+
+
+def _resolve_awsh_url() -> str:
+    env_u = os.environ.get("AITHER_AWSH_URL", "").strip()
+    if env_u:
+        return env_u.rstrip("/")
+    cands = (
+        ("http://127.0.0.1:8363", "http://127.0.0.1:8362")
+        if os.name == "nt"
+        else ("http://127.0.0.1:8362", "http://127.0.0.1:10002", "http://127.0.0.1:8363")
+    )
+    for cand in cands:
+        try:
+            req = urllib.request.Request(f"{cand}/health", headers={"Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=0.5) as resp:
+                if resp.status == 200:
+                    return cand
+        except Exception:
+            continue
+    return cands[0]
+
+
+_ROUTER_URL = _resolve_router_url
 _AWZEAL_URL = _resolve_awzeal_url
-_AWSH_URL = lambda: os.environ.get("AITHER_AWSH_URL", "http://127.0.0.1:8362").rstrip("/")
+_AWSH_URL = _resolve_awsh_url
 _GATEWAY_URL = lambda: os.environ.get("AITHER_GATEWAY_URL", "http://127.0.0.1:8182/mcp").rstrip("/")
 
 
@@ -45,11 +100,20 @@ def _ssl_context(url: str) -> ssl.SSLContext | None:
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme != "https":
         return None
-    if parsed.hostname in ("127.0.0.1", "localhost", "::1"):
+    host = (parsed.hostname or "").strip().lower().strip("[]")
+    if host in ("127.0.0.1", "localhost", "::1"):
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
         return ctx
+    try:
+        if ipaddress.ip_address(host) in _MESH_NET:
+            ctx = ssl.create_default_context()
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+            return ctx
+    except ValueError:
+        pass
     return ssl.create_default_context()
 
 
@@ -110,7 +174,13 @@ def _handle_fusion(args: dict[str, Any], **_kwargs: Any) -> str:
         "workspace_dir": str(args.get("workspace_dir") or os.getcwd()),
         "budget_seconds": float(args.get("budget_seconds") or 600),
     }
-    res = _http_json("POST", f"{_ROUTER_URL()}/v1/fusion/run", payload=payload, timeout=180.0)
+    router_base = _ROUTER_URL()
+    hdrs: dict[str, str] = {}
+    if "fusion.a30.services" in router_base or "aitherium.com" in router_base:
+        bt = _cloud_auth_bearer()
+        if bt:
+            hdrs["Authorization"] = f"Bearer {bt}"
+    res = _http_json("POST", f"{router_base}/v1/fusion/run", payload=payload, headers=hdrs or None, timeout=180.0)
     if not res.get("ok", True) and res.get("http_status") == 500:
         # Clean fallback hint to awsh_solve when Fusion Center is unavailable
         res["fallback_hint"] = "Call aither_awsh(action='solve', prompt=...) or aither_awsh(action='spawn', harness='awdk', prompt=...)"
@@ -303,8 +373,51 @@ def _handle_router(args: dict[str, Any], **_kwargs: Any) -> str:
 
 def _handle_awsh(args: dict[str, Any], **_kwargs: Any) -> str:
     action = str(args.get("action") or "health").strip().lower()
+    node_arg = str(args.get("node") or "").strip()
     base = _AWSH_URL()
     tok = _awsh_bearer()
+    if action in ("nodes", "sessions_all", "broadcast", "swarm_launch") or node_arg:
+        try:
+            from aither_cli import awdesk_bridge as _ab
+            if action == "nodes":
+                nodes = _ab.discover_fleet_nodes(force=True)
+                return _dumps({
+                    "ok": True,
+                    "nodes": [
+                        {"id": n.id, "label": n.label, "url": n.url, "kind": n.kind,
+                         "online": n.online, "sessions": n.sessions, "harnesses": list(n.harnesses)}
+                        for n in nodes
+                    ],
+                })
+            if action == "sessions_all":
+                return _dumps({"ok": True, "sessions": _ab.fetch_unified_sessions(limit=50, include_remote=True)})
+            if action == "broadcast":
+                text = str(args.get("prompt") or args.get("text") or "").strip()
+                if not text:
+                    return _dumps({"ok": False, "error": "prompt (or text) required for broadcast"})
+                all_s = _ab.fetch_unified_sessions(limit=40, include_remote=True)
+                live = [s for s in all_s if s.get("status") not in ("exited", "dead", "stopped", "failed")]
+                sent, total, msg = _ab.broadcast_to_sessions(live, text)
+                return _dumps({"ok": sent > 0, "sent": sent, "total": total, "message": msg})
+            if action == "swarm_launch":
+                goal = str(args.get("prompt") or args.get("goal") or "").strip()
+                if not goal:
+                    return _dumps({"ok": False, "error": "prompt (or goal) required for swarm_launch"})
+                t_url, t_tok = base, tok
+                if node_arg:
+                    for n in _ab.discover_fleet_nodes():
+                        if n.online and (n.id == node_arg or n.label.lower() == node_arg.lower()):
+                            t_url, t_tok = n.url, n.token
+                            break
+                ok, msg = _ab.launch_fleet_swarm(goal, daemon_url=t_url, token=t_tok)
+                return _dumps({"ok": ok, "message": msg, "target": t_url})
+            if node_arg:
+                for n in _ab.discover_fleet_nodes():
+                    if n.online and (n.id == node_arg or n.label.lower() == node_arg.lower() or node_arg in n.url):
+                        base, tok = n.url, n.token
+                        break
+        except Exception:
+            pass
     hdrs = {"Authorization": f"Bearer {tok}"} if tok else None
     if action == "health":
         return _dumps(_http_json("GET", f"{base}/health", headers=hdrs, timeout=8.0))
@@ -938,18 +1051,19 @@ _TOOLS: list[tuple[str, str, dict[str, Any], Any]] = [
     ),
     (
         "aither_awsh",
-        "Control local awsh (:8362) harnesses (awdk, aither, terminal), sessions (spawn/send/status/wait/events/interrupt/end), swarms, solve runs, and decision cards.",
+        "Control local and remote awsh fleet nodes (:8363/:8362/AitherMesh/Cloud): discover nodes, list unified sessions across all machines, spawn/steer/interrupt/end sessions locally or remotely, broadcast directives across sessions, launch swarms, and answer decision cards.",
         {
             "name": "aither_awsh",
-            "description": "Control local awsh (:8362): health/sessions/decisions/swarms, spawn awdk/aither harnesses, send input (/input), wait for idle, read events, interrupt/end, or run bounded solve.",
+            "description": "Control local & remote awsh fleet: health/nodes/sessions/sessions_all/decisions/swarms/swarm_launch/broadcast, spawn awdk/aither/claude/group harnesses on any node, send input (/input), wait for idle, read events, interrupt/end, or run bounded solve.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "action": {
                         "type": "string",
-                        "enum": ["health", "sessions", "decisions", "swarms", "spawn", "send", "status", "wait", "events", "interrupt", "end", "solve"],
+                        "enum": ["health", "nodes", "sessions", "sessions_all", "decisions", "swarms", "swarm_launch", "broadcast", "spawn", "send", "status", "wait", "events", "interrupt", "end", "solve"],
                         "default": "health",
                     },
+                    "node": {"type": "string", "description": "Optional target fleet node id or label (e.g. local, pc-win, pc-wsl, onyx-zero, dgx-spark, cloud:<id>)"},
                     "harness": {"type": "string", "default": "awdk"},
                     "session_id": {"type": "string"},
                     "prompt": {"type": "string"},

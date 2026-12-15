@@ -10,11 +10,15 @@ Provides:
 
 from __future__ import annotations
 
+import concurrent.futures
+import ipaddress
 import json
 import os
+import ssl
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import deque
 from dataclasses import dataclass, field
@@ -26,7 +30,22 @@ _AWDESK_COOLDOWN_S = 20.0
 _awdesk_dead_until = 0.0
 _awdesk_url_cache: tuple[float, str] = (0.0, "")
 _harness_url_cache: tuple[float, str] = (0.0, "")
+_fleet_nodes_cache: tuple[float, list["FleetNode"]] = (0.0, [])
 _lock = threading.Lock()
+_AITHERMESH_NET = ipaddress.ip_network("100.64.0.0/10")
+
+
+@dataclass(frozen=True)
+class FleetNode:
+    id: str
+    label: str
+    url: str
+    token: str = ""
+    kind: str = "local"  # "local" | "mesh" | "cloud"
+    online: bool = False
+    sessions: int = 0
+    harnesses: tuple[str, ...] = ()
+    connected: bool = False
 
 
 @dataclass(frozen=True)
@@ -152,6 +171,40 @@ def harness_token() -> str:
         return ""
 
 
+def _ssl_context_for(url: str) -> ssl.SSLContext | None:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme.lower() != "https":
+        return None
+    host = (parsed.hostname or "").strip().lower().strip("[]")
+    if host in ("127.0.0.1", "localhost", "::1"):
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        return ctx
+    try:
+        if ipaddress.ip_address(host) in _AITHERMESH_NET:
+            ctx = ssl.create_default_context()
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+            return ctx
+    except ValueError:
+        pass
+    return ssl.create_default_context()
+
+
+def _cloud_auth_token() -> str:
+    env_tok = (os.environ.get("AITHER_AUTH_TOKEN") or os.environ.get("AITHER_ACCESS_TOKEN") or "").strip()
+    if env_tok:
+        return env_tok
+    try:
+        raw = json.loads((Path.home() / ".aither" / "auth.json").read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            return str(raw.get("access_token") or raw.get("token") or "").strip()
+    except Exception:
+        pass
+    return ""
+
+
 def _http_json(
     url: str,
     *,
@@ -160,7 +213,7 @@ def _http_json(
     token: str = "",
     timeout: float = 1.5,
 ) -> tuple[int, dict[str, Any] | None]:
-    headers = {"Accept": "application/json", "User-Agent": "awsh-tui/4.1"}
+    headers = {"Accept": "application/json", "User-Agent": "awsh-tui/4.4"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     data = None
@@ -169,7 +222,7 @@ def _http_json(
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout, context=_ssl_context_for(url)) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
             return resp.status, (json.loads(raw) if raw.strip() else {})
     except urllib.error.HTTPError as exc:
@@ -183,7 +236,7 @@ def _http_json(
 
 
 def resolve_harness_url(*, force: bool = False) -> str:
-    """Resolve the active local AitherOS harness daemon (:8363 on Windows, :8362 on Linux/WSL)."""
+    """Resolve the active local AitherOS harness daemon (:8363 on Windows, :8362/:10002 on Linux/WSL/awnix)."""
     global _harness_url_cache
     env_url = (os.environ.get("AITHER_HARNESS_URL") or "").strip().rstrip("/")
     if env_url:
@@ -193,10 +246,16 @@ def resolve_harness_url(*, force: bool = False) -> str:
         ts, cached = _harness_url_cache
         if not force and cached and (now - ts) < 20.0:
             return cached
+    awnix_port = (os.environ.get("AWNIX_HARNESS_PORT") or "").strip()
     candidates = (
         ["http://127.0.0.1:8363", "http://127.0.0.1:8362"]
         if os.name == "nt"
-        else ["http://127.0.0.1:8362", "http://127.0.0.1:8363"]
+        else [
+            *([] if not awnix_port else [f"http://127.0.0.1:{awnix_port}"]),
+            "http://127.0.0.1:8362",
+            "http://127.0.0.1:10002",
+            "http://127.0.0.1:8363",
+        ]
     )
     chosen = candidates[0]
     for cand in candidates:
@@ -207,6 +266,144 @@ def resolve_harness_url(*, force: bool = False) -> str:
     with _lock:
         _harness_url_cache = (now, chosen)
     return chosen
+
+
+def _load_configured_fleet_nodes() -> list[dict[str, str]]:
+    """Load optional user-declared remote harness nodes from ~/.aither/fleet_nodes.json."""
+    cfg_path = Path.home() / ".aither" / "fleet_nodes.json"
+    if not cfg_path.is_file():
+        return []
+    try:
+        raw = json.loads(cfg_path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    items = raw.get("nodes") if isinstance(raw, dict) else raw
+    if not isinstance(items, list):
+        return []
+    out: list[dict[str, str]] = []
+    for row in items:
+        if not isinstance(row, dict):
+            continue
+        url = str(row.get("url") or "").strip().rstrip("/")
+        if not url:
+            continue
+        nid = str(row.get("id") or row.get("name") or url).strip()
+        label = str(row.get("label") or row.get("name") or nid).strip()
+        tok = str(row.get("token") or "").strip()
+        kind = str(row.get("kind") or ("local" if "127.0.0.1" in url or "localhost" in url else "mesh")).strip()
+        out.append({"id": nid, "label": label, "url": url, "token": tok, "kind": kind})
+    return out
+
+
+def discover_fleet_nodes(*, force: bool = False, include_cloud: bool = True) -> list[FleetNode]:
+    """Concurrently probe local, AitherMesh, user-configured, and signed-in Cloud Tunnel harness nodes."""
+    global _fleet_nodes_cache
+    now = time.monotonic()
+    with _lock:
+        ts, cached = _fleet_nodes_cache
+        if not force and cached and (now - ts) < 12.0:
+            return list(cached)
+
+    local_tok = harness_token()
+    cloud_tok = _cloud_auth_token()
+    candidates: list[dict[str, str]] = []
+    seen_urls: set[str] = set()
+
+    def _add(nid: str, label: str, url: str, token: str, kind: str) -> None:
+        clean = url.strip().rstrip("/")
+        if not clean or clean in seen_urls:
+            return
+        seen_urls.add(clean)
+        candidates.append({"id": nid, "label": label, "url": clean, "token": token, "kind": kind})
+
+    # 1. Local daemons (Windows :8363, Linux/WSL :8362, awnix per-user :10002)
+    primary = resolve_harness_url(force=force)
+    _add("local", "Local", primary, local_tok, "local")
+    if os.name == "nt":
+        _add("local-wsl", "Local WSL", "http://127.0.0.1:8362", local_tok, "local")
+    else:
+        _add("local-8362", "Local :8362", "http://127.0.0.1:8362", local_tok, "local")
+        _add("local-awnix", "Local awnix", "http://127.0.0.1:10002", local_tok, "local")
+        wsl_ip = _wsl_host_ip()
+        if wsl_ip:
+            _add("win-host", "PC Windows", f"http://{wsl_ip}:8363", local_tok, "local")
+
+    # 2. User-configured fleet nodes (~/.aither/fleet_nodes.json)
+    for cfg_node in _load_configured_fleet_nodes():
+        _add(cfg_node["id"], cfg_node["label"], cfg_node["url"], cfg_node["token"] or local_tok, cfg_node["kind"])
+
+    # 3. Canonical AitherMesh fleet peers
+    if os.environ.get("AITHER_FLEET_MESH_PROBE", "1").strip().lower() not in {"0", "false", "no", "off"}:
+        _add("pc-win", "PC 5090 Win", "http://100.64.0.8:8363", local_tok, "mesh")
+        _add("pc-wsl", "PC 5090 WSL", "http://100.64.0.2:8362", local_tok, "mesh")
+        _add("onyx-zero", "Onyx Zero", "http://100.64.0.3:8362", local_tok, "mesh")
+        _add("dgx-spark", "DGX Spark", "http://100.64.0.1:8362", local_tok, "mesh")
+
+    # 4. Signed-in Cloud Tunnel enrolled nodes (works over 5G / away from home LAN)
+    if include_cloud and cloud_tok:
+        portal = (os.environ.get("AITHER_APP_ORIGIN") or "https://app.aitherium.com").strip().rstrip("/")
+        st_n, ndata = _http_json(f"{portal}/api/nodes", token=cloud_tok, timeout=2.0)
+        if st_n == 200 and isinstance(ndata, dict):
+            endpoints = ndata.get("endpoints") or ndata.get("nodes") or []
+            if isinstance(endpoints, list):
+                for ep in endpoints:
+                    if not isinstance(ep, dict):
+                        continue
+                    nid = str(ep.get("node_id") or ep.get("id") or "").strip()
+                    if not nid:
+                        continue
+                    if str(ep.get("status") or "").lower() == "offline":
+                        continue
+                    hname = str(ep.get("hostname") or ep.get("label") or nid[:14]).strip()
+                    _add(f"cloud:{nid}", f"Cloud · {hname}", f"{portal}/api/harness/{nid}", cloud_tok, "cloud")
+
+    def _probe(c: dict[str, str]) -> FleetNode:
+        st, data = _http_json(f"{c['url']}/health", token=c["token"], timeout=0.95)
+        if st == 200 and isinstance(data, dict) and data.get("ok"):
+            nl = data.get("node_link") if isinstance(data.get("node_link"), dict) else {}
+            return FleetNode(
+                id=c["id"],
+                label=c["label"],
+                url=c["url"],
+                token=c["token"],
+                kind=c["kind"],
+                online=True,
+                sessions=int(data.get("sessions") or 0),
+                harnesses=tuple(str(h) for h in (data.get("harnesses_installed") or [])),
+                connected=bool(nl.get("connected")),
+            )
+        return FleetNode(
+            id=c["id"], label=c["label"], url=c["url"], token=c["token"], kind=c["kind"], online=False,
+        )
+
+    probed: list[FleetNode] = []
+    if candidates:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, len(candidates))) as pool:
+            futs = [pool.submit(_probe, c) for c in candidates]
+            for fut in futs:
+                try:
+                    probed.append(fut.result())
+                except Exception:
+                    continue
+
+    # Deduplicate same local daemon reachable via both loopback/WSL-bridge and Tailscale IP (keep local first)
+    online_raw = [n for n in probed if n.online]
+    local_sigs = {
+        (urllib.parse.urlparse(n.url).port, n.harnesses)
+        for n in online_raw
+        if n.kind == "local"
+    }
+    online_nodes: list[FleetNode] = []
+    for n in online_raw:
+        sig = (urllib.parse.urlparse(n.url).port, n.harnesses)
+        if n.kind == "mesh" and sig in local_sigs:
+            continue
+        online_nodes.append(n)
+    offline_nodes = [n for n in probed if not n.online]
+    ordered = online_nodes + offline_nodes
+    with _lock:
+        _fleet_nodes_cache = (now, ordered)
+    return list(ordered)
 
 
 def awdesk_health() -> dict[str, Any]:
@@ -318,42 +515,73 @@ def fetch_harness_status() -> dict[str, Any]:
     return {"online": False, "url": url, "sessions": 0, "connected": False, "harnesses": []}
 
 
-def fetch_unified_sessions(limit: int = 25) -> list[dict[str, Any]]:
-    """Return live unified harness sessions from :8363/:8362 (Antigravity, Claude, Codex, Aither TUI)."""
-    url = resolve_harness_url()
-    tok = harness_token()
-    status, data = _http_json(f"{url}/sessions/unified", token=tok, timeout=1.5)
-    if status != 200 or not isinstance(data, dict):
-        status, data = _http_json(f"{url}/sessions", token=tok, timeout=1.5)
-    if status != 200 or not isinstance(data, dict):
-        return []
-    rows = data.get("sessions")
-    if not isinstance(rows, list):
-        return []
+def fetch_unified_sessions(limit: int = 40, *, include_remote: bool = True) -> list[dict[str, Any]]:
+    """Return live unified harness sessions across local AND remote AitherMesh / Cloud fleet nodes."""
+    nodes = [n for n in discover_fleet_nodes(include_cloud=include_remote) if n.online]
+    if not include_remote:
+        nodes = [n for n in nodes if n.kind == "local"]
+    if not nodes:
+        url = resolve_harness_url()
+        nodes = [FleetNode(id="local", label="Local", url=url, token=harness_token(), kind="local", online=True)]
+
+    def _fetch_one(node: FleetNode) -> list[dict[str, Any]]:
+        status, data = _http_json(f"{node.url}/sessions/unified", token=node.token, timeout=1.5)
+        if status != 200 or not isinstance(data, dict):
+            status, data = _http_json(f"{node.url}/sessions", token=node.token, timeout=1.5)
+        if status != 200 or not isinstance(data, dict):
+            return []
+        rows = data.get("sessions")
+        if not isinstance(rows, list):
+            return []
+        items: list[dict[str, Any]] = []
+        for row in rows[:limit]:
+            if not isinstance(row, dict):
+                continue
+            sid = str(row.get("id") or "")
+            if not sid:
+                continue
+            items.append({
+                "id": sid,
+                "title": str(row.get("title") or row.get("name") or sid[:14]),
+                "harness": str(row.get("harness_label") or row.get("harness") or "harness"),
+                "status": str(row.get("status") or row.get("state") or "idle").lower(),
+                "cwd": str(row.get("cwd") or ""),
+                "summary": str(row.get("last_activity_summary") or row.get("last_prompt") or ""),
+                "origin": str(row.get("origin") or "harness"),
+                "node_id": node.id,
+                "node_label": node.label,
+                "daemon_url": node.url,
+                "daemon_token": node.token,
+                "node_kind": node.kind,
+            })
+        return items
+
     out: list[dict[str, Any]] = []
-    for row in rows[:limit]:
-        if not isinstance(row, dict):
-            continue
-        sid = str(row.get("id") or "")
-        if not sid:
-            continue
-        out.append({
-            "id": sid,
-            "title": str(row.get("title") or row.get("name") or sid[:14]),
-            "harness": str(row.get("harness_label") or row.get("harness") or "harness"),
-            "status": str(row.get("status") or row.get("state") or "idle").lower(),
-            "cwd": str(row.get("cwd") or ""),
-            "summary": str(row.get("last_activity_summary") or row.get("last_prompt") or ""),
-            "origin": str(row.get("origin") or "harness"),
-        })
+    seen_sids: set[str] = set()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, len(nodes))) as pool:
+        for batch in pool.map(_fetch_one, nodes):
+            for row in batch:
+                sid = row["id"]
+                if sid in seen_sids:
+                    continue
+                seen_sids.add(sid)
+                out.append(row)
+                if len(out) >= limit:
+                    return out
     return out
 
 
-def fetch_harness_tail(session_id: str, limit: int = 40) -> list[str]:
-    """Fetch recent output lines/events from a live harness session."""
-    url = resolve_harness_url()
-    tok = harness_token()
-    status, data = _http_json(f"{url}/sessions/{session_id}/events?limit={limit}", token=tok, timeout=1.5)
+def fetch_harness_tail(
+    session_id: str,
+    limit: int = 40,
+    *,
+    daemon_url: str = "",
+    token: str = "",
+) -> list[str]:
+    """Fetch recent output lines/events from a live local or remote harness session."""
+    url = (daemon_url or resolve_harness_url()).rstrip("/")
+    tok = token if daemon_url else harness_token()
+    status, data = _http_json(f"{url}/sessions/{session_id}/events?limit={limit}", token=tok, timeout=1.8)
     if status == 200 and isinstance(data, dict):
         events = data.get("events") or data.get("items") or []
         if isinstance(events, list) and events:
@@ -369,7 +597,7 @@ def fetch_harness_tail(session_id: str, limit: int = 40) -> list[str]:
                     lines.append(str(ev))
             if lines:
                 return lines
-    status, detail = _http_json(f"{url}/sessions/{session_id}", token=tok, timeout=1.5)
+    status, detail = _http_json(f"{url}/sessions/{session_id}", token=tok, timeout=1.8)
     if status == 200 and isinstance(detail, dict):
         out = detail.get("tail") or detail.get("output") or detail.get("last_output") or ""
         if isinstance(out, str) and out.strip():
@@ -380,25 +608,159 @@ def fetch_harness_tail(session_id: str, limit: int = 40) -> list[str]:
     return []
 
 
-def send_to_harness_session(session_id: str, text: str) -> tuple[bool, str]:
-    """Deliver a prompt/message to a live harness daemon session."""
-    url = resolve_harness_url()
-    tok = harness_token()
+def send_to_harness_session(
+    session_id: str,
+    text: str,
+    *,
+    daemon_url: str = "",
+    token: str = "",
+) -> tuple[bool, str]:
+    """Deliver a prompt/message to a live local or remote harness daemon session."""
+    url = (daemon_url or resolve_harness_url()).rstrip("/")
+    tok = token if daemon_url else harness_token()
+    status = 0
     for path, payload in (
         (f"/sessions/{session_id}/input", {"text": text}),
         (f"/sessions/{session_id}/send", {"text": text, "message": text}),
     ):
-        status, data = _http_json(f"{url}{path}", method="POST", body=payload, token=tok, timeout=3.0)
+        status, data = _http_json(f"{url}{path}", method="POST", body=payload, token=tok, timeout=3.5)
         if 200 <= status < 300:
             _TRACE_RING.record("session", f"steer:{session_id[:8]}", text[:100], session_id=session_id)
             return True, f"Sent to {session_id[:12]}"
     return False, f"Harness refused send (HTTP {status or 'offline'})"
 
 
-def fetch_harness_events_structured(session_id: str, limit: int = 30) -> list[TraceEvent]:
-    """Fetch structured trace events for a highlighted :8363/:8362 fleet session."""
-    url = resolve_harness_url()
-    tok = harness_token()
+def spawn_harness_session(
+    harness: str = "aither-tui",
+    *,
+    title: str = "",
+    prompt: str = "",
+    cwd: str = "",
+    daemon_url: str = "",
+    token: str = "",
+) -> tuple[bool, str, str]:
+    """Spawn a new session on any local or remote harness daemon; returns (ok, session_id, message)."""
+    url = (daemon_url or resolve_harness_url()).rstrip("/")
+    tok = token if daemon_url else harness_token()
+    candidates = [harness] if harness != "aither-tui" else ["aither-tui", "awsh", "awdk", "terminal"]
+    last_status = 0
+    last_err = ""
+    for cand in candidates:
+        payload: dict[str, Any] = {"harness": cand}
+        if title:
+            payload["title"] = title
+        if cwd:
+            payload["cwd"] = cwd
+        if prompt:
+            payload["prompt"] = prompt
+        status, data = _http_json(f"{url}/sessions", method="POST", body=payload, token=tok, timeout=6.0)
+        last_status = status
+        if 200 <= status < 300 and isinstance(data, dict):
+            sid = str(data.get("id") or data.get("session_id") or "")
+            if sid and prompt and data.get("turns", 0) == 0:
+                _http_json(f"{url}/sessions/{sid}/input", method="POST", body={"text": prompt}, token=tok, timeout=3.0)
+            _TRACE_RING.record("session", f"spawn:{cand}", f"{sid[:10]} @ {url}", session_id=sid)
+            return True, sid, f"Spawned {cand} ({sid[:10]})"
+        last_err = str((data or {}).get("detail") or (data or {}).get("error") or f"HTTP {status or 'offline'}")
+        if status != 400:
+            break
+    return False, "", f"Spawn failed ({last_err or f'HTTP {last_status}'})"
+
+
+def interrupt_harness_session(
+    session_id: str,
+    *,
+    daemon_url: str = "",
+    token: str = "",
+) -> tuple[bool, str]:
+    """Interrupt a running local or remote harness session."""
+    url = (daemon_url or resolve_harness_url()).rstrip("/")
+    tok = token if daemon_url else harness_token()
+    status, data = _http_json(f"{url}/sessions/{session_id}/interrupt", method="POST", body={}, token=tok, timeout=3.0)
+    if 200 <= status < 300:
+        _TRACE_RING.record("session", f"interrupt:{session_id[:8]}", url, session_id=session_id)
+        return True, f"Interrupted {session_id[:10]}"
+    err = str((data or {}).get("detail") or (data or {}).get("error") or f"HTTP {status or 'offline'}")
+    return False, f"Interrupt failed ({err})"
+
+
+def end_harness_session(
+    session_id: str,
+    *,
+    daemon_url: str = "",
+    token: str = "",
+) -> tuple[bool, str]:
+    """Terminate/close a local or remote harness session."""
+    url = (daemon_url or resolve_harness_url()).rstrip("/")
+    tok = token if daemon_url else harness_token()
+    status, data = _http_json(f"{url}/sessions/{session_id}", method="DELETE", token=tok, timeout=4.0)
+    if 200 <= status < 300:
+        _TRACE_RING.record("session", f"end:{session_id[:8]}", url, session_id=session_id)
+        return True, f"Ended {session_id[:10]}"
+    err = str((data or {}).get("detail") or (data or {}).get("error") or f"HTTP {status or 'offline'}")
+    return False, f"End failed ({err})"
+
+
+def broadcast_to_sessions(targets: list[dict[str, Any]], text: str) -> tuple[int, int, str]:
+    """Coordinate multiple live local & remote sessions by delivering one directive concurrently."""
+    if not targets or not text.strip():
+        return 0, 0, "No live target sessions to coordinate"
+
+    def _deliver(t: dict[str, Any]) -> bool:
+        ok, _ = send_to_harness_session(
+            str(t.get("id") or ""),
+            text,
+            daemon_url=str(t.get("daemon_url") or ""),
+            token=str(t.get("daemon_token") or ""),
+        )
+        return ok
+
+    sent = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, len(targets))) as pool:
+        for ok in pool.map(_deliver, targets):
+            if ok:
+                sent += 1
+    _TRACE_RING.record("session", "swarm:broadcast", f"{sent}/{len(targets)} sessions: {text[:80]}")
+    return sent, len(targets), f"Coordinated {sent}/{len(targets)} live session(s)"
+
+
+def launch_fleet_swarm(
+    goal: str,
+    *,
+    daemon_url: str = "",
+    token: str = "",
+    harnesses: list[str] | None = None,
+) -> tuple[bool, str]:
+    """Launch a coordinated multi-agent swarm (or group session fallback) on any local or remote daemon."""
+    url = (daemon_url or resolve_harness_url()).rstrip("/")
+    tok = token if daemon_url else harness_token()
+    payload: dict[str, Any] = {
+        "goal": goal,
+        "title": goal[:60],
+        "harnesses": harnesses or ["aither", "awdk"],
+    }
+    status, data = _http_json(f"{url}/swarms", method="POST", body=payload, token=tok, timeout=6.0)
+    if 200 <= status < 300 and isinstance(data, dict):
+        sw_id = str(data.get("id") or data.get("swarm_id") or "swarm")
+        _TRACE_RING.record("session", "swarm:launch", f"{sw_id[:12]} @ {url}: {goal[:80]}")
+        return True, f"Launched swarm {sw_id[:12]} on {url}"
+    # Clean fallback: spawn a multi-agent `group` session on the target daemon
+    ok, sid, msg = spawn_harness_session("group", title=f"Swarm: {goal[:40]}", prompt=goal, daemon_url=url, token=tok)
+    if ok:
+        return True, f"Launched group swarm ({sid[:10]})"
+    return False, f"Swarm launch failed ({msg})"
+
+
+def fetch_harness_events_structured(
+    session_id: str,
+    limit: int = 30,
+    *,
+    daemon_url: str = "",
+    token: str = "",
+) -> list[TraceEvent]:
+    """Fetch structured trace events for a highlighted local or remote fleet session."""
+    url = (daemon_url or resolve_harness_url()).rstrip("/")
+    tok = token if daemon_url else harness_token()
     status, data = _http_json(f"{url}/sessions/{session_id}/events?limit={limit}", token=tok, timeout=1.5)
     if status != 200 or not isinstance(data, dict):
         return []
@@ -426,10 +788,10 @@ def fetch_harness_events_structured(session_id: str, limit: int = 30) -> list[Tr
     return out
 
 
-def fetch_decisions(limit: int = 10) -> list[dict[str, Any]]:
-    """Fetch open Decision Cards from the local harness daemon."""
-    url = resolve_harness_url()
-    tok = harness_token()
+def fetch_decisions(limit: int = 10, *, daemon_url: str = "", token: str = "") -> list[dict[str, Any]]:
+    """Fetch open Decision Cards from the local or target harness daemon."""
+    url = (daemon_url or resolve_harness_url()).rstrip("/")
+    tok = token if daemon_url else harness_token()
     status, data = _http_json(f"{url}/decisions?status=open", token=tok, timeout=1.0)
     if status != 200 or not isinstance(data, dict):
         return []
@@ -439,10 +801,17 @@ def fetch_decisions(limit: int = 10) -> list[dict[str, Any]]:
     return [c for c in cards[:limit] if isinstance(c, dict)]
 
 
-def answer_decision(card_id: str, choice: str, note: str = "") -> tuple[bool, str]:
+def answer_decision(
+    card_id: str,
+    choice: str,
+    note: str = "",
+    *,
+    daemon_url: str = "",
+    token: str = "",
+) -> tuple[bool, str]:
     """Answer an open Decision Card directly from the terminal cockpit."""
-    url = resolve_harness_url()
-    tok = harness_token()
+    url = (daemon_url or resolve_harness_url()).rstrip("/")
+    tok = token if daemon_url else harness_token()
     body: dict[str, Any] = {"choice": choice}
     if note:
         body["note"] = note

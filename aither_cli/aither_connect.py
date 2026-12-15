@@ -36,14 +36,17 @@ AITHERBITS_LABEL = "AitherBits-4B-v2 (2.40 GiB PTQ1_0 on-device CPU/Edge)"
 _AITHERMESH_NET = ipaddress.ip_network("100.64.0.0/10")
 
 AITHER_MESH_ENDPOINTS: tuple[tuple[str, str], ...] = (
-    ("https://127.0.0.1:8150/v1", "Local Aither Router (:8150 TLS)"),
-    ("https://100.64.0.2:8150/v1", "AitherMesh Router (5090 :8150 TLS)"),
+    ("https://127.0.0.1:8150/v1", "Local Aither Router & Copilot Fusion (:8150 TLS)"),
+    ("https://100.64.0.2:8150/v1", "AitherMesh Router & Copilot Fusion (5090 :8150 TLS)"),
+    ("https://fusion.a30.services/v1", "Aither Copilot Fusion (fusion.a30.services)"),
+    ("http://127.0.0.1:10000/v1", "Local RTX 5070 AitherZeal-35B (:10000)"),
     ("http://127.0.0.1:8126/v1", "Local RTX 5090 AitherZeal-35B (:8126)"),
     ("http://100.64.0.1:8124/v1", "DGX Spark AitherZeal-35B (100.64.0.1:8124)"),
     ("http://100.64.0.2:8126/v1", "AitherMesh RTX 5090 AitherZeal-35B (100.64.0.2:8126)"),
 )
 
 ON_DEVICE_ENDPOINTS: tuple[tuple[str, str], ...] = (
+    ("http://127.0.0.1:10000/v1", "On-device awnix RTX 5070 AitherZeal (:10000)"),
     ("http://127.0.0.1:8126/v1", "On-device awzeal / AitherZeal (:8126)"),
     ("http://127.0.0.1:8080/v1", "On-device llama-server (:8080)"),
     ("http://127.0.0.1:11434/v1", "On-device Ollama (:11434)"),

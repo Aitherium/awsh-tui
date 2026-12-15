@@ -19,18 +19,27 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from aither_cli.awdesk_bridge import (
+    FleetNode,
     answer_decision,
     awdesk_health,
+    broadcast_to_sessions,
+    discover_fleet_nodes,
+    end_harness_session,
     fetch_decisions,
     fetch_harness_events_structured,
     fetch_harness_status,
     fetch_harness_tail,
     fetch_unified_sessions,
     get_trace_ring,
+    interrupt_harness_session,
+    launch_fleet_swarm,
     ping_awdesk_desktop,
     send_to_harness_session,
+    spawn_harness_session,
     sync_awdesk_activity,
 )
+
+SPAWN_HARNESS_CHOICES: tuple[str, ...] = ("aither-tui", "claude", "awdk", "terminal", "group")
 
 
 @dataclass
@@ -43,6 +52,10 @@ class WorkspaceItem:
     cwd: str = ""
     preview: str = ""
     pinned: bool = False
+    node_id: str = "local"
+    node_label: str = "Local"
+    daemon_url: str = ""
+    daemon_token: str = ""
 
 
 class CockpitState:
@@ -73,6 +86,10 @@ class CockpitState:
         # Live AitherOS / awdesk snapshot (refreshed off the UI thread)
         self.awdesk_info: dict[str, Any] = {"online": False, "url": "http://127.0.0.1:47931"}
         self.harness_info: dict[str, Any] = {"online": False, "url": "", "sessions": 0, "connected": False}
+        self.fleet_nodes: list[FleetNode] = []
+        self.target_node_idx: int = 0
+        self.target_harness_idx: int = 0
+        self.composer_mode: str = "steer"  # "steer" | "broadcast" | "swarm"
         self.fleet_sessions: list[dict[str, Any]] = []
         self.decisions: list[dict[str, Any]] = []
         self.selected_card_idx: int = 0
@@ -80,6 +97,34 @@ class CockpitState:
         self.harness_traces: dict[str, list[Any]] = {}
         self._lock = threading.Lock()
         self.refresh_local_items()
+
+    @property
+    def online_nodes(self) -> list[FleetNode]:
+        with self._lock:
+            return [n for n in self.fleet_nodes if n.online]
+
+    @property
+    def target_node(self) -> FleetNode | None:
+        nodes = self.online_nodes
+        if not nodes:
+            return None
+        return nodes[self.target_node_idx % len(nodes)]
+
+    @property
+    def target_harness(self) -> str:
+        return SPAWN_HARNESS_CHOICES[self.target_harness_idx % len(SPAWN_HARNESS_CHOICES)]
+
+    def cycle_target_node(self) -> str:
+        nodes = self.online_nodes
+        if not nodes:
+            return "no online nodes"
+        self.target_node_idx = (self.target_node_idx + 1) % len(nodes)
+        nd = nodes[self.target_node_idx]
+        return f"target node -> {nd.label} ({nd.url})"
+
+    def cycle_target_harness(self) -> str:
+        self.target_harness_idx = (self.target_harness_idx + 1) % len(SPAWN_HARNESS_CHOICES)
+        return f"spawn harness -> {self.target_harness}"
 
     @property
     def selected(self) -> WorkspaceItem | None:
@@ -150,6 +195,10 @@ class CockpitState:
                 cwd=str(frow.get("cwd") or ""),
                 preview=str(frow.get("summary") or ""),
                 pinned=False,
+                node_id=str(frow.get("node_id") or "local"),
+                node_label=str(frow.get("node_label") or "Local"),
+                daemon_url=str(frow.get("daemon_url") or ""),
+                daemon_token=str(frow.get("daemon_token") or ""),
             ))
 
         prev_id = self.selected.id if self.items and 0 <= self.selected_idx < len(self.items) else cur_sid
@@ -160,20 +209,32 @@ class CockpitState:
                 break
 
     def poll_remote_once(self) -> None:
-        """Background poll of awdesk (:47931), harness daemon (:8363/:8362), and Decision Cards."""
+        """Background poll of awdesk (:47931), ALL local + AitherMesh + Cloud harness nodes, and Decision Cards."""
         desk = awdesk_health()
+        nodes = discover_fleet_nodes(include_cloud=True)
         hstat = fetch_harness_status()
-        fleet = fetch_unified_sessions(limit=20) if hstat.get("online") else []
+        online_n = [n for n in nodes if n.online]
+        if online_n and not hstat.get("online"):
+            first = online_n[0]
+            hstat = {
+                "online": True,
+                "url": first.url,
+                "sessions": sum(n.sessions for n in online_n),
+                "connected": any(n.connected for n in online_n),
+                "harnesses": list(first.harnesses),
+            }
+        fleet = fetch_unified_sessions(limit=40, include_remote=True) if (hstat.get("online") or online_n) else []
         cards = fetch_decisions(limit=8) if hstat.get("online") else []
         sel = self.selected
         tail: list[str] = []
         ftraces: list[Any] = []
-        if sel and sel.kind == "harness" and hstat.get("online"):
-            tail = fetch_harness_tail(sel.id, limit=60)
-            ftraces = fetch_harness_events_structured(sel.id, limit=30)
+        if sel and sel.kind == "harness" and (hstat.get("online") or sel.daemon_url):
+            tail = fetch_harness_tail(sel.id, limit=60, daemon_url=sel.daemon_url, token=sel.daemon_token)
+            ftraces = fetch_harness_events_structured(sel.id, limit=30, daemon_url=sel.daemon_url, token=sel.daemon_token)
         with self._lock:
             self.awdesk_info = desk
             self.harness_info = hstat
+            self.fleet_nodes = nodes
             self.fleet_sessions = fleet
             self.decisions = cards
             if cards:
@@ -200,7 +261,8 @@ class CockpitState:
         cur_sid = str(getattr(self.cli, "session_id", "") or "")
         out: list[tuple[str, str]] = []
         out.append(("class:cockpit-title", f" ◈ {sel.title}  "))
-        out.append(("class:cockpit-dim", f"[{sel.harness} · {sel.status} · {sel.id[:16]}]\n"))
+        node_tag = f"{sel.node_label} · " if sel.kind == "harness" and sel.node_label else ""
+        out.append(("class:cockpit-dim", f"[{node_tag}{sel.harness} · {sel.status} · {sel.id[:16]}]\n"))
         if sel.cwd:
             out.append(("class:cockpit-dim", f"   cwd: {sel.cwd}\n"))
         out.append(("class:cockpit-rule", " " + "─" * max(12, width - 2) + "\n"))
@@ -295,18 +357,24 @@ def build_cockpit_application(state: CockpitState, **kwargs):
         with state._lock:
             desk_on = bool(state.awdesk_info.get("online"))
             h_on = bool(state.harness_info.get("online"))
-            h_url = str(state.harness_info.get("url") or "").replace("http://127.0.0.1:", ":")
+            n_online_nodes = sum(1 for n in state.fleet_nodes if n.online)
             n_cards = len(state.decisions)
         desk_badge = ("class:cockpit-ok", "awdesk ●") if desk_on else ("class:cockpit-dim", "awdesk ○")
-        h_badge = ("class:cockpit-ok", f"harness {h_url} ●") if h_on else ("class:cockpit-dim", "harness ○")
+        tn = state.target_node
+        t_label = tn.label if tn else "Local"
+        h_badge = (
+            ("class:cockpit-ok", f"fleet {max(1, n_online_nodes)}n ●")
+            if (h_on or n_online_nodes > 0)
+            else ("class:cockpit-dim", "fleet ○")
+        )
         card_style = "class:cockpit-warn" if n_cards else "class:cockpit-dim"
         frags = [
-            ("class:cockpit-header-brand", " ◈ AITHER COCKPIT "),
+            ("class:cockpit-header-brand", " ◈ AITHER WORKSTATION "),
             ("class:cockpit-header", f"· {model} · "),
             desk_badge,
             ("class:cockpit-header", " · "),
             h_badge,
-            ("class:cockpit-header", f" · {len(state.items)} sessions · "),
+            ("class:cockpit-header", f" · {len(state.items)}s · spawn:[{t_label}/{state.target_harness}] · "),
             (card_style, f"cards:{n_cards} "),
         ]
         used = sum(len(t) for _, t in frags)
@@ -327,8 +395,9 @@ def build_cockpit_application(state: CockpitState, **kwargs):
             is_sel = i == state.selected_idx
             is_cur = item.id == cur_sid
             marker = "▸" if is_sel else ("●" if is_cur else ("★" if item.pinned else " "))
-            dot = "●" if item.status in {"active", "running"} else "○"
-            label = _clip(item.title, rail_w - 7)
+            dot = "●" if item.status in {"active", "running", "working"} else "○"
+            prefix = f"[{item.node_label[:6]}] " if (item.kind == "harness" and item.node_label and item.node_label != "Local") else ""
+            label = _clip(prefix + item.title, rail_w - 7)
             row_text = f" {marker}{dot} {i + 1:>2} {label}\n"
             style = "class:cockpit-sel" if is_sel else ("class:cockpit-cur" if is_cur else "class:cockpit-text")
             frags.append((style, row_text))
@@ -435,19 +504,28 @@ def build_cockpit_application(state: CockpitState, **kwargs):
 
     def _footer_fragments():
         cols = _term_cols()
-        mode = state.focus_pane.upper()
+        mode = state.composer_mode.upper() if state.focus_pane == "composer" else state.focus_pane.upper()
         notice = f" · {state.notice}" if state.notice else ""
-        bar = f" [{mode}] ↑↓ session · PgUp/Dn scroll · Enter attach · i compose · t traces · w rail · d awdesk · 1-4/c card · r refresh · q exit{notice}"
+        bar = f" [{mode}] ↑↓ sel · Enter steer · N node · H harness · s spawn · B broadcast · M swarm · I int · K kill · 1-4 card · r ref · q exit{notice}"
         return [("class:cockpit-footer", _clip(bar, cols).ljust(cols))]
 
     rail_win = Window(FormattedTextControl(_rail_fragments), width=30, style="class:cockpit-rail")
     transcript_win = Window(FormattedTextControl(_transcript_fragments), wrap_lines=True, style="class:cockpit-center")
     traces_win = Window(FormattedTextControl(_traces_fragments), width=38, style="class:cockpit-traces")
+    def _composer_prefix(line_no, wrap_count):
+        if line_no != 0:
+            return [("class:cockpit-dim", "   ")]
+        if state.composer_mode == "broadcast":
+            return [("class:cockpit-warn", " ⚡ ALL ▸ ")]
+        if state.composer_mode == "swarm":
+            return [("class:cockpit-ok", " ◈ SWARM ▸ ")]
+        return [("class:cockpit-accent", " ◈ ")]
+
     composer_win = Window(
         BufferControl(buffer=composer_buf),
         height=1,
         style="class:cockpit-composer",
-        get_line_prefix=lambda line_no, wrap_count: [("class:cockpit-accent", " ◈ ")] if line_no == 0 else [("class:cockpit-dim", "   ")],
+        get_line_prefix=_composer_prefix,
     )
 
     body = VSplit([
@@ -606,6 +684,75 @@ def build_cockpit_application(state: CockpitState, **kwargs):
         threading.Thread(target=_bg, daemon=True).start()
         event.app.invalidate()
 
+    @kb.add("N", filter=not_composer)
+    def _cycle_node(event):
+        state.notice = state.cycle_target_node()
+        event.app.invalidate()
+
+    @kb.add("H", filter=not_composer)
+    def _cycle_harness(event):
+        state.notice = state.cycle_target_harness()
+        event.app.invalidate()
+
+    @kb.add("s", filter=not_composer)
+    def _spawn_remote_or_local(event):
+        tn = state.target_node
+        harness = state.target_harness
+        tlabel = tn.label if tn else "Local"
+        turl = tn.url if tn else ""
+        ttok = tn.token if tn else ""
+        state.notice = f"spawning {harness} on {tlabel}..."
+        def _bg():
+            ok, sid, msg = spawn_harness_session(harness, title=f"{harness} ({tlabel})", daemon_url=turl, token=ttok)
+            state.notice = f"{tlabel}: {msg}"
+            if ok:
+                state.poll_remote_once()
+            if not app.is_done:
+                app.invalidate()
+        threading.Thread(target=_bg, daemon=True).start()
+        event.app.invalidate()
+
+    @kb.add("B", filter=not_composer)
+    def _broadcast_mode(event):
+        state.composer_mode = "broadcast"
+        state.focus_pane = "composer"
+        state.notice = "BROADCAST: prompt will coordinate ALL live local & remote sessions (Enter to send, Esc cancel)"
+        event.app.layout.focus(composer_win)
+        event.app.invalidate()
+
+    @kb.add("M", filter=not_composer)
+    def _swarm_mode(event):
+        tn = state.target_node
+        state.composer_mode = "swarm"
+        state.focus_pane = "composer"
+        state.notice = f"SWARM on {tn.label if tn else 'Local'}: enter shared goal (Enter to launch, Esc cancel)"
+        event.app.layout.focus(composer_win)
+        event.app.invalidate()
+
+    @kb.add("I", filter=not_composer)
+    def _interrupt_selected(event):
+        sel = state.selected
+        if not sel or sel.kind != "harness":
+            state.notice = "select a fleet session to interrupt"
+            event.app.invalidate()
+            return
+        ok, msg = interrupt_harness_session(sel.id, daemon_url=sel.daemon_url, token=sel.daemon_token)
+        state.notice = f"{sel.node_label}: {msg}"
+        threading.Thread(target=state.poll_remote_once, daemon=True).start()
+        event.app.invalidate()
+
+    @kb.add("K", filter=not_composer)
+    def _kill_selected(event):
+        sel = state.selected
+        if not sel or sel.kind != "harness":
+            state.notice = "select a fleet session to end"
+            event.app.invalidate()
+            return
+        ok, msg = end_harness_session(sel.id, daemon_url=sel.daemon_url, token=sel.daemon_token)
+        state.notice = f"{sel.node_label}: {msg}"
+        threading.Thread(target=state.poll_remote_once, daemon=True).start()
+        event.app.invalidate()
+
     @kb.add("enter", filter=not_composer)
     def _attach_selected(event):
         sel = state.selected
@@ -617,8 +764,9 @@ def build_cockpit_application(state: CockpitState, **kwargs):
             sync_awdesk_activity("listening", session_id=sel.id, detail=sel.title)
             event.app.exit()
         else:
+            state.composer_mode = "steer"
             state.focus_pane = "composer"
-            state.notice = f"steering {sel.harness}:{sel.title[:20]} (Enter to send)"
+            state.notice = f"steering [{sel.node_label}] {sel.harness}:{sel.title[:20]} (Enter to send)"
             event.app.layout.focus(composer_win)
             event.app.invalidate()
 
@@ -628,12 +776,40 @@ def build_cockpit_application(state: CockpitState, **kwargs):
         if not text:
             return
         composer_buf.reset()
+        mode = state.composer_mode
+        state.composer_mode = "steer"
+        if mode == "broadcast":
+            live_targets = [
+                {"id": it.id, "daemon_url": it.daemon_url, "daemon_token": it.daemon_token}
+                for it in state.items
+                if it.kind == "harness" and it.status not in {"exited", "dead", "stopped", "failed"}
+            ]
+            sent, total, msg = broadcast_to_sessions(live_targets, text)
+            state.notice = msg
+            state.focus_pane = "rail"
+            event.app.layout.focus(rail_win)
+            threading.Thread(target=state.poll_remote_once, daemon=True).start()
+            event.app.invalidate()
+            return
+        if mode == "swarm":
+            tn = state.target_node
+            ok, msg = launch_fleet_swarm(
+                text,
+                daemon_url=tn.url if tn else "",
+                token=tn.token if tn else "",
+            )
+            state.notice = f"{tn.label if tn else 'Local'}: {msg}"
+            state.focus_pane = "rail"
+            event.app.layout.focus(rail_win)
+            threading.Thread(target=state.poll_remote_once, daemon=True).start()
+            event.app.invalidate()
+            return
         sel = state.selected
         if sel is None:
             return
         if sel.kind == "harness":
-            ok, msg = send_to_harness_session(sel.id, text)
-            state.notice = msg
+            ok, msg = send_to_harness_session(sel.id, text, daemon_url=sel.daemon_url, token=sel.daemon_token)
+            state.notice = f"[{sel.node_label}] {msg}"
             state.focus_pane = "rail"
             event.app.layout.focus(rail_win)
             threading.Thread(target=state.poll_remote_once, daemon=True).start()
@@ -648,6 +824,7 @@ def build_cockpit_application(state: CockpitState, **kwargs):
     @kb.add("escape", eager=True)
     def _escape(event):
         if state.focus_pane == "composer":
+            state.composer_mode = "steer"
             state.focus_pane = "rail"
             event.app.layout.focus(rail_win)
             event.app.invalidate()
