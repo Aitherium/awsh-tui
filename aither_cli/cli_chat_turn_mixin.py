@@ -839,6 +839,9 @@ class CLIChatTurnMixin:
         self._last_turn_interrupted = _interrupted_this_turn
         # ... and on a failed one (a refused turn, a provider error): nothing to judge.
         self._last_turn_failed = bool(turn.result and turn.result.get("failed"))
+        if self._last_turn_failed and not _interrupted_this_turn:
+            from aither_cli.limit_auto_resume import arm_from_result
+            arm_from_result(self, turn.result)
         if _interrupted_this_turn:
             pending_message = turn.result.get("interrupt_message") or interrupt_msg
             _show_interrupt_marker = bool(response and pending_message)
