@@ -131,6 +131,19 @@ aither setup connect
 # or inside TUI: /login aitherium
 ```
 
+### Option E — Aither Copilot Fusion (Multi-Tier $0 Local + Escalation)
+
+**Aither Copilot Fusion** orchestrates multi-tier coding, refactoring, and Ignis verification across your local GPUs (`aitherzeal-35b` on RTX 5090/5070 + DGX Spark Architect) at **$0.00 cloud spend**, with optional balanced/max escalation presets:
+
+```bash
+awsh model
+# Pick: Aither Copilot Fusion (Sovereign $0)  or  Aither Router / Local GPU
+# Models: aither-fusion-sovereign | aither-fusion-balanced | aither-fusion-max
+```
+
+- **Endpoint:** `https://fusion.a30.services/v1` (or your local Aither Router at `https://127.0.0.1:8150/v1`)
+- **Inside `awsh` TUI:** the bundled `aitheros` plugin exposes `aither_fusion` automatically alongside `aither_ask` and `aither_awsh`.
+
 ---
 
 ## Step 3 — Everyday TUI Workflow
@@ -169,15 +182,40 @@ Ctrl+P                           # Open fuzzy command palette
 
 ---
 
-## Step 4 — Managing Plugins
+## Step 4 — Discovering & Acquiring Plugins + Agent / Skill / Tool Packs
 
-Model providers like `google` (`google-ai-ultra` + `gemini`), AitherOS tools, and connectors ship as plugins under `~/.aither/tui/plugins/` (or `%LOCALAPPDATA%\aither\tui\plugins\` on Windows).
+### A. `awsh-tui` Plugins (Model Providers, Connectors & Extensions)
+
+Model providers like `google` (`google-ai-ultra` + `gemini`), messaging adapters, memory backends, and tool extensions live under `~/.aither/tui/plugins/` (or `%LOCALAPPDATA%\aither\tui\plugins\` on Windows) and hot-reload into the running gateway:
 
 ```bash
-awsh plugins list                          # List bundled & installed plugins
-awsh plugins search google                 # Search the official catalog
-awsh plugins install google --enable       # Install & enable a catalog plugin
-awsh plugins update                        # Update installed plugins
+awsh plugins browse                          # Browse the entire curated plugin catalog
+awsh plugins search google                   # Search by keyword (providers, memory, platforms)
+awsh plugins show google                     # Inspect version, tier & declared capabilities
+awsh plugins install google --enable         # Install & hot-reload from the curated catalog
+awsh plugins install owner/repo --enable     # Install any compatible GitHub plugin repo
+awsh plugins capabilities                    # Audit declared vs granted permissions
+awsh plugins doctor                          # Validate installed plugins against runtime contracts
+awsh plugins pack                            # Export/apply declarative hermes-pack.yaml bundles
+awsh plugins update                          # Update installed plugins
+```
+
+### B. Agent Packs, Skill Packs & Tool Packs (`adk pack` & `adk skills`)
+
+Extend `awsh`, Aither, and the routed MCP gateway with Ed25519-signed (`awseal`) **Tool Packs**, portable `agentskills.io` **Skill Packs**, and complete **Agent Packs** from `aitherium.com/marketplace`:
+
+```bash
+# Tool Packs & Agent Packs (e.g. opencopilot.dev Dev Env Pack, openaw, iris.dj-studio)
+adk pack search <query>                      # Discover packs in the marketplace & local catalog
+adk pack install <pack-name>                 # Download & verify awseal Ed25519 signature
+adk pack enable <pack-name>                  # Register tools into awsh + MCP gateway
+adk pack list                                # List installed packs & status
+adk pack new my-pack                         # Author your own pack (new -> validate -> build -> publish)
+
+# Skill Packs (agentskills.io SKILL.md — auto-loaded by /skills in awsh)
+adk skills search <query>                    # Search 100+ public operational skills
+adk skills install <skill-name>              # Install into ~/.aither/skills
+adk skills list                              # List active skills visible inside awsh
 ```
 
 ---

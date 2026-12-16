@@ -82,11 +82,21 @@ awsh auth add openai-codex
 # Anthropic (Claude OAuth or API key)
 awsh auth add anthropic
 
+# Aither Copilot Fusion ($0 local multi-tier: RTX 5090 + DGX Spark + Ignis verifier)
+awsh model   # -> Aither Copilot Fusion (aither-fusion-sovereign / balanced / max)
+
+# Discover & install additional plugins, Tool Packs, Agent Packs & Skill Packs
+awsh plugins browse && awsh plugins install <name> --enable
+adk pack search <query> && adk pack install <pack> && adk pack enable <pack>
+adk skills search <query> && adk skills install <skill>
+
 # Aitherium Account & Fleet Mesh (RFC 8628 device flow)
 aither setup connect
 ```
 
 Inside `awsh`, you can also type **`/login google`**, **`/login codex`**, **`/login claude`**, **`/login aitherium`**, **`/tutorial`**, or pick **`+ Connect / Sign in to a provider…`** directly from `/model`.
+
+- **Developer Portal & Offline Man Page:** [`developer.aitherium.com/developers/awsh-tui-setup`](https://developer.aitherium.com/developers/awsh-tui-setup) · `awkno awsh`
 
 ---
 
