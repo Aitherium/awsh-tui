@@ -224,6 +224,26 @@ class TestAwStackAndPostEditLint:
         assert dispatched[5] == ("awrun", ["submit", "--json", "--kind", "ci", "--task", "build"])
         assert dispatched[6] == ("awseal", ["verify", str(tmp_path)])
 
+        # Verify awdive bridge routing (status, observe, guide, annotate, swarm, stop)
+        http_calls: list[tuple[str, str, dict | None]] = []
+
+        def _fake_http(method, url, payload=None, headers=None, timeout=30.0):
+            http_calls.append((method, url, payload))
+            return {"ok": True, "url": url}
+
+        monkeypatch.setattr(aitheros, "_http_json", _fake_http)
+        aitheros._handle_aw({"tool": "awdive", "action": "status"})
+        aitheros._handle_aw({"tool": "awdive", "action": "observe", "args": {"include_image": False, "max_elements": 10}})
+        aitheros._handle_aw({"tool": "awdive", "action": "guide", "target": "Highlight Settings"})
+        aitheros._handle_aw({"tool": "awdive", "action": "swarm", "target": "Run tests", "args": {"route": "harness"}})
+        aitheros._handle_aw({"tool": "awdive", "action": "stop"})
+
+        assert http_calls[0][0] == "GET" and http_calls[0][1].endswith("/status")
+        assert http_calls[1][0] == "GET" and "/observe?include_image=0&fresh=0&max_elements=10" in http_calls[1][1]
+        assert http_calls[2] == ("POST", "http://127.0.0.1:9452/guide", {"goal": "Highlight Settings"})
+        assert http_calls[3] == ("POST", "http://127.0.0.1:9452/swarm", {"goal": "Run tests", "route": "harness"})
+        assert http_calls[4] == ("POST", "http://127.0.0.1:9452/stop", {})
+
     def test_post_edit_ts_inproc_catches_typos_without_subprocess_and_allows_valid_tsx(self, tmp_path):
         from terminal_backends.local import LocalEnvironment
         from tools.file_operations import ShellFileOperations

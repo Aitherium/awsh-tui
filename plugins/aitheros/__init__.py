@@ -981,26 +981,107 @@ def _handle_aw(args: dict[str, Any], **_kwargs: Any) -> str:
             return _dumps(_aw_cli_exec("awseal", argv, cwd=cwd, timeout=timeout, module_fallback="awseal.cli"))
         return _dumps({"ok": False, "error": f"Unknown awseal action: {act}"})
 
-    return _dumps({"ok": False, "error": f"Unknown aw* tool: {tool}. Expected one of awgraph, awgit, awflow, awgov, awwall, awtoll, awrun, awseal."})
+    if tool == "awdive":
+        opts: dict[str, Any] = extra if isinstance(extra, dict) else {}
+        act = (action or "status").strip().lower()
+        dive_base = os.environ.get("AWDIVE_URL") or f"http://127.0.0.1:{os.environ.get('AWDIVE_PORT', '9452')}"
+        dive_base = dive_base.rstrip("/")
+        if act in ("health", "status", "integrations"):
+            return _dumps(_http_json("GET", f"{dive_base}/{act}", timeout=10.0))
+        if act == "observe":
+            inc = "1" if opts.get("include_image", False) else "0"
+            fresh = "1" if opts.get("fresh", False) else "0"
+            max_el = int(opts.get("max_elements") or 40)
+            return _dumps(
+                _http_json(
+                    "GET",
+                    f"{dive_base}/observe?include_image={inc}&fresh={fresh}&max_elements={max_el}",
+                    timeout=15.0,
+                )
+            )
+        if act == "omnivision":
+            if opts.get("push") or target:
+                return _dumps(
+                    _http_json(
+                        "POST",
+                        f"{dive_base}/omnivision",
+                        payload={
+                            "push": True,
+                            "kind": str(opts.get("kind") or "observation"),
+                            "summary": str(opts.get("summary") or target),
+                        },
+                        timeout=10.0,
+                    )
+                )
+            lim = int(opts.get("limit") or 5)
+            return _dumps(_http_json("GET", f"{dive_base}/omnivision?limit={lim}", timeout=10.0))
+        if act in ("run", "guide", "background"):
+            goal_str = str(opts.get("goal") or target or "").strip()
+            if not goal_str:
+                return _dumps({"ok": False, "error": f"Provide goal in 'target' for awdive {act}"})
+            payload_d: dict[str, Any] = {"goal": goal_str}
+            if opts.get("sandbox"):
+                payload_d["sandbox"] = True
+            if opts.get("dry_run"):
+                payload_d["dry_run"] = True
+            return _dumps(_http_json("POST", f"{dive_base}/{act}", payload=payload_d, timeout=30.0))
+        if act == "annotate":
+            shapes = opts.get("shapes")
+            if shapes is None and target:
+                try:
+                    shapes = json.loads(target)
+                except ValueError:
+                    return _dumps({"ok": False, "error": "Provide shapes array in args.shapes or JSON in target"})
+            if isinstance(shapes, dict):
+                shapes = [shapes]
+            if not isinstance(shapes, list):
+                return _dumps({"ok": False, "error": "Provide shapes list in args.shapes for awdive annotate"})
+            return _dumps(_http_json("POST", f"{dive_base}/annotate", payload={"shapes": shapes}, timeout=10.0))
+        if act == "instant":
+            cmd_str = str(opts.get("command") or target or "").strip()
+            if not cmd_str:
+                return _dumps({"ok": False, "error": "Provide command phrase in 'target' for awdive instant"})
+            payload_i: dict[str, Any] = {"command": cmd_str}
+            if opts.get("dry_run"):
+                payload_i["dry_run"] = True
+            return _dumps(_http_json("POST", f"{dive_base}/instant", payload=payload_i, timeout=10.0))
+        if act == "swarm":
+            goal_str = str(opts.get("goal") or target or "").strip()
+            if not goal_str:
+                return _dumps({"ok": False, "error": "Provide goal in 'target' for awdive swarm"})
+            payload_s: dict[str, Any] = {
+                "goal": goal_str,
+                "route": str(opts.get("route") or "auto"),
+            }
+            if opts.get("spirit"):
+                payload_s["spirit"] = str(opts["spirit"])
+            if opts.get("mode"):
+                payload_s["mode"] = str(opts["mode"])
+            return _dumps(_http_json("POST", f"{dive_base}/swarm", payload=payload_s, timeout=45.0))
+        if act in ("stop", "clear", "toggle", "show", "hide"):
+            return _dumps(_http_json("POST", f"{dive_base}/{act}", payload={}, timeout=10.0))
+        return _dumps({"ok": False, "error": f"Unknown awdive action: {act}"})
+
+    return _dumps({"ok": False, "error": f"Unknown aw* tool: {tool}. Expected one of awgraph, awgit, awflow, awgov, awwall, awtoll, awrun, awseal, awdive."})
 
 
 _AW_STACK_TOOLS: list[tuple[str, str, dict[str, Any], Any]] = [
     (
         "aither_aw",
-        "Run native AitherOS aw* toolchain ops: awgraph (query/callers/calls/stats/diagnose), awgit (state/status/lease/blob-commit), awflow (status/run), awgov (check), awwall (check/explain/list), awtoll (scan/check), awrun (queue/status/submit), awseal (verify/pubkey).",
+        "Run native AitherOS aw* toolchain ops: awgraph (query/callers/calls/stats/diagnose), awgit (state/status/lease/blob-commit), awflow (status/run), awgov (check), awwall (check/explain/list), awtoll (scan/check), awrun (queue/status/submit), awseal (verify/pubkey), awdive (status/observe/guide/annotate/run/background/instant/omnivision/swarm/stop/clear).",
         {
             "name": "aither_aw",
-            "description": "Unified native AitherOS aw* toolchain: awgraph (AST/symbol query + fast diagnose), awgit (safe lease + blob-commit), awflow (workflow status/run), awgov + awwall (policy & egress), awtoll (context cost), awrun (queue/submit), awseal (artifact verify).",
+            "description": "Unified native AitherOS aw* toolchain: awgraph (AST/symbol query + fast diagnose), awgit (safe lease + blob-commit), awflow (workflow status/run), awgov + awwall (policy & egress), awtoll (context cost), awrun (queue/submit), awseal (artifact verify), awdive (real-time voice/vision desktop agent: status/observe/guide/annotate/run/background/instant/omnivision/swarm/stop/clear).",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "tool": {
                         "type": "string",
-                        "enum": ["awgraph", "awgit", "awflow", "awgov", "awwall", "awtoll", "awrun", "awseal"],
+                        "enum": ["awgraph", "awgit", "awflow", "awgov", "awwall", "awtoll", "awrun", "awseal", "awdive"],
                     },
                     "action": {
                         "type": "string",
-                        "description": "Sub-action (e.g. query/callers/diagnose, state/lease/blob-commit, status/run, check/explain/list, scan, queue/submit, verify).",
+                        "description": "Sub-action (e.g. query/callers/diagnose, state/lease/blob-commit, status/run, check/explain/list, scan, queue/submit, verify, observe/guide/annotate/background/instant/omnivision/swarm/stop).",
                     },
                     "target": {"type": "string", "description": "Query, symbol, path, host, run_id, or commit message."},
                     "paths": {"type": "array", "items": {"type": "string"}, "description": "File paths for diagnose, lease, blob-commit, or submit."},
