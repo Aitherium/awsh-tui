@@ -586,6 +586,7 @@ class CLITuiMixin:
                 if p.get("is_current"):
                     label += t("cli.tui.picker_current_marker")
                 choices.append(label)
+            choices.append("+ Connect / Sign in to a provider (Google AI Ultra, Claude, Codex…)")
             choices.append(t("cli.shared.cancel"))
             _unknown = t("cli.shared.unknown")
             hint = t("cli.tui.picker_current_hint",
@@ -1222,7 +1223,7 @@ class CLITuiMixin:
         if not state:
             return
         if state.get("stage") == "provider":
-            max_idx = len(state.get("providers") or [])
+            max_idx = len(state.get("providers") or []) + 1  # + Connect/Sign-in + Cancel
         elif state.get("stage") == "reasoning":
             from aither_cli.cli_model_switch_mixin import _picker_reasoning_rows
             max_idx = len(_picker_reasoning_rows()) + 1  # + Back + Cancel

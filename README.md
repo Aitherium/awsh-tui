@@ -63,25 +63,58 @@ awsh --lite  # standalone Node/Bun cockpit with live terminal avatar
 
 ---
 
+## Connect Your Providers & AI Subscriptions (2-Minute Setup)
+
+> **Full step-by-step walkthrough:** **[`docs/QUICKSTART.md`](docs/QUICKSTART.md)** · **[docs.aitherium.com/docs/awsh](https://docs.aitherium.com/docs/awsh)**
+
+On a fresh machine, `/model` only lists providers that are already authenticated locally. Connect any combination of local GPUs and frontier subscriptions once per machine:
+
+```bash
+# Local GPU / Aither Router ($0 sovereign — auto-probes :8150, :8126, DGX Spark)
+awsh model
+
+# Google AI Ultra subscription (Gemini 4 Neon / Hydrogen / Carbon via Google OAuth)
+awsh auth add google-ai-ultra
+
+# OpenAI Codex (ChatGPT Plus / Pro OAuth)
+awsh auth add openai-codex
+
+# Anthropic (Claude OAuth or API key)
+awsh auth add anthropic
+
+# Aitherium Account & Fleet Mesh (RFC 8628 device flow)
+aither setup connect
+```
+
+Inside `awsh`, you can also type **`/login google`**, **`/login codex`**, **`/login claude`**, **`/login aitherium`**, **`/tutorial`**, or pick **`+ Connect / Sign in to a provider…`** directly from `/model`.
+
+---
+
 ## Everyday Commands
 
 ```bash
-aither                  # Launch interactive 3-pane Aither TUI
-aither setup connect    # Sign in to Aitherium / link local node & mesh
-aither model            # Choose active provider & model
-aither sessions list    # List resumable local & gateway sessions
-aither gateway status   # Inspect local messaging & harness gateway
-aither status --deep    # Run deep diagnostics across providers & tools
-aither update           # Upgrade awsh-tui to the latest release
+aither                          # Launch interactive 3-pane Aither TUI
+aither setup connect            # Sign in to Aitherium / link local node & mesh
+aither model                    # Choose or connect active provider & model
+aither auth add google-ai-ultra # Sign in with Google AI Ultra subscription
+aither auth status              # Check connected provider credentials
+aither plugins list             # Inspect installed plugins (`google`, `aitheros`, …)
+aither sessions list            # List resumable local & gateway sessions
+aither gateway status           # Inspect local messaging & harness gateway
+aither status --deep            # Run deep diagnostics across providers & tools
+aither update                   # Upgrade awsh-tui to the latest release
 ```
 
 Inside the TUI:
 
 | Command | Action |
 |---|---|
+| `/tutorial` | Print the 5-step quickstart & provider setup cheatsheet |
+| `/login [google\|codex\|claude\|aitherium]` | Sign in to a subscription or Aitherium account |
+| `/model` | Switch connected provider/model (or select `+ Connect / Sign in…`) |
+| `/cockpit` | Open the 3-pane multi-node Workstation Cockpit |
 | `/resume` | List or resume one or multiple recent sessions (`/resume 2,3,4`) |
-| `/model` | Switch provider/model for the current session or globally |
-| `/tools`, `/mcp` | Inspect and toggle active tools and MCP servers |
+| `/tools`, `/mcp`, `/plugins` | Inspect and toggle active tools, MCP servers, and plugins |
 | `/skills` | Search, inspect, and invoke installed skills |
 | `/compress`, `/ctx` | Inspect context budget or compact conversation history |
 | `/diff`, `/rollback` | Review workspace diffs or restore checkpoints |
@@ -91,7 +124,8 @@ Inside the TUI:
 
 ## Documentation & Community
 
-- **Docs:** [aitherium.io/docs/awsh](https://aitherium.io/docs/awsh)
+- **Quickstart & Provider Setup:** [docs/QUICKSTART.md](docs/QUICKSTART.md)
+- **Web Docs:** [docs.aitherium.com/docs/awsh](https://docs.aitherium.com/docs/awsh)
 - **Unified Releases & Binaries:** [github.com/Aitherium/awsh/releases](https://github.com/Aitherium/awsh/releases)
 - **Forum:** [app.aitherium.com/forum](https://app.aitherium.com/forum)
 - **Issues:** [github.com/Aitherium/awsh-tui/issues](https://github.com/Aitherium/awsh-tui/issues)

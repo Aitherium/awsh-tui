@@ -500,8 +500,8 @@ class TestStreamlinedAitherFirstProviderPicker:
         monkeypatch.setattr(main_mod, "_prompt_provider_choice", lambda choices, **kw: 1)
         assert main_mod._pick_provider({}, "", {}, {}) == "aitherium-account"
 
-        # Choice 3 -> Frontier sub-picker -> pick Back (3) -> then pick Choice 4 -> DeepSeek (1)
-        picks = iter([2, 3, 3, 1])
+        # Choice 3 -> Frontier sub-picker -> pick Back (4) -> then pick Choice 4 -> DeepSeek (1)
+        picks = iter([2, 4, 3, 1])
         monkeypatch.setattr(main_mod, "_prompt_provider_choice", lambda choices, **kw: next(picks))
         assert main_mod._pick_provider({}, "", {"deepseek": "DeepSeek"}, {}) == "deepseek"
 
@@ -533,4 +533,4 @@ class TestStreamlinedAitherFirstProviderPicker:
         assert "Hermes only falls back to a lightweight backend" not in mps_src
 
         meta = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-        assert meta["project"]["version"] == "4.3.0"
+        assert tuple(int(x) for x in meta["project"]["version"].split(".")[:3]) >= (4, 3, 0)

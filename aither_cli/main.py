@@ -1857,6 +1857,35 @@ def _resolve_active_provider(config, model_cfg, effective_provider, custom_provi
     return active
 
 
+_GOOGLE_PLUGIN_GIT_URL = "https://github.com/NousResearch/hermes-official-plugins#google"
+_GOOGLE_PLUGIN_PINNED_SHA = "006253fa6fd766b05461b44b28aa613111be701b"
+
+
+def _ensure_google_provider_plugin() -> bool:
+    """Install and enable the official Google Gemini/AI Ultra model-provider plugin if absent."""
+    import subprocess as _sp
+
+    print("  Installing official Google Gemini / Google AI Ultra provider plugin…")
+    base_cmd = [sys.executable, "-m", "aither_cli.main", "plugins", "install"]
+    for args in (
+        ["google", "--enable", "--yes-deps"],
+        [_GOOGLE_PLUGIN_GIT_URL, "--ref", _GOOGLE_PLUGIN_PINNED_SHA, "--enable", "--yes-deps"],
+    ):
+        try:
+            proc = _sp.run(base_cmd + args, check=False)
+            if proc.returncode == 0:
+                try:
+                    import providers as _providers_mod
+                    if hasattr(_providers_mod, "reload_plugins"):
+                        _providers_mod.reload_plugins()
+                except Exception:
+                    pass
+                return True
+        except Exception:
+            continue
+    return False
+
+
 def _pick_provider(config, active, provider_labels, custom_provider_map):
     """Smart Aither-first 5-choice provider picker -> concrete slug, or None on cancel.
 
@@ -1882,9 +1911,10 @@ def _pick_provider(config, active, provider_labels, custom_provider_map):
 
         if choice_key == "frontier-subs":
             frontier_rows = [
+                ("google-ai-ultra", provider_labels.get("google-ai-ultra", "Google AI Ultra plan (Google Account OAuth)")),
                 ("anthropic", provider_labels.get("anthropic", "Anthropic (Claude)")),
                 ("openai-codex", provider_labels.get("openai-codex", "OpenAI Codex (ChatGPT OAuth)")),
-                ("gemini", provider_labels.get("gemini", "Google Gemini")),
+                ("gemini", provider_labels.get("gemini", "Google Gemini (API Key)")),
                 ("__back__", "← Back"),
             ]
             f_default = next((i for i, (k, _) in enumerate(frontier_rows) if k == active), 0)
@@ -1999,6 +2029,16 @@ def select_provider_and_model(args=None):
     saves_before = _model_choice_save_count()
     from aither_cli.observability.shared_metrics_setup import cli_provider_setup
     with cli_provider_setup(selected_provider):
+        # Auto-install the official `google` model-provider plugin on first pick of
+        # google-ai-ultra / gemini so subscription OAuth works out of the box.
+        if (
+            selected_provider in ("google-ai-ultra", "gemini")
+            and _PROVIDER_MODEL_FLOWS.get(selected_provider) is None
+            and _profile_model_setup_flow(selected_provider) is None
+            and not _is_profile_plugin_flow_provider(selected_provider)
+            and not _is_profile_api_key_provider(selected_provider)
+        ):
+            _ensure_google_provider_plugin()
         # Bespoke core flow, else the profile's own (``model_setup_flow``), else the generic one.
         flow = _PROVIDER_MODEL_FLOWS.get(selected_provider) or _profile_model_setup_flow(selected_provider)
         if flow is None and _is_profile_plugin_flow_provider(selected_provider):

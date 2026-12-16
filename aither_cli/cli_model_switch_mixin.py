@@ -929,7 +929,20 @@ class CLIModelSwitchMixin:
             providers = state.get("providers")
             if not isinstance(providers, list):
                 providers = []
-            if selected >= len(providers):
+            if selected == len(providers):
+                self._close_model_picker()
+                from cli import _cprint
+                _cprint("")
+                _cprint("  ◈ Connect a new provider or AI subscription:")
+                _cprint("    /login google      — Google AI Ultra plan (Google Account OAuth)")
+                _cprint("    /login codex       — OpenAI Codex (ChatGPT Plus/Pro OAuth)")
+                _cprint("    /login claude      — Anthropic (Claude subscription / API key)")
+                _cprint("    /login aitherium   — Aitherium Account (RFC 8628 device flow)")
+                _cprint("    awsh model         — Full interactive setup wizard (Aither Router, Local GPU, 40+ providers)")
+                _cprint("    /tutorial          — Step-by-step awsh-tui quickstart guide")
+                _cprint("")
+                return
+            if selected > len(providers):
                 self._close_model_picker()
                 return
             provider_data = providers[selected]

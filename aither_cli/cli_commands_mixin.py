@@ -1503,13 +1503,67 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
         _cp(*lines)
 
     def _handle_login_command(self, cmd_original: str) -> None:
-        """Sign in with Aitherium (RFC 8628 device flow via `adk login` / Aither connect wizard)."""
+        """Sign in to Aitherium or a frontier AI subscription (Google AI Ultra, Codex, Claude)."""
         import shutil as _shutil
         import subprocess as _sp
+        import sys as _sys
+
+        arg = _command_arg(cmd_original).strip().lower()
+        provider_aliases = {
+            "google": "google-ai-ultra",
+            "google-ai-ultra": "google-ai-ultra",
+            "google-ultra": "google-ai-ultra",
+            "ultra": "google-ai-ultra",
+            "gemini": "google-ai-ultra",
+            "codex": "openai-codex",
+            "openai": "openai-codex",
+            "openai-codex": "openai-codex",
+            "chatgpt": "openai-codex",
+            "claude": "anthropic",
+            "anthropic": "anthropic",
+        }
+
+        if arg in ("help", "list", "providers", "?"):
+            _cp(
+                "",
+                "  ◈ Provider & Account Login (`/login <target>`):",
+                "    /login google      — Google AI Ultra plan (Google Account OAuth)",
+                "    /login codex       — OpenAI Codex (ChatGPT Plus/Pro OAuth)",
+                "    /login claude      — Anthropic (Claude OAuth / API key)",
+                "    /login aitherium   — Aitherium Account (RFC 8628 device flow)",
+                "    awsh model         — Full 5-choice setup wizard (Aither Router, Local GPU, 40+ providers)",
+                "",
+            )
+            return
+
+        if arg in provider_aliases:
+            target = provider_aliases[arg]
+            if target == "google-ai-ultra":
+                from aither_cli.main import _ensure_google_provider_plugin
+                from aither_cli.auth_plugin_providers import canonical_registry_rows
+                known = {row[0] for row in canonical_registry_rows()}
+                if "google-ai-ultra" not in known:
+                    _cp("  ◈ Installing official Google Gemini / Google AI Ultra plugin…")
+                    _ensure_google_provider_plugin()
+            _cp(f"  ◈ Launching browser OAuth login for `{target}` (`awsh auth add {target}`)…")
+            try:
+                proc = _sp.run([_sys.executable, "-m", "aither_cli.main", "auth", "add", target], check=False)
+                if proc.returncode == 0:
+                    _cp(f"  ✓ Signed in to `{target}`. Run `/model` to switch to it now.")
+                else:
+                    _cp(f"  ⚠ Login exited with code {proc.returncode}. Run `awsh auth add {target}` in a shell for full output.")
+            except Exception as exc:
+                _cp(f"  ✗ Could not launch login for `{target}`: {exc}")
+            return
+
+        if arg and arg not in ("aitherium", "adk"):
+            _cp(f"  ⚠ Unknown login target `{arg}`. Try `/login google`, `/login codex`, `/login claude`, or `/login aitherium`.")
+            return
 
         adk_bin = _shutil.which("adk")
         if adk_bin:
             _cp("  ◈ Launching Aitherium RFC 8628 device-flow login (`adk login`)…")
+            _cp("    Tip: for AI subscriptions use `/login google`, `/login codex`, or `/login claude`.")
             try:
                 _sp.run([adk_bin, "login"], check=False)
                 return
@@ -1517,6 +1571,41 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
                 _cp(f"  ⚠ `adk login` failed ({exc}); falling back to Aither setup wizard.")
         from aither_cli.aither_connect import run_aither_connect_wizard
         run_aither_connect_wizard()
+
+    def _handle_tutorial_command(self, cmd_original: str = "") -> None:
+        """Show the concise 5-step awsh-tui quickstart & provider setup tutorial."""
+        _cp(
+            "",
+            "  ◈ awsh-tui Quickstart & Setup Guide",
+            "  ───────────────────────────────────────────────────────────────────────",
+            "  1. Connect a Provider or AI Subscription (one-time per machine)",
+            "     • Local GPU / Aither Router ($0):  awsh model  →  Aither Router / Local GPU",
+            "     • Google AI Ultra (Gemini 4):      /login google     (or `awsh auth add google-ai-ultra`)",
+            "     • OpenAI Codex (ChatGPT sub):      /login codex      (or `awsh auth add openai-codex`)",
+            "     • Anthropic (Claude):              /login claude     (or `awsh auth add anthropic`)",
+            "     • Aitherium Account / Mesh:        /login aitherium  (or `adk login`)",
+            "",
+            "  2. Switch Models Anytime",
+            "     • /model                           — pick from connected providers & models",
+            "     • /model gemini-4-neon --global    — switch & save as default",
+            "     • /model aitherzeal-35b --once     — override for the next turn only",
+            "",
+            "  3. Drive the 3-Pane Workstation Cockpit",
+            "     • /cockpit                         — multi-session & multi-node fleet view",
+            "     • /resume                          — resume recent sessions (`/resume 1,2`)",
+            "     • /diff · /rollback · /ctx         — inspect changes, undo, or manage context",
+            "     • Ctrl+P                           — fuzzy command palette",
+            "",
+            "  4. Tools, Skills, Plugins & Live GPU Health",
+            "     • /tools · /skills · /mcp          — toggle tools, skills, and MCP servers",
+            "     • /plugins                         — list installed plugins (`awsh plugins install <name>`)",
+            "     • /posture                         — inspect live GPU leases & active local models",
+            "",
+            "  5. Diagnostics & Full Docs",
+            "     • Shell checks: `awsh auth status`, `awsh status --deep`, `awsh doctor`",
+            "     • Full guide:   https://docs.aitherium.com/docs/awsh",
+            "",
+        )
 
     def _handle_btw_command(self, cmd: str):
         """Handle /btw <question> — answer a side question about this conversation from a
