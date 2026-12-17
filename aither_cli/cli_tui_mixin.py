@@ -1926,7 +1926,7 @@ class CLITuiMixin:
             kb.add(key, filter=Condition(lambda: not modal_prompt_active(self)))(
                 lambda event: open_monitor(self))
         for key in ('c-o', 'f8'):
-            kb.add(key, filter=Condition(lambda: not modal_prompt_active(self)))(
+            kb.add(key, eager=True, filter=Condition(lambda: not modal_prompt_active(self)))(
                 lambda event: open_cockpit(self))
         # F7 is retained for terminals that forward the function-key sequence;
         # Ctrl+R is the portable fallback because macOS often reserves F7 for

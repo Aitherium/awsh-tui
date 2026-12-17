@@ -95,3 +95,34 @@ def test_cockpit_state_cycles_nodes_and_harnesses():
     assert "Local" in st.cycle_target_node()
     assert st.target_harness == "aither-tui"
     assert "claude" in st.cycle_target_harness()
+
+
+def test_open_cockpit_actually_runs_and_resets_guard(monkeypatch):
+    """Regression: duplicate run_standalone_cockpit() inside open_cockpit() made Ctrl+O / F8 / /cockpit a no-op."""
+    from aither_cli import cli_cockpit
+
+    ran = []
+
+    class _FakeApp:
+        is_done = False
+
+        def run(self):
+            ran.append("sync")
+
+        def invalidate(self):
+            pass
+
+    monkeypatch.setattr(cli_cockpit, "build_cockpit_application", lambda state: _FakeApp())
+    monkeypatch.setattr(cli_cockpit.CockpitState, "poll_remote_once", lambda self: None)
+
+    cli = SimpleNamespace(
+        session_id="sess-test",
+        model="aitherzeal-35b",
+        conversation_history=[],
+        _cockpit_pinned_ids=[],
+        _list_recent_sessions=lambda limit=15: [],
+    )
+    cli_cockpit.open_cockpit(cli)
+    assert ran == ["sync"]
+    assert cli._cockpit_opening is False
+

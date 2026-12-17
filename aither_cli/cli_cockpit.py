@@ -933,65 +933,6 @@ def open_cockpit(cli: Any, *, pinned_ids: list[str] | None = None, focus_traces:
             cli._cockpit_opening = False
         _apply_exit_action()
 
-
-def run_standalone_cockpit(*, attach_id: str | None = None, focus_traces: bool = False) -> str | None:
-    """Launch the 3-pane Cockpit directly from ``awsh cockpit`` / ``awsh attach``.
-
-    Returns the local session ID (or ``"__NEW__"``) if the user pressed Enter to attach
-    to a local session, or ``None`` if they simply exited after viewing/steering fleet sessions.
-    """
-    from aither_cli.session_db import SessionDB
-
-    db = None
-    try:
-        db = SessionDB()
-    except Exception:
-        db = None
-
-    class _StandaloneCLI:
-        session_id = attach_id or ""
-        model = "aither"
-        conversation_history: list[dict[str, Any]] = []
-        _session_db = db
-        _agent_running = False
-        _cockpit_pinned_ids = [attach_id] if attach_id else []
-
-        def _list_recent_sessions(self, limit: int = 15):
-            if db is None:
-                return []
-            try:
-                return list(db.search_sessions("", limit=limit) or [])
-            except Exception:
-                try:
-                    return list(db.list_sessions(limit=limit) or [])
-                except Exception:
-                    return []
-
-    cli = _StandaloneCLI()
-    state = CockpitState(cli, pinned_ids=[attach_id] if attach_id else None, focus_traces=focus_traces)
-    stop_poll = threading.Event()
-    app_ref: list[Any] = []
-
-    def _poller() -> None:
-        while not stop_poll.is_set():
-            try:
-                state.poll_remote_once()
-                if app_ref and not app_ref[0].is_done:
-                    app_ref[0].invalidate()
-            except Exception:
-                pass
-            stop_poll.wait(3.0)
-
-    poller = threading.Thread(target=_poller, name="cockpit-standalone-poller", daemon=True)
-    poller.start()
-    try:
-        app = build_cockpit_application(state)
-        app_ref.append(app)
-        app.run()
-    finally:
-        stop_poll.set()
-    return state.pending_switch_local_id
-
     try:
         loop = asyncio.get_running_loop()
         loop.create_task(_run_in_terminal())
