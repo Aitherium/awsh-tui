@@ -152,8 +152,45 @@ def _own_provider(config: dict) -> None:
     setup_model_provider(config)
 
 
+def _detect_first_run_local_endpoint():
+    """Return the first live local AI endpoint with models, or None."""
+    try:
+        from aither_cli.local_discovery import discover_live_local_endpoints
+        live = discover_live_local_endpoints(include_mesh=False)
+    except (ImportError, OSError, ValueError):
+        return None
+    return next((ep for ep in live if ep.models), None)
+
+
+def _setup_detected_local(config: dict) -> None:
+    """One-click connect to a local AI server already running on this computer."""
+    from aither_cli.setup import print_success, print_warning
+    ep = _detect_first_run_local_endpoint()
+    if ep is None:
+        print_warning("No running local AI server was found; opening the model picker instead.")
+        _own_provider(config)
+        return
+    model_id = ep.models[0]
+    model_cfg = {
+        "provider": ep.slug,
+        "base_url": ep.base_url,
+        "default": model_id,
+    }
+    if ep.context_length:
+        model_cfg["context_length"] = ep.context_length
+    config["model"] = model_cfg
+    print_success(f"Connected to {ep.name} ({model_id}).")
+
+
+def _setup_managed_local(config: dict) -> None:
+    """Download & start a free local AI model sized for this computer automatically."""
+    from aither_cli.model_setup_flows_local import _model_flow_local
+    _model_flow_local(config)
+    _reload_config_into(config)
+
+
 def _setup_aither_fleet(config: dict) -> None:
-    """Connect to Aitherium Platform Gateway (live models via adk login), AitherMesh, or on-device runtime."""
+    """Connect to Aitherium Cloud, AitherMesh, or a local runtime."""
     from aither_cli.aither_connect import setup_aither_connect
     setup_aither_connect(config)
 
@@ -161,28 +198,47 @@ def _setup_aither_fleet(config: dict) -> None:
 # "How do you want to power Aither?": (key, label), in menu order.
 _POWER_ROWS: tuple[tuple[str, str], ...] = (
     ("imported", "Keep my imported model ({label})"),
-    ("aither", "Connect to Aitherium Platform Gateway / AitherMesh / On-Device (live models)"),
-    ("own", "Use external API key / subscription (Google AI Ultra, OpenAI, Anthropic, …)"),
+    ("local_detected", "Use {local_label} — already running on this computer, free"),
+    ("local_download", "Run free on this computer — download & start a local AI automatically"),
+    ("aither", "Sign in with Aitherium — cloud models & your devices (opens browser)"),
+    ("own", "Use another AI account or API key (Google, OpenAI, Anthropic, …)"),
 )
 _POWER_FLOWS = {
     "imported": lambda config: None,
+    "local_detected": _setup_detected_local,
+    "local_download": _setup_managed_local,
     "aither": _setup_aither_fleet,
     "own": _own_provider,
 }
 
 
 def first_run_power_rows(config: dict, imported_from: str = "") -> list[tuple[str, str]]:
-    """The power choices a first run can offer here."""
+    """The plain-English power choices a first run can offer here."""
     imported = _imported_model_label(config) if imported_from else ""
-    offered = {"imported": bool(imported)}
-    return [(key, label.format(label=imported)) for key, label in _POWER_ROWS if offered.get(key, True)]
+    local_ep = _detect_first_run_local_endpoint()
+    local_label = f"{local_ep.name} ({local_ep.models[0]})" if local_ep is not None else ""
+    try:
+        from aither_cli.model_setup_flows_local import local_models_available
+        can_download_local = local_models_available()
+    except (ImportError, OSError, ValueError):
+        can_download_local = False
+    offered = {
+        "imported": bool(imported),
+        "local_detected": bool(local_label),
+        "local_download": can_download_local,
+    }
+    return [
+        (key, label.format(label=imported, local_label=local_label))
+        for key, label in _POWER_ROWS
+        if offered.get(key, True)
+    ]
 
 
 _PRIMER_ROWS = (
-    ("aither model", "switch model or provider (AitherMesh GPU, Google AI Ultra, API keys)"),
+    ("aither model", "switch AI model any time (local, Aitherium, Google, OpenAI, Anthropic)"),
     ("aither setup gateway", "chat from Discord, Telegram, Slack, WhatsApp…"),
-    ("aither tools", "turn tools on or off"),
-    ("aither setup", "the full wizard, any time"),
+    ("aither tools", "turn capabilities on or off"),
+    ("aither setup", "open the full setup wizard any time"),
 )
 
 

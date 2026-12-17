@@ -314,3 +314,107 @@ def test_auto_connect_prefers_live_local_server_over_cloud(tmp_path: Path, monke
     assert saved["model"]["base_url"] == "http://127.0.0.1:10000/v1"
     assert saved["model"]["default"] == "aitherbits-4b-v3-omni"
     assert saved["model"]["context_length"] == 8192
+
+
+def test_auto_connect_uses_running_local_server_without_any_aither_login(tmp_path: Path, monkeypatch):
+    """A non-technical user running Ollama / LM Studio / local GPU connects with zero login."""
+    import aither_cli.aither_connect as ac
+    import aither_cli.local_discovery as ld
+
+    home = tmp_path / "tui"
+    home.mkdir()
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.delenv("AITHER_AUTO_CONNECT", raising=False)
+    monkeypatch.setattr(ac, "read_aither_auth_json", lambda path=None: {"token": "", "base_url": "", "profile": ""})
+
+    live_ep = ld.DiscoveredEndpoint(
+        slug="custom:local-ollama-11434",
+        provider_key="local-ollama-11434",
+        name="Local · Ollama (:11434)",
+        base_url="http://127.0.0.1:11434/v1",
+        models=("llama3.2",),
+        port=11434,
+        ssl_verify=True,
+        context_length=32768,
+        scope="local",
+    )
+    monkeypatch.setattr(ld, "discover_live_local_endpoints", lambda **_kw: [live_ep])
+    saved: dict = {}
+    monkeypatch.setattr("aither_cli.config.load_config", lambda: {"model": ""})
+    monkeypatch.setattr("aither_cli.config.save_config", lambda cfg: saved.update(cfg))
+
+    assert ac.auto_connect_from_aither_auth(quiet=True) is True
+    assert saved["model"]["provider"] == "custom:local-ollama-11434"
+    assert saved["model"]["base_url"] == "http://127.0.0.1:11434/v1"
+    assert saved["model"]["default"] == "llama3.2"
+    assert "plugins" not in saved
+    assert not (home / ".env").exists()
+
+
+def test_first_run_power_rows_surface_local_detected_and_auto_download(monkeypatch):
+    import aither_cli.local_discovery as ld
+    import aither_cli.model_setup_flows_local as mfl
+    import aither_cli.setup_quick as sq
+
+    live_ep = ld.DiscoveredEndpoint(
+        slug="custom:local-ollama-11434",
+        provider_key="local-ollama-11434",
+        name="Local · Ollama (:11434)",
+        base_url="http://127.0.0.1:11434/v1",
+        models=("qwen3:8b",),
+        port=11434,
+        ssl_verify=True,
+        context_length=32768,
+        scope="local",
+    )
+    monkeypatch.setattr(ld, "discover_live_local_endpoints", lambda **_kw: [live_ep])
+    monkeypatch.setattr(mfl, "local_models_available", lambda: True)
+
+    rows = sq.first_run_power_rows({})
+    keys = [k for k, _ in rows]
+    assert keys[:4] == ["local_detected", "local_download", "aither", "own"]
+    assert "Local · Ollama (:11434) (qwen3:8b)" in rows[0][1]
+
+    cfg: dict = {}
+    sq._setup_detected_local(cfg)
+    assert cfg["model"] == {
+        "provider": "custom:local-ollama-11434",
+        "base_url": "http://127.0.0.1:11434/v1",
+        "default": "qwen3:8b",
+        "context_length": 32768,
+    }
+
+
+def test_probe_api_models_omits_placeholder_auth_header_on_loopback():
+    from aither_cli.models import probe_api_models
+
+    seen_auth: list[str | None] = []
+
+    class _HeaderRecordingHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            seen_auth.append(self.headers.get("Authorization"))
+            body = json.dumps({"object": "list", "data": [{"id": "gemma3npc-1b"}]}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format: str, *args: object) -> None:
+            return None
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _HeaderRecordingHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base_url = f"http://127.0.0.1:{server.server_port}/v1"
+        r1 = probe_api_models("no-key-required", base_url, timeout=2.0)
+        assert r1["models"] == ["gemma3npc-1b"]
+        assert seen_auth[-1] is None
+
+        r2 = probe_api_models("sk-real-secret", base_url, timeout=2.0)
+        assert r2["models"] == ["gemma3npc-1b"]
+        assert seen_auth[-1] == "Bearer sk-real-secret"
+    finally:
+        server.shutdown()
+        server.server_close()

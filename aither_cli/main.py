@@ -1427,7 +1427,7 @@ def _first_run_setup_guard(args) -> None:
     from aither_cli.setup import is_interactive_stdin, print_noninteractive_setup_guidance
     profile_message = no_provider_message_for_profile()
     print()
-    print(profile_message or "It looks like Aither (awsh) isn't configured yet -- no API keys or providers found.")
+    print(profile_message or "Welcome to Aither! Pick a free local AI or sign in to get started.")
     print()
     if profile_message is None:
         print("  Run:  aither setup\n")

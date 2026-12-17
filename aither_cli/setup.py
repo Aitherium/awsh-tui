@@ -679,8 +679,8 @@ def _run_full_setup(config: dict, hermes_home, *, is_existing: bool, imported_fr
 # First-time "How do you want to power Aither?" rows after the model choices (setup_quick
 # ``first_run_power_rows``): (menu label, setup_quick runner name); None = Full Setup.
 _FIRST_TIME_MODES = (
-    ("Full setup — walk through every provider, tool & option yourself", None),
-    ("Blank Slate — everything off except the bare minimum; opt in to each capability", "_run_blank_slate_setup"),
+    ("Advanced setup — walk through every provider, tool & option yourself", None),
+    ("Blank Slate — minimal agent; turn each capability on yourself", "_run_blank_slate_setup"),
 )
 
 
@@ -723,10 +723,10 @@ def _run_setup_wizard_impl(args):
     from aither_cli.auth import get_active_provider
     is_existing = bool(get_env_value("OPENROUTER_API_KEY") or get_env_value("OPENAI_BASE_URL")
                        or get_active_provider() is not None or anon_auth.free_inference_active())
-    _print_banner("│             ✦ Aither TUI Setup Wizard                   │",
+    _print_banner("│               ✦ Aither Setup Wizard                     │",
                   "├─────────────────────────────────────────────────────────┤",
-                  "│  Configure your AitherOS / Aither TUI installation.    │",
-                  "│  Press Ctrl+C at any time to exit.                     │")
+                  "│  Get started in under a minute — run free locally or    │",
+                  "│  sign in. Press Ctrl+C at any time to exit.             │")
     imported_from = ""
     if is_existing:
         # Full reconfigure wizard is the default (Enter keeps each current value); `--quick`

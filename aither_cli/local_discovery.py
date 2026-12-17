@@ -42,6 +42,17 @@ _LOCAL_HEALTH_TIMEOUT_S = 0.25
 _MESH_HEALTH_TIMEOUT_S = 0.5
 
 _GENERIC_OWNED_BY = frozenset({"", "local", "openai", "user", "system", "organization-owner", "unknown"})
+_PLACEHOLDER_LOCAL_KEYS = frozenset({"no-key-required", "aither-local", "not-needed", "lm-studio", "ollama"})
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+
+
+def is_placeholder_local_key(api_key: object, host: str | None) -> bool:
+    """True when *api_key* is a no-auth sentinel targeting loopback (omit dummy Authorization header)."""
+    return (
+        isinstance(api_key, str)
+        and api_key.strip().lower() in _PLACEHOLDER_LOCAL_KEYS
+        and (host or "").strip().lower().strip("[]") in _LOOPBACK_HOSTS
+    )
 
 # (provider_key, default_label, scheme, port, kind, ssl_verify)
 _LOCAL_SPECS: tuple[tuple[str, str, str, int, str, bool], ...] = (

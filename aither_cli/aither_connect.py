@@ -375,9 +375,41 @@ def _choose_model_from_live_list(
     return (prompt("Model ID", fallback_default) or fallback_default).strip()
 
 
+def _pick_detected_local_or_mesh(auth_token: str) -> tuple[str, str, str, int | None] | None:
+    """Auto-detect running local or enrolled AitherMesh servers and let the user pick one."""
+    from aither_cli.local_discovery import discover_live_local_endpoints
+    from aither_cli.setup import print_warning, prompt, prompt_choice
+
+    discovered = discover_live_local_endpoints(refresh=True)
+    if discovered:
+        ep_labels = [
+            f"{ep.name} — {len(ep.models)} model(s) ({', '.join(ep.models[:3])})"
+            for ep in discovered
+        ]
+        ep_pick = 0 if len(discovered) == 1 else prompt_choice("Select a detected AI server:", ep_labels, 0)
+        ep = discovered[ep_pick]
+        model_id = _choose_model_from_live_list([(m, m) for m in ep.models], ep.models[0])
+        return ep.slug, ep.base_url, model_id, ep.context_length
+
+    probes = probe_aither_local_and_mesh(token=auth_token, timeout=2.0)
+    live = [p for p in probes if p["status"] == "live"]
+    if live:
+        ep_labels = [f"{p['label']} — LIVE ({len(p['models'])} models)" for p in live]
+        ep_pick = 0 if len(live) == 1 else prompt_choice("Select a detected AI server:", ep_labels, 0)
+        chosen = live[ep_pick]
+        model_id = _choose_model_from_live_list(chosen["models"], AUTO_CONNECT_DEFAULT_MODEL)
+        return "custom", chosen["url"], model_id, None
+
+    print_warning("No running local AI server was found (checked Ollama, LM Studio, llama-server, awzeal-d, Aither Router).")
+    base_url = (prompt("Server OpenAI-compatible URL", "http://127.0.0.1:11434/v1") or "http://127.0.0.1:11434/v1").strip()
+    _, models = fetch_live_models(base_url, token=auth_token, timeout=3.0)
+    model_id = _choose_model_from_live_list(models, AUTO_CONNECT_DEFAULT_MODEL)
+    return "custom", base_url, model_id, None
+
+
 def setup_aither_connect(config: dict) -> None:
-    """Interactive Aitherium Platform Gateway, AitherMesh, and On-Device setup."""
-    from aither_cli.config import save_config, save_env_value
+    """Interactive plain-English setup for Aitherium Cloud, detected local/mesh servers, or managed local download."""
+    from aither_cli.model_setup_flows_local import _model_flow_local, local_models_available
     from aither_cli.setup import (
         print_header,
         print_info,
@@ -388,45 +420,47 @@ def setup_aither_connect(config: dict) -> None:
         prompt_yes_no,
     )
 
-    print_header("Aitherium Platform & Model Connection")
+    print_header("Connect Aither")
     print_info(
-        "Connect directly to the live Aitherium Gateway (works anywhere via adk login),\n"
-        "an AitherMesh GPU node, or a true on-device local runtime.\n"
-        "Discord (awdiscord), Relay, A2A, and cron stay on your AitherOS fleet."
+        "Sign in with Aitherium for cloud models, connect to a local AI already\n"
+        "running on this computer (Ollama, LM Studio, local GPU), or download a\n"
+        "free local AI model automatically."
     )
 
     if check_adk_harness_health():
-        print_success("Local adk-harness.service is LIVE on http://127.0.0.1:8362.")
+        print_success("Local Aither harness is running on http://127.0.0.1:8362.")
 
     mode_pick = prompt_choice(
-        "Where should Aither run inference?",
+        "Where should Aither run your AI?",
         [
-            "Aitherium Platform Gateway (https://gateway.aitherium.com/v1 — live fleet models + MCP)",
-            "AitherMesh Direct GPU (local LAN / Tailscale 5090 or DGX Spark)",
-            f"On-Device Local Model ({AITHERBITS_LABEL})",
-            "Custom OpenAI-compatible URL",
+            "Sign in with Aitherium (cloud models + your devices — opens browser)",
+            "Use a local or network AI server (auto-detects Ollama, LM Studio, local GPUs)",
+            "Download & run a free local AI on this computer (no account needed)",
+            "Enter a custom server URL (OpenAI-compatible)",
         ],
         0,
     )
 
+    provider = "custom"
+    context_length: int | None = None
+
     if mode_pick == 0:
-        # 1. Aitherium Platform Gateway (works over Wi-Fi/5G from Pixel, laptop, anywhere)
         auth = read_aither_auth_json()
         status, models = fetch_live_models(AITHERIUM_GATEWAY_URL, token=auth["token"], timeout=6.0)
         if not auth["token"] or status == "auth_required":
-            print_warning("Sign in to Aitherium via `adk login` to access your live gateway models.")
-            if prompt_yes_no("Run `adk login` now?", default=True):
+            print_info("Sign in with your browser to connect your Aitherium account.")
+            if prompt_yes_no("Open Aitherium sign-in now?", default=True):
                 _run_adk_login_interactive()
                 auth = read_aither_auth_json()
                 status, models = fetch_live_models(AITHERIUM_GATEWAY_URL, token=auth["token"], timeout=6.0)
 
         if status == "live" and models:
-            print_success(f"Connected to {AITHERIUM_GATEWAY_URL} ({len(models)} live models available).")
+            print_success(f"Signed in to Aitherium ({len(models)} models available).")
             model_id = _choose_model_from_live_list(models, models[0][0])
         else:
             print_warning(
-                f"Gateway probe returned '{status}'. Using free/public default '{AITHERBITS_MODEL_ID}' "
-                "(run `adk login` then `aither setup connect` anytime for all models)."
+                f"Aitherium cloud gateway could not be reached right now ({status}). "
+                f"Using default '{AITHERBITS_MODEL_ID}' — you can switch anytime with /model."
             )
             model_id = _choose_model_from_live_list(
                 [("aitherzeal-35b", "AitherZeal-35B (flagship)"), (AITHERBITS_MODEL_ID, AITHERBITS_LABEL)],
@@ -436,58 +470,58 @@ def setup_aither_connect(config: dict) -> None:
         api_key = auth["token"] or "aither-free"
 
     elif mode_pick == 1:
-        # 2. AitherMesh Direct GPU / Local Router
         auth = read_aither_auth_json()
-        probes = probe_aither_local_and_mesh(token=auth["token"], timeout=2.0)
-        live = [p for p in probes if p["status"] == "live"]
-        if not live:
-            print_warning(
-                "No Aither Router / GPU endpoint responded (:8150 TLS, :8126 5090, 100.64.0.1:8124 Spark)."
-            )
-            base_url = (prompt("Aither Router / GPU OpenAI base URL", "https://127.0.0.1:8150/v1") or "https://127.0.0.1:8150/v1").strip()
-            _, models = fetch_live_models(base_url, token=auth["token"], timeout=3.0)
-            model_id = _choose_model_from_live_list(models, AUTO_CONNECT_DEFAULT_MODEL)
-        else:
-            ep_labels = [f"{p['label']} — LIVE ({len(p['models'])} models)" for p in live]
-            ep_pick = prompt_choice("Select a live Aither Router / GPU node:", ep_labels, 0)
-            chosen = live[ep_pick]
-            base_url = chosen["url"]
-            model_id = _choose_model_from_live_list(chosen["models"], AUTO_CONNECT_DEFAULT_MODEL)
-        api_key = auth["token"] or "aither-local"
+        picked = _pick_detected_local_or_mesh(auth["token"])
+        if picked is None:
+            return
+        provider, base_url, model_id, context_length = picked
+        api_key = auth["token"] or "no-key-required"
 
     elif mode_pick == 2:
-        # 3. True On-Device Local Model — AitherBits-4B-v2 (never offers 35B server models!)
+        if local_models_available():
+            _model_flow_local(config)
+            return
         probes = probe_endpoints(ON_DEVICE_ENDPOINTS, timeout=1.5)
         live = [p for p in probes if p["status"] == "live"]
         if not live:
             print_warning(
-                f"No local on-device LLM server is running on 127.0.0.1 (:10000, :8126, :8080, :11434).\n"
-                f"Canonical on-device model: {AITHERBITS_LABEL}.\n"
-                f"Start it on-device anytime via:  adk awzeal serve {AITHERBITS_MODEL_ID}"
+                "No local AI server is running on this computer yet. "
+                "Install Ollama (https://ollama.com) or LM Studio, or sign in with Aitherium."
             )
-            if prompt_yes_no("Switch to Aitherium Platform Gateway (https://gateway.aitherium.com/v1) for now?", default=True):
+            if prompt_yes_no("Go back and pick another option?", default=True):
                 setup_aither_connect(config)
                 return
-            base_url = (prompt("On-device OpenAI base URL", "http://127.0.0.1:8126/v1") or "http://127.0.0.1:8126/v1").strip()
-            model_id = (prompt(f"On-device model ID", AITHERBITS_MODEL_ID) or AITHERBITS_MODEL_ID).strip()
+            base_url = (prompt("Local server URL", "http://127.0.0.1:11434/v1") or "http://127.0.0.1:11434/v1").strip()
+            model_id = (prompt("Model name", AITHERBITS_MODEL_ID) or AITHERBITS_MODEL_ID).strip()
         else:
             ep_labels = [f"{p['label']} — LIVE ({len(p['models'])} models)" for p in live]
-            ep_pick = prompt_choice("Select an active on-device runtime:", ep_labels, 0)
+            ep_pick = 0 if len(live) == 1 else prompt_choice("Select a local AI runtime:", ep_labels, 0)
             chosen = live[ep_pick]
             base_url = chosen["url"]
             model_id = _choose_model_from_live_list(chosen["models"], AITHERBITS_MODEL_ID)
-        api_key = "aither-local"
+        api_key = "no-key-required"
 
     else:
-        # 4. Custom endpoint
-        base_url = (prompt("Custom OpenAI-compatible base URL", AITHERIUM_GATEWAY_URL) or AITHERIUM_GATEWAY_URL).strip()
-        api_key = (prompt("API key / Bearer token (blank for local)", "", password=True) or "aither-local").strip()
-        _, models = fetch_live_models(base_url, token="" if api_key == "aither-local" else api_key, timeout=4.0)
+        base_url = (prompt("Custom OpenAI-compatible URL", AITHERIUM_GATEWAY_URL) or AITHERIUM_GATEWAY_URL).strip()
+        api_key = (prompt("API key (leave blank if local / not needed)", "", password=True) or "no-key-required").strip()
+        _, models = fetch_live_models(
+            base_url,
+            token="" if api_key in ("aither-local", "no-key-required") else api_key,
+            timeout=4.0,
+        )
         model_id = _choose_model_from_live_list(models, AUTO_CONNECT_DEFAULT_MODEL)
 
-    wired_mcp = apply_aither_connection(config, base_url=base_url, model_id=model_id, api_key=api_key)
-    print_success(f"Connected Aither TUI -> {base_url} (model: {model_id}).")
-    print_success(f"Wired AitherOS tools: {', '.join(wired_mcp)}")
+    wired_mcp = apply_aither_connection(
+        config,
+        base_url=base_url,
+        model_id=model_id,
+        api_key=api_key,
+        provider=provider,
+        context_length=context_length,
+    )
+    print_success(f"Connected Aither -> {base_url} (model: {model_id}).")
+    if wired_mcp:
+        print_success(f"Connected tools: {', '.join(wired_mcp)}")
 
 
 def apply_aither_connection(
@@ -496,15 +530,18 @@ def apply_aither_connection(
     base_url: str,
     model_id: str,
     api_key: str,
+    provider: str = "custom",
+    context_length: int | None = None,
 ) -> list[str]:
     """Persist an Aither Router / Local GPU / Aitherium Gateway connection cleanly."""
     from aither_cli.config import save_config, save_env_value
 
+    resolved_ctx = context_length or (65536 if "35b" in model_id or "coding" in model_id else 32768)
     config["model"] = {
-        "provider": "custom",
+        "provider": provider or "custom",
         "base_url": base_url,
         "default": model_id,
-        "context_length": 65536 if "35b" in model_id or "coding" in model_id else 32768,
+        "context_length": resolved_ctx,
     }
     skills_cfg = config.get("skills")
     if not isinstance(skills_cfg, dict):
@@ -571,45 +608,47 @@ LEAN_DISABLED_TOOLSETS = ("skills", "rl", "browser", "vision", "tts", "image_gen
 
 
 def auto_connect_from_aither_auth(*, quiet: bool = False) -> bool:
-    """Zero-touch first run: a fresh Aither TUI home + a signed-in ``~/.aither/auth.json`` (``adk login``)
-    boots straight into the Aitherium gateway instead of the "not configured" setup prompt.
+    """Zero-touch first run: connects a fresh Aither TUI home automatically.
 
-    Writes only ``config.yaml`` (provider/base_url/model + lean toolsets + ``plugins.aitheros``). The bearer
-    token is never copied into ``.env``: ``runtime_provider`` reads it live from ``auth.json`` for
-    ``*.aitherium.com`` hosts, so ``adk login`` refreshes keep working. No network calls (fast start).
+    Checks for any already-running local AI server on ``127.0.0.1`` (Ollama, LM Studio,
+    ``llama-server``, ``awzeal-d``, local Aither Router) FIRST — with zero login or API key
+    required. If none is running locally, uses a signed-in ``~/.aither/auth.json`` (``adk login``)
+    to connect directly to the Aitherium Gateway without copying secrets into ``.env``.
     Opt out with ``AITHER_AUTO_CONNECT=0``. Returns True when it configured the home.
     """
     if os.environ.get("AITHER_AUTO_CONNECT", "").strip().lower() in {"0", "false", "no", "off"}:
         return False
     auth = read_aither_auth_json()
-    if not auth.get("token"):
-        return False
-    try:
-        from aither_cli.config import load_config, save_config
-        config = load_config() or {}
-    except Exception:
-        return False
-    model_cfg = config.get("model")
-    if isinstance(model_cfg, dict) and any(str(model_cfg.get(k) or "").strip() for k in ("provider", "base_url")):
-        return False  # already configured — never overwrite a user's choice
-
-    # Prefer a live local inference server (e.g. awzeal-d :10000 / Aither Router :8150 / :8126)
-    # when one is already running on 127.0.0.1; otherwise fall back to the Aitherium Platform Gateway.
-    chosen_provider = "custom"
-    chosen_url = AITHERIUM_GATEWAY_URL
-    model_id = (os.environ.get("AITHER_DEFAULT_MODEL") or AUTO_CONNECT_DEFAULT_MODEL).strip()
-    ctx_len = 65536 if "35b" in model_id or "coding" in model_id else 32768
+    has_auth_token = bool(auth.get("token"))
     try:
         from aither_cli.local_discovery import discover_live_local_endpoints
         local_live = discover_live_local_endpoints(include_mesh=False)
     except (ImportError, OSError, ValueError):
         local_live = []
-    if local_live and local_live[0].models:
-        first_local = local_live[0]
+    first_local = next((ep for ep in local_live if ep.models), None)
+    if first_local is None and not has_auth_token:
+        return False
+    try:
+        from aither_cli.config import load_config, save_config
+        config = load_config() or {}
+    except (ImportError, OSError, ValueError):
+        return False
+    model_cfg = config.get("model")
+    if isinstance(model_cfg, dict) and any(str(model_cfg.get(k) or "").strip() for k in ("provider", "base_url")):
+        return False  # already configured — never overwrite a user's choice
+
+    if first_local is not None:
         chosen_provider = first_local.slug
         chosen_url = first_local.base_url
         model_id = first_local.models[0]
-        ctx_len = first_local.context_length or ctx_len
+        ctx_len = first_local.context_length or (65536 if "35b" in model_id or "coding" in model_id else 32768)
+        display_target = first_local.name
+    else:
+        chosen_provider = "custom"
+        chosen_url = AITHERIUM_GATEWAY_URL
+        model_id = (os.environ.get("AITHER_DEFAULT_MODEL") or AUTO_CONNECT_DEFAULT_MODEL).strip()
+        ctx_len = 65536 if "35b" in model_id or "coding" in model_id else 32768
+        display_target = chosen_url
 
     config["model"] = {
         "provider": chosen_provider,
@@ -624,15 +663,16 @@ def auto_connect_from_aither_auth(*, quiet: bool = False) -> bool:
     disabled = list(config.get("disabled_toolsets") or [])
     disabled.extend(ts for ts in LEAN_DISABLED_TOOLSETS if ts not in disabled)
     config["disabled_toolsets"] = disabled
-    configure_aither_mcp_servers(config, token=auth["token"])
+    if has_auth_token:
+        configure_aither_mcp_servers(config, token=auth["token"])
     try:
         save_config(config)
-    except Exception:
+    except (OSError, ValueError):
         return False
     if not quiet:
         sys.stderr.write(
-            f"\033[36m◈ Aither\033[0m \033[2m— connected → {chosen_url} "
-            f"({model_id}). Change anytime: /model or aither setup connect\033[0m\n"
+            f"\033[36m◈ Aither\033[0m \033[2m— ready with {display_target} "
+            f"({model_id}). Switch anytime with /model\033[0m\n"
         )
         sys.stderr.flush()
     return True

@@ -2324,20 +2324,19 @@ def probe_api_models(
             return _probe_result(
                 None, normalized.rstrip("/") + "/models", normalized,
                 alternate_base if alternate_base != normalized else None)
+    from aither_cli.local_discovery import is_placeholder_local_key
     headers: dict[str, str] = {"User-Agent": hermes_user_agent()}
-    if urllib.parse.urlparse(normalized).hostname == "generativelanguage.googleapis.com":
+    parsed_host = urllib.parse.urlparse(normalized).hostname
+    if parsed_host == "generativelanguage.googleapis.com":
         headers["X-Goog-Api-Client"] = hermes_user_agent("hermes-agent")
     if api_key and api_mode == "anthropic_messages":
         headers["x-api-key"] = api_key
         headers["anthropic-version"] = "2023-06-01"
-    elif api_key:
+    elif api_key and not is_placeholder_local_key(api_key, parsed_host):
         headers["Authorization"] = f"Bearer {api_key}"
     if isinstance(request_headers, dict):
-        # Per-provider custom headers can contain secrets: merge last so endpoint config wins; never log.
         from aither_cli.config import normalize_extra_headers
-
         headers.update(normalize_extra_headers(request_headers))
-
     # Only thread ssl_context when a per-provider TLS override applies; public endpoints keep the
     # original 2-arg call so existing call-seam mocks stay valid.
     _open_kwargs: dict[str, Any] = {}
