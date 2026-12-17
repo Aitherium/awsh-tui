@@ -16,16 +16,58 @@ import shutil
 import ssl
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any
 
 _MESH_NET = ipaddress.ip_network("100.64.0.0/10")
+_USER_AGENT = "AitherOS-awsh/1.0"
+_PROBE_CACHE: dict[str, tuple[float, str]] = {}
+_PROBE_TTL_S = 60.0
+
+
+def _read_tui_plugin_cfg() -> dict[str, Any]:
+    """Read plugins.aitheros.{gateway_url,mcp_url} from active awsh-tui config.yaml (stdlib-only)."""
+    homes = []
+    for env_k in ("HERMES_HOME", "AITHER_TUI_HOME"):
+        v = os.environ.get(env_k, "").strip()
+        if v:
+            homes.append(v)
+    homes.extend(["~/.aither/tui", "~/.hermes"])
+    for h in homes:
+        cfg_p = os.path.join(os.path.expanduser(h), "config.yaml")
+        if not os.path.isfile(cfg_p):
+            continue
+        try:
+            out: dict[str, Any] = {}
+            in_aitheros = False
+            aitheros_indent = -1
+            for raw in open(cfg_p, encoding="utf-8", errors="ignore"):
+                stripped = raw.strip()
+                if not stripped or stripped.startswith("#"):
+                    continue
+                indent = len(raw) - len(raw.lstrip(" "))
+                if stripped == "aitheros:":
+                    in_aitheros = True
+                    aitheros_indent = indent
+                    continue
+                if in_aitheros:
+                    if indent <= aitheros_indent:
+                        break
+                    if ":" in stripped:
+                        k, v = stripped.split(":", 1)
+                        out[k.strip()] = v.strip().strip("'\"")
+            if out:
+                return out
+        except Exception:
+            continue
+    return {}
 
 
 def _cloud_auth_bearer() -> str:
-    for k in ("AITHER_AUTH_TOKEN", "AITHER_ACCESS_TOKEN"):
+    for k in ("AITHER_AUTH_TOKEN", "AITHER_ACCESS_TOKEN", "AITHER_GATEWAY_TOKEN"):
         v = os.environ.get(k, "").strip()
         if v:
             return v
@@ -34,40 +76,157 @@ def _cloud_auth_bearer() -> str:
         if os.path.isfile(p):
             raw = json.loads(open(p, encoding="utf-8").read())
             if isinstance(raw, dict):
-                return str(raw.get("access_token") or raw.get("token") or "").strip()
+                for k in ("access_token", "token", "bearer", "api_key"):
+                    if raw.get(k):
+                        return str(raw[k]).strip()
+                profs = raw.get("profiles") if isinstance(raw.get("profiles"), dict) else {}
+                order = [raw.get("active_profile"), "api.aitherium.com", "local", "cloud"] + list(profs.keys())
+                for pname in order:
+                    pobj = profs.get(pname) if isinstance(pname, str) else None
+                    if isinstance(pobj, dict):
+                        for k in ("access_token", "token", "bearer", "api_key"):
+                            if pobj.get(k):
+                                return str(pobj[k]).strip()
     except Exception:
         pass
     return ""
+
+
+def _probe_ok(url: str, timeout: float = 0.8) -> bool:
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={"Accept": "application/json", "User-Agent": _USER_AGENT},
+        )
+        with urllib.request.urlopen(req, timeout=timeout, context=_ssl_context(url)) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
+
+
+def _fleet_peer_hosts() -> list[tuple[str, str]]:
+    """Return [(node_id, host), ...] from local user-enrolled ~/.aither/fleet_nodes.json (empty on non-mesh customer machines)."""
+    p = os.path.expanduser("~/.aither/fleet_nodes.json")
+    if not os.path.isfile(p):
+        return []
+    try:
+        data = json.loads(open(p, encoding="utf-8").read())
+        out: list[tuple[str, str]] = []
+        seen: set[str] = set()
+        for item in (data.get("nodes") if isinstance(data, dict) else []) or []:
+            if not isinstance(item, dict):
+                continue
+            nid = str(item.get("id") or "").strip().lower()
+            host = (urllib.parse.urlparse(str(item.get("url") or "")).hostname or "").strip()
+            if host and host not in ("127.0.0.1", "localhost") and host not in seen:
+                seen.add(host)
+                out.append((nid, host))
+        return out
+    except Exception:
+        return []
 
 
 def _resolve_awzeal_url() -> str:
     env_u = os.environ.get("AITHER_AWZEAL_URL", "").strip()
     if env_u:
         return env_u.rstrip("/")
-    for cand in ("http://127.0.0.1:10000", "http://127.0.0.1:8126", "http://127.0.0.1:10004"):
-        try:
-            req = urllib.request.Request(f"{cand}/health", headers={"Accept": "application/json"})
-            with urllib.request.urlopen(req, timeout=0.5) as resp:
-                if resp.status == 200:
-                    return cand
-        except Exception:
-            continue
-    return "http://127.0.0.1:8126"
+    now = time.monotonic()
+    cached = _PROBE_CACHE.get("awzeal")
+    if cached and (now - cached[0]) < _PROBE_TTL_S:
+        return cached[1]
+    cfg = _read_tui_plugin_cfg()
+    cands: list[str] = ["http://127.0.0.1:10000", "http://127.0.0.1:8126"]
+    cfg_awzeal = str(cfg.get("awzeal_url") or "").strip().rstrip("/")
+    if cfg_awzeal and cfg_awzeal not in cands:
+        cands.append(cfg_awzeal)
+    mesh_host = os.environ.get("AITHER_MESH_ROUTER_HOST", "").strip()
+    if mesh_host:
+        u = f"http://{mesh_host}:8126"
+        if u not in cands:
+            cands.append(u)
+    for nid, host in _fleet_peer_hosts():
+        port = 8124 if "spark" in nid else 8126
+        u = f"http://{host}:{port}"
+        if u not in cands:
+            cands.append(u)
+    cfg_gw = str(cfg.get("gateway_url") or "").strip().rstrip("/")
+    for cloud_fb in (cfg_gw, "https://gateway.aitherium.com"):
+        if cloud_fb and cloud_fb not in cands:
+            cands.append(cloud_fb)
+    for cand in cands:
+        timeout = 2.0 if cand.startswith("https://") else 0.5
+        if _probe_ok(f"{cand}/health", timeout=timeout):
+            _PROBE_CACHE["awzeal"] = (now, cand)
+            return cand
+    return cfg_gw or "https://gateway.aitherium.com"
 
 
 def _resolve_router_url() -> str:
     env_u = os.environ.get("AITHER_ROUTER_URL", "").strip()
     if env_u:
         return env_u.rstrip("/")
-    for cand in ("https://127.0.0.1:8150", "https://100.64.0.2:8150", "https://fusion.a30.services"):
-        try:
-            req = urllib.request.Request(f"{cand}/health", headers={"Accept": "application/json"})
-            with urllib.request.urlopen(req, timeout=0.8, context=_ssl_context(cand)) as resp:
-                if resp.status == 200:
-                    return cand
-        except Exception:
-            continue
-    return "https://fusion.a30.services"
+    now = time.monotonic()
+    cached = _PROBE_CACHE.get("router")
+    if cached and (now - cached[0]) < _PROBE_TTL_S:
+        return cached[1]
+    cfg = _read_tui_plugin_cfg()
+    cands: list[str] = ["https://127.0.0.1:8150"]
+    cfg_router = str(cfg.get("router_url") or "").strip().rstrip("/")
+    if cfg_router and cfg_router not in cands:
+        cands.append(cfg_router)
+    mesh_host = os.environ.get("AITHER_MESH_ROUTER_HOST", "").strip()
+    if mesh_host:
+        u = f"https://{mesh_host}:8150"
+        if u not in cands:
+            cands.append(u)
+    for _nid, host in _fleet_peer_hosts():
+        u = f"https://{host}:8150"
+        if u not in cands:
+            cands.append(u)
+    cfg_gw = str(cfg.get("gateway_url") or "").strip().rstrip("/")
+    for cloud_fb in (cfg_gw, "https://gateway.aitherium.com", "https://fusion.a30.services"):
+        if cloud_fb and cloud_fb not in cands:
+            cands.append(cloud_fb)
+    for cand in cands:
+        timeout = 2.0 if cand.startswith("https://") and "127.0.0.1" not in cand and not _is_mesh_host(cand) else 0.6
+        if _probe_ok(f"{cand}/health", timeout=timeout):
+            _PROBE_CACHE["router"] = (now, cand)
+            return cand
+    return cfg_gw or "https://gateway.aitherium.com"
+
+
+def _is_mesh_host(url: str) -> bool:
+    host = (urllib.parse.urlparse(url).hostname or "").strip().strip("[]")
+    try:
+        return ipaddress.ip_address(host) in _MESH_NET
+    except ValueError:
+        return False
+
+
+def _resolve_gateway_url() -> str:
+    """Resolve AitherMCPGateway URL: env override -> local :8182 -> config mcp_url -> mcp.aitherium.com -> local awnix-hub :10003."""
+    env_u = os.environ.get("AITHER_GATEWAY_URL", "").strip()
+    if env_u:
+        return env_u.rstrip("/")
+    now = time.monotonic()
+    cached = _PROBE_CACHE.get("gateway")
+    if cached and (now - cached[0]) < _PROBE_TTL_S:
+        return cached[1]
+    cfg = _read_tui_plugin_cfg()
+    cfg_mcp = str(cfg.get("mcp_url") or "").strip().rstrip("/")
+    cands: list[str] = ["http://127.0.0.1:8182/mcp"]
+    if cfg_mcp:
+        cands.append(cfg_mcp)
+    for fallback in ("https://mcp.aitherium.com/mcp", "http://127.0.0.1:10003/mcp"):
+        if fallback not in cands:
+            cands.append(fallback)
+    for cand in cands:
+        health_u = cand[:-4] + "/health" if cand.endswith("/mcp") else f"{cand}/health"
+        timeout = 2.0 if cand.startswith("https://") else 0.6
+        if _probe_ok(health_u, timeout=timeout):
+            _PROBE_CACHE["gateway"] = (now, cand)
+            return cand
+    return cfg_mcp or "https://mcp.aitherium.com/mcp"
 
 
 def _resolve_awsh_url() -> str:
@@ -93,7 +252,7 @@ def _resolve_awsh_url() -> str:
 _ROUTER_URL = _resolve_router_url
 _AWZEAL_URL = _resolve_awzeal_url
 _AWSH_URL = _resolve_awsh_url
-_GATEWAY_URL = lambda: os.environ.get("AITHER_GATEWAY_URL", "http://127.0.0.1:8182/mcp").rstrip("/")
+_GATEWAY_URL = _resolve_gateway_url
 
 
 def _ssl_context(url: str) -> ssl.SSLContext | None:
@@ -126,6 +285,7 @@ def _http_json(
 ) -> dict[str, Any]:
     hdrs = {
         "Accept": "application/json, text/event-stream",
+        "User-Agent": _USER_AGENT,
         "X-Priority": "critical",
         "X-Caller-Priority": "0",
     }
@@ -239,10 +399,18 @@ def _handle_router(args: dict[str, Any], **_kwargs: Any) -> str:
         return _dumps(res)
     if action == "posture":
         # Unified GPU-wide posture view: LLMs + Embeddings + Voice (Plane-1 Chatterbox) + Image/Video + TRT/3D + Leases + Render Collision Guard
-        plane1_base = os.environ.get("AITHER_AWZEAL_PLANE1_URL", "http://127.0.0.1:8098").rstrip("/")
-        compute_base = os.environ.get("AITHER_COMPUTE_URL", "https://127.0.0.1:8168").rstrip("/")
-        iris_base = os.environ.get("AITHER_IRIS_URL", "https://127.0.0.1:8786").rstrip("/")
-        spark_host = os.environ.get("AITHER_SPARK_HOST", "100.64.0.1").strip() or "100.64.0.1"
+        cfg = _read_tui_plugin_cfg()
+        router_host = urllib.parse.urlparse(base).hostname or "127.0.0.1"
+        gpu_host = router_host if router_host not in ("fusion.a30.services", "gateway.aitherium.com") else "127.0.0.1"
+        plane1_base = os.environ.get("AITHER_AWZEAL_PLANE1_URL", f"http://{gpu_host}:8098").rstrip("/")
+        compute_base = os.environ.get("AITHER_COMPUTE_URL", f"https://{gpu_host}:8168").rstrip("/")
+        iris_base = os.environ.get("AITHER_IRIS_URL", f"https://{gpu_host}:8786").rstrip("/")
+        spark_host = (os.environ.get("AITHER_SPARK_HOST", "") or str(cfg.get("spark_host") or "")).strip()
+        if not spark_host:
+            for nid, host in _fleet_peer_hosts():
+                if "spark" in nid:
+                    spark_host = host
+                    break
 
         models_raw = _http_json("GET", f"{base}/v1/models", timeout=5.0)
         llms: list[str] = []
@@ -265,8 +433,8 @@ def _handle_router(args: dict[str, Any], **_kwargs: Any) -> str:
         compute = _http_json("GET", f"{compute_base}/gpu/lease/status", timeout=3.5)
         plane = _http_json("GET", f"{compute_base}/gpu/plane", timeout=3.5)
         iris = _http_json("GET", f"{iris_base}/status", timeout=4.0)
-        spark_embed = _http_json("GET", f"http://{spark_host}:8229/health", timeout=2.0)
-        spark_35b = _http_json("GET", f"http://{spark_host}:8124/health", timeout=2.0)
+        spark_embed = _http_json("GET", f"http://{spark_host}:8229/health", timeout=2.0) if spark_host else {}
+        spark_35b = _http_json("GET", f"http://{spark_host}:8124/health", timeout=2.0) if spark_host else {}
 
         posture_name = None
         units_map: dict[str, Any] = {}
@@ -570,6 +738,7 @@ def _mcp_rpc(url: str, method: str, params: dict[str, Any], headers: dict[str, s
     base_hdrs = {
         "Accept": "application/json, text/event-stream",
         "Content-Type": "application/json",
+        "User-Agent": _USER_AGENT,
     }
     if headers:
         base_hdrs.update(headers)
@@ -601,14 +770,34 @@ def _mcp_rpc(url: str, method: str, params: dict[str, Any], headers: dict[str, s
     return _http_json("POST", url, payload={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, headers=call_hdrs, timeout=timeout)
 
 
+def _gateway_headers(url: str) -> dict[str, str]:
+    hdrs: dict[str, str] = {"User-Agent": _USER_AGENT}
+    if ":10003" in url:
+        hub_p = os.path.expanduser("~/.aither/aw-hub/token")
+        try:
+            if os.path.isfile(hub_p):
+                ht = open(hub_p, encoding="utf-8").read().strip()
+                if ht:
+                    hdrs["X-Aw-Hub-Token"] = ht
+                    return hdrs
+        except Exception:
+            pass
+    tok = _gateway_bearer()
+    if tok:
+        hdrs["Authorization"] = f"Bearer {tok}"
+    return hdrs
+
+
 def _handle_gateway(args: dict[str, Any], **_kwargs: Any) -> str:
     action = str(args.get("action") or "find").strip().lower()
     url = _GATEWAY_URL()
-    tok = _gateway_bearer()
-    hdrs = {"Authorization": f"Bearer {tok}"} if tok else None
+    hdrs = _gateway_headers(url)
     if action == "health":
         health_url = url[:-4] + "/health" if url.endswith("/mcp") else f"{url}/health"
-        return _dumps(_http_json("GET", health_url, headers=hdrs, timeout=8.0))
+        res = _http_json("GET", health_url, headers=hdrs, timeout=8.0)
+        if isinstance(res, dict):
+            res.setdefault("resolved_url", url)
+        return _dumps(res)
     if action == "find":
         query = str(args.get("query") or "").strip().lower()
         limit = max(1, min(25, int(args.get("limit") or 12)))
@@ -683,7 +872,13 @@ def _handle_ask(args: dict[str, Any], **_kwargs: Any) -> str:
         "priority": "interactive",
         "chat_template_kwargs": {"enable_thinking": False},
     }
-    res = _http_json("POST", f"{_AWZEAL_URL()}/v1/chat/completions", payload=payload, timeout=45.0)
+    awzeal_base = _AWZEAL_URL()
+    ask_hdrs: dict[str, str] | None = None
+    if awzeal_base.startswith("https://") and not any(h in awzeal_base for h in ("127.0.0.1", "localhost")):
+        bt = _cloud_auth_bearer()
+        if bt:
+            ask_hdrs = {"Authorization": f"Bearer {bt}"}
+    res = _http_json("POST", f"{awzeal_base}/v1/chat/completions", payload=payload, headers=ask_hdrs, timeout=45.0)
     if isinstance(res, dict) and res.get("choices"):
         msg = (res["choices"][0].get("message") or {})
         return _dumps({
