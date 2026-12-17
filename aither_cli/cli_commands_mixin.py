@@ -1609,6 +1609,41 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
             "",
         )
 
+    def _handle_research_command(self, cmd_original: str = "") -> None:
+        """Handle /research [--peers N] [--legal] [--style S] [--preset P] <question>."""
+        raw = (cmd_original or "").strip()
+        parts = raw.split(None, 1)
+        arg_str = parts[1].strip() if len(parts) > 1 else ""
+        from aither_cli.research_cmd import _render_live_event, format_research_markdown, parse_slash_research
+        from plugins.research import peer_harness
+
+        opts = parse_slash_research(arg_str)
+        if not opts["question"]:
+            _cp(
+                "",
+                "  ◈ /research — Aither Fusion Multi-Peer Research & Lexifina Global Law",
+                "  Usage: /research [--peers 4] [--legal] [--jurisdiction united-states] [--date YYYY-MM-DD]",
+                "                   [--preset sovereign|balanced|max] [--style legal_memo|brief|essay|report] <question>",
+                "  CLI:   awsh research law read united-states/federal/usc/title-11/1182.md --date 2022-05-01",
+                "",
+            )
+            return
+        try:
+            res = peer_harness.run_fusion_peer_research(
+                opts["question"],
+                peers=opts["peers"],
+                legal_mode=opts["legal_mode"],
+                jurisdiction=opts["jurisdiction"],
+                date=opts["date"],
+                preset=opts["preset"],
+                writing_style=opts["writing_style"],
+                enable_web=opts["enable_web"],
+                on_event=lambda ev: _render_live_event(ev, plain=False),
+            )
+            _cp("", format_research_markdown(res))
+        except Exception as exc:
+            _cp(f"  ✗ /research failed: {type(exc).__name__}: {exc}")
+
     def _handle_btw_command(self, cmd: str):
         """Handle /btw <question> — answer a side question about this conversation from a
         history snapshot via a one-shot auxiliary call. The live session is never touched

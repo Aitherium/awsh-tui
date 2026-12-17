@@ -1,0 +1,12 @@
+name: research
+label: Aither Fusion Research & Global Law
+kind: standalone
+version: "1.0.0"
+manifest_version: 2
+requires_hermes: ">=0.23.6"
+provides_tools:
+  - global_law
+  - fusion_research
+  - legal_citation_audit
+description: Multi-peer Fusion research & writing harness backed by Lexifina Global Law (CC0, 213 countries, 972 corpora, keyless MCP), PeerBoard coordination, deterministic citation gate, and Ignis adversarial verifier — zero custom RL model required.
+author: Aitherium

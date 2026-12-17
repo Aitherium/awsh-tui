@@ -327,10 +327,26 @@ def _handle_fusion(args: dict[str, Any], **_kwargs: Any) -> str:
     preset = str(args.get("preset") or "sovereign").strip().lower()
     if preset not in ("sovereign", "balanced", "max"):
         preset = "sovereign"
+    mode = str(args.get("mode") or "code_edit").strip().lower()
+    if mode in ("research", "writing", "legal_research", "legal"):
+        try:
+            from plugins.research import peer_harness
+            res = peer_harness.run_fusion_peer_research(
+                task,
+                peers=int(args.get("peers") or 4),
+                legal_mode=True if mode in ("legal_research", "legal") else (False if mode == "writing" else None),
+                jurisdiction=str(args.get("jurisdiction") or ""),
+                date=str(args.get("date") or ""),
+                preset=preset,
+                writing_style=str(args.get("writing_style") or ("legal_memo" if mode in ("legal_research", "legal") else ("essay" if mode == "writing" else "report"))),
+            )
+            return _dumps(res)
+        except Exception as exc:
+            return _dumps({"ok": False, "error": f"Fusion {mode} failed: {type(exc).__name__}: {exc}"})
     payload = {
         "task": task,
         "preset": preset,
-        "mode": str(args.get("mode") or "code_edit"),
+        "mode": mode,
         "workspace_dir": str(args.get("workspace_dir") or os.getcwd()),
         "budget_seconds": float(args.get("budget_seconds") or 600),
     }
@@ -1302,7 +1318,7 @@ _TOOLS: list[tuple[str, str, dict[str, Any], Any]] = [
                 "properties": {
                     "task": {"type": "string", "description": "Clear engineering or QA task description."},
                     "preset": {"type": "string", "enum": ["sovereign", "balanced", "max"], "default": "sovereign"},
-                    "mode": {"type": "string", "default": "code_edit"},
+                    "mode": {"type": "string", "enum": ["code_edit", "qa", "clean_room", "research", "legal_research", "writing"], "default": "code_edit"},
                     "workspace_dir": {"type": "string", "description": "Target repo/workspace directory."},
                 },
                 "required": ["task"],
