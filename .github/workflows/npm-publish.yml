@@ -1,0 +1,81 @@
+name: Publish awsh to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Build and verify only. "true" to skip publishing.'
+        required: false
+        default: "false"
+
+permissions:
+  id-token: write        # OIDC trusted publishing to npmjs.com (bound to Aitherium/awsh)
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    defaults:
+      run:
+        working-directory: packages/awsh-npm
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: https://registry.npmjs.org
+
+      - name: Verify package.json version matches pyproject.toml
+        working-directory: .
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, tomllib
+          py_ver = tomllib.loads(pathlib.Path("pyproject.toml").read_text("utf-8"))["project"]["version"]
+          npm_ver = json.loads(pathlib.Path("packages/awsh-npm/package.json").read_text("utf-8"))["version"]
+          assert py_ver == npm_ver, f"Version mismatch: pyproject.toml={py_ver} vs packages/awsh-npm/package.json={npm_ver}"
+          print(f"VERSION LOCKSTEP OK: {py_ver}")
+          PY
+
+      - name: Syntax check and unit tests
+        run: |
+          set -euo pipefail
+          node --check bin/awsh.mjs
+          node --test test/launcher.test.mjs
+
+      - name: Verify every declared bin exists
+        run: |
+          node -e '
+            const fs = require("fs"), pkg = require("./package.json");
+            let bad = 0;
+            for (const [n, rel] of Object.entries(pkg.bin || {})) {
+              if (!fs.existsSync(rel)) { console.error(`  x bin ${n} -> ${rel} MISSING`); bad++; }
+              else console.log(`  ok bin ${n} -> ${rel}`);
+            }
+            if (bad) process.exit(1);
+          '
+
+      - name: Publish dry-run
+        run: npm publish --dry-run
+
+      - name: Publish @aitherium/awsh via OIDC trusted publishing
+        if: ${{ github.event_name == 'release' || inputs.dry_run != 'true' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          npm install -g npm@latest >/dev/null 2>&1 || true
+          PKG=$(node -p "require('./package.json').name")
+          VER=$(node -p "require('./package.json').version")
+          if npm view "${PKG}@${VER}" version >/dev/null 2>&1; then
+            echo "${PKG}@${VER} is already published -- skipping"
+          elif [ -n "${NODE_AUTH_TOKEN:-}" ]; then
+            npm publish --access public
+          else
+            # Clear blank _authToken written by setup-node so npm uses OIDC trusted publishing.
+            npm config delete //registry.npmjs.org/:_authToken 2>/dev/null || true
+            npm publish --provenance --access public
+          fi

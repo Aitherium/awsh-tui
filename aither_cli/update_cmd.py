@@ -1859,7 +1859,7 @@ def _fetch_latest_wheel_info(cur_ver: str) -> tuple[str, str, str]:
     # 2. GitHub Releases (may publish minutes before PyPI mirrors catch up)
     try:
         req = _urllib_req.Request(
-            "https://api.github.com/repos/Aitherium/awsh-tui/releases/latest",
+            "https://api.github.com/repos/Aitherium/awsh/releases/latest",
             headers={"Accept": "application/vnd.github+json", "User-Agent": f"awsh-tui/{cur_ver}"},
         )
         with _urllib_req.urlopen(req, timeout=6) as resp:

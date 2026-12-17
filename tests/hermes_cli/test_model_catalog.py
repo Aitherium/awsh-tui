@@ -253,11 +253,11 @@ class TestFallbackChain:
 
     PRIMARY = "https://aitherium.io/docs/awsh"
     NEW_RAW = (
-        "https://raw.githubusercontent.com/Aitherium/awsh-tui"
+        "https://raw.githubusercontent.com/Aitherium/awsh"
         "/main/apps/docs/public/api/model-catalog.json"
     )
     LEGACY_RAW = (
-        "https://raw.githubusercontent.com/Aitherium/awsh-tui"
+        "https://raw.githubusercontent.com/Aitherium/awsh"
         "/main/website/static/api/model-catalog.json"
     )
 

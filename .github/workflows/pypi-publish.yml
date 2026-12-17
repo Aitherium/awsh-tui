@@ -136,7 +136,7 @@ jobs:
         with:
           skip-existing: true
 
-      - name: Dispatch AitherOS central PyPI + awsh lockstep sync
+      - name: Dispatch AitherOS central PyPI publish
         if: ${{ steps.lane.outputs.has_dispatch_token == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.AITHEROS_DISPATCH_TOKEN }}
@@ -144,9 +144,9 @@ jobs:
         run: |
           set -euo pipefail
           gh workflow run publish-awsh-tui.yml -R Aitherium/AitherOS --ref develop -f "tag=${TAG}"
-          echo "::notice::Dispatched Aitherium/AitherOS publish-awsh-tui.yml for ${TAG} (PyPI + Aitherium/awsh lockstep)"
+          echo "::notice::Dispatched Aitherium/AitherOS publish-awsh-tui.yml for ${TAG} (PyPI upload)"
 
-      - name: Verify or hand off to central AitherOS publisher & lockstep sync
+      - name: Verify or hand off to central AitherOS PyPI publisher
         if: ${{ steps.lane.outputs.mode == 'aitheros-central' }}
         env:
           VER: ${{ steps.lane.outputs.version }}
@@ -154,7 +154,7 @@ jobs:
           set -euo pipefail
           code="$(curl -sS -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/awsh-tui/${VER}/json" || echo 000)"
           if [ "$code" = "200" ]; then
-            echo "::notice::awsh-tui ${VER} is already live on PyPI (HTTP 200); Aitherium/awsh lockstep sync runs via Aitherium/AitherOS publish-awsh-tui.yml"
+            echo "::notice::awsh-tui ${VER} is already live on PyPI (HTTP 200)"
           else
-            echo "::notice::Release assets verified. PyPI upload + Aitherium/awsh lockstep sync for v${VER} is handled by Aitherium/AitherOS/.github/workflows/publish-awsh-tui.yml (hourly cron + workflow_dispatch)."
+            echo "::notice::Release assets verified. PyPI upload for v${VER} is handled by Aitherium/AitherOS/.github/workflows/publish-awsh-tui.yml (hourly cron + workflow_dispatch)."
           fi

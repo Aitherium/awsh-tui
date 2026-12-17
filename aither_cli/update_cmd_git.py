@@ -272,12 +272,16 @@ def _print_parked_branch_kept_notice(current_branch: str, target_branch: str, un
 
 
 OFFICIAL_REPO_URLS = {
+    "https://github.com/Aitherium/awsh.git",
+    "git@github.com:Aitherium/awsh.git",
+    "https://github.com/Aitherium/awsh",
+    "git@github.com:Aitherium/awsh",
     "https://github.com/Aitherium/awsh-tui.git",
     "git@github.com:Aitherium/awsh-tui.git",
     "https://github.com/Aitherium/awsh-tui",
     "git@github.com:Aitherium/awsh-tui",
 }
-OFFICIAL_REPO_URL = "https://github.com/Aitherium/awsh-tui.git"
+OFFICIAL_REPO_URL = "https://github.com/Aitherium/awsh.git"
 SKIP_UPSTREAM_PROMPT_FILE = ".skip_upstream_prompt"
 
 

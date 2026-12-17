@@ -32,8 +32,8 @@ DEFAULT_CATALOG_URL = (
 # released clients fetch it and a web redirect cannot repair a raw path.
 # scripts/build_model_catalog.py keeps the two byte-identical.
 DEFAULT_CATALOG_FALLBACK_URLS: tuple[str, ...] = (
-    "https://raw.githubusercontent.com/Aitherium/awsh-tui/main/apps/docs/public/api/model-catalog.json",
-    "https://raw.githubusercontent.com/Aitherium/awsh-tui/main/website/static/api/model-catalog.json",
+    "https://raw.githubusercontent.com/Aitherium/awsh/main/apps/docs/public/api/model-catalog.json",
+    "https://raw.githubusercontent.com/Aitherium/awsh/main/website/static/api/model-catalog.json",
 )
 DEFAULT_TTL_MINUTES = 20
 # Legacy key, honoured only when the user set it explicitly; ``ttl_minutes`` is the shipped default.

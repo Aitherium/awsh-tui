@@ -4,8 +4,8 @@
 
 [project]
 name = "awsh-tui"
-version = "4.4.2"
-description = "awsh v4 — AitherOS & Aither TUI interactive agent shell with AitherOS Fusion, live-fleet Router, and awdk pack integration"
+version = "4.5.0"
+description = "awsh — Unified MIT AitherOS interactive AI agent shell & OpenTUI (AitherOS Fusion, live-fleet Router, local LLM discovery)"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 authors = [{ name = "Aitherium" }, { name = "Nous Research" }]
@@ -52,9 +52,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Aitherium/awsh-tui"
-Repository = "https://github.com/Aitherium/awsh-tui"
-Issues = "https://github.com/Aitherium/awsh-tui/issues"
+Homepage = "https://github.com/Aitherium/awsh"
+Repository = "https://github.com/Aitherium/awsh"
+Issues = "https://github.com/Aitherium/awsh/issues"
 
 [project.optional-dependencies]
 # High-performance event loop — uvloop replaces the stdlib asyncio loop with

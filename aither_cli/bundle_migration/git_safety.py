@@ -15,7 +15,7 @@ from aither_cli.bundle_migration._paths import _norm_path_key, _profile_homes
 from aither_cli.bundle_migration.models import DowngradeRisk, SourceGitState
 from aither_platform.resolver.git import resolve_usable_git
 
-_OFFICIAL_ORIGIN_SLUGS = frozenset({"Aitherium/awsh-tui"})
+_OFFICIAL_ORIGIN_SLUGS = frozenset({"Aitherium/awsh", "Aitherium/awsh-tui"})
 _SEMVER_RE = re.compile(
     r"^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
     r"(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$"

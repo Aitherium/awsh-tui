@@ -1,0 +1,42 @@
+{
+  "name": "@aitherium/awsh",
+  "version": "4.5.0",
+  "description": "awsh — Unified MIT AitherOS interactive AI agent shell & OpenTUI launcher (installs and runs awsh-tui)",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aitherium/awsh.git",
+    "directory": "packages/awsh-npm"
+  },
+  "homepage": "https://aitherium.github.io/awsh/",
+  "bugs": {
+    "url": "https://github.com/Aitherium/awsh/issues"
+  },
+  "bin": {
+    "awsh": "bin/awsh.mjs",
+    "aither": "bin/awsh.mjs",
+    "aither-tui": "bin/awsh.mjs"
+  },
+  "files": [
+    "bin/**/*.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/launcher.test.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "awsh",
+    "aither",
+    "aitherium",
+    "aitheros",
+    "agent",
+    "tui",
+    "cli",
+    "ai"
+  ]
+}

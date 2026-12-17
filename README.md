@@ -1,33 +1,35 @@
-# awsh-tui — AitherOS Terminal Agent & 3-Pane Cockpit
+# awsh — Unified AitherOS AI Agent Shell & 3-Pane OpenTUI
 
-**`awsh-tui`** is the MIT-licensed Python terminal coding and orchestration TUI engine behind **[`awsh`](https://github.com/Aitherium/awsh)** — the unified AitherOS agent shell.
+**`awsh`** (`aither`) is the unified, 100% MIT-licensed AitherOS interactive agent shell, 3-pane OpenTUI cockpit, local LLM auto-discovery engine, and multi-channel gateway — shipped from a single canonical repository (`Aitherium/awsh`) across PyPI, npm, and one-line installers.
 
 <p align="center">
   <a href="https://pypi.org/project/awsh-tui/"><img src="https://img.shields.io/pypi/v/awsh-tui?style=for-the-badge&color=00E5FF&label=PyPI" alt="PyPI"></a>
-  <a href="https://github.com/Aitherium/awsh-tui/releases"><img src="https://img.shields.io/github/v/release/Aitherium/awsh-tui?style=for-the-badge&color=00B8D4" alt="Release"></a>
-  <a href="https://github.com/Aitherium/awsh-tui/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License: MIT"></a>
+  <a href="https://www.npmjs.com/package/@aitherium/awsh"><img src="https://img.shields.io/npm/v/@aitherium/awsh?style=for-the-badge&color=00B8D4&label=npm" alt="npm"></a>
+  <a href="https://github.com/Aitherium/awsh/releases"><img src="https://img.shields.io/github/v/release/Aitherium/awsh?style=for-the-badge&color=00B8D4" alt="Release"></a>
+  <a href="https://github.com/Aitherium/awsh/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License: MIT"></a>
   <a href="https://aitherium.io/docs/awsh"><img src="https://img.shields.io/badge/Docs-aitherium.io%2Fdocs%2Fawsh-111827?style=for-the-badge" alt="Documentation"></a>
 </p>
 
-## One Product, Two License-Clean Repos (Released in Lockstep)
+## One Unified MIT Repo, Every Install Surface
 
-| Repo | Package | Runtime | License | Role |
-|---|---|---|---|---|
-| **[Aitherium/awsh](https://github.com/Aitherium/awsh)** | [`@aitherium/awsh`](https://www.npmjs.com/package/@aitherium/awsh) + standalone binaries | TypeScript / Node / Bun | BUSL-1.1 | Unified front-door launcher (`awsh` / `aither`), `--lite` cockpit, terminal avatars, cross-platform binaries, and unified GitHub Releases |
-| **[Aitherium/awsh-tui](https://github.com/Aitherium/awsh-tui)** *(this repo)* | [`awsh-tui`](https://pypi.org/project/awsh-tui/) | Python | MIT | Full 3-pane interactive TUI engine, multi-session `/resume`, AitherOS toolsets, and messaging gateway |
+| Channel | Package / URL | License | What It Ships |
+|---|---|---|---|
+| **One-line installer** | `curl -fsSL https://a30.sh/awsh \| sh` / `irm https://a30.run/awsh \| iex` | MIT | Installs `uv` + `awsh-tui` with bundled OpenTUI & PATH setup |
+| **PyPI (`uv` / `pip`)** | [`awsh-tui`](https://pypi.org/project/awsh-tui/) | MIT | Full Python runtime, bundled OpenTUI, `aither` / `awsh` / `aither-tui` / `aither-acp` |
+| **npm** | [`@aitherium/awsh`](https://www.npmjs.com/package/@aitherium/awsh) (`packages/awsh-npm/`) | MIT | Zero-dependency Node launcher that auto-installs and runs `awsh-tui` |
 
-Every `vX.Y.Z` release published here is automatically synced in lockstep to [`Aitherium/awsh`](https://github.com/Aitherium/awsh) (standalone binaries, mirrored `.whl`/`.tar.gz`, and `@aitherium/awsh` on npm).
+*(Legacy v3 BUSL-1.1 TypeScript AitherShell history is preserved on branch [`archive/v3-aithershell`](https://github.com/Aitherium/awsh/tree/archive/v3-aithershell); historical `awsh-tui` v4.2–v4.4 releases remain archived read-only at [`Aitherium/awsh-tui`](https://github.com/Aitherium/awsh-tui).)*
 
 ---
 
 ## Quick Install
 
-### Recommended — Unified Installer (`awsh` + `awsh-tui` + `awdk`)
+### Recommended — One-Line Installer (`aither` / `awsh`)
 
 **macOS / Linux / WSL2 / Pixel Terminal:**
 
 ```bash
-curl -fsSL https://a30.sh/awsh | sh && aither setup connect && aither
+curl -fsSL https://a30.sh/awsh | sh && aither
 ```
 
 **Windows (native PowerShell):**
