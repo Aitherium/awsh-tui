@@ -1485,7 +1485,7 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
             "",
             f"  ◈ AitherOS GPU Model Posture · active: {data.get('posture') or 'awzeal-fusion'}",
             f"    RTX 5090:      free {r5090.get('free_mib', '?')} / {r5090.get('total_mib', '?')} MiB · leased {r5090.get('leased_mib', 0)} MiB · Windows commit {r5090.get('host_commit_pct', '?')}% ({r5090.get('host_commit_used_gb', '?')}/{r5090.get('host_commit_limit_gb', '?')} GB)",
-            f"    DGX Spark:     {spark.get('host', '100.64.0.1')} · awzeal-35b={'live' if spark.get('awzeal_35b_live') else 'unknown'} · code-embed={'live' if spark.get('code_embed_live') else 'unknown'} ({spark.get('code_embed_vram_mib', '?')} MiB)",
+            f"    DGX Spark:     {spark.get('host', 'dgx-spark')} · awzeal-35b={'live' if spark.get('awzeal_35b_live') else 'unknown'} · code-embed={'live' if spark.get('code_embed_live') else 'unknown'} ({spark.get('code_embed_vram_mib', '?')} MiB)",
             f"    Plane-1 Voice: Chatterbox-Turbo ready={cb.get('ready')} loaded={cb.get('loaded')} vram={cb.get('vram_mb', 0.0)} MiB idle ({cb.get('voices_count', 0)} voices, {cb.get('synth_count', 0)} synths)",
         ]
         for mod in ("LLM", "Embeddings", "Voice", "Image/Video", "TRT/3D"):

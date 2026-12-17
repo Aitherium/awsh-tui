@@ -37,12 +37,9 @@ _AITHERMESH_NET = ipaddress.ip_network("100.64.0.0/10")
 
 AITHER_MESH_ENDPOINTS: tuple[tuple[str, str], ...] = (
     ("https://127.0.0.1:8150/v1", "Local Aither Router & Copilot Fusion (:8150 TLS)"),
-    ("https://100.64.0.2:8150/v1", "AitherMesh Router & Copilot Fusion (5090 :8150 TLS)"),
     ("https://fusion.a30.services/v1", "Aither Copilot Fusion (fusion.a30.services)"),
     ("http://127.0.0.1:10000/v1", "Local RTX 5070 AitherZeal-35B (:10000)"),
     ("http://127.0.0.1:8126/v1", "Local RTX 5090 AitherZeal-35B (:8126)"),
-    ("http://100.64.0.1:8124/v1", "DGX Spark AitherZeal-35B (100.64.0.1:8124)"),
-    ("http://100.64.0.2:8126/v1", "AitherMesh RTX 5090 AitherZeal-35B (100.64.0.2:8126)"),
 )
 
 ON_DEVICE_ENDPOINTS: tuple[tuple[str, str], ...] = (
@@ -330,18 +327,61 @@ def probe_endpoints(
         return list(pool.map(_one, candidates))
 
 
+_MESH_PEER_PORTS: tuple[tuple[str, int, str], ...] = (
+    ("https", 8150, "Router TLS"),
+    ("http", 8126, "AitherZeal"),
+    ("http", 8124, "AitherZeal"),
+)
+
+
+def _normalize_host_endpoint(raw: str, *, scheme: str, default_port: int) -> str:
+    """Turn a host, host:port, or full URL into an OpenAI-compatible ``.../v1`` endpoint."""
+    val = raw.strip().rstrip("/")
+    if val.startswith(("http://", "https://")):
+        return val if val.endswith("/v1") else f"{val}/v1"
+    tail = val.rsplit("]", 1)[-1] if val.startswith("[") else val
+    host_port = val if ":" in tail else f"{val}:{default_port}"
+    return f"{scheme}://{host_port}/v1"
+
+
+def _mesh_probe_candidates() -> tuple[tuple[str, str], ...]:
+    """Build local + dynamically enrolled AitherMesh & env-override probe candidates."""
+    candidates: list[tuple[str, str]] = list(AITHER_MESH_ENDPOINTS)
+    seen: set[str] = {url for url, _ in candidates}
+
+    def _add(url: str, label: str) -> None:
+        if url not in seen:
+            seen.add(url)
+            candidates.append((url, label))
+
+    router_host = os.environ.get("AITHER_ROUTER_HOST", "").strip()
+    if router_host:
+        router_url = _normalize_host_endpoint(router_host, scheme="https", default_port=8150)
+        _add(router_url, f"AitherMesh Router & Copilot Fusion ({router_host}:8150 TLS)")
+
+    spark_host = os.environ.get("AITHER_SPARK_HOST", "").strip()
+    if spark_host:
+        spark_url = _normalize_host_endpoint(spark_host, scheme="http", default_port=8124)
+        _add(spark_url, f"DGX Spark AitherZeal-35B ({spark_host}:8124)")
+
+    try:
+        from aither_cli.local_discovery import _enrolled_mesh_peers
+        peers = _enrolled_mesh_peers()
+    except (ImportError, OSError, ValueError):
+        peers = []
+    for _slug, peer_label, host in peers:
+        for scheme, port, role in _MESH_PEER_PORTS:
+            _add(f"{scheme}://{host}:{port}/v1", f"AitherMesh · {peer_label} {role} ({host}:{port})")
+
+    return tuple(candidates)
+
+
 def probe_aither_local_and_mesh(
     token: str = "",
     timeout: float = 1.8,
 ) -> list[dict[str, Any]]:
-    """Auto-probe local & AitherMesh Router (:8150 TLS), RTX 5090 (:8126), and DGX Spark (:8124)."""
-    spark_host = os.environ.get("AITHER_SPARK_HOST", "").strip()
-    candidates = list(AITHER_MESH_ENDPOINTS)
-    if spark_host and spark_host != "100.64.0.1":
-        spark_url = f"http://{spark_host}:8124/v1"
-        if all(u != spark_url for u, _ in candidates):
-            candidates.append((spark_url, f"DGX Spark AitherZeal-35B ({spark_host}:8124)"))
-    return probe_endpoints(tuple(candidates), token=token, timeout=timeout)
+    """Auto-probe local & enrolled AitherMesh Router (:8150 TLS) and GPU endpoints."""
+    return probe_endpoints(_mesh_probe_candidates(), token=token, timeout=timeout)
 
 
 def _run_adk_login_interactive() -> bool:

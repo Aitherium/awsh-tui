@@ -167,7 +167,7 @@ def test_offer_first_run_setup_routes_into_shared_picker(monkeypatch):
     def _fake_picker():
         picker_calls["count"] += 1
 
-    monkeypatch.setattr("aither_cli.main.select_provider_and_model", _fake_picker)
+    monkeypatch.setattr("aither_cli.aither_connect.run_aither_connect_wizard", _fake_picker)
     monkeypatch.setattr("builtins.input", lambda *a, **k: "y")
     # After the picker "runs", config has a provider and creds resolve.
     monkeypatch.setattr(
@@ -201,7 +201,7 @@ def test_offer_first_run_setup_re_resolves_reasoning_for_picked_model(monkeypatc
         "reasoning_overrides": {"hermes-4-405b": "high"}})
     shell = _make_shell(cli, monkeypatch)
     assert shell.reasoning_config["effort"] == "medium"
-    monkeypatch.setattr("aither_cli.main.select_provider_and_model", lambda: None)
+    monkeypatch.setattr("aither_cli.aither_connect.run_aither_connect_wizard", lambda: None)
     monkeypatch.setattr("builtins.input", lambda *a, **k: "y")
     monkeypatch.setattr("aither_cli.config.load_config",
                         lambda: {"model": {"provider": "nous", "default": "hermes-4-405b"}})
@@ -219,7 +219,7 @@ def test_offer_first_run_setup_declined(monkeypatch):
     def _fail_picker():
         raise AssertionError("picker must not run when declined")
 
-    monkeypatch.setattr("aither_cli.main.select_provider_and_model", _fail_picker)
+    monkeypatch.setattr("aither_cli.aither_connect.run_aither_connect_wizard", _fail_picker)
     monkeypatch.setattr("builtins.input", lambda *a, **k: "n")
     assert shell._offer_first_run_setup() is False
 
@@ -231,7 +231,7 @@ def test_offer_first_run_setup_picker_cancel_is_graceful(monkeypatch):
     def _cancel_picker():
         raise KeyboardInterrupt()
 
-    monkeypatch.setattr("aither_cli.main.select_provider_and_model", _cancel_picker)
+    monkeypatch.setattr("aither_cli.aither_connect.run_aither_connect_wizard", _cancel_picker)
     monkeypatch.setattr("builtins.input", lambda *a, **k: "")
     # Empty answer defaults to yes -> picker runs -> cancels -> False, no raise.
     assert shell._offer_first_run_setup() is False
@@ -271,7 +271,7 @@ def test_empty_key_error_names_actual_provider(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "fireworks" in out
     assert "OPENROUTER_API_KEY" not in out
-    assert "hermes model" in out or "hermes setup" in out
+    assert "aither model" in out or "aither setup" in out
 
 
 # ---------------------------------------------------------------------------
@@ -296,7 +296,7 @@ def _bench_nous_pool(monkeypatch, **entry_fields):
 
 
 def _forbid_wizard(monkeypatch, shell):
-    monkeypatch.setattr("aither_cli.main.select_provider_and_model",
+    monkeypatch.setattr("aither_cli.aither_connect.run_aither_connect_wizard",
                         lambda: (_ for _ in ()).throw(AssertionError("wizard must not run")))
     monkeypatch.setattr(shell, "_offer_first_run_setup",
                         lambda: (_ for _ in ()).throw(AssertionError("wizard must not be offered")))
@@ -328,7 +328,7 @@ def test_benched_credential_prints_cooldown_instead_of_wizard(monkeypatch, capsy
                          cause=t("cli.startup.cooldown_cause_rate_limit"), minutes=1))
     assert t("cli.startup.cooldown_cause_token_refresh") not in out
     assert "not logged into Nous Portal" in out
-    assert "re-authenticate" not in out and "hermes model" not in out
+    assert "re-authenticate" not in out and "aither model" not in out
 
 
 def test_auth_json_only_login_explains_instead_of_wizard(monkeypatch, capsys, tmp_path):

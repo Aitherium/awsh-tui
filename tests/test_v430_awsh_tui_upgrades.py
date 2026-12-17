@@ -32,17 +32,48 @@ ROOT = Path(__file__).resolve().parents[1]
 # ── 1. Router HTTPS & DGX Spark auto-probe ──────────────────────────────────────────────────────────
 
 class TestRouterHttpsAndSparkProbe:
-    def test_mesh_endpoints_include_tls_router_and_spark(self):
-        from aither_cli.aither_connect import AITHER_MESH_ENDPOINTS
+    def test_mesh_endpoints_include_tls_router_and_spark(self, tmp_path, monkeypatch):
+        from aither_cli import aither_connect as ac
 
-        urls = [url for url, _ in AITHER_MESH_ENDPOINTS]
+        urls = [url for url, _ in ac.AITHER_MESH_ENDPOINTS]
         assert "https://127.0.0.1:8150/v1" in urls
-        assert "https://100.64.0.2:8150/v1" in urls
+        assert "https://fusion.a30.services/v1" in urls
+        assert "http://127.0.0.1:10000/v1" in urls
         assert "http://127.0.0.1:8126/v1" in urls
-        assert "http://100.64.0.1:8124/v1" in urls
-        # Plain HTTP on TLS-only :8150 must not appear
-        assert "http://127.0.0.1:8150/v1" not in urls
-        assert "http://100.64.0.2:8150/v1" not in urls
+        # Plain HTTP on TLS-only :8150 and hardcoded private peer IPs must not appear
+        assert not any(u.startswith("http://") and ":8150" in u for u in urls)
+        for private_ip in ("100.64.0.1", "100.64.0.2", "100.64.0.3", "100.64.0.8"):
+            assert all(private_ip not in u for u in urls)
+
+        aither_dir = tmp_path / ".aither"
+        aither_dir.mkdir()
+        (aither_dir / "fleet_nodes.json").write_text(
+            json.dumps({
+                "nodes": [
+                    {"id": "peer-gpu", "label": "Peer GPU", "url": "http://198.51.100.30:8362"},
+                ]
+            }),
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(Path, "home", lambda: tmp_path)
+        monkeypatch.setenv("AITHER_SPARK_HOST", "198.51.100.21")
+        monkeypatch.setenv("AITHER_ROUTER_HOST", "198.51.100.22")
+
+        probed_urls: list[str] = []
+
+        def _fake_probe(candidates, token="", timeout=1.8):
+            probed_urls.extend(url for url, _ in candidates)
+            return [{"url": url, "label": lbl, "status": "live", "models": []} for url, lbl in candidates]
+
+        monkeypatch.setattr(ac, "probe_endpoints", _fake_probe)
+        res = ac.probe_aither_local_and_mesh(timeout=0.5)
+        assert res
+        assert "https://127.0.0.1:8150/v1" in probed_urls
+        assert "http://198.51.100.21:8124/v1" in probed_urls
+        assert "https://198.51.100.22:8150/v1" in probed_urls
+        assert "https://198.51.100.30:8150/v1" in probed_urls
+        assert "http://198.51.100.30:8126/v1" in probed_urls
+        assert "http://198.51.100.30:8124/v1" in probed_urls
 
     def test_ssl_context_relaxes_only_loopback_and_aithermesh(self, monkeypatch):
         from aither_cli.aither_connect import _ssl_context_for_url

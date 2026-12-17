@@ -20,6 +20,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "12.15.0"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26.12.1"
+      - name: Build and bundle OpenTUI (aither_cli/tui_dist)
+        run: |
+          set -euo pipefail
+          node scripts/build/node-deps.mjs --source . --workspace ui-tui
+          node scripts/build/tui.mjs --source . --out .build/tui
+          rm -rf aither_cli/tui_dist
+          mkdir -p aither_cli/tui_dist
+          cp -R .build/tui/dist/. aither_cli/tui_dist/
+          cp .build/tui/package.json aither_cli/tui_dist/package.json
       - name: Build sdist and wheel
         run: uv build
       - name: Smoke-test wheel in a fresh venv
@@ -29,6 +44,7 @@ jobs:
           /tmp/smoke-venv/bin/python -c "
           from plugins import aitheros, wesyn
           from aither_cli.skin_engine import load_skin
+          from aither_cli.main_tui_launch import _find_bundled_tui
           reg = []
           class C:
               def register_tool(self, *, name, toolset, schema, handler, description=''):
@@ -39,7 +55,12 @@ jobs:
           assert sum(1 for _, t in reg if t == 'wesyn') == 16
           assert load_skin('aither').name == 'aither'
           assert load_skin('garg').name == 'garg'
-          print('WHEEL SMOKE PASS:', len(reg), 'tools')
+          bundled = _find_bundled_tui()
+          assert bundled is not None and bundled.is_file(), 'bundled tui_dist/entry.js missing'
+          assert (bundled.parent / 'package.json').is_file()
+          assert (bundled.parent / 'scripts' / 'gateway_bootstrap.py').is_file()
+          assert (bundled.parent / 'scripts' / 'clipboard_image.py').is_file()
+          print('WHEEL SMOKE PASS:', len(reg), 'tools | tui:', bundled)
           "
           /tmp/smoke-venv/bin/aither --version || true
       - uses: actions/upload-artifact@v4

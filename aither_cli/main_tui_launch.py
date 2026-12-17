@@ -109,11 +109,11 @@ def _ensure_tui_workspace(tui_dir: Path) -> None:
         return
 
     print(
-        "Error: the TUI workspace is missing from this Hermes checkout.\n"
+        "Error: the TUI workspace is missing from this Aither checkout.\n"
         f"Expected directory: {tui_dir}\n"
         "This usually means `aither update` left tracked ui-tui files deleted.\n"
         "Recovery:\n"
-        "  1. From the Hermes checkout, run `git restore -- ui-tui`\n"
+        "  1. From the Aither checkout, run `git restore -- ui-tui`\n"
         "  2. Run `pnpm install --frozen-lockfile`\n"
         "  3. Retry `aither --tui`\n"
         "If the checkout is still inconsistent, run `aither update --force`.",
@@ -133,7 +133,7 @@ def _tui_node_bin(bin: str) -> str:
         print(
             f"Node.js is required for the TUI but `{bin}` was not found. Install it from "
             "https://nodejs.org (run `aither doctor` for the install hint for your OS), then "
-            "retry `aither --tui`. To keep working now, run `hermes --cli`."
+            "retry `aither --tui`. To keep working now, run `aither --cli`."
         )
         sys.exit(1)
     return path
@@ -196,7 +196,7 @@ def _make_tui_argv(tui_dir: Path, tui_dev: bool, notices: Optional[list] = None)
         # an update, it negotiates with the gateway (runtime.describe), so it usually still works.
         notice = ("⚠ Could not prepare the TUI's Node dependencies, so the previous TUI build was started.\n"
                   "  It predates the current code and may not support all of it. Run `aither update` again\n"
-                  "  once the package registry is reachable, or use `hermes --cli`.")
+                  "  once the package registry is reachable, or use `aither --cli`.")
         # A failed command printed its own output; a refusal before it (PM acquiring pnpm) did not.
         cause = "(The error is above.)" if isinstance(exc, subprocess.CalledProcessError) else f"({exc})"
         print(f"{notice}\n  {cause}", file=sys.stderr)
@@ -308,11 +308,17 @@ def _apply_tui_python_env(env: dict) -> None:
     """Pin the TUI's Python helpers to this process's tree and interpreter; repair its cwd.
 
     Inherited values name whatever shell launched us (a checkout's dev shell exports both),
-    and the gateway child must run the code and interpreter of the Hermes that spawned it.
+    and the gateway child must run the code and interpreter of the Aither install that spawned it.
     """
     from aither_cli.main import PROJECT_ROOT
     env["HERMES_PYTHON_SRC_ROOT"] = str(PROJECT_ROOT)
     env["HERMES_PYTHON"] = sys.executable
+
+    if not str(env.get("HERMES_BIN") or "").strip():
+        exe_name = "aither.exe" if os.name == "nt" else "aither"
+        candidate = Path(sys.executable).parent / exe_name
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            env["HERMES_BIN"] = str(candidate)
 
     cwd = str(env.get("HERMES_CWD") or "").strip()
     if not cwd or not Path(cwd).is_dir():

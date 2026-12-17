@@ -301,6 +301,126 @@
       },
       "quality": 85,
       "decode_fraction": 0.1
+    },
+    {
+      "id": "qwen3.5-9b",
+      "display_name": "Qwen3.5 9B",
+      "description": "Compact hybrid model with multi-token prediction; sees images",
+      "repo": "unsloth/Qwen3.5-9B-MTP-GGUF",
+      "variants": [
+        {
+          "quant": "IQ4_XS",
+          "files": [
+            {
+              "path": "Qwen3.5-9B-IQ4_XS.gguf",
+              "size_bytes": 5467189600,
+              "revision": "9716a636ee4bddc3fed678220b7a33dd2a4160ae"
+            }
+          ]
+        }
+      ],
+      "n_ctx_train": 262144,
+      "full_layers": 8,
+      "recurrent_layers": 24,
+      "per_layer_f16": 4096,
+      "n_vocab": 248320,
+      "architecture": "qwen35",
+      "mtp": true,
+      "mtp_draft_depth": 2,
+      "mmproj": {
+        "path": "mmproj-BF16.gguf",
+        "size_bytes": 921704928,
+        "local": "mmproj-Qwen3.5-9B-BF16.gguf",
+        "revision": "9716a636ee4bddc3fed678220b7a33dd2a4160ae"
+      },
+      "sampling": {
+        "temp": "1.0",
+        "top-p": "0.95",
+        "top-k": "20",
+        "min-p": "0.0"
+      },
+      "quality": 72,
+      "decode_fraction": 1.0
+    },
+    {
+      "id": "qwen3.5-4b",
+      "display_name": "Qwen3.5 4B",
+      "description": "Lightweight hybrid model with multi-token prediction; sees images",
+      "repo": "unsloth/Qwen3.5-4B-MTP-GGUF",
+      "variants": [
+        {
+          "quant": "Q4_K_M",
+          "files": [
+            {
+              "path": "Qwen3.5-4B-Q4_K_M.gguf",
+              "size_bytes": 2834975040,
+              "revision": "86835bf9949e4d14d6860f7910b1340ad4f271a9"
+            }
+          ]
+        }
+      ],
+      "n_ctx_train": 262144,
+      "full_layers": 8,
+      "recurrent_layers": 24,
+      "per_layer_f16": 4096,
+      "n_vocab": 248320,
+      "architecture": "qwen35",
+      "mtp": true,
+      "mtp_draft_depth": 2,
+      "mmproj": {
+        "path": "mmproj-BF16.gguf",
+        "size_bytes": 675569216,
+        "local": "mmproj-Qwen3.5-4B-BF16.gguf",
+        "revision": "86835bf9949e4d14d6860f7910b1340ad4f271a9"
+      },
+      "sampling": {
+        "temp": "1.0",
+        "top-p": "0.95",
+        "top-k": "20",
+        "min-p": "0.0"
+      },
+      "quality": 60,
+      "decode_fraction": 1.0
+    },
+    {
+      "id": "qwen3.5-2b",
+      "display_name": "Qwen3.5 2B",
+      "description": "Ultra-compact starter model with multi-token prediction; sees images",
+      "repo": "unsloth/Qwen3.5-2B-MTP-GGUF",
+      "variants": [
+        {
+          "quant": "Q4_K_M",
+          "files": [
+            {
+              "path": "Qwen3.5-2B-Q4_K_M.gguf",
+              "size_bytes": 1329851808,
+              "revision": "e05864f8066d874d5f85aaff007ae57a2a7d1efe"
+            }
+          ]
+        }
+      ],
+      "n_ctx_train": 262144,
+      "full_layers": 6,
+      "recurrent_layers": 18,
+      "per_layer_f16": 2048,
+      "n_vocab": 248320,
+      "architecture": "qwen35",
+      "mtp": true,
+      "mtp_draft_depth": 2,
+      "mmproj": {
+        "path": "mmproj-BF16.gguf",
+        "size_bytes": 671372864,
+        "local": "mmproj-Qwen3.5-2B-BF16.gguf",
+        "revision": "e05864f8066d874d5f85aaff007ae57a2a7d1efe"
+      },
+      "sampling": {
+        "temp": "1.0",
+        "top-p": "0.95",
+        "top-k": "20",
+        "min-p": "0.0"
+      },
+      "quality": 45,
+      "decode_fraction": 1.0
     }
   ]
 }

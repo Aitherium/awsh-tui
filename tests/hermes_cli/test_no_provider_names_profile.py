@@ -18,7 +18,7 @@ from gateway.run_turn_runner import _resolution_failure_reply
 from aither_cli.auth import AuthError, get_active_provider, resolve_provider
 
 FIX = ("Profile 'eve' has no model provider set. Provider selection is per profile: run "
-       "`hermes -p eve model` or set model.provider in {home}/config.yaml.")
+       "`aither -p eve model` or set model.provider in {home}/config.yaml.")
 
 
 @pytest.fixture

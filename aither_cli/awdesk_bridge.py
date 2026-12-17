@@ -332,14 +332,7 @@ def discover_fleet_nodes(*, force: bool = False, include_cloud: bool = True) -> 
     for cfg_node in _load_configured_fleet_nodes():
         _add(cfg_node["id"], cfg_node["label"], cfg_node["url"], cfg_node["token"] or local_tok, cfg_node["kind"])
 
-    # 3. Canonical AitherMesh fleet peers
-    if os.environ.get("AITHER_FLEET_MESH_PROBE", "1").strip().lower() not in {"0", "false", "no", "off"}:
-        _add("pc-win", "PC 5090 Win", "http://100.64.0.8:8363", local_tok, "mesh")
-        _add("pc-wsl", "PC 5090 WSL", "http://100.64.0.2:8362", local_tok, "mesh")
-        _add("onyx-zero", "Onyx Zero", "http://100.64.0.3:8362", local_tok, "mesh")
-        _add("dgx-spark", "DGX Spark", "http://100.64.0.1:8362", local_tok, "mesh")
-
-    # 4. Signed-in Cloud Tunnel enrolled nodes (works over 5G / away from home LAN)
+    # 3. Signed-in Cloud Tunnel enrolled nodes (works over 5G / away from home LAN)
     if include_cloud and cloud_tok:
         portal = (os.environ.get("AITHER_APP_ORIGIN") or "https://app.aitherium.com").strip().rstrip("/")
         st_n, ndata = _http_json(f"{portal}/api/nodes", token=cloud_tok, timeout=2.0)

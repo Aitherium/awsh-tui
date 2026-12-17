@@ -390,7 +390,7 @@ wheels = [
 
 [[package]]
 name = "awsh-tui"
-version = "3.0.3"
+version = "4.4.2"
 source = { editable = "." }
 default-groups = []
 dependencies = [
@@ -746,7 +746,7 @@ requires-dist = [
     { name = "google-auth", marker = "extra == 'vertex'", specifier = "==2.62.0" },
     { name = "google-auth-httplib2", marker = "extra == 'google'", specifier = "==0.4.4" },
     { name = "google-auth-oauthlib", marker = "extra == 'google'", specifier = "==1.5.0" },
-    { name = "google-cloud-pubsub", marker = "(platform_machine != 'ARM64' and extra == 'google-chat') or (sys_platform != 'win32' and extra == 'google-chat')", specifier = "==2.43.0" },
+    { name = "google-cloud-pubsub", marker = "(platform_machine != 'ARM64' or sys_platform != 'win32') and extra == 'google-chat'", specifier = "==2.43.0" },
     { name = "httplib2", marker = "extra == 'google'", specifier = "==0.32.0" },
     { name = "httptools", specifier = ">=0.6.3,<0.9" },
     { name = "httpx", extras = ["socks"], specifier = ">=0.27.0,<1" },

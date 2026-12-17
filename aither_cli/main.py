@@ -1683,12 +1683,12 @@ def _model_flow_aither_router(config, current_model=""):
     )
 
     auth = read_aither_auth_json()
-    print_info("Probing Aither Router (:8150 TLS), local RTX 5090 (:8126), and DGX Spark (100.64.0.1:8124)...")
+    print_info("Probing Aither Router (:8150 TLS), local RTX 5090 (:8126), and enrolled AitherMesh GPUs...")
     probes = probe_aither_local_and_mesh(token=auth["token"], timeout=2.0)
     live = [p for p in probes if p["status"] == "live"]
     if not live:
         print_warning(
-            "No local or AitherMesh GPU endpoint responded (:8150 TLS, :8126 5090, 100.64.0.1:8124 Spark)."
+            "No local or AitherMesh GPU endpoint responded (:8150 TLS, :8126 5090, enrolled AitherMesh GPUs)."
         )
         base_url = (prompt("Aither Router / GPU OpenAI base URL", "https://127.0.0.1:8150/v1") or "https://127.0.0.1:8150/v1").strip()
         _, models = fetch_live_models(base_url, token=auth["token"], timeout=3.0)

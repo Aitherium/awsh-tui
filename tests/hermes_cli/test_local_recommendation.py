@@ -55,9 +55,11 @@ def _unified(size_gb: float) -> HardwareBudget:
 #
 #   VRAM | discrete                | unified
 #   -----+-------------------------+------------------------
-#     8  | (no recommendation)      | (none fits)
-#    16  | (no recommendation)      | (none fits)
-#    24  | qwen3.8-27b             | (none fits)
+#     4  | (no recommendation)     | (none fits)
+#     8  | qwen3.5-2b              | qwen3.5-2b
+#    12  | qwen3.5-9b              | qwen3.5-4b
+#    16  | qwen3.5-9b              | qwen3.5-9b
+#    24  | qwen3.8-27b             | qwen3.5-9b
 #    32  | qwen4-35b-a3b           | qwen4-35b-a3b
 #    48  | qwen4-35b-a3b           | qwen4-35b-a3b
 #    96  | qwen3.8-flash-next      | qwen3.8-flash-next
@@ -66,10 +68,20 @@ def _unified(size_gb: float) -> HardwareBudget:
 #   512  | qwen3.8-flash-next      | qwen3.8-flash-next
 #
 # Reading guide for reviewers:
-# - Discrete <=16 GB: nothing runs resident; no automatic recommendation.
-#   Browse remains available for explicit spill choices.
+# - <=4 GB (discrete or unified): nothing runs resident; no automatic
+#   recommendation. Browse remains available for explicit spill choices
+#   on discrete cards.
+# - 8 GB (discrete or unified): Qwen3.5 2B fits resident at 144K-256K
+#   and clears the pleasant floor comfortably on both GDDR and UMA.
+# - 12 GB: discrete holds Qwen3.5 9B (IQ4_XS) resident at 64K; unified
+#   gets 9.6 GiB usable so Qwen3.5 4B (Q4_K_M) is the largest resident
+#   pick (at 144K).
+# - 16 GB (discrete or unified): Qwen3.5 9B fits resident (256K discrete,
+#   144K unified) and clears the floor (~183 tok/s GDDR, ~38 tok/s UMA).
 # - Discrete 24 GB: the 27B is the flagship experience — dense reads
 #   at ~1 TB/s clear the floor easily, so quality decides.
+# - Unified 24 GB: 27B does not fit inside the 19.2 GiB UMA pool, so
+#   Qwen3.5 9B wins resident at its full 256K window (~38 tok/s UMA).
 # - Discrete 32-48 GB: Qwen4 35B-A3B fits resident and ranks above the
 #   27B. Its UD-IQ4_XS build loads ~19 GiB (the engine reads the 10.7 GiB
 #   n-gram embedding table from disk on demand); on a 32 GB card that
@@ -83,19 +95,20 @@ def _unified(size_gb: float) -> HardwareBudget:
 #   UMA bandwidth (~28 tok/s predicted at 210 GB/s).
 # - Unified 32-48 GB: Qwen4 35B-A3B fits and its sparse decode clears the
 #   floor (~44 tok/s predicted at UMA bandwidth). At 32 GB it holds 96K
-#   with the budget nearly full. Below about 31 GB only the 27B fits
-#   (~13 tok/s, below the pleasant floor), so there is no recommendation.
-# - Unified <=24 GB: no entry passes the physics check inside the UMA
-#   budget (spilling is impossible on UMA by construction — the pool IS
-#   the RAM). The pane's browse flow is the path for those machines
-#   until a small catalog entry lands (revisit when one does).
+#   with the budget nearly full. Between ~28 and 31 GB the 27B also fits
+#   resident (~13 tok/s, below the pleasant floor), so speed-gating picks
+#   Qwen3.5 9B.
 DECISION_TABLE = [
-    (8, "discrete", None, None),
-    (8, "unified", None, None),
-    (16, "discrete", None, None),
-    (16, "unified", None, None),
+    (4, "discrete", None, None),
+    (4, "unified", None, None),
+    (8, "discrete", "qwen3.5-2b", "best-quality-resident"),
+    (8, "unified", "qwen3.5-2b", "best-quality-resident"),
+    (12, "discrete", "qwen3.5-9b", "best-quality-resident"),
+    (12, "unified", "qwen3.5-4b", "best-quality-resident"),
+    (16, "discrete", "qwen3.5-9b", "best-quality-resident"),
+    (16, "unified", "qwen3.5-9b", "best-quality-resident"),
     (24, "discrete", "qwen3.8-27b", "best-quality-resident"),
-    (24, "unified", None, None),
+    (24, "unified", "qwen3.5-9b", "best-quality-resident"),
     (32, "discrete", "qwen4-35b-a3b", "best-quality-resident"),
     (32, "unified", "qwen4-35b-a3b", "best-quality-resident"),
     (48, "discrete", "qwen4-35b-a3b", "best-quality-resident"),
@@ -153,8 +166,11 @@ def test_measured_n1x_profile_changes_speed_eligibility_not_fit_or_quality(monke
     entry = next(e for e in CATALOG if e.id == "qwen3.8-27b")
     assert predicted_decode_tok_s(entry, entry.variants[0], budget) >= PLEASANT_FLOOR_TOK_S
     picked = recommended_entry(budget)
-    # At 48 GB the measured rate makes the 27B eligible, and Qwen4 35B-A3B still outranks it.
-    expected = {24: None, 48: "qwen4-35b-a3b", 256: "qwen3.8-flash-next"}[capacity]
+    # At 24 GB unified the 27B still does not fit, so speed eligibility never overrides fit;
+    # at 48 GB the measured rate makes the 27B eligible, and Qwen4 35B-A3B still outranks it.
+    if capacity == 24:
+        assert select_variant(entry, budget) is None
+    expected = {24: "qwen3.5-9b", 48: "qwen4-35b-a3b", 256: "qwen3.8-flash-next"}[capacity]
     assert (picked[0].id if picked else None) == expected
 
 
@@ -248,13 +264,13 @@ def test_unified_never_recommends_a_below_floor_dense_model():
 
 
 @pytest.mark.parametrize("budget", [
-    *(_unified(gb) for gb in (16, 24, 28, 31.5, 32, 48, 64, 96, 128, 256)),
-    *(_discrete(gb) for gb in (8, 12, 16, 24, 32, 48, 96)),
+    *(_unified(gb) for gb in (4, 8, 12, 16, 24, 28, 31.5, 32, 48, 64, 96, 128, 256)),
+    *(_discrete(gb) for gb in (4, 8, 12, 16, 24, 32, 48, 96)),
 ], ids=lambda b: f"{'unified' if b.uma else 'discrete'}-{b.total_device_bytes / _GIB:g}")
 def test_a_derived_recommendation_always_clears_the_floor(budget):
-    """A machine where nothing resident reaches the floor gets no recommendation. A 28 GB pool
-    holds only the 27B, which runs well under the floor on an iGPU or the CPU; it stays one click
-    away in Browse."""
+    """A machine where nothing resident reaches the floor gets no recommendation. On a 28 GB
+    unified pool the 27B runs under the floor, so speed-gating selects resident 9B while 27B
+    stays one click away in Browse."""
     picked = recommended_entry(budget)
     if picked is None or picked[1] == "product-default":
         return

@@ -50,7 +50,7 @@ def test_quickstart_without_recommendation_requires_explicit_choice(client, monk
 
     gib = 1 << 30
     budget = HardwareBudget(
-        usable_vram_bytes=14 * gib, total_device_bytes=16 * gib,
+        usable_vram_bytes=2 * gib, total_device_bytes=4 * gib,
         ram_available_bytes=64 * gib, uma=False,
     )
     monkeypatch.setattr(lm.hardware, "probe_budget", lambda **kw: budget)
@@ -328,3 +328,39 @@ def test_quickstart_prices_after_installing_the_engine(client, monkeypatch):
     assert job["status"] == "done", job["error"]
     assert installed == ["vulkan"]
     assert (job["model_id"], downloaded, assigned) == (fit.id, [fit.display_name], [fit.variants[0].model_id])
+
+
+@pytest.mark.parametrize("vram_gb, usable_gb, expected_id", [
+    (8, 6, "qwen3.5-2b"),
+    (12, 10, "qwen3.5-9b"),
+    (16, 14, "qwen3.5-9b"),
+    (24, 21.84, "qwen3.8-27b"),
+])
+def test_quickstart_recommends_resident_compact_models_on_laptop_gpus(
+        client, monkeypatch, vram_gb, usable_gb, expected_id):
+    """Consumer GPUs (8/12/16 GB) get automatic zero-spill quickstart picks while 24 GB keeps 27B."""
+    from aither_cli.local_runtime.estimator import HardwareBudget
+    import aither_cli.web_routers.local_models as lm
+
+    gib = 1 << 30
+    budget = HardwareBudget(
+        usable_vram_bytes=int(usable_gb * gib),
+        total_device_bytes=vram_gb * gib,
+        ram_available_bytes=64 * gib,
+        uma=False,
+    )
+    monkeypatch.setattr(lm.hardware, "probe_budget", lambda **kw: budget)
+    monkeypatch.setattr(lm.catalog, "refresh_catalog_soon", lambda: None)
+    monkeypatch.setattr(lm.binaries, "installed_engine",
+                        lambda *args, **kwargs: lm.binaries.Engine("cpu", "b10362", Path("unused")))
+    monkeypatch.setattr(lm, "_runtime_target", lambda requested=None: ("b10362", "cpu"))
+    monkeypatch.setattr(lm.bootstrap, "staged_model_ids", lambda: set())
+
+    rows = client.get("/api/local-models/catalog").json()["models"]
+    recommended = [row for row in rows if row["recommended"]]
+    assert len(recommended) == 1
+    assert recommended[0]["id"] == expected_id
+    assert recommended[0]["fits"] and not recommended[0]["spilled"]
+    entry, variant = lm._quickstart_target(lm.QuickstartBody(), budget)
+    assert entry.id == expected_id
+    assert variant.model_id == recommended[0]["model_id"]
