@@ -103,6 +103,7 @@ def build_models_payload(
     )
 
     rows, local_row = inject_local_runtime_row(rows, ctx)
+    rows, live_local_rows = inject_live_local_rows(rows, ctx, refresh=refresh)
 
     moa_row = _moa_provider_row(ctx.current_provider)
     if moa_row is not None:
@@ -114,8 +115,10 @@ def build_models_payload(
         # that one row so the UI shows the saved selection + a re-auth affordance instead of appearing
         # to jump providers. Exception: a "custom" current on the managed local server is already
         # represented by the Local row — the skeleton would resurrect the duplicate removed above.
-        _local_owns_current = bool(local_row and local_row.get("is_current")
-                                   and (ctx.current_provider or "").lower() == "custom")
+        _local_owns_current = bool(
+            (local_row and local_row.get("is_current"))
+            or any(r.get("is_current") for r in live_local_rows)
+        ) and (ctx.current_provider or "").lower() == "custom"
         if not _local_owns_current:
             rows = list(rows) + _append_unconfigured_rows(rows, ctx, current_only=True)
 
@@ -1047,6 +1050,82 @@ def inject_local_runtime_row(rows: list[dict], ctx: ConfigContext) -> tuple[list
 
         rows = [r for r in rows if not _is_managed_custom(r)]
     return rows, local_row
+
+
+def inject_live_local_rows(
+    rows: list[dict], ctx: ConfigContext, *, refresh: bool = False,
+) -> tuple[list[dict], list[dict]]:
+    """Inject live-discovered local (and enrolled AitherMesh) inference servers into picker ``rows``.
+
+    Deduplicates against the managed ``llamacpp`` runtime, configured ``lmstudio``, and any
+    explicitly named ``providers:`` / ``custom_providers:`` entry sharing the same ``api_url``.
+    When a live discovered endpoint matches the session's bare ``custom`` ``base_url``, it takes
+    over ``is_current`` and removes the duplicate generic ``Custom endpoint`` row.
+    """
+    try:
+        from aither_cli.local_discovery import discover_live_local_endpoints
+        discovered = discover_live_local_endpoints(refresh=refresh)
+    except (ImportError, OSError, ValueError):
+        return rows, []
+    if not discovered:
+        return rows, []
+
+    excluded = {str(p).strip().lower() for p in (ctx.excluded_providers or []) if p}
+    managed_url = _managed_runtime_url().lower()
+    named_urls = {
+        str(r.get("api_url") or "").strip().rstrip("/").lower()
+        for r in rows
+        if _slug(r) != "custom" and str(r.get("api_url") or "").strip()
+    }
+    has_lmstudio = any(_slug(r) == "lmstudio" for r in rows)
+    cur_provider = str(ctx.current_provider or "").strip().lower()
+    cur_url = str(ctx.current_base_url or "").strip().rstrip("/").lower()
+
+    added: list[dict] = []
+    owned_bare_urls: set[str] = set()
+    for ep in discovered:
+        slug_l = ep.slug.lower()
+        key_l = ep.provider_key.lower()
+        url_l = ep.base_url.strip().rstrip("/").lower()
+        if slug_l in excluded or key_l in excluded or "local" in excluded:
+            continue
+        if managed_url and url_l == managed_url:
+            continue
+        if ep.port == 1234 and has_lmstudio:
+            continue
+        if url_l in named_urls:
+            continue
+        is_current = (
+            cur_provider in {slug_l, key_l}
+            or (cur_provider == "custom" and bool(cur_url) and cur_url == url_l)
+        )
+        if is_current:
+            owned_bare_urls.add(url_l)
+        row = _row(
+            ep.slug, ep.name, is_current,
+            models=list(ep.models), total_models=len(ep.models),
+            source="local-runtime", authenticated=True, auth_type="local",
+            warning=None, api_url=ep.base_url,
+        )
+        row["is_user_defined"] = True
+        added.append(row)
+
+    if not added:
+        return rows, []
+
+    added_slugs = {r["slug"].lower() for r in added}
+    cleaned = [
+        r for r in rows
+        if _slug(r) not in added_slugs and not (
+            _slug(r) == "custom"
+            and str(r.get("api_url") or "").strip().rstrip("/").lower() in owned_bare_urls
+        )
+    ]
+    current_added = [r for r in added if r.get("is_current")]
+    other_added = [r for r in added if not r.get("is_current")]
+    current_existing = [r for r in cleaned if r.get("is_current")]
+    other_existing = [r for r in cleaned if not r.get("is_current")]
+    return current_added + current_existing + other_added + other_existing, added
 
 
 def _local_runtime_excluded(ctx: ConfigContext) -> bool:

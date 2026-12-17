@@ -405,7 +405,13 @@ def _select_named_custom_provider(
         return None
     custom_providers = rp.get_compatible_custom_providers(config)
     found = _match_legacy_custom_provider(requested_norm, custom_providers) if custom_providers else None
-    return (found[0], _compatible_entry_path(config, found[1])) if found else None
+    if found:
+        return found[0], _compatible_entry_path(config, found[1])
+    from aither_cli.local_discovery import discovered_endpoint_to_custom_entry, resolve_discovered_endpoint
+    discovered_ep = resolve_discovered_endpoint(requested_provider)
+    if discovered_ep is not None:
+        return discovered_endpoint_to_custom_entry(discovered_ep), None
+    return None
 
 
 def _compatible_entry_path(config: dict[str, Any], entry: dict[str, Any]) -> Optional[tuple]:
@@ -579,6 +585,10 @@ def _endpoint_identity(base_url: str) -> Optional[str]:
     endpoint = _state_endpoint()
     if endpoint and _route_key(base_url) == _route_key(endpoint["base_url"]):
         return "llamacpp"
+    from aither_cli.local_discovery import find_discovered_endpoint_by_url
+    discovered_ep = find_discovered_endpoint_by_url(base_url, cached_only=True)
+    if discovered_ep is not None:
+        return discovered_ep.slug
     return None
 
 

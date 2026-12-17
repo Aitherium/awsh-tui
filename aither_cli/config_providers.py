@@ -462,6 +462,10 @@ def get_custom_provider_tls_settings(
         if verify is not None:
             out["ssl_verify"] = verify
         return out
+    from aither_cli.local_discovery import find_discovered_endpoint_by_url
+    ep = find_discovered_endpoint_by_url(base_url, cached_only=False)
+    if ep is not None and ep.ssl_verify is False:
+        return {"ssl_verify": False}
     return {}
 
 
@@ -599,6 +603,10 @@ def get_custom_provider_context_length(
         ctx = _positive_int(entry.get("context_length"))
         if ctx is not None:
             return ctx
+    from aither_cli.local_discovery import find_discovered_endpoint_by_url
+    ep = find_discovered_endpoint_by_url(base_url, cached_only=True)
+    if ep is not None and ep.context_length:
+        return ep.context_length
     return None
 
 

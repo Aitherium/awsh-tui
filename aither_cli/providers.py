@@ -372,6 +372,10 @@ def get_label(provider_id: str) -> str:
     canonical = normalize_provider(provider_id)
     if canonical in _LABEL_OVERRIDES:
         return _LABEL_OVERRIDES[canonical]
+    from aither_cli.local_discovery import resolve_discovered_endpoint
+    ep = resolve_discovered_endpoint(provider_id)
+    if ep is not None:
+        return ep.name
     pdef = get_provider(canonical)
     return pdef.name if pdef else canonical
 
@@ -694,6 +698,10 @@ def resolve_provider_full(name: str, user_providers: Optional[dict[str, Any]] = 
     custom_pdef = resolve_custom_provider(name, custom_providers)
     if custom_pdef is not None:
         return custom_pdef
+    from aither_cli.local_discovery import resolve_discovered_endpoint
+    discovered_ep = resolve_discovered_endpoint(name)
+    if discovered_ep is not None:
+        return _user_pdef(discovered_ep.slug, discovered_ep.name, discovered_ep.base_url, "")
     if raw in LLAMACPP_ALIASES:
         pdef = _llamacpp_pdef()
         if pdef is not None:

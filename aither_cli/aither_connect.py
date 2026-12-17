@@ -461,7 +461,7 @@ def setup_aither_connect(config: dict) -> None:
         live = [p for p in probes if p["status"] == "live"]
         if not live:
             print_warning(
-                f"No local on-device LLM server is running on 127.0.0.1 (:8126, :8080, :11434).\n"
+                f"No local on-device LLM server is running on 127.0.0.1 (:10000, :8126, :8080, :11434).\n"
                 f"Canonical on-device model: {AITHERBITS_LABEL}.\n"
                 f"Start it on-device anytime via:  adk awzeal serve {AITHERBITS_MODEL_ID}"
             )
@@ -592,12 +592,30 @@ def auto_connect_from_aither_auth(*, quiet: bool = False) -> bool:
     model_cfg = config.get("model")
     if isinstance(model_cfg, dict) and any(str(model_cfg.get(k) or "").strip() for k in ("provider", "base_url")):
         return False  # already configured — never overwrite a user's choice
+
+    # Prefer a live local inference server (e.g. awzeal-d :10000 / Aither Router :8150 / :8126)
+    # when one is already running on 127.0.0.1; otherwise fall back to the Aitherium Platform Gateway.
+    chosen_provider = "custom"
+    chosen_url = AITHERIUM_GATEWAY_URL
     model_id = (os.environ.get("AITHER_DEFAULT_MODEL") or AUTO_CONNECT_DEFAULT_MODEL).strip()
+    ctx_len = 65536 if "35b" in model_id or "coding" in model_id else 32768
+    try:
+        from aither_cli.local_discovery import discover_live_local_endpoints
+        local_live = discover_live_local_endpoints(include_mesh=False)
+    except (ImportError, OSError, ValueError):
+        local_live = []
+    if local_live and local_live[0].models:
+        first_local = local_live[0]
+        chosen_provider = first_local.slug
+        chosen_url = first_local.base_url
+        model_id = first_local.models[0]
+        ctx_len = first_local.context_length or ctx_len
+
     config["model"] = {
-        "provider": "custom",
-        "base_url": AITHERIUM_GATEWAY_URL,
+        "provider": chosen_provider,
+        "base_url": chosen_url,
         "default": model_id,
-        "context_length": 65536 if "35b" in model_id or "coding" in model_id else 32768,
+        "context_length": ctx_len,
     }
     skills_cfg = config.get("skills")
     if not isinstance(skills_cfg, dict):
@@ -613,8 +631,8 @@ def auto_connect_from_aither_auth(*, quiet: bool = False) -> bool:
         return False
     if not quiet:
         sys.stderr.write(
-            f"\033[36m◈ Aither\033[0m \033[2m— signed in via ~/.aither/auth.json → {AITHERIUM_GATEWAY_URL} "
-            f"({model_id}). Change anytime: aither setup connect\033[0m\n"
+            f"\033[36m◈ Aither\033[0m \033[2m— connected → {chosen_url} "
+            f"({model_id}). Change anytime: /model or aither setup connect\033[0m\n"
         )
         sys.stderr.flush()
     return True

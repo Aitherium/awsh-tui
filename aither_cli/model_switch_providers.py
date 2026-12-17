@@ -1102,8 +1102,13 @@ def _lap_bare_custom_row(b: _PickerBuild, custom_providers: list | None) -> None
             models = discovered
     except Exception:
         pass
+    row_name = (
+        "Aitherium Gateway (Cloud API)"
+        if base_url_host_matches(api_url, "gateway.aitherium.com")
+        else "Custom endpoint"
+    )
     b.add_endpoint_row(
-        "custom", "Custom endpoint", api_url, models, is_current, native_catalog_empty,
+        "custom", row_name, api_url, models, is_current, native_catalog_empty,
         source="model-config", shown=_cap_models(models, b.max_models))
 
 
@@ -1379,16 +1384,19 @@ def _prepend_moa_picker_provider(providers: list[dict], current_provider: str = 
 def _with_local_runtime_row(providers: list[dict], current_provider: str, current_base_url: str,
                             current_model: str, *, max_models: int | None = None,
                             excluded_providers: list | None = None) -> list[dict]:
-    """The managed llama.cpp runtime's Local row, built by the same inventory helper the
-    desktop/CLI payload uses (#152473); the row reads the current selection, honours
-    ``excluded_providers`` and caps its models like every other row (``total_models`` stays full)."""
-    from aither_cli.inventory import ConfigContext, inject_local_runtime_row
+    """The managed llama.cpp runtime's Local row plus live-discovered local/mesh servers, built
+    by the same inventory helpers the desktop/CLI payload uses (#152473); each row reads the
+    current selection, honours ``excluded_providers`` and caps its models like every other row."""
+    from aither_cli.inventory import ConfigContext, inject_live_local_rows, inject_local_runtime_row
     ctx = ConfigContext(current_provider=current_provider or "", current_model=current_model or "",
                         current_base_url=current_base_url or "", user_providers={}, custom_providers=[],
                         excluded_providers=list(excluded_providers or []))
     rows, local_row = inject_local_runtime_row(providers, ctx)
     if local_row is not None:
         local_row["models"] = _cap_models(list(local_row["models"]), max_models, str(local_row.get("slug") or ""))
+    rows, live_rows = inject_live_local_rows(rows, ctx)
+    for live_row in live_rows:
+        live_row["models"] = _cap_models(list(live_row["models"]), max_models, str(live_row.get("slug") or ""))
     rows.sort(key=lambda r: not r.get("is_current"))  # stable: a current Local row leads, like the rest
     return rows
 
