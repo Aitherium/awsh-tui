@@ -1,3 +1,9 @@
+> **ARCHIVED — MOVED TO [`Aitherium/awsh`](https://github.com/Aitherium/awsh)**
+>
+> `Aitherium/awsh-tui` has been unified into the single 100% MIT repository **[`github.com/Aitherium/awsh`](https://github.com/Aitherium/awsh)** starting with **v4.5.0**.
+> All future development, issues, PRs, PyPI (`awsh-tui`), npm (`@aitherium/awsh`), and GitHub Releases happen in [`Aitherium/awsh`](https://github.com/Aitherium/awsh).
+> This repository remains archived read-only so historical `v4.2`–`v4.4` release wheel URLs continue working uninterrupted.
+
 # awsh — Unified AitherOS AI Agent Shell & 3-Pane OpenTUI
 
 **`awsh`** (`aither`) is the unified, 100% MIT-licensed AitherOS interactive agent shell, 3-pane OpenTUI cockpit, local LLM auto-discovery engine, and multi-channel gateway — shipped from a single canonical repository (`Aitherium/awsh`) across PyPI, npm, and one-line installers.
