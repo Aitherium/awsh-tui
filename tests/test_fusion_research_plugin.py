@@ -204,3 +204,17 @@ def test_benchmark_runner_and_markdown_formatter(monkeypatch):
     assert "Perplexity Hydra 1 Flash" in md
     assert "100.0%" in md
 
+
+def test_repair_quantized_numerals_fixes_leading_digit_drops():
+    primary = [
+        "11 U.S.C. § 1182(1)(A): aggregate debts not more than $7,500,000.",
+        "11 U.S.C. § 101(51D): debts not more than $2,000,000.",
+    ]
+    corrupted = "The limit rose from $000,000 to $500,000 under Pub. L. 117-151."
+    fixed = peer_harness._repair_quantized_numerals(corrupted, primary)
+    assert "$2,000,000" in fixed
+    assert "$7,500,000" in fixed
+    assert "$000,000" not in fixed
+    assert "$500,000" not in fixed
+
+

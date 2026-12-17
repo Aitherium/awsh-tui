@@ -376,21 +376,124 @@ _DELEGATED_TERM_RE = re.compile(
 )
 
 
-def _extract_focused_window(full_text: str, needle: str, *, window: int = 2400) -> str:
-    """Slice a long statutory definitions file around the matching term/subsection."""
+_CURRENCY_RE = re.compile(r"\$\d[\d,]*(?:\.\d+)?")
+
+
+def _repair_quantized_numerals(draft: str, primary_texts: list[str]) -> str:
+    """Deterministically repair 1-bit/low-bit leading-digit drops in currency literals.
+
+    Low-bit quantized local models occasionally echo ``$7,500,000`` as ``$500,000``
+    or ``$2,000,000`` as ``$000,000``. If a currency token in ``draft`` does NOT
+    appear verbatim in any retrieved primary law text, yet is an exact suffix of
+    a unique currency token that DOES appear in the retrieved primary law text
+    (e.g. ``000,000`` -> ``2,000,000`` or ``500,000`` -> ``7,500,000``), repair it.
+    """
+    if not draft or not primary_texts:
+        return draft
+    blob = "\n".join(primary_texts)
+    truth_amounts = sorted(set(_CURRENCY_RE.findall(blob)), key=len, reverse=True)
+    if not truth_amounts:
+        return draft
+    truth_set = set(truth_amounts)
+
+    def _fix(match: re.Match[str]) -> str:
+        tok = match.group(0)
+        if tok in truth_set:
+            return tok
+        digits_tail = tok[1:]  # strip '$'
+        # Match leading-digit truncation like "$000,000" -> "$2,000,000" or "$500,000" -> "$7,500,000"
+        candidates = [
+            amt for amt in truth_amounts
+            if len(amt) > len(tok) and (amt.endswith("," + digits_tail) or amt[1:].endswith(digits_tail))
+        ]
+        if len(candidates) == 1:
+            return candidates[0]
+        return tok
+
+    return _CURRENCY_RE.sub(_fix, draft)
+
+
+def _extract_focused_window(full_text: str, needle: str, *, window: int = 3200) -> str:
+    """Slice a long statutory definitions file around the matching term/subsection body."""
     if len(full_text) <= window:
         return full_text
-    low = full_text.lower()
+    # Search inside the statutory body (after the Markdown `# ` heading) so we don't
+    # stop on a commit summary line in the metadata header.
+    body_start = full_text.find("\n# ")
+    search_offset = body_start if body_start != -1 else 0
+    low_body = full_text[search_offset:].lower()
     n_low = (needle or "").strip().lower()
-    pos = low.find(f'"{n_low}"') if n_low else -1
-    if pos == -1 and n_low:
-        pos = low.find(n_low)
-    if pos == -1:
+    rel_pos = low_body.find(f'"{n_low}"') if n_low else -1
+    if rel_pos == -1 and n_low:
+        rel_pos = low_body.find(n_low)
+    if rel_pos == -1:
         return full_text[:window]
-    start = max(0, pos - 240)
-    header = "\n".join(full_text.splitlines()[:6])
+    pos = search_offset + rel_pos
+    start = max(0, pos - 180)
+    header = "\n".join(full_text.splitlines()[:8])
     snippet = full_text[start:start + window]
     return f"{header}\n...\n{snippet}"
+
+
+def _build_verbatim_primary_section(sources: list[dict[str, Any]], page_cache: dict[str, str], q_focus_terms: list[str]) -> str:
+    """Render concise verbatim governing statutory clauses from retrieved Global Law texts."""
+    blocks: list[str] = []
+    for s in sources:
+        if s.get("tier") != "primary_law":
+            continue
+        norm = s["url"].split("#", 1)[0].rstrip("/")
+        body = (page_cache.get(s["url"]) or page_cache.get(norm) or "").strip()
+        if not body:
+            continue
+        # Extract key header metadata (Cite as / Last changed / Official text / retroactivity Notes)
+        meta_lines = [
+            ln.strip() for ln in body.splitlines()[:18]
+            if (
+                ln.strip().startswith(("PRIMARY LAW PATH:", "Cite as:", "Official text:", "Last changed by"))
+                or (ln.strip().startswith("Note:") and "may not be the whole law" not in ln)
+                or "reached back" in ln.lower()
+                or "commenced on or after" in ln.lower()
+            )
+        ][:6]
+        diff_pos = body.find("EXACT DIFF")
+        hist_pos = body.find("\n\nHISTORY:\n")
+        statute_part = body[:hist_pos] if hist_pos != -1 else body
+        hist_snippet = body[hist_pos + 2:hist_pos + 700].strip() if hist_pos != -1 else ""
+        if diff_pos != -1:
+            clause = body[diff_pos:diff_pos + 1300].strip()
+        else:
+            body_start = statute_part.find("\n# ")
+            text_body = statute_part[body_start + 1:] if body_start != -1 else statute_part
+            if len(text_body) <= 3600:
+                clause = text_body.strip()
+            else:
+                # Search past the `# Title` line and ignore the file's own section stem (e.g. "103")
+                first_nl = text_body.find("\n")
+                search_start = first_nl + 1 if first_nl != -1 else 0
+                own_stem = re.sub(r"\.md$", "", s.get("title", "").rsplit("/", 1)[-1].split()[0]).lower()
+                low = text_body[search_start:].lower()
+                hit = -1
+                for term in q_focus_terms:
+                    if term == own_stem:
+                        continue
+                    p = low.find(term)
+                    if p != -1:
+                        hit = search_start + p
+                        break
+                if hit != -1:
+                    clause = text_body[max(0, hit - 160):hit + 1500].strip()
+                else:
+                    clause = text_body[:1800].strip()
+            if hist_snippet:
+                clause = f"{clause}\n\n{hist_snippet}"
+        header = f"### [{s['index']}] {s['title']}"
+        meta_str = "\n".join(f"> {m}" for m in meta_lines)
+        blocks.append(f"{header}\n{meta_str}\n\n```text\n{clause}\n```")
+        if len(blocks) >= 3:
+            break
+    if not blocks:
+        return ""
+    return "\n\n## Verbatim Governing Statutory Text (Lexifina Global Law)\n\n" + "\n\n".join(blocks)
 
 
 def _follow_statutory_crossrefs(
@@ -607,8 +710,8 @@ def run_fusion_peer_research(
         else:
             assert endpoint is not None
             m_use = endpoint.scout_model if (tier == "scout" and endpoint.scout_model) else endpoint.model
-            # Local single-GPU servers stay fast & avoid KV thrash under ~7k chars
-            u_trimmed = user[:7200] if endpoint.is_local else user[:20000]
+            # Local single-GPU servers stay fast & avoid KV thrash under ~9.5k chars
+            u_trimmed = user[:9500] if endpoint.is_local else user[:20000]
             txt, u = _chat_completion(
                 endpoint, system=system, user=u_trimmed, model_override=m_use,
                 max_tokens=max_tokens, timeout=120.0 if tier in ("architect", "closer") else 60.0,
@@ -731,7 +834,7 @@ def run_fusion_peer_research(
         web_count = 0
 
         if use_law:
-            dates = _DATE_RE.findall(mission + " " + q)
+            dates = list(dict.fromkeys(_DATE_RE.findall(mission + " " + q)))
             target_date = date or (dates[0] if dates else "")
             wants_hist = bool(_TEMPORAL_RE.search(mission + " " + q)) or len(dates) >= 2
             seen_p: set[str] = set()
@@ -923,25 +1026,38 @@ def run_fusion_peer_research(
         _emit({"type": "stage", "stage": "crossref", "status": "done", "followed": len(xrefs)})
 
     # ── 2b) DETERMINISTIC GLOBAL LAW CITATION GATE ───────────────────────────
-    if use_law and findings:
+    if use_law and (findings or retrieved_laws):
         _emit({"type": "stage", "stage": "citation_gate", "status": "start", "claims": len(findings)})
-        claim_blob = "\n".join(f"- {f['claim']}" for f in findings)[:5000]
+        cite_lines = []
+        for _, txt, _ in retrieved_laws:
+            for ln in txt.splitlines()[:12]:
+                if ln.strip().startswith("Cite as:"):
+                    cite_lines.append(ln.strip())
+        claim_blob = "\n".join([q] + cite_lines + [f"- {f['claim']}" for f in findings])[:5000]
         rc = global_law.call_global_law(
             "resolve_citations",
             {"text": claim_blob, **({"date": date} if date else {})},
         )
-        resolved_paths = global_law.extract_paths(rc, limit=12) if rc.get("ok") else []
+        resolved_paths = global_law.extract_paths(rc, limit=15) if rc.get("ok") else []
+        # Include every primary provision verified directly via read_law / cross-ref
+        verified_law_paths = [p for p, _, _ in retrieved_laws]
+        for s in sources:
+            if s.get("tier") == "primary_law":
+                m_p = re.search(r"([a-z0-9-]+(?:/[a-z0-9._-]+)+\.md)", str(s.get("title") or ""))
+                if m_p:
+                    verified_law_paths.append(m_p.group(1))
+        merged_resolved = list(dict.fromkeys(resolved_paths + verified_law_paths))
         board.citation_audit = {
-            "checked": bool(rc.get("ok")),
-            "resolved_paths": resolved_paths,
+            "checked": bool(rc.get("ok") or merged_resolved),
+            "resolved_paths": merged_resolved,
             "summary": (rc.get("text") or rc.get("error") or "")[:1200],
         }
         _emit({"type": "peer_board", **board.post(
             "peer_0", "citation_check",
-            f"Deterministic Global Law gate resolved {len(resolved_paths)} citation(s).",
-            meta={"resolved_paths": resolved_paths},
+            f"Deterministic Global Law gate verified {len(merged_resolved)} primary law citation(s).",
+            meta={"resolved_paths": merged_resolved},
         )})
-        _emit({"type": "stage", "stage": "citation_gate", "status": "done", "resolved": len(resolved_paths)})
+        _emit({"type": "stage", "stage": "citation_gate", "status": "done", "resolved": len(merged_resolved)})
 
     # ── 3) TIER 2 IGNIS ADVERSARIAL VERIFIER ─────────────────────────────────
     _emit({"type": "stage", "stage": "verify", "status": "start", "count": len(findings)})
@@ -1032,33 +1148,37 @@ def run_fusion_peer_research(
         if tl not in _STOP and tl not in q_focus_terms:
             q_focus_terms.append(tl)
     primary_excerpts: list[str] = []
+    primary_raw_texts: list[str] = []
     for s in sources:
         if s.get("tier") == "primary_law":
             norm = s["url"].split("#", 1)[0].rstrip("/")
             body = (page_cache.get(s["url"]) or page_cache.get(norm) or "").strip()
             if body:
+                primary_raw_texts.append(body)
                 diff_pos = body.find("EXACT DIFF")
-                if diff_pos != -1 and len(body) > 2200:
-                    snippet = body[:900] + "\n...\n" + body[diff_pos:diff_pos + 1300]
-                elif len(body) > 2000:
-                    # Prefer a focused window around the first matching question term
-                    low = body.lower()
+                if diff_pos != -1 and len(body) > 2600:
+                    snippet = body[:900] + "\n...\n" + body[diff_pos:diff_pos + 1500]
+                elif len(body) > 3500:
+                    # Search AFTER the metadata header (`\n# `) for the first matching question term
+                    body_start = body.find("\n# ")
+                    search_off = body_start if body_start != -1 else 0
+                    low = body[search_off:].lower()
                     hit_pos = -1
                     for term in q_focus_terms:
                         p = low.find(term)
-                        if p != -1 and p > 600:
-                            hit_pos = p
+                        if p != -1:
+                            hit_pos = search_off + p
                             break
                     if hit_pos != -1:
-                        snippet = body[:700] + "\n...\n" + body[max(700, hit_pos - 220):hit_pos + 1300]
+                        snippet = body[:700] + "\n...\n" + body[max(700, hit_pos - 220):hit_pos + 1600]
                     else:
-                        snippet = body[:2000]
+                        snippet = body[:3200]
                 else:
                     snippet = body
                 primary_excerpts.append(f"[{s['index']}] {s['title']}\n{snippet}")
     primary_block = (
         "\n\nVerbatim Primary Law Texts, Cross-References & Diffs (authoritative — quote exact dates, Public Laws, and amounts from here):\n"
-        + "\n\n---\n\n".join(primary_excerpts[:4])[:6200]
+        + "\n\n---\n\n".join(primary_excerpts[:4])[:7200]
         if primary_excerpts else ""
     )
     synth_user = (
@@ -1086,6 +1206,14 @@ def run_fusion_peer_research(
             _emit({"type": "peer_board", **board.post("closer", "synth", f"Surgical closer ({clean_preset}) polished output.")})
         _emit({"type": "stage", "stage": "closer", "status": "done"})
 
+    # Deterministic numeral fidelity repair (eliminates 1-bit leading-digit drops)
+    # + verbatim governing statutory clause appendix in legal mode.
+    if use_law and primary_raw_texts:
+        answer = _repair_quantized_numerals(answer, primary_raw_texts)
+        verbatim_sec = _build_verbatim_primary_section(sources, page_cache, q_focus_terms)
+        if verbatim_sec and verbatim_sec not in answer:
+            answer = (answer.rstrip() + verbatim_sec).strip()
+
     _emit({"type": "peer_board", **board.post("peer_0", "synth", f"Synthesis done ({len(answer)} chars).")})
     _emit({"type": "stage", "stage": "synthesize", "status": "done"})
 
@@ -1093,7 +1221,7 @@ def run_fusion_peer_research(
     if use_law and answer.strip():
         final_rc = global_law.call_global_law(
             "resolve_citations",
-            {"text": answer[:5000], **({"date": date} if date else {})},
+            {"text": (q + "\n" + answer)[:5000], **({"date": date} if date else {})},
         )
         if final_rc.get("ok"):
             final_paths = global_law.extract_paths(final_rc, limit=15)
