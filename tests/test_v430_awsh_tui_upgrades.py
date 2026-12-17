@@ -342,8 +342,10 @@ class TestAuthLockHardening:
                 raise BlockingIOError()
 
         monkeypatch.setattr(auth, "_kernel_lock", _kernel_lock_stub)
-        with auth._auth_store_lock(timeout_seconds=2.0, target_path=auth_path):
-            assert auth._read_stamped_lock_holder_pid(lock_path) == os.getpid()
+        # Keep the original inode open so ext4 cannot reuse orig_ino immediately after unlink
+        with open(lock_path, "rb"):
+            with auth._auth_store_lock(timeout_seconds=2.0, target_path=auth_path):
+                assert auth._read_stamped_lock_holder_pid(lock_path) == os.getpid()
         assert attempts["count"] >= 3
 
     def test_concurrent_threads_serialize_cleanly_without_timeout(self, tmp_path):
